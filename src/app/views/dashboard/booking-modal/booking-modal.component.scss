@@ -1,0 +1,211 @@
+
+
+.modal-content {
+  padding: 1px;
+  font-family: "Arial", sans-serif;
+  max-height: 120vh; // Giảm chiều cao tối đa hơn nữa
+  max-width: 95vw; // Giảm chiều rộng
+  margin: 0 auto;
+  box-sizing: border-box;
+  overflow: visible;
+  overflow-y: hidden;
+  overflow-x:hidden;
+  z-index: 1;
+}
+
+::ng-deep {
+  .mat-dialog-container {
+    display: block;
+    padding: 5px;
+    border-radius: 4px;
+    box-sizing: border-box;
+    overflow: auto;
+    outline: 0;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    max-height: inherit;
+  }
+  .mat-tab-group {
+    min-width: unset; // Loại bỏ giới hạn chiều rộng tối thiểu mặc định
+    width: 100%; // Điều chỉnh để chiếm toàn bộ chiều rộng mà không vượt quá
+    margin-bottom: 5px; // Giảm khoảng cách bên dưới
+  }
+
+  .mat-tab-labels {
+    height: 25px; // Giảm chiều cao của phần nhãn (tab header)
+    font-size: 8px; // Giảm kích thước chữ cho tên tab
+    min-width: unset; // Loại bỏ giới hạn chiều rộng tối thiểu của mỗi tab
+  }
+
+  .mat-tab-label {
+    padding: 2px 5px; // Giảm padding của tab
+    min-width: 25px; // Giảm chiều rộng tối thiểu của mỗi tab
+    font-size: 12px; // Giảm kích thước chữ của nhãn tab
+  }
+  .mat-tab-label-content {
+    padding: 0px 0px 20px;
+  }
+
+  .mat-tab-body-wrapper {
+    padding: 5px; // Giảm padding bên trong nội dung của tab
+    font-size: 12px; // Giảm kích thước chữ bên trong nội dung tab
+  }
+
+  // Tùy chỉnh khi tab được chọn
+  .mat-tab-label-active {
+    background-color: #e0e0e0; // Đổi màu nền tab khi được chọn
+    font-size: 12px; // Kích thước chữ không thay đổi khi được chọn
+  }
+}
+
+::ng-deep {
+  .container {
+    font-size: 12px;
+    border: 1px solid #ccc;
+    padding: 6px;
+    border-radius: 5px;
+
+    .form-group {
+      padding: 0 3px 2px;
+      flex: 1 1 0;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+
+      label {
+        font-size: 11px;
+        color: #333;
+        flex: 0 0 80px;
+        text-align: left;
+        margin-right: 3px;
+      }
+
+    }
+
+    .dx-placeholder::before {
+       padding: 0px 4px 8px; 
+  }
+  .dx-texteditor-input {
+    padding : 0px 4px 1px;
+    caret-color: black;
+  }
+  
+  .dx-texteditor-input::selection {
+    transform: scale(0.1); /* Điều chỉnh kích thước con trỏ */
+  }
+  .dx-radiobutton-icon::before {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .dx-checkbox-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 2px;
+    border: 1px solid #ddd;
+    background-color: #fff;
+}
+    .custom-text-area {
+      height: 150px;
+    }
+
+  }
+}
+.btn-sm {
+  padding: 2px 6px; 
+  font-size: 9px; 
+  height: 20px; 
+  line-height: 1.2; 
+  border-radius: 3px; 
+}
+
+button[mat-button] {
+  background-color: #cccccc;
+  border: 1px solid #999999;
+  color: #333333;
+  padding: 3px 6px; // Giảm padding
+  font-size: 9px; // Giảm kích thước font button
+  height: 24px; // Giảm chiều cao button
+  cursor: pointer;
+}
+
+button[mat-button]:hover {
+  background-color: #aaaaaa;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 5px; // Giảm khoảng cách trên
+}
+
+button[mat-button] {
+  background-color: #cccccc;
+  border: 1px solid #999999;
+  color: #333333;
+  padding: 6px 10px; // Giảm padding
+  font-size: 10px; // Giảm kích thước font button
+  cursor: pointer;
+}
+
+button[mat-button]:hover {
+  background-color: #aaaaaa;
+}
+
+
+::ng-deep {
+  /* Điều chỉnh header */
+  .dx-datagrid-headers .dx-header-row .dx-cell {
+    padding: 1px 2px; /* Giảm padding tối đa */
+    font-size: 12px;  /* Thu nhỏ font chữ */
+    height: 4px; /* Giảm chiều cao */
+    border: 1px solid #a29a9a; 
+  }
+
+  /* Điều chỉnh hàng dữ liệu */
+  .dx-datagrid-rowsview .dx-row > td {
+    padding: 1px 2px;
+    font-size: 12px; 
+    height: 4px; 
+    border: 1px solid #ccc; 
+  }
+
+  .dx-datagrid .dx-datagrid-table .dx-header-row>td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+}
+  /* Điều chỉnh phần nội dung dữ liệu */
+  .dx-datagrid .dx-datagrid-content .dx-cell {
+    padding: 1px 2px; /* Giảm padding nội dung */
+    font-size: 12px;  /* Thu nhỏ font chữ */
+    border-right: 1px solid #9a9595;
+  }
+  
+
+  /* Màu nền cho hàng được chọn */
+  .dx-datagrid .dx-row.dx-selection {
+    background-color: #19a1eb;
+  }
+
+  /* Điều chỉnh nút "Delete" */
+  .dx-datagrid .dx-command-edit .dx-button {
+    padding: 1px 3px;
+    font-size: 12px; 
+  }
+
+  .dx-datagrid-content .dx-datagrid-table .dx-row > td, .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
+    vertical-align: middle;
+}  
+.dropdown-header {
+  border-bottom: 1px solid hsl(0, 0%, 2%);
+  padding: 5px;
+}
+.dropdown-item {
+  padding: 5px;
+}
+
+}
+
+
+

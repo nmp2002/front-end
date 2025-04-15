@@ -1,0 +1,413 @@
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, Subject } from 'rxjs';
+import { API_PATH } from '../_services/hvnhconst';
+import { TblMarketSource } from '../model/TblMarketSource';
+import { TblGuestType } from '../model/TblGuestType';
+import { TblBorderGate } from '../model/TblBorderGate';
+import { TblNationality } from '../model/TblNationality';
+import { TblRooms } from '../model/tblRooms';
+import { TblReservations } from '../model/TblReservations';
+import { TblPaymentOptions } from '../model/TblPaymentOptions';
+import { TblCreditCard } from '../model/TblCreditCard';
+import { TblRateType } from '../model/TblRateType';
+import { TblDiscounts } from '../model/tblDiscounts';
+import { TblRackRate } from '../model/TblRackRate';
+const httpOptions = {
+  headers: new HttpHeaders({
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'Access-Control-Allow-Origin': '*',
+  }),
+};
+
+@Injectable({
+  providedIn: 'root',
+})
+export class ReservationsService {
+  private baseURL = API_PATH + '/reservations/';
+
+  constructor(private http: HttpClient) { }
+
+  // Tìm kiếm theo ID
+  findById(id: number): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseURL}getreservations?id=${id}`,
+      httpOptions
+    );
+  }
+
+  // Định dạng ngày theo "dd-MMM-yy"
+  private formatDateToDDMMMYY(date: Date): string {
+    const options = {
+      year: '2-digit',
+      month: 'short',
+      day: '2-digit',
+    } as const;
+    return date
+      .toLocaleDateString('en-GB', options) // Định dạng chuẩn Anh (dd-MMM-yy)
+      .replace(/ /g, '-') // Thay khoảng trắng bằng gạch ngang
+      .toUpperCase(); // Chuyển toàn bộ thành chữ hoa
+  }
+
+  // Lấy danh sách reservations theo arrivalDate và departureDate
+  getReservationByArrivalDeparture(
+    arrivalDate: Date,
+    departureDate: Date
+  ): Observable<any> {
+    console.log('Arrival Date (raw):', arrivalDate);
+    console.log('Departure Date (raw):', departureDate);
+
+    // Định dạng ngày trước khi gửi request
+    const reservationRequest = {
+      arrivalDate: this.formatDateToDDMMMYY(arrivalDate),
+      departureDate: this.formatDateToDDMMMYY(departureDate),
+    };
+
+    console.log('Formatted Reservation Request:', reservationRequest);
+
+    return this.http.post<any>(
+      `${this.baseURL}getReservations`,
+      reservationRequest,
+      httpOptions
+    );
+  }
+
+  getReservationByRoomId(roomId: number): Observable<any> {
+    return this.http.get<any>(
+      this.baseURL + 'getReservationsByRoomId?roomId=' + roomId,
+      httpOptions
+    );
+  }
+
+  getMaxResCode(): Observable<any> {
+    return this.http.get<any>(this.baseURL + 'max-rescode', httpOptions);
+  }
+
+  saveRackRates(rackRates: TblRackRate[]): Observable<TblRackRate[]> {
+    return this.http.put<TblRackRate[]>(
+      `${this.baseURL}save`,
+      rackRates,
+      httpOptions
+    );
+  }
+  createOrUpdateReservation(
+    addReservationRequest: {
+      reservationRequest: {
+        id?: number;
+        resCode: string;
+        guestId: number;
+        guestTypeId?: number;
+        groupId?: number;
+        roomId: number;
+        roomNo?: number;
+        status?: number;
+        fromDate?: string;
+        toDate?: string;
+        arrivalDate?: string;
+        departureDate?: string;
+        arrivalTime?: number;
+        departureTime?: number;
+        nights?: number;
+        noAdults?: number;
+        noChildren?: number;
+        extraBedQty?: number;
+        extraBedPrice?: number;
+        extras?: number;
+        extraPersonQty?: number;
+        extraPersonPrice?: number;
+        extrasPerson?: number;
+        rateTypeId?: number;
+        nightRate?: number;
+        totalRate?: number;
+        currencyId?: number;
+        rateId?: number;
+        discountId?: number;
+        discount?: number;
+        tax?: number;
+        taxTotal?: number;
+        depositPaid?: number;
+        totalDue?: number;
+        credit?: number;
+        blankDue?: number;
+        isLockMove?: string;
+        isWait?: string;
+        isCancel?: string;
+        isDelete?: string;
+        isConfirmed?: string;
+        earlyCheckIn?: string;
+        note?: string;
+        vehicleRegisId?: number;
+        referralId?: number;
+        bookerId?: number;
+        commission?: number;
+        locked?: string;
+        vat?: number;
+        service?: number;
+        tranToId?: number;
+        groupResId?: number;
+        bookingManagerId?: number;
+        dateCreate?: string;
+        bookingId?: number;
+        moveFromId?: number;
+        business?: number;
+        tourist?: number;
+        hArrivalDate?: string;
+        hArrivalTime?: number;
+        hDepartureDate?: string;
+        hDepartureTime?: number;
+        hNote?: string;
+        companyId?: number;
+        marketSourceId?: number;
+        bookingSourceId?: number;
+        consign?: number;
+        isEdit?: number;
+        isChecked?: number;
+        dateChecked?: string;
+        timeChecked?: number;
+        overStay?: string;
+        underStay?: string;
+        exDepartureDate?: string;
+        noBreakfast?: number;
+        hiddenRate?: number;
+        showName?: number;
+        lateCheckout?: number;
+        isRatePerHours?: number;
+        isBreakfast?: number;
+        confirmNum?: string;
+        externalFolioNumber?: string;
+        shareNum?: number;
+        folioSubNum?: string;
+        checkInDate?: string;
+        checkInTime?: number;
+        checkInId?: number;
+        checkOutDate?: string;
+        checkOutTime?: number;
+        checkOutId?: number;
+        createdId?: number;
+        createdDate?: string;
+        createdTime?: number;
+        updatedId?: number;
+        updatedDate?: string;
+        updatedTime?: number;
+        cancelId?: number;
+        cancelCharge?: number;
+        cancelDate?: string;
+        cancelTime?: number;
+        cancelNote?: string;
+        deleteId?: number;
+        deleteDate?: string;
+        deleteTime?: number;
+        deleteNote?: string;
+        isSmoker?: string;
+        isNoShow?: string;
+        isHouseUse?: string;
+        isComplimentary?: string;
+        isRoomChargeToGroup?: string;
+        isPackageToGroup?: string;
+        isUpdateExRateAtCI?: string;
+        isNoPost?: string;
+        arrivalAirDate?: string;
+        arrivalAirTime?: number;
+        arrivalAirCode?: string;
+        arrivalAirFlight?: string;
+        departureAirDate?: string;
+        departureAirTime?: number;
+        departureAirCode?: string;
+        departureAirFlight?: string;
+      };
+      guestRequest: Array<{
+        id?: number;
+        titleId?: number;
+        firstName: string;
+        lastName: string;
+        vietnamName?: string;
+        vietnam?: string;
+        gender?: number;
+        companyId?: number;
+        postal?: string;
+        identifyNo?: string;
+        identifyDate?: string;
+        identifyRegionId?: number;
+        address?: string;
+        address1?: string;
+        address2?: string;
+        address3?: string;
+        address4?: string;
+        nationalityId?: number;
+        countryId?: number;
+        regionId?: number;
+        birthday?: string;
+        exactBirthday?: string;
+        visaNo?: string;
+        job?: string;
+        state?: string;
+        postcode?: string;
+        phone?: string;
+        mobile?: string;
+        fax?: string;
+        mail?: string;
+        website?: string;
+        guestTypeId?: number;
+        languageId?: number;
+        personType?: string;
+        note?: string;
+        identifyTypeId?: number;
+        ethnicId?: number;
+        religionId?: number;
+        residenceCard?: string;
+        profilePic?: any;
+        identifyPic?: any;
+        createdId?: number;
+        createdDate?: string;
+        createdTime?: number;
+        updatedId?: number;
+        updatedDate?: string;
+        updatedTime?: number;
+        active?: string;
+        isContact?: string;
+        isHistory?: string;
+      }>;
+
+      linkGuestRequest:Array< {
+        id?: number;
+        guestId: number;
+        resId: number;
+        status?: number;
+        fromDate?: string;
+        toDate?: string;
+        arrivalDate?: string;
+        departureDate?: string;
+        nights?: number;
+        arrivalTime?: number;
+        departureTime?: number;
+        personType?: string;
+        manager?: number;
+        countryEnterDate?: string;
+        borderGateId?: number;
+        xncNo?: string;
+        inVietnamToDate?: string;
+        topA18?: string;
+        bookingId?: number;
+        roomTypeId?: number;
+        roomDescriptionId?: number;
+        rateId?: number;
+        nightRate?: number;
+        extraBed?: number;
+        currencyId?: number;
+        orders?: number;
+        visaNo?: string;
+        visaFromDate?: string;
+        visaToDate?: string;
+        visaOfficeId?: number;
+        visaTypeId?: number;
+        visaFree?: number;
+        purposeOfEntryId?: number;
+        extraBedPrice?: number;
+        extraBedQty?: number;
+        extrasPerson?: number;
+        extraPersonQty?: number;
+        extraPersonPrice?: number;
+        linkBookingId?: number;
+        folioNum?: string;
+        rowIndex?: number;
+      }>;
+      rackRateRequest: Array<{
+        id?: number;
+        resid?: number;
+        roomId?: number;
+        roomNo?: number;
+        status?: number;
+        nightDate?: string;
+        arrivalTime?: number;
+        nightRate?: number;
+        extraPersonQty?: number;
+        extraPersonPrice?: number;
+        extrasPerson?: number;
+        extraBedQty?: number;
+        extraBedPrice?: number;
+        extras?: number;
+        currencyId?: number;
+        paid?: number;
+        discount?: number;
+        blankDue?: number;
+        description?: string;
+        vat?: number;
+        service?: number;
+        tranToId?: number;
+        invoiceId?: number;
+        rateTypeId?: number;
+      }>;
+    },
+    isUpdate: boolean
+  ): Observable<any> {
+    const url =
+      this.baseURL + (isUpdate ? 'updateReservation' : 'addReservation');
+    return this.http.put(url, addReservationRequest, httpOptions);
+  }
+  // Lấy danh sách thành phố
+  getMarketSource(): Observable<TblMarketSource[]> {
+    return this.http.get<TblMarketSource[]>(this.baseURL + 'getMarketSource', httpOptions);
+
+  }
+  getByResCode(resCode: number): Observable<TblReservations[]> {
+    return this.http.get<TblReservations[]>(this.baseURL + 'getByResCode?resCode=' + resCode, httpOptions);
+  }
+  getGuestType(): Observable<TblGuestType[]> {
+    return this.http.get<TblGuestType[]>(this.baseURL + 'getGuestType', httpOptions);
+  }
+  getBorderGate(): Observable<TblBorderGate[]> {
+    return this.http.get<TblBorderGate[]>(this.baseURL + 'getBorderGate', httpOptions);
+  }
+  getNationality(): Observable<TblNationality[]> {
+    return this.http.get<TblNationality[]>(this.baseURL + 'getNationality', httpOptions);
+  }
+  getPayment(): Observable<TblPaymentOptions[]> {
+    return this.http.get<TblPaymentOptions[]>(this.baseURL + 'getPaymentOptions', httpOptions);
+  }
+  getCredit(): Observable<TblCreditCard[]> {
+    return this.http.get<TblCreditCard[]>(this.baseURL + 'getCreditCard', httpOptions);
+  }
+  getRateType(): Observable<TblRateType[]> {
+    return this.http.get<TblRateType[]>(this.baseURL + 'getRateType', httpOptions);
+  }
+  getDiscount(): Observable<TblDiscounts[]> {
+    return this.http.get<TblDiscounts[]>(this.baseURL + 'getDiscount', httpOptions);
+  }
+  getAllReservation(): Observable<TblReservations[]> {
+    return this.http.get<TblReservations[]>(this.baseURL + 'getAll', httpOptions);
+  }
+  private newEventCreatedSubject = new Subject<any>();
+  newEventCreated$ = this.newEventCreatedSubject.asObservable();
+
+  emitNewEventCreated(event: any): void {
+    this.newEventCreatedSubject.next(event);
+  }
+  getRoomsAvailable(arrivalDate: Date, departureDate: Date): Observable<TblRooms[]> {
+    // Chuyển đổi ngày về định dạng DD-MMM-YY
+    const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
+    const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
+    return this.http.get<TblRooms[]>(`${this.baseURL}available`, {
+      params: {
+        arrivalDate: formattedArrivalDate,
+        departureDate: formattedDepartureDate
+      },
+      ...httpOptions
+    });
+  }
+  // 🔹 API lấy thông tin giá phòng theo roomId, arrivalDate, rateTypeId
+  getRoomDetails(roomId: number, arrivalDate: string, rateTypeId?: number): Observable<any> {
+    let url = `${this.baseURL}cost?roomId=${roomId}&arrivalDate=${arrivalDate}`;
+
+    if (rateTypeId) {
+      url += `&rateTypeId=${rateTypeId}`;
+    }
+
+    return this.http.get<any>(url, httpOptions);
+  }
+
+  getReservationWithGuests(resCode: number): Observable<any> {
+    return this.http.get<any>(`${this.baseURL}getrescode?resCode=${resCode}`, httpOptions);
+  }
+
+}

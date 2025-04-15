@@ -1,0 +1,10 @@
+export class TblGuestType{
+    id?: number;
+    code?: string;
+    name?: string;
+    nameEnglish?: string;
+    isDefault?: number;
+    pos?: number;
+    active?: number;
+    propertyId?: number;
+}

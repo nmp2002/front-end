@@ -1,0 +1,507 @@
+<mat-dialog-content class="modal-content">
+  
+  <div class="container">
+    <div class="row">
+      <div class="col-md-11">
+    <form [formGroup]="form">
+      <!-- Modal Header -->
+      <div class="modal-header">
+        <h2>Business Block - {{ form.get('blockId')?.value }}</h2>
+      </div> 
+  
+  <!-- Acc/Com Section -->
+<div class="container-1"> 
+  <div class="row">
+    <div class="col-md-5"> 
+      <!-- Acc/Com Section -->
+      <div class="form-group">
+        <label for="accCom">Acc/Com</label>
+        <input formControlName="accCom" type="text" id="accCom" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="agent">Agent</label>
+        <input formControlName="agent" type="text" id="agent" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="source">Source</label>
+        <input formControlName="source" type="text" id="source" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="group">Group</label>
+        <input formControlName="group" type="text" id="group" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Contact Section -->
+    <div class="col-md-5"> 
+      <div class="form-group">
+        <label for="contact1">Contact 1</label>
+        <input formControlName="contact1" type="text" id="contact1" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="contact2">Contact 2</label>
+        <input formControlName="contact2" type="text" id="contact2" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="contact3">Contact 3</label>
+        <input formControlName="contact3" type="text" id="contact3" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+      <div class="form-group">
+        <label for="contact4">Contact 4</label>
+        <input formControlName="contact4" type="text" id="contact4" class="form-control">
+        <button class="btn btn-sm btn-secondary" >
+          <svg cIcon class="me-2" name="cil-pencil"></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Dates Flexible Section -->
+    <div class="col-md-2 d-flex justify-content-center align-items-center">
+      <div class="form-group form-check">
+        <input formControlName="dateFlexible" type="checkbox" id="dateFlexible" class="form-check-input">
+        <label for="dateFlexible" class="form-check-label" style="margin-left: 5px;">Dates Flexible</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Block ID & SCPPL Section -->
+  <div class="row mt-3">
+    <div class="col-md-3">
+      <div class="form-group">
+        <label for="blockId">Block ID</label>
+        <input formControlName="blockId" type="text" id="blockId" class="form-control">
+      </div>
+    </div>
+    <div class="col-md-1">
+      <div class="form-group">
+        <label for="scppl">SCPPL</label>
+        <input formControlName="scppl" type="text" id="scppl" class="form-control">
+      </div>
+    </div>
+  </div>
+</div>
+
+
+      <div class="container-2">
+        <div class="row">
+          <div class="col-6">
+            <div class="form-group">
+              <label for="bbName">BB Name</label>
+              <input formControlName="bbName" type="text" id="bbName" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="status">Status</label>
+              <input formControlName="status" type="text" id="status" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="origin">Origin</label>
+              <input formControlName="origin" type="text" id="origin" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+        </div>
+      
+        <div class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <label for="startDate">Start Date</label>
+              <input formControlName="startDate" type="date" id="startDate" class="form-control">
+
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="shoulderStart">Shoulder Start</label>
+              <input formControlName="shoulderStart" type="date" id="shoulderStart" class="form-control">
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="market">Market</label>
+              <input formControlName="market" type="text" id="market" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="type">Type</label>
+              <input formControlName="type" type="text" id="type" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+        </div>
+      
+        <div class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <label for="nights">Nights</label>
+              <input formControlName="nights" type="number" id="nights" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+          <div class="col-3"> 
+            <div class="form-check"> 
+              <input class="form-check-input" type="checkbox" id="cateringOnly"> 
+              <label class="form-check-label" for="cateringOnly">Catering Only</label> 
+            </div> 
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="source">Source</label>
+              <input formControlName="source" type="text" id="source" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+          <div class="col-3">
+          </div>
+        </div>
+      
+        <div class="row">
+          <div class="col-3">
+            <div class="form-group">
+              <label for="endDate">End Date</label>
+              <input formControlName="endDate" type="date" id="endDate" class="form-control">
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="shoulderEnd">Shoulder End</label>
+              <input formControlName="shoulderEnd" type="date" id="shoulderEnd" class="form-control">
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="form-group">
+              <label for="owner">Owner</label>
+              <input formControlName="owner" type="text" id="owner" class="form-control">
+              <svg cIcon class="me-2" name="cil-pencil"></svg>
+            </div>
+          </div>
+          <div class="col-3">
+          </div>
+        </div>
+      </div>
+  
+      <div class="container-3">
+        <!-- Tabs Section -->
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+          <li class="nav-item">
+            <a class="nav-link active" id="rate-code-tab" data-toggle="tab" href="#rate-code" role="tab" aria-controls="rate-code" aria-selected="true">Rate Code</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" id="res-type-tab" data-toggle="tab" href="#res-type" role="tab" aria-controls="res-type" aria-selected="false">Res Type</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" id="offset-type-tab" data-toggle="tab" href="#offset-type" role="tab" aria-controls="offset-type" aria-selected="false">Offset Types</a>
+          </li>
+        </ul>
+        
+        <!-- Content of Tabs -->
+        <div class="tab-content" id="myTabContent">
+          <div class="tab-pane fade show active" id="rate-code" role="tabpanel" aria-labelledby="rate-code-tab">
+            <div class="container">
+              <!-- Row for Block Code, Rate Code, Cutoff Date -->
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="blockCode">Block Code</label>
+                    <input formControlName="blockCode" type="text" id="blockCode" class="form-control" placeholder="WORLD">
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="rateCode">Rate Code</label>
+                    <input formControlName="rateCode" type="text" id="rateCode" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="cutoffDate">Cutoff Date</label>
+                    <input formControlName="cutoffDate" type="date" id="cutoffDate" class="form-control">
+                  </div>
+                </div>
+      
+                <div class="col-md-2">
+                  <div class="form-group">
+                    <label for="cutoffDays">Cutoff Days</label>
+                    <input formControlName="cutoffDays" type="number" id="cutoffDays" class="form-control">
+                  </div>
+                </div>
+              </div>
+      
+              <!-- Row for Res Type, Packages, Follow Up Date -->
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="resType">Res. Type</label>
+                    <input formControlName="resType" type="text" id="resType" class="form-control" placeholder="GRPDED">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="packages">Packages</label>
+                    <input formControlName="packages" type="text" id="packages" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="followUpDate">Follow Up Date</label>
+                    <input formControlName="followUpDate" type="date" id="followUpDate" class="form-control">
+                  </div>
+                </div>
+              </div>
+      
+              <!-- Row for Print Rate, Shoulder Start, Decision Date -->
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" formControlName="printRate" id="printRate">
+                      <label class="form-check-label" for="printRate">Print Rate?</label>
+                    </div>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="shoulderStart">Shoulder Start</label>
+                    <input formControlName="shoulderStart" type="text" id="shoulderStart" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="decisionDate">Decision Date</label>
+                    <input formControlName="decisionDate" type="date" id="decisionDate" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+              </div>
+      
+              <!-- Row for Suppress Rate, Shoulder End, Trace Code -->
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" formControlName="suppressRate" id="suppressRate">
+                      <label class="form-check-label" for="suppressRate">Suppress Rate?</label>
+                    </div>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="shoulderEnd">Shoulder End</label>
+                    <input formControlName="shoulderEnd" type="text" id="shoulderEnd" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+      
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="traceCode">Trace Code</label>
+                    <input formControlName="traceCode" type="text" id="traceCode" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+              </div>
+      
+              <!-- Row for Owner -->
+              <div class="row">
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="owner">Offset Types</label>
+                    <input formControlName="owner" type="text" id="owner" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" formControlName="elastlc" id="elastlc">
+                      <label class="form-check-label" for="elastlc">Elastlc?</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label for="owner">Owner</label>
+                    <input formControlName="owner" type="text" id="owner" class="form-control">
+                    <svg cIcon class="me-2" name="cil-pencil"></svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="tab-pane fade" id="res-type" role="tabpanel" aria-labelledby="res-type-tab">
+            <!-- Res Type Form Section -->
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="resType">Res Type</label>
+                <input formControlName="resType" type="text" id="resType" class="form-control" placeholder="Enter Reservation Type">
+              </div>
+            </div>
+          </div>
+      
+          <div class="tab-pane fade" id="offset-type" role="tabpanel" aria-labelledby="offset-type-tab">
+            <!-- Offset Type Form Section -->
+            <div class="form-row">
+              <div class="form-group col-md-6">
+                <label for="offsetType">Offset Types</label>
+                <select formControlName="offsetType" id="offsetType" class="form-control">
+                  <option value="Elastic">Elastic</option>
+                  <option value="Fixed">Fixed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      
+  
+  
+      <!-- Revenue Section -->
+      <div class="form-row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Rooms Revenue (USD)</label>
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Blocked</th>
+                  <th>Picked-Up</th>
+                  <th>Available</th>
+                 
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Room Nights</td>
+                  <td><input formControlName="blockedNights" type="text" class="form-control"></td>
+                  <td><input formControlName="pickedUpNights" type="text" class="form-control"></td>
+                  <td><input formControlName="availableNights" type="text" class="form-control"></td>
+           
+                </tr>
+                <tr>
+                  <td>Net Revenue</td>
+                  <td><input formControlName="blockedNights" type="text" class="form-control"></td>
+                  <td><input formControlName="pickedUpNights" type="text" class="form-control"></td>
+                  <td><input formControlName="availableNights" type="text" class="form-control"></td>
+           
+                </tr>
+                <tr>
+                  <td>Net Rate</td>
+                  <td><input formControlName="blockedNights" type="text" class="form-control"></td>
+                  <td><input formControlName="pickedUpNights" type="text" class="form-control"></td>
+                  <td><input formControlName="availableNights" type="text" class="form-control"></td>
+           
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+  
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Catering Revenue (USD)</label>
+            <table class="table table-bordered table-sm">
+              <thead>
+                <tr>
+                  <th>Rev Type</th>
+                  <th>Forecast</th>
+                  <th>Revenue</th>
+                  <th>Margin</th>
+                  <th>%</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Food</td>
+                  <td><input formControlName="forecastFood" type="text" class="form-control"></td>
+                  <td><input formControlName="revenueFood" type="text" class="form-control"></td>
+                  <td><input formControlName="marginFood" type="text" class="form-control"></td>
+                  <td><input formControlName="percentageFood" type="text" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Beverage</td>
+                  <td><input formControlName="forecastBev" type="text" class="form-control"></td>
+                  <td><input formControlName="revenueBev" type="text" class="form-control"></td>
+                  <td><input formControlName="marginBev" type="text" class="form-control"></td>
+                  <td><input formControlName="percentageBev" type="text" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>Audio</td>
+                  <td><input formControlName="forecastAudio" type="text" class="form-control"></td>
+                  <td><input formControlName="revenueAudio" type="text" class="form-control"></td>
+                  <td><input formControlName="marginAudio" type="text" class="form-control"></td>
+                  <td><input formControlName="percentageAudio" type="text" class="form-control"></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+   <!-- Vertical Button Group -->
+   <div class="col-md-1 d-flex flex-column">
+    <button mat-button class="mb-1">Contracts</button>
+    <button mat-button class="mb-1">All Dates</button>
+    <button mat-button class="mb-1">Activities</button>
+    <button mat-button class="mb-1">Resv.</button>
+    <button mat-button class="mb-1">Gnd</button>
+    <button mat-button class="mb-1">Events</button>
+    <button mat-button class="mb-1">Reports</button>
+    <button mat-button class="mb-1">Notes</button>
+    <button mat-button class="mb-1">Options</button>
+    <button mat-button class="mb-1">OK</button>
+    <button mat-button class="mb-1">Save</button>
+    <button mat-button>Close</button>
+  </div>
+</div>
+</div>
+  </mat-dialog-content>
+  
+  <!-- Modal Footer -->
+  <mat-dialog-actions align="end">
+    <button mat-button (click)="onCancel()">Cancel</button>
+    <button type="submit" mat-button (click)="onSubmit()">Submit</button>
+  </mat-dialog-actions>
+  

@@ -1,0 +1,97 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { MatButtonModule } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatTabsModule } from '@angular/material/tabs';
+import { MatGridListModule } from '@angular/material/grid-list';
+import { MatRadioModule } from '@angular/material/radio';
+import { DragDropModule } from '@angular/cdk/drag-drop'; // Import DragDropModule
+import { ChangeDetectorRef } from '@angular/core';
+import {
+  AvatarModule,
+  ButtonGroupModule,
+  ButtonModule,
+  CardModule,
+  FormModule,
+  GridModule,
+  NavModule,
+  ProgressModule,
+  TableModule,
+  TabsModule,
+
+} from '@coreui/angular';
+import { IconModule } from '@coreui/icons-angular';
+import { ChartjsModule } from '@coreui/angular-chartjs';
+
+import { DashboardRoutingModule } from './dashboard-routing.module';
+import {  HomepageComponent } from './homepage/homepage.component';
+import { RackRateComponent } from './search-field-result/rackrate.component';
+import { WidgetsModule } from '../widgets/widgets.module';
+import { SmallFieldComponent } from './SmallField/smallField.component';
+import { ScheduleModule } from '@syncfusion/ej2-angular-schedule'
+import { DxSchedulerModule } from 'devextreme-angular';
+import { EventModalComponent } from './event-modal/event-modal.component';
+import { BookingModalComponent } from './booking-modal/booking-modal.component';
+import { FindCustomerModalComponent } from './find-customer-modal/find-customer-modal.component';
+import { DepositModalComponent } from './deposit-modal/deposit-modal.component';
+import { DialogComponent } from '../dashboard/booking-modal/dialog/dialog.component';
+import { CdkDrag } from '@angular/cdk/drag-drop';
+import { DxDataGridModule ,DxButtonModule, DxNumberBoxModule, DxDateBoxModule,DxTextAreaModule, DxTabPanelModule } from 'devextreme-angular';
+import { DxTextBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxRadioGroupModule, DxListModule, DxPopupModule } from 'devextreme-angular';
+import { DxSelectBoxModule } from "devextreme-angular/ui/select-box";
+import { DxFormModule } from "devextreme-angular/ui/form";
+import { DxTreeViewModule } from 'devextreme-angular';
+import { DayPilotModule } from 'daypilot-pro-angular';
+@NgModule({
+  imports: [
+    DashboardRoutingModule,
+    CardModule,
+    NavModule,
+    IconModule,
+    TabsModule,
+    CommonModule,
+    GridModule,
+    ProgressModule,
+    ReactiveFormsModule,
+    ButtonModule,
+    FormModule,
+    ButtonModule,
+    ButtonGroupModule,
+    ChartjsModule,
+    AvatarModule,
+    TableModule,
+    WidgetsModule,
+    FormsModule,
+    ScheduleModule,
+    DxSchedulerModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatButtonModule,
+    MatTableModule,
+    MatDatepickerModule ,
+    MatTabsModule ,
+    MatGridListModule,
+    MatRadioModule,
+    DragDropModule,
+    DxDataGridModule,
+     DxPopupModule,
+     DxTreeViewModule,
+     DayPilotModule ,
+     DxTabPanelModule,
+    DxButtonModule, DxNumberBoxModule, DxDateBoxModule,
+    DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule,DxTextAreaModule , DxFormModule
+
+  ],
+  declarations: [ HomepageComponent,RackRateComponent,SmallFieldComponent,EventModalComponent,BookingModalComponent,FindCustomerModalComponent, DepositModalComponent,DialogComponent  ]
+})
+export class DashboardModule {
+}

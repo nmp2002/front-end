@@ -1,0 +1,261 @@
+.modal-content {
+  padding: 2px;
+  font-family: 'Arial', sans-serif;
+  max-height: 90vh; // Đặt chiều cao tối đa của modal
+  overflow: hidden; // Ngăn chặn cuộn cho modal
+}
+
+.modal-header {
+  background-color: #cccccc;
+  padding: 1px; // Giảm padding trên và dưới
+  border-bottom: 1px solid #999999;
+  text-align: center; // Căn giữa nội dung
+}
+
+.modal-header h2 {
+  font-size: 10px; // Giảm kích thước chữ cho tiêu đề
+  color: #333333;
+  margin: 0; // Bỏ margin để giảm khoảng cách xung quanh
+}
+
+
+.form-row {
+  display: flex;
+  margin-bottom: 5px; // Giảm khoảng cách giữa các hàng
+}
+
+.form-group {
+  padding: 0 5px; // Giảm padding bên trong
+  flex: 1; // Căn chỉnh cho mỗi ô có cùng chiều rộng
+  display: flex;
+  align-items: center; // Căn giữa theo chiều dọc
+}
+
+.form-group label {
+  font-size: 12px;
+  color: #333333;
+  flex: 0 0 100px; // Độ rộng cố định cho nhãn
+  text-align: left; // Căn trái nhãn
+  margin-right: 5px; // Giảm khoảng cách giữa nhãn và input
+}
+
+.form-group .form-control {
+  flex: 1; // Độ rộng của input sẽ chiếm toàn bộ phần còn lại
+  height: 16px;
+  font-size: 10px;
+  padding: 2px 5px;
+}
+
+
+/* Table styling */
+table.table {
+  width: 100%;
+  font-size: 10px; // Giảm kích thước chữ cho bảng
+  margin-bottom: 3px; // Giảm khoảng cách dưới bảng
+}
+
+table.table thead th {
+  background-color: #f9f9f9; // Màu nền nhạt hơn
+  font-size: 10px; // Giảm kích thước chữ cho tiêu đề
+  font-weight: bold;
+  border-bottom: 1px solid #999999;
+  padding: 3px; // Giảm padding cho tiêu đề
+  text-align: center;
+}
+
+table.table td {
+  padding: 2px; // Giảm padding cho các ô bảng
+  text-align: center;
+  border: 1px solid #dddddd;
+}
+
+/* Input fields inside tables */
+table.table td input {
+  font-size: 10px; // Giảm kích thước chữ trong input
+  padding: 1px; // Giảm padding cho input
+  height: 20px; // Giảm chiều cao của input
+  text-align: center;
+}
+
+
+/* Footer button styling */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 5px; // Giảm khoảng cách trên cùng
+}
+
+button[mat-button] {
+  background-color: #cccccc;
+  border: 1px solid #999999;
+  color: #333333;
+  padding: 5px 8px; // Giảm padding bên trong nút
+  font-size: 12px;
+  cursor: pointer;
+}
+
+button[mat-button]:hover {
+  background-color: #aaaaaa;
+}
+
+.container {
+  border: 1px solid #ccc; // Giảm viền màu xám cho container
+  padding: 5px; // Giảm khoảng trống bên trong container
+//  margin-bottom: 5px; // Giảm khoảng cách giữa các container
+  border-radius: 5px; // Làm mềm các góc của container
+  background-color: #f9f9f9; // Màu nền nhạt để dễ nhìn
+}
+
+.container-1 {
+  border: 1px solid #ccc; // Giữ viền màu xám cho container
+  padding: 3px; // Giảm khoảng trống bên trong container
+  margin-bottom: 2px; // Tạo khoảng cách giữa các container
+  border-radius: 2px; // Làm mềm các góc của container
+  background-color: #f9f9f9; // Màu nền nhạt để dễ nhìn
+
+  .form-group {
+    padding: 0 3px; // Giảm padding bên trong mỗi form-group
+  }
+
+  .form-group label {
+    font-size: 9px; // Giảm kích thước chữ cho nhãn
+    margin-bottom: 3px; // Thêm khoảng cách dưới nhãn
+  }
+
+  .form-group .form-control {
+    font-size: 9px; // Giảm kích thước chữ cho input
+    height: 18px; // Giảm chiều cao của input
+    padding: 2px 4px; // Giảm padding bên trong input
+  }
+}
+
+// Tùy chỉnh cho checkbox
+.form-check {
+  margin-top: 5px; // Tạo khoảng cách cho checkbox
+}
+
+.form-check-label {
+  font-size: 9px; // Giảm kích thước chữ cho nhãn checkbox
+}
+
+.container-2 {
+  border: 1px solid #ccc; // Giữ viền màu xám cho container
+  padding: 5px; // Giảm khoảng trống bên trong container
+  margin-bottom: 2px; // Tạo khoảng cách giữa các container
+  border-radius: 2px; // Làm mềm các góc của container
+  background-color: #f9f9f9; // Màu nền nhạt để dễ nhìn
+
+  .row {
+    margin-bottom: 5px; // Thêm khoảng cách giữa các hàng
+  }
+
+  .form-group {
+    padding: 0 5px; // Giảm padding bên trong mỗi form-group
+  }
+
+  .form-group label {
+    font-size: 9px; // Giảm kích thước chữ cho nhãn
+    margin-bottom: 4px; // Thêm khoảng cách dưới nhãn
+  }
+
+  .form-group .form-control {
+    font-size: 9px; // Giảm kích thước chữ cho input
+    height: 20px; // Giảm chiều cao của input
+    padding: 3px 5px; // Giảm padding bên trong input
+  }
+
+  .form-check {
+    margin-top: 5px; // Tạo khoảng cách cho checkbox
+  }
+
+  .form-check-label {
+    font-size: 10px; // Giảm kích thước chữ cho nhãn checkbox
+  }
+}
+
+
+.container-3 {
+  border: 1px solid #ccc; // Giữ viền màu xám cho container
+  padding: 1px; // Giảm khoảng trống bên trong container
+  background-color: #f9f9f9; // Màu nền nhạt để dễ nhìn
+
+  .row {
+    margin-bottom: 5px; // Thêm khoảng cách giữa các hàng
+  }
+
+  .form-group {
+    padding: 0 5px; // Giảm padding bên trong mỗi form-group
+  }
+
+  .form-group label {
+    font-size: 9px; // Giảm kích thước chữ cho nhãn
+    margin-bottom: 4px; // Thêm khoảng cách dưới nhãn
+  }
+
+  .form-group .form-control {
+    font-size: 9px; // Giảm kích thước chữ cho input
+    height: 20px; // Giảm chiều cao của input
+    padding: 3px 5px; // Giảm padding bên trong input
+  }
+
+  .form-check {
+    margin-top: 5px; // Tạo khoảng cách cho checkbox
+  }
+
+  .form-check-label {
+    font-size: 10px; // Giảm kích thước chữ cho nhãn checkbox
+  }
+
+  .nav-tabs {
+    font-size: 10px; // Giảm kích thước chữ cho các tab
+    .nav-link {
+      padding: 3px 5px; // Giảm padding của các tab
+    }
+  }
+
+  .tab-content {
+    font-size: 10px; // Giảm kích thước chữ bên trong tab content
+  }
+}
+
+/* Custom styles for SVG icons inside buttons */
+.btn-sm {
+  padding: 2px 5px; // Giảm padding của nút
+  font-size: 10px; // Giảm kích thước tổng thể của nút
+
+  svg[cIcon] {
+    width: 12px; // Kích thước chiều rộng SVG
+    height: 12px; // Kích thước chiều cao SVG
+    fill: #ffffff; // Màu của SVG (để tương phản với nền nút)
+    margin-left: 3px; // Khoảng cách bên trái SVG với nội dung
+  }
+
+  display: inline-flex; // Đặt nút thành dạng hàng ngang
+  align-items: center; // Căn giữa nội dung theo chiều dọc
+  justify-content: center; // Căn giữa theo chiều ngang
+  
+  background-color: #6c757d; // Màu nền của nút (xám nhạt)
+  border: none; // Loại bỏ viền nút
+
+  &:hover {
+    background-color: #5a6268; // Thay đổi màu khi hover
+  }
+
+  &:focus {
+    outline: none; // Loại bỏ viền khi nút được focus
+  }
+}
+
+/* Styles for form control (inputs) */
+.form-group {
+  display: flex;
+  align-items: center; // Đặt nội dung trong cùng hàng và căn giữa theo chiều dọc
+}
+
+.form-control {
+  flex-grow: 1; // Để input chiếm hết không gian còn lại trong form-group
+  margin-right: 5px; // Thêm khoảng cách giữa input và nút
+  font-size: 12px; // Giảm kích thước text của input
+  padding: 5px; // Giảm padding của input
+}
+
