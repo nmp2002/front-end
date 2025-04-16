@@ -631,6 +631,7 @@
                   [height]="25"
                   [min]="1"
                   stylingMode="outlined"
+                  [disabled]="isRoomSelectionDisabled"
                 >
                 </dx-number-box>
                 <!-- Dropdown chọn phòng -->
@@ -640,6 +641,7 @@
                   [height]="25"
                   [(opened)]="isRoomDropdownOpened"
                   [dataSource]="rooms"
+                  [disabled]="isRoomSelectionDisabled"
                   [displayExpr]="getAvailableRooms"
                   valueExpr="roomId"
                   [showClearButton]="true"
