@@ -49,6 +49,7 @@ import { DxSelectBoxModule } from "devextreme-angular/ui/select-box";
 import { DxFormModule } from "devextreme-angular/ui/form";
 import { DxTreeViewModule } from 'devextreme-angular';
 import { DayPilotModule } from 'daypilot-pro-angular';
+import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -91,7 +92,7 @@ import { DayPilotModule } from 'daypilot-pro-angular';
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule,DxTextAreaModule , DxFormModule
 
   ],
-  declarations: [ HomepageComponent,RackRateComponent,SmallFieldComponent,EventModalComponent,BookingModalComponent,FindCustomerModalComponent, DepositModalComponent,DialogComponent  ]
+  declarations: [ HomepageComponent,RackRateComponent,SmallFieldComponent,EventModalComponent,BookingModalComponent,FindCustomerModalComponent, DepositModalComponent,DialogComponent,GroupReservationComponent  ]
 })
 export class DashboardModule {
 }

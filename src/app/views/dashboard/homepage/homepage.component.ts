@@ -38,7 +38,7 @@ export class HomepageComponent implements AfterViewInit {
 
       cellDuration:720,
       treeEnabled: true,
-      scrollDelayCells: 50,
+      scrollDelayCells: 100,
       height: 500,
       eventMovingStartEndEnabled: true,
       eventClickHandling: "Select",
