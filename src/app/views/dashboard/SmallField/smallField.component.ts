@@ -75,7 +75,7 @@ export class SmallFieldComponent implements OnInit {
       }
     }
   ];
-
+  isRoomSelectionDisabled: boolean = false;
   selectedPaymentType: any;
   selectedCreditCard: any;
   previousRoomId: number | null = null; // Lưu lại phòng trước đó
@@ -276,7 +276,7 @@ export class SmallFieldComponent implements OnInit {
           const reservation = data.reservation;
           let guests = data.guests.map((guest: any) => ({
             ...guest,
-            personType: guest.personType || 'Người lớn',// Gán giá trị dựa trên tuổi hoặc logic khác
+            personType: guest.personType || 'Người lớn', // Gán giá trị dựa trên tuổi hoặc logic khác
           }));
           const linkGuests = data.linkGuests || []; // Lấy dữ liệu từ linkGuests
 
@@ -292,9 +292,23 @@ export class SmallFieldComponent implements OnInit {
             };
           });
 
-          // Tắt valueChanges trước khi cập nhật dữ liệu
-          this.form.get('roomId')!.disable({ emitEvent: false });
-          this.form.get('arrivalDate')!.disable({ emitEvent: false });
+          // Lưu trạng thái reservation
+          const reservationStatus = reservation.status;
+          console.log("Trạng thái reservation:", reservationStatus);
+
+          // Thực hiện logic dựa trên trạng thái reservation
+          if (reservationStatus === 1) {
+            console.log("Reservation đã đặt phòng nhưng chưa check-in.");
+            this.isRoomSelectionDisabled = false; // Cho phép chỉnh sửa
+          } else if (reservationStatus === 2) {
+            console.log("Reservation đã check-in.");
+            this.isRoomSelectionDisabled = true; // Vô hiệu hóa chỉnh sửa
+            this.form.get('arrivalDate')!.disable({ emitEvent: false });
+
+          } else {
+            console.log("Trạng thái reservation không xác định.");
+            this.isRoomSelectionDisabled = false; // Mặc định cho phép chỉnh sửa
+          }
           this.form.get('departureDate')!.disable({ emitEvent: false });
           this.skipRateTypeChange = true;
 
@@ -346,8 +360,6 @@ export class SmallFieldComponent implements OnInit {
           this.selectDefaultRepresentative();
 
           // Bật lại valueChanges
-          this.form.get('roomId')!.enable({ emitEvent: false });
-          this.form.get('arrivalDate')!.enable({ emitEvent: false });
           this.form.get('departureDate')!.enable({ emitEvent: false });
 
           this.isUpdate = true;
@@ -371,7 +383,6 @@ export class SmallFieldComponent implements OnInit {
       }
     );
   }
-
 
   listenToFormChanges() {
     const linkGuestsArray = this.form.get('guests') as FormArray;
@@ -677,7 +688,7 @@ export class SmallFieldComponent implements OnInit {
     this.selectedGuest = null;
   }
 
-  saveGuestChanges(): void {
+  async saveGuestChanges(): Promise<void> {
     if (this.editGuestForm.valid && this.selectedGuest) {
       const updatedData = this.editGuestForm.value;
 
@@ -719,6 +730,27 @@ export class SmallFieldComponent implements OnInit {
             confirmButtonColor: '#d33',
           });
           return;
+        }
+
+        // Nếu status === 2, kiểm tra currentRoom với previousDepartureDate và maxDepartureDate
+        if (this.form.get('status')!.value === 2 && this.currentRoomInfo) {
+          const previousDepartureDate = this.previousDepartureDate; // Ngày đi cũ
+          const isCurrentRoomAvailable = await this.checkCurrentRoomAvailability(
+            this.currentRoomInfo.id,
+            previousDepartureDate!,
+            maxDepartureDate
+          );
+
+          if (!isCurrentRoomAvailable) {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Phòng hiện tại không còn trống!',
+              text: 'Phòng bạn đang chọn không còn trống trong khoảng thời gian mới.',
+              confirmButtonText: 'OK',
+              confirmButtonColor: '#d33',
+            });
+            return;
+          }
         }
 
         // Cập nhật giá trị vào form
@@ -1105,27 +1137,6 @@ export class SmallFieldComponent implements OnInit {
     let newArrivalDate = arrivalDate;
     let newDepartureDate = departureDate;
     let newNights = nights;
-    let newRoomId = selectedRoomId;
-
-    if (changedField === 'roomId') {
-      await this.getAvailableRooms(true);
-      const isRoomStillAvailable = this.rooms.some(room => room.id === Number(selectedRoomId));
-
-      if (!isRoomStillAvailable) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Phòng không còn trống!',
-          text: 'Phòng bạn đã chọn không còn trống trong khoảng thời gian này.',
-          confirmButtonText: 'OK',
-          confirmButtonColor: '#d33',
-        });
-
-        this.restorePreviousValues();
-        return;
-      }
-
-      this.previousRoomId = newRoomId;
-    }
 
     // ✅ Nếu thay đổi ngày đến hoặc số đêm, cập nhật ngày đi
     if (changedField === 'arrivalDate' || changedField === 'nights') {
@@ -1153,7 +1164,32 @@ export class SmallFieldComponent implements OnInit {
     }
 
     // ✅ Kiểm tra phòng trống nếu thay đổi ngày (arrivalDate, departureDate, nights)
-    if (changedField === 'arrivalDate' || changedField === 'departureDate' || changedField === 'nights' ||  changedField === 'nights' || changedField === 'dates') {
+    if (changedField === 'arrivalDate' || changedField === 'departureDate' || changedField === 'nights') {
+      // Nếu status === 2, kiểm tra currentRoom với previousDepartureDate và departureDate mới
+      if (this.form.get('status')!.value === 2 && this.currentRoomInfo) {
+
+        const previousDepartureDate = this.previousDepartureDate; // Ngày đi cũ
+        const isCurrentRoomAvailable = await this.checkCurrentRoomAvailability(
+          this.currentRoomInfo.id,
+          previousDepartureDate!,
+          departureDate
+        );
+
+        if (!isCurrentRoomAvailable) {
+          Swal.fire({
+            icon: 'warning',
+            title: 'Phòng hiện tại không còn trống!',
+            text: 'Phòng bạn đang chọn không còn trống trong khoảng thời gian mới.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#d33',
+          });
+
+          this.restorePreviousValues();
+          return;
+        }
+      }
+
+      // Kiểm tra phòng được chọn có còn trống không
       await this.getAvailableRooms(true);
       const isRoomStillAvailable = this.rooms.some(room => room.id === Number(selectedRoomId));
 
@@ -1176,7 +1212,25 @@ export class SmallFieldComponent implements OnInit {
     this.previousArrivalDate = newArrivalDate;
     this.previousDepartureDate = newDepartureDate;
   }
-
+  async checkCurrentRoomAvailability(roomId: number, previousDepartureDate: Date, newDepartureDate: Date): Promise<boolean> {
+    return new Promise((resolve, reject) => {
+      this.reservationsService.getRoomsAvailable(previousDepartureDate, newDepartureDate).subscribe(
+        (rooms: TblRooms[]) => {
+          const isAvailable = rooms.some(room => room.id === roomId);
+          console.log("giá trị của ngày đến", previousDepartureDate);
+          console.log("giá trị của ngày đi", newDepartureDate);
+          console.log("giá trị của phòng hiện tại", roomId);
+          console.log("Danh sách phòng trống 1:", rooms);
+          console.log("Phòng hiện tại có còn trống không:", isAvailable);
+          resolve(isAvailable);
+        },
+        (error) => {
+          console.error('Lỗi khi kiểm tra phòng hiện tại:', error);
+          reject(false);
+        }
+      );
+    });
+  }
   restorePreviousValues() {
     if (this.form.get('arrivalDate')!.value !== this.previousArrivalDate) {
       this.form.get('arrivalDate')!.setValue(this.previousArrivalDate, { emitEvent: false });
