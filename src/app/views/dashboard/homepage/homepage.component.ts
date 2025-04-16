@@ -49,31 +49,106 @@ export class HomepageComponent implements AfterViewInit {
         { title: "Type", width: 30, display: "type"  },   // Cột thứ hai: Số giường
         { title: "Status", width: 40,display: "status"  }   // Cột thứ ba: Trạng thái phòng (icon)
     ],
-      contextMenu: new DayPilot.Menu({
-        items: [
-          { text: "Edit", onClick: args => this.openEditEventDialog(args.source) },
-          { text: "Delete", onClick: args => this.dp.events.remove(args.source) },
-          { text: "Click", onClick: args => this.dp.events.add(args.source) },
-          {
-            text: "Submenu", items: [
-                {
-                    text: "Edit", onClick: args => this.dp.events.edit(args.source)
-                },
-                {
-                    text: "Delete", onClick: args => this.dp.events.remove(args.source)
-                },
-            ]
-        },
-        ],
-
-      }),
-     onEventClicked: (args) => this.onEventClicked(args.e.data), // Gọi hàm xử lý sự kiện nhấp chuột trái
-      onTimeRangeSelected: (args) => this.openNewEvent(args),
-    });
+  // Vô hiệu hóa menu chuột phải mặc định của event
+    onEventRightClick: (args) => this.onTimeRangeRightClick(args), // Gọi lại logic onTimeRangeRightClick
+    onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args), // Xử lý chuột phải trên khoảng thời gian
+    onTimeRangeSelected: (args) => this.onTimeRangeRightClick(args),
+    onRectangleSelect: (args) => {
+      console.log("Rectangle selection started:", args);
+      this.dp.multiselect.clear(); // Xóa tất cả các sự kiện đang được chọn
+    },
+  });
 
     this.dp.init();
     this.dp.scrollTo(today);
     this.loadSchedulerData();
+
+  }
+  onTimeRangeRightClick(args: any): void {
+    const menu = new DayPilot.Menu({
+      items: [
+        {
+          text: "Tạo mới",
+          items: [
+            {
+              text: "Tạo phiếu khách lẻ",
+              onClick: () => this.openNewEvent(args)
+        },
+            {
+              text: "Tạo phiếu khách đoàn",
+              onClick: () => this.openNewEvent(args)
+            },
+          ]
+        },
+
+        {
+          text: "Xem thông tin",
+          onClick: () => this.openEditEventDialog(args.e)
+        },
+        {
+          text: "In phiếu khách lẻ",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "In phiếu khách đoàn",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Dùng dịch vụ",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Minibar",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Danh sách phiếu Minibar",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Tạo phiếu giặt là",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Danh sách phiếu giặt là",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Tạo phiếu hỏng đồ",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Danh sách phiếu hỏng đồ",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Chuyển thanh toán",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Thanh toán",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Check In",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Check out",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Thống kê trong ngày",
+          onClick: () => this.loadSchedulerData()
+        },
+        {
+          text: "Thống kê theo ngày",
+          onClick: () => this.loadSchedulerData()
+        }
+      ]
+    });
+
+    menu.show(args);
   }
 
   loadSchedulerData(): void {
@@ -113,36 +188,6 @@ export class HomepageComponent implements AfterViewInit {
 
 
 
-openNewEventDialog(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
-  const selectedRoomId = args.resource;
-  this.reservationsService.getMaxResCode().subscribe(maxResCode => {
-    // Tăng giá trị resCode nếu có, nếu không bắt đầu từ 1
-    const nextResCode = maxResCode ? maxResCode + 1 : 1;
-
-    const dialogRef = this.dialog.open(BookingModalComponent, {
-      data: {
-        resCode: nextResCode, // Sử dụng giá trị resCode
-        arrivalDate: args.start,
-        departureDate: args.end,
-        roomId: selectedRoomId
-      }
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.dp.events.add({
-          start: args.start,
-          end: args.end,
-          id: result.resCode,
-          text: result.resCode,
-          resource: selectedRoomId
-        });
-        this.dp.message("Created Booking Success");
-      }
-      this.dp.clearSelection();
-    });
-  });
-}
 
 openNewEvent(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
   this.reservationsService.getMaxResCode().subscribe(maxResCode => {
@@ -199,28 +244,4 @@ openEditEventDialog(event: DayPilot.Event): void {
   });
 }
 
-
-
-  onEventClicked(event: DayPilot.Event): void {
-    // Đổi màu sự kiện khi nhấp chuột trái
-    this.dp.events.list.forEach(e => {
-      if (e.id.toString() === event.id.toString()) {
-        e.cssClass = "selected-event";  // Thêm lớp CSS để thay đổi màu sắc
-        this.selectedEventId = e.id.toString();
-      } else {
-        e.cssClass = "";  // Xóa lớp CSS cho các sự kiện khác
-      }
-    });
-    this.dp.update({ events: this.dp.events.list });
-  }
-
-  onEventRightClick(event: DayPilot.Event): void {
-    // Đổi màu sự kiện khi nhấp chuột phải
-    this.dp.events.list.forEach(e => {
-      if (e.id.toString() === event.id.toString()) {
-        e.cssClass = "selected-event";
-      }
-    });
-    this.dp.update({ events: this.dp.events.list });
-  }
 }
