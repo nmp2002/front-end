@@ -31,7 +31,7 @@ export class RackRateComponent implements OnInit {
       arrivalDate: [''],
       departureDate: [''],
       roomNo: [''],
-      nightDate:[''],
+      nightDate: [''],
       numberOfNights: [''],
       customerName: [''],
       averagePrice: [''],
@@ -60,11 +60,15 @@ export class RackRateComponent implements OnInit {
       PriceperNights: [0],
       customerName: this.customerName,
     });
-      // Format lại nightDate từ timestamp về dạng dd/MM/yyyy
-  this.rackRateData = this.rackRateData.map(item => ({
-    ...item,
-    nightDate: this.formatDateToSlash(new Date(item.nightDate))
-  }));
+
+    // Chỉ định dạng lại `nightDate` nếu chưa ở dạng dd/MM/yyyy
+    this.rackRateData = this.rackRateData.map(item => ({
+      ...item,
+      nightDate: this.isDateFormatted(item.nightDate)
+        ? item.nightDate // Nếu đã đúng định dạng, giữ nguyên
+        : this.formatDateToSlash(new Date(item.nightDate)) // Nếu chưa, định dạng lại
+    }));
+
     // ✅ Nếu đang ở chế độ cập nhật, sử dụng dữ liệu đã có
     if (this.isUpdate && this.rackRateData?.length) {
       this.rackRateDetails = [...this.rackRateData];
@@ -81,6 +85,12 @@ export class RackRateComponent implements OnInit {
     // Lắng nghe thay đổi ngày để cập nhật datagrid
     this.rackRateForm.get('arrivalDate')?.valueChanges.subscribe(() => this.updateRackRateDetails());
     this.rackRateForm.get('departureDate')?.valueChanges.subscribe(() => this.updateRackRateDetails());
+  }
+
+  // Hàm kiểm tra xem ngày đã ở định dạng dd/MM/yyyy hay chưa
+  private isDateFormatted(date: string): boolean {
+    const regex = /^\d{2}\/\d{2}\/\d{4}$/; // Kiểm tra định dạng dd/MM/yyyy
+    return regex.test(date);
   }
 
   formatDateToSlash(date: Date): string {
