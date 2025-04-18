@@ -1,0 +1,8 @@
+<div class="module-container">
+  <div class="module-grid">
+    <div class="module-card" *ngFor="let module of modules">
+      <i [ngClass]="'dx-icon dx-icon-' + module.icon" class="module-icon"></i>
+      <div class="module-name">{{ module.name }}</div>
+    </div>
+  </div>
+</div>
