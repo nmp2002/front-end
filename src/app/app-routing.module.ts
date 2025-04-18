@@ -6,6 +6,7 @@ import { DefaultLayoutComponent } from './containers';
 import { LoginComponent } from './views/login/login.component';
 import { Page404Component } from './views/pages/page404/page404.component';
 import { Page500Component } from './views/pages/page500/page500.component';
+import { HomepageComponent } from './views/homepage/homepage.component';
 
 const routes: Routes = [
   {
@@ -91,7 +92,13 @@ const routes: Routes = [
         loadChildren: () =>
           import('./views/pages/pages.module').then((m) => m.PagesModule)
       },
-
+      {
+        path: 'homepage',
+        component: HomepageComponent,
+        data: {
+          title: 'homepage',
+        },
+      },
     ]
   },
   {
@@ -100,6 +107,7 @@ const routes: Routes = [
     data: {
       title: 'Page 404',
     },
+
   },
   {
     path: '500',
