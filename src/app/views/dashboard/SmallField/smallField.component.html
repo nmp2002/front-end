@@ -951,7 +951,8 @@
 
               <!-- Cột 2: Các checkbox -->
               <div class="column checkboxes">
-                <dx-check-box text="Khách check in?"></dx-check-box>
+                <dx-check-box text="Khách check in?"
+                [value]="form.get('status')?.value === 2"></dx-check-box>
                 <dx-check-box text="Confirmed?"></dx-check-box>
                 <dx-check-box text="Early Check in"></dx-check-box>
                 <dx-check-box text="Late Check out"></dx-check-box>

@@ -12,6 +12,11 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { DatePipe, DecimalPipe} from '@angular/common';
+import { DxScrollViewModule } from 'devextreme-angular';
+import { DxButtonModule } from 'devextreme-angular'; // nếu có dùng button
+import { CommonModule } from '@angular/common'; // Cho *ngIf, *ngFor, ngClass
+
+
 
 import {
   PERFECT_SCROLLBAR_CONFIG,
@@ -77,6 +82,7 @@ import { AuthInterceptor } from './_helpers/auth.interceptor';
 //import { UserIdleModule } from 'angular-user-idle';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import {DayPilotModule} from "daypilot-pro-angular";
+import { HomepageComponent } from './views/homepage/homepage.component';
 const DEFAULT_PERFECT_SCROLLBAR_CONFIG: PerfectScrollbarConfigInterface = {
   suppressScrollX: true,
 };
@@ -98,7 +104,7 @@ export function jwtOptionsFactory(tokenService: TokenStorageService) {
 }
 
 @NgModule({
-  declarations: [AppComponent, ...APP_CONTAINERS],
+  declarations: [AppComponent, ...APP_CONTAINERS,HomepageComponent],
   imports: [
     NgMultiSelectDropDownModule.forRoot(),
     JwtModule.forRoot({
@@ -157,7 +163,10 @@ export function jwtOptionsFactory(tokenService: TokenStorageService) {
     MatNativeDateModule,
     CdkTableModule,
     CdkTreeModule,
-    DayPilotModule
+    DayPilotModule,
+    DxScrollViewModule,
+    DxButtonModule,
+    CommonModule
   ],
   exports: [MatIconModule, MatButtonModule],
   providers: [
