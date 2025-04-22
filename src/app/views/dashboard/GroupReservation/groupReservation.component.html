@@ -1,4 +1,4 @@
-<dx-tab-panel style="height: 100%" tabsPosition="left">
+<dx-tab-panel tabsPosition="left">
   <!-- Tab 1: Thông tin đặt phòng -->
   <dxi-item title="1 - Thông tin nhóm đặt phòng">
     <form [formGroup]="form">
@@ -802,8 +802,6 @@
                 <dx-data-grid
                   [dataSource]="form.get('guests')?.value"
                   keyExpr="guestId"
-                  [selectedRowKeys]="selectedRowKeys"
-                  [selection]="{ mode: 'single' }"
                   (onSelectionChanged)="onGuestSelectionChanged($event)"
                   (onRowUpdated)="updateGuestForm($event)"
                   [showBorders]="true"
