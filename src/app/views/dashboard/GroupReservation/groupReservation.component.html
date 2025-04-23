@@ -1,8 +1,8 @@
-<dx-tab-panel tabsPosition="left">
+<dx-tab-panel style="height: 100%" tabsPosition="left">
   <!-- Tab 1: Thông tin đặt phòng -->
   <dxi-item title="1 - Thông tin nhóm đặt phòng">
-    <form [formGroup]="form">
-      <div class="form-section">
+    <form style="height: 100%" [formGroup]="form">
+      <div style="height: 100%" class="d-flex flex-column form-section">
         <!-- Row 1 -->
         <div class="container">
           <div class="row">
@@ -138,7 +138,6 @@
 
               <!-- Popup chứa thông tin visa -->
               <dx-popup
-                [(visible)]="isPopupVisible"
                 [width]="800"
                 [height]="250"
                 [showTitle]="true"
@@ -478,7 +477,6 @@
                   [height]="25"
                   [focusStateEnabled]="false"
                   displayFormat="dd/MM/yyyy"
-                  [min]="minDate"
                 ></dx-date-box>
               </div>
               <!-- Ngày đi -->
@@ -497,7 +495,6 @@
                   type="date"
                   [focusStateEnabled]="false"
                   displayFormat="dd/MM/yyyy"
-                  [min]="minDate"
                 ></dx-date-box>
               </div>
             </div>
@@ -556,11 +553,7 @@
                   [(value)]="form.value.noAdults"
                   [min]="0"
                 ></dx-number-box>
-                <dx-button
-                  text="+"
-                  class="ms-2 btn-sm"
-                  (onClick)="addAdult()"
-                ></dx-button>
+                <dx-button text="+" class="ms-2 btn-sm"></dx-button>
               </div>
 
               <!-- Trẻ em -->
@@ -573,11 +566,7 @@
                   [(value)]="form.value.noChildren"
                   [min]="0"
                 ></dx-number-box>
-                <dx-button
-                  text="+"
-                  class="ms-2 btn-sm"
-                  (onClick)="addChild()"
-                ></dx-button>
+                <dx-button text="+" class="ms-2 btn-sm"></dx-button>
               </div>
             </div>
 
@@ -688,7 +677,6 @@
                   formControlName="rateTypeId"
                   [dataSource]="dataRateType"
                   [searchMode]="'startswith'"
-                  (onValueChanged)="onRateTypeChange($event)"
                   [width]="200"
                   [height]="25"
                   [focusStateEnabled]="false"
@@ -795,22 +783,23 @@
         <!-- Row 5 -->
         <!-- Danh sách khách -->
         <div class="flex-fill">
-          <div class="container-fluid">
-            <div class="row">
-              <div class="col-12">
+          <div class="d-flex flex-column flex-fill" style="height: 100vh">
+            <div class="flex-grow-1">
+              <div class="">
                 <strong>Danh sách khách trong phòng</strong>
                 <dx-data-grid
-                  [dataSource]="form.get('guests')?.value"
-                  keyExpr="guestId"
-                  (onSelectionChanged)="onGuestSelectionChanged($event)"
-                  (onRowUpdated)="updateGuestForm($event)"
+                  [dataSource]="dataSource"
                   [showBorders]="true"
-                  [height]="'100%'"
+                  [height]="200"
+                  keyExpr="id"
                 >
+                  <dxo-load-panel [enabled]="true"></dxo-load-panel>
+                  <dxo-scrolling mode="virtual"></dxo-scrolling>
+                  <dxo-sorting mode="none"></dxo-sorting>
                   <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
                   <dxi-column [width]="30"> </dxi-column>
                   <dxi-column
-                    [allowEditing]="false"
+                    [allowEditing]="true"
                     [width]="170"
                     caption="Tên khách"
                     dataField="firstName"
@@ -896,14 +885,16 @@
 
                   <dxi-column [cellTemplate]="'actionTemplate'"></dxi-column>
                   <!-- Template cho nút xóa -->
-                  <div *dxTemplate="let data of 'actionTemplate'">
+                  <div
+                    class="d-flex justify-content-center"
+                    *dxTemplate="let data of 'actionTemplate'"
+                  >
                     <dx-button
                       icon="trash"
                       stylingMode="outlined"
                       type="danger"
                       width="40"
                       height="20"
-                      (onClick)="deleteGuest(data.data)"
                     ></dx-button>
                     <!-- Nút Sửa -->
                     <dx-button
@@ -913,18 +904,15 @@
                       width="40"
                       height="20"
                       class="ms-2"
-                      (onClick)="openEditGuestModal(data.data)"
                     ></dx-button>
                     <dx-popup
-                      [(visible)]="isEditGuestModalOpen"
                       [width]="400"
                       [height]="250"
                       [showTitle]="true"
                       title="Chỉnh sửa ngày đến và ngày đi"
-                      (onHiding)="closeEditGuestModal()"
                     >
                       <div *dxTemplate="let data of 'content'">
-                        <form [formGroup]="editGuestForm">
+                        <form>
                           <div class="form-group">
                             <label for="arrivalDate">Ngày đến</label>
                             <dx-date-box
@@ -946,14 +934,12 @@
                               text="Lưu"
                               type="success"
                               stylingMode="contained"
-                              (onClick)="saveGuestChanges()"
                             ></dx-button>
                             <dx-button
                               text="Hủy"
                               type="danger"
                               stylingMode="outlined"
                               class="ms-2"
-                              (onClick)="closeEditGuestModal()"
                             ></dx-button>
                           </div>
                         </form>
@@ -1115,41 +1101,7 @@
   </dxi-item>
 </dx-tab-panel>
 <div class="action-button">
-  <dx-button
-    class="ms-2 btn-sm"
-    text="Cập nhật"
-    (onClick)="onCapNhat()"
-  ></dx-button>
+  <dx-button class="ms-2 btn-sm" text="Cập nhật"></dx-button>
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
   <dx-button class="ms-2 btn-sm" text="Thoát"></dx-button>
 </div>
-
-<app-rackrate
-  *ngIf="showRackRateDialog"
-  [isUpdate]="isUpdate"
-  (close)="closeRackRateDialog()"
-  (dataUpdated)="onRackRateUpdated($event)"
-  (costChange)="onCostUpdated($event)"
-  [arrivalDate]="form.get('arrivalDate')?.value"
-  [departureDate]="form.get('departureDate')?.value"
-  [noAdults]="form.get('noAdults')?.value"
-  [roomId]="form.get('roomId')?.value"
-  [cost]="cost"
-  [rackRateData]="rackRateData"
-  [code]="code"
-  [customerName]="form.get('linkGuests')?.value?.length ? form.get('linkGuests')?.value?.[0]?.firstName || '' : ''"
->
-</app-rackrate>
-<app-deposit-modal
-  *ngIf="showDepositDialog"
-  [customerName]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.firstName || '' : ''"
-  [address]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.address || '' : ''"
-  [roomId]="form.get('roomId')?.value"
-  [cost]="cost * (form.get('nights')?.value || 1)"
-  [code]="code"
-  (close)="closeDepositModal()"
-></app-deposit-modal>
-<app-find-customer-modal
-  *ngIf="isFindCustomerModalOpen"
-  (close)="closeFindCustomerModal()"
-></app-find-customer-modal>
