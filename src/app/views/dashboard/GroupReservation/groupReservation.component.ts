@@ -2,10 +2,6 @@ import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
-<<<<<<< HEAD
-=======
-import { DepositModalComponent } from '../SmallField/deposit-modal/deposit-modal.component';
->>>>>>> faf244ea329445148adbd4837be1a49fe87f299d
 
 import { ChangeDetectorRef } from '@angular/core';
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -24,10 +20,6 @@ import { TblCreditCard } from '../../../model/TblCreditCard';
 import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
 import { Router } from '@angular/router';
-<<<<<<< HEAD
-=======
-
->>>>>>> faf244ea329445148adbd4837be1a49fe87f299d
 import { HorizontalAlignment } from 'devextreme/common';
 
 @Component({
@@ -42,20 +34,16 @@ export class GroupReservationComponent implements OnInit {
   rooms: TblRooms[] = [];
   @ViewChild('grid', { static: false }) grid!: DxDataGridComponent;
   guests: any[] = [];
-<<<<<<< HEAD
-=======
   selectedGuestIndex: number | null = null;
   selectedRowKeys: number[] = [];
   isFindCustomerModalOpen = false;
   isPopupVisible = false;
   showRackRateDialog = false;
   showDepositDialog = false;
-  isSelectRoomDialogVisible = false;
   selectedGuest: any = null;
   selectedRoom: number | null = null;
   selectedRoomId: number | null = null;
   isRoomDropdownOpened = false;
->>>>>>> faf244ea329445148adbd4837be1a49fe87f299d
   isReadOnly = true;
   isUpdate = false;
   currentRoomInfo: any;
@@ -430,6 +418,7 @@ export class GroupReservationComponent implements OnInit {
       this.discount = selectedDiscount.discount || 0;
       this.isReadOnly = selectedDiscount.name != 'Customer';
 
+
       this.calculatePriceDiscount();
     }
   }
@@ -521,8 +510,6 @@ export class GroupReservationComponent implements OnInit {
       this.grid.instance.refresh();
     }
   }
-<<<<<<< HEAD
-=======
 
   syncLinkGuestsFromGuests() {
     const guests = this.form.get('guests')?.value || [];
@@ -714,80 +701,13 @@ export class GroupReservationComponent implements OnInit {
     console.log('linkGuestRequest:', linkGuestRequest);
     console.log('isUpdate:', this.isUpdate);
     // Chuyển đổi rackRateData sang rackRateRequest
-    const rackRateRequest = (this.rackRateData || []).map((rate: any) => ({
-      id: rate.id || undefined,
-      resid: rate.resid || formData.resCode,
-      roomId: rate.roomId || formData.roomId,
-      roomNo: rate.roomNo || formData.roomNo,
-      status: rate.status || 1,
-      nightDate: rate.nightDate || formData.arrivalDate,
-      arrivalTime: rate.arrivalTime || 14, // Giả định check-in lúc 14h
-      nightRate: rate.nightRate || formData.cost || 0,
-      extraPersonQty: rate.extraPersonQty || 0,
-      extraPersonPrice: rate.extraPersonPrice || 0,
-      extrasPerson: rate.extrasPerson || 0,
-      extraBedQty: rate.extraBedQty || 0,
-      extraBedPrice: rate.extraBedPrice || 0,
-      extras: rate.extras || 0,
-      currencyId: rate.currencyId || formData.currencyId || 1,
-      paid: rate.paid || 0,
-      discount: rate.discount || 0,
-      blankDue: rate.blankDue || 0,
-      description: rate.description || '',
-      vat: rate.vat || 0,
-      service: rate.service || 0,
-      tranToId: rate.tranToId || null,
-      invoiceId: rate.invoiceId || null,
-      rateTypeId: rate.rateTypeId || formData.rateTypeId,
-    }));
-
-    // Tạo payload cho API
-    const addReservationRequest = {
-      reservationRequest,
-      guestRequest,
-      linkGuestRequest,
-      rackRateRequest,
-    };
+    
     console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
     console.log('firstName', guestRequest.firstName);
     // Gọi API
-    this.reservationsService
-      .createOrUpdateReservation(addReservationRequest, this.isUpdate)
-      .subscribe(
-        (response: any) => {
-          console.log('Lưu thông tin thành công:', response);
-
-          // Phát sự kiện thành công kèm thông tin sự kiện
-          this.bookingSuccess.emit({
-            start: formData.arrivalDate,
-            end: formData.departureDate,
-            id: response.resCode,
-            text: response.resCode,
-            resource: formData.roomId,
-          });
-
-          this.router.navigate(['/dashboard']);
-        },
-        (error: any) => {
-          console.error('Lỗi khi lưu thông tin:', error);
-
-          // Log thêm chi tiết lỗi nếu có
-          if (error.status) {
-            console.error(`Status code: ${error.status}`);
-          }
-          if (error.error) {
-            console.error(`Lỗi từ server: ${JSON.stringify(error.error)}`);
-          }
-          if (error.message) {
-            console.error(`Thông báo lỗi: ${error.message}`);
-          }
-        }
-      );
+    
   }
-  onRackRateUpdated(updatedData: any[]) {
-    console.log('📌 Dữ liệu rack rate nhận từ con:', updatedData);
-    this.rackRateData = updatedData; // Cập nhật dữ liệu
-  }
+
 
   onCostUpdated(newCost: number) {
     console.log('📌 Giá mới cập nhật từ con:', newCost);
@@ -798,9 +718,5 @@ export class GroupReservationComponent implements OnInit {
     this.isOpenSelectRoom = true;
   }
 
-  // Đóng dialog Select Room
-  closeSelectRoomDialog() {
-    this.isOpenSelectRoom = false;
-  }
->>>>>>> faf244ea329445148adbd4837be1a49fe87f299d
+  
 }
