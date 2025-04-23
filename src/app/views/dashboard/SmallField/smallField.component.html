@@ -40,7 +40,7 @@
                   id="guest.firstName"
                   [height]="25"
                   [width]="300"
-                  (onInput)="removeSpecialCharacters($event, 'firstName')"
+                  (onInput)="removeLeadingSpaces($event, 'firstName')"
                 ></dx-text-box>
               </div>
 
@@ -84,7 +84,8 @@
                   id="identifyNo"
                   [height]="25"
                   [width]="300"
-                  (onInput)="removeSpecialCharacters($event, 'identifyNo')"
+                  [valueChangeEvent]="'input'"
+                  (onInput)="handleIdentifyNoInput($event)"
                 ></dx-text-box>
               </div>
 
@@ -190,7 +191,7 @@
                         [value]="form.get('guest')?.get('visaNo')?.value"
                         [height]="27"
                         [width]="250"
-                        (onInput)="removeSpecialCharacters($event, 'visaNo')"
+                      (onInput)="removeLeadingSpaces($event, 'visaNo')"
                       ></dx-text-box>
                     </div>
                     <!-- Cơ quan cấp -->
@@ -396,6 +397,7 @@
                   [autoResizeEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
+                  (onInput)="removeLeadingSpaces($event,'address')"
                 >
                 </dx-text-area>
               </div>
@@ -419,6 +421,7 @@
                   [focusStateEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
+                  (onInput)="removeLeadingSpaces($event,'job')"
                 ></dx-text-box>
               </div>
               <!-- Điện thoại -->
@@ -441,6 +444,7 @@
                   [value]="form.get('guest')?.get('phone')?.value"
                   [height]="25"
                   [width]="300"
+                  (onInput)="removeLeadingSpaces($event,'phone')"
                 ></dx-text-box>
               </div>
               <!-- Email -->
@@ -461,7 +465,12 @@
                   [value]="form.get('guest')?.get('mail')?.value"
                   [height]="25"
                   [width]="300"
+                  mode="email"
+                  (onInput)="validateEmail($event, 'mail')"
                 ></dx-text-box>
+                <div *ngIf="form.get('guest')?.get('mail')?.hasError('invalidEmail')" class="text-danger">
+                  Email không hợp lệ.
+                </div>
               </div>
               <!-- Ghi chú đoàn -->
               <div class="form-group d-flex align-items-center">
@@ -492,13 +501,18 @@
                   style="width: 37%"
                   >Ghi chú</label
                 >
-                <dx-text-box
+                <dx-text-area
                   formControlName="note"
                   id="note"
                   [value]="form.get('guest')?.get('note')?.value"
                   [height]="50"
                   [width]="300"
-                ></dx-text-box>
+                  [focusStateEnabled]="false"
+                  [autoResizeEnabled]="false"
+                  [spellcheck]="true"
+                  stylingMode="outlined"
+                  (onInput)="removeLeadingSpaces($event,'note')"
+                >    </dx-text-area>
               </div>
             </div>
           </div>
@@ -980,6 +994,7 @@
                 [format]="'#,##0'"
                 [width]="150"
                 [height]="25"
+                [value]="cost"
               ></dx-number-box>
               <dx-select-box
                 [value]="code"

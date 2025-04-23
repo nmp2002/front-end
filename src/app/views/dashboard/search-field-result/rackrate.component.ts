@@ -48,7 +48,7 @@ export class RackRateComponent implements OnInit {
     console.log('departureDate:', this.departureDate);
     console.log('roomId:', this.roomId);
     console.log("rackrateData", this.rackRateData);
-
+    console.log('update', this.isUpdate);
     this.originalCost = this.cost;
 
     this.rackRateForm.patchValue({
@@ -60,7 +60,7 @@ export class RackRateComponent implements OnInit {
       PriceperNights: [0],
       customerName: this.customerName,
     });
-
+    if (this.isUpdate) {
     // Chỉ định dạng lại `nightDate` nếu chưa ở dạng dd/MM/yyyy
     this.rackRateData = this.rackRateData.map(item => ({
       ...item,
@@ -68,7 +68,8 @@ export class RackRateComponent implements OnInit {
         ? item.nightDate // Nếu đã đúng định dạng, giữ nguyên
         : this.formatDateToSlash(new Date(item.nightDate)) // Nếu chưa, định dạng lại
     }));
-
+  }
+    console.log("rackRateData", this.rackRateData); // Kiểm tra dữ liệu đã được định dạng lại chưa
     // ✅ Nếu đang ở chế độ cập nhật, sử dụng dữ liệu đã có
     if (this.isUpdate && this.rackRateData?.length) {
       this.rackRateDetails = [...this.rackRateData];
@@ -110,27 +111,30 @@ export class RackRateComponent implements OnInit {
       endDate.setDate(endDate.getDate() - 1); // Trừ 1 ngày vì ngày checkout không tính
 
       let currentDate = new Date(startDate);
-
       // Nếu rackRateDetails đã có dữ liệu từ dataUpdated, giữ lại thay vì ghi đè bằng cost
       const existingData = this.rackRateDetails.length > 0 ? [...this.rackRateDetails] : [...this.rackRateData];
-
       this.rackRateDetails = [];
-
+      console.log("existingData", existingData);
       while (currentDate <= endDate) {
         const dateString = this.formatDate(currentDate);
+        console.log("dateString", dateString);
 
-        // Kiểm tra xem có dữ liệu cập nhật trước đó không
-        const existingRow = existingData.find(row => row.date === dateString);
+        const existingRow = existingData.find(row => {
+
+          return row.nightDate === dateString;
+        });
+
+        console.log("existingRow", existingRow);
 
         this.rackRateDetails.push(existingRow ?? {
           nightDate: dateString,
           roomNo: this.roomId,
-          nightRate: this.cost,  // Dữ liệu mặc định khi mở form
-          extraBed: 0,
-          extraPerson: 0,
-          paid: 0,
-          remaining: 0,
-          notes: ''
+          nightRate: existingRow ? existingRow.nightRate : this.cost,
+          extraBed: existingRow ? existingRow.extraBed : 0,
+          extraPerson: existingRow ? existingRow.extraPerson : 0,
+          paid: existingRow ? existingRow.paid : 0,
+          remaining: existingRow ? existingRow.remaining : 0,
+          notes: existingRow ? existingRow.notes : ''
         });
 
         currentDate.setDate(currentDate.getDate() + 1);
@@ -150,7 +154,7 @@ export class RackRateComponent implements OnInit {
     const day = nightDate.getDate().toString().padStart(2, '0');
     const month = (nightDate.getMonth() + 1).toString().padStart(2, '0');
     const year = nightDate.getFullYear();
-    return `${day}-${month}-${year}`;
+    return `${day}-${month}-${year}`; // Định dạng dd-MM-yyyy
   }
 
   onRowSelected(event: any) {

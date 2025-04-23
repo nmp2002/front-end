@@ -410,4 +410,13 @@ export class ReservationsService {
     return this.http.get<any>(`${this.baseURL}getrescode?resCode=${resCode}`, httpOptions);
   }
 
+  updateRackRates(requestList: TblRackRate[]): Observable<TblRackRate[]> {
+    return this.http.put<TblRackRate[]>(
+      `${this.baseURL}update`,
+      requestList,
+      httpOptions
+    );
+  }
+
+
 }

@@ -61,6 +61,7 @@ export class SmallFieldComponent implements OnInit {
   savedRackRateDetails: any[] = [];
   rackRateData: any[] = [];
   currentRoomInfo: any;
+
   roomColumns = [
     { dataField: 'roomNo', caption: 'Phòng số', alignment: 'left' as HorizontalAlignment },
     { dataField: 'roomTypeName', caption: 'Loại phòng' },
@@ -579,13 +580,19 @@ export class SmallFieldComponent implements OnInit {
     console.log("giá trị select:", selectedGuest);
   }
 
-  removeSpecialCharacters(event: any, fieldName: string): void {
-    const input = event.event.target as HTMLInputElement;
-    // Chỉ cho phép chữ cái (bao gồm tiếng Việt), số và khoảng trắng
-    input.value = input.value.replace(/[^a-zA-Z0-9\s\u00C0-\u1EF9]/g, '');
-    this.form.get(fieldName)?.setValue(input.value); // Cập nhật giá trị vào form
+  removeLeadingSpaces(event: any, controlName: string): void {
+    const value = event.event.target.value || '';
+    const trimmedValue = value.trimStart();
+
+    const control = this.form.get('guest')?.get(controlName) || this.form.get(controlName);
+
+    if (control) {
+      control.setValue(trimmedValue);
+    } else {
+      console.warn(`Control '${controlName}' không tồn tại.`);
+    }
   }
-  // Hàm tạo ID duy nhất
+
   generateGuestId(): number {
     return Date.now();
   }
@@ -648,6 +655,35 @@ export class SmallFieldComponent implements OnInit {
     }
     return null;
   };
+  handleIdentifyNoInput(event: any): void {
+    const inputElement = event.event.target as HTMLInputElement;
+    let input = inputElement.value || '';
+    let processedValue = input.trimStart();
+    processedValue = processedValue.replace(/\D/g, '');
+    if (processedValue.length !== 9 && processedValue.length !== 12) {
+      if (processedValue.length > 12) {
+        processedValue = processedValue.slice(0, 12);
+      }
+    }
+    inputElement.value = processedValue;
+    this.form.get('guest')?.get('identifyNo')?.setValue(processedValue);
+  }
+  validateEmail(event: any, controlName: string): void {
+    const inputElement = event.event.target as HTMLInputElement;
+    let input = inputElement.value || '';
+
+    // Loại bỏ dấu cách đầu dòng
+    input = input.trimStart();
+
+    // Regex kiểm tra định dạng email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(input)) {
+      console.warn('Email không hợp lệ:', input);
+      this.form.get('guest')?.get(controlName)?.setErrors({ invalidEmail: true });
+    } else {
+      this.form.get('guest')?.get(controlName)?.setValue(input);
+    }
+  }
   // Mở modal chỉnh sửa
   openEditGuestModal(guest: any): void {
     if (!guest) {
@@ -1407,9 +1443,8 @@ export class SmallFieldComponent implements OnInit {
   }
 
 
-
   openDialog(): void {
-    this.isPopupVisible = true;  // Hiển thị popup
+    this.isPopupVisible = true;
   }
   openRackRateDialog(): void {
     const arrivalDate = this.form.get('arrivalDate')?.value;
@@ -1421,7 +1456,7 @@ export class SmallFieldComponent implements OnInit {
     console.log('this.cost:', cost); // Kiểm tra giá trị của cost
 
     const updatedData = this.rackRateData.length > 0 ? this.rackRateData : this.cost;
-
+    console.log('Updated Data:', updatedData); // Kiểm tra giá trị của updatedData
     if (!arrivalDate || !departureDate || !roomId) {
       console.error('Thiếu dữ liệu để mở chi tiết giá phòng!');
       return;
