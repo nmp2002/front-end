@@ -718,5 +718,9 @@ export class GroupReservationComponent implements OnInit {
     this.isOpenSelectRoom = true;
   }
 
+  // Đóng dialog Select Room
+  closeSelectRoomDialog() {
+    this.isOpenSelectRoom = false;
+  }
   
 }
