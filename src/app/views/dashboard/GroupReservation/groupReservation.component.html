@@ -712,6 +712,7 @@
                       [width]="150"
                       class="ms-2 btn-sm"
                       text="Gán phòng"
+                      (onClick)="openSelectRoomDialog()"
                     ></dx-button>
                     <dx-button
                       [width]="150"
@@ -1105,3 +1106,41 @@
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
   <dx-button class="ms-2 btn-sm" text="Thoát"></dx-button>
 </div>
+<<<<<<< HEAD
+=======
+
+<app-rackrate
+  *ngIf="showRackRateDialog"
+  [isUpdate]="isUpdate"
+  (close)="closeRackRateDialog()"
+  (dataUpdated)="onRackRateUpdated($event)"
+  (costChange)="onCostUpdated($event)"
+  [arrivalDate]="form.get('arrivalDate')?.value"
+  [departureDate]="form.get('departureDate')?.value"
+  [noAdults]="form.get('noAdults')?.value"
+  [roomId]="form.get('roomId')?.value"
+  [cost]="cost"
+  [rackRateData]="rackRateData"
+  [code]="code"
+  [customerName]="form.get('linkGuests')?.value?.length ? form.get('linkGuests')?.value?.[0]?.firstName || '' : ''"
+>
+</app-rackrate>
+<app-deposit-modal
+  *ngIf="showDepositDialog"
+  [customerName]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.firstName || '' : ''"
+  [address]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.address || '' : ''"
+  [roomId]="form.get('roomId')?.value"
+  [cost]="cost * (form.get('nights')?.value || 1)"
+  [code]="code"
+  (close)="closeDepositModal()"
+></app-deposit-modal>
+<app-find-customer-modal
+  *ngIf="isFindCustomerModalOpen"
+  (close)="closeFindCustomerModal()"
+></app-find-customer-modal>
+<app-select-room
+  *ngIf="isOpenSelectRoom"
+  [isOpenSelectRoom]="isOpenSelectRoom"
+  (close)="closeSelectRoomDialog()"
+></app-select-room>
+>>>>>>> faf244ea329445148adbd4837be1a49fe87f299d

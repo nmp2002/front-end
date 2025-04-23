@@ -1,19 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import {  SmallFieldComponent } from './smallField.component';
+import { SelectRoomComponent } from './selectRoom.component'
 
-describe('  SmallFieldComponent ', () => {
-  let component:   SmallFieldComponent ;
-  let fixture: ComponentFixture<  SmallFieldComponent >;
+describe('  SelectRoomComponent ', () => {
+  let component: SelectRoomComponent;
+  let fixture: ComponentFixture<SelectRoomComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [  SmallFieldComponent ]
+      declarations: [SelectRoomComponent],
     }).compileComponents();
   });
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(  SmallFieldComponent );
+    fixture = TestBed.createComponent(SelectRoomComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
