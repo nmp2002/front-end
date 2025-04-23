@@ -3,7 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 import { AuthGuardService } from '../../_services/auth-guard.service';
 
 import { HomepageComponent } from './homepage/homepage.component';
-import { ReservationComponent } from './SmallField/Reservation.component';
+import { ReservationComponent } from './reservation/Reservation.component';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 
 

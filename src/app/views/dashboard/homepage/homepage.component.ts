@@ -3,11 +3,11 @@ import { DayPilot } from 'daypilot-pro-angular';
 import { MatDialog } from '@angular/material/dialog';
 import { EventModalComponent } from '../event-modal/event-modal.component';
 import { BookingModalComponent } from '../booking-modal/booking-modal.component';
-import { RackRateComponent } from '../SmallField/rackRate/rackrate.component';
+import { RackRateComponent } from '../reservation/rackRate/rackrate.component';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
 import { Router } from '@angular/router';
-import { ReservationComponent } from '../SmallField/Reservation.component';
+import { ReservationComponent } from '../reservation/Reservation.component';
 import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-homepage',

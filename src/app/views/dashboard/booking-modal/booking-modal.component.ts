@@ -2,7 +2,7 @@ import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
-import { DepositModalComponent } from '../SmallField/deposit-modal/deposit-modal.component';
+import { DepositModalComponent } from '../reservation/deposit-modal/deposit-modal.component';
 import { DialogComponent } from './dialog/dialog.component';
 import { DxListComponent } from 'devextreme-angular';
 import { ChangeDetectorRef } from '@angular/core';

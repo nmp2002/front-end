@@ -32,15 +32,15 @@ import { ChartjsModule } from '@coreui/angular-chartjs';
 
 import { DashboardRoutingModule } from './dashboard-routing.module';
 import { HomepageComponent } from './homepage/homepage.component';
-import { RackRateComponent } from './SmallField/rackRate/rackrate.component';
+import { RackRateComponent } from './reservation/rackRate/rackrate.component';
 import { WidgetsModule } from '../widgets/widgets.module';
-import { ReservationComponent } from './SmallField/Reservation.component';
+import { ReservationComponent } from './reservation/Reservation.component';
 import { ScheduleModule } from '@syncfusion/ej2-angular-schedule'
 import { DxSchedulerModule } from 'devextreme-angular';
 import { EventModalComponent } from './event-modal/event-modal.component';
 import { BookingModalComponent } from './booking-modal/booking-modal.component';
-import { FindCustomerModalComponent } from './SmallField/find-customer-modal/find-customer-modal.component';
-import { DepositModalComponent } from './SmallField/deposit-modal/deposit-modal.component';
+import { FindCustomerModalComponent } from './reservation/find-customer-modal/find-customer-modal.component';
+import { DepositModalComponent } from './reservation/deposit-modal/deposit-modal.component';
 import { DialogComponent } from '../dashboard/booking-modal/dialog/dialog.component';
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxDateBoxModule, DxTextAreaModule, DxTabPanelModule } from 'devextreme-angular';
