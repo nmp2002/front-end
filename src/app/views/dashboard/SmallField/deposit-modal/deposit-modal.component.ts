@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Output, OnInit, Input } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { ReservationsService } from '../../../_services/reservations.service';
-import { TblCreditCard } from '../../../model/TblCreditCard';
-import { TblPaymentOptions } from '../../../model/TblPaymentOptions';
+import { ReservationsService } from '../../../../_services/reservations.service';
+import { TblCreditCard } from '../../../../model/TblCreditCard';
+import { TblPaymentOptions } from '../../../../model/TblPaymentOptions';
 
 @Component({
   selector: 'app-deposit-modal',

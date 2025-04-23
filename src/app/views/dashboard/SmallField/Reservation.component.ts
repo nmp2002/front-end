@@ -2,7 +2,7 @@ import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
-import { DepositModalComponent } from '../deposit-modal/deposit-modal.component';
+import { DepositModalComponent } from './deposit-modal/deposit-modal.component';
 
 import { DxListComponent } from 'devextreme-angular';
 import { ChangeDetectorRef } from '@angular/core';
@@ -29,15 +29,15 @@ import { TblCreditCard } from '../../../model/TblCreditCard';
 import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
 import { Router } from '@angular/router';
-import { RackRateComponent } from '../search-field-result/rackrate.component';
+import { RackRateComponent } from './rackRate/rackrate.component';
 import { HorizontalAlignment } from 'devextreme/common';
 
 @Component({
-  selector: 'app-small-fields',
-  templateUrl: './smallField.component.html',
-  styleUrls: ['./smallField.component.scss']
+  selector: 'app-reservation',
+  templateUrl: './Reservation.component.html',
+  styleUrls: ['./Reservation.component.scss']
 })
-export class SmallFieldComponent implements OnInit {
+export class ReservationComponent implements OnInit {
   [x: string]: any;
   @Output() bookingSuccess = new EventEmitter<any>();
   form: FormGroup;
@@ -584,7 +584,13 @@ export class SmallFieldComponent implements OnInit {
     const value = event.event.target.value || '';
     const trimmedValue = value.trimStart();
 
-    const control = this.form.get('guest')?.get(controlName) || this.form.get(controlName);
+    // Tìm control trong form hoặc trong formGroup "guest"
+    let control = this.form.get(controlName);
+
+    // Nếu không tìm thấy control ở cấp cao nhất, kiểm tra trong formGroup "guest"
+    if (!control) {
+      control = this.form.get('guest')?.get(controlName) ?? null;
+    }
 
     if (control) {
       control.setValue(trimmedValue);

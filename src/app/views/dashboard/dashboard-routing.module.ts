@@ -3,9 +3,9 @@ import { RouterModule, Routes } from '@angular/router';
 import { AuthGuardService } from '../../_services/auth-guard.service';
 
 import { HomepageComponent } from './homepage/homepage.component';
-import { SmallFieldComponent } from './SmallField/smallField.component';
+import { ReservationComponent } from './SmallField/Reservation.component';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
-import { UpdateModalComponent } from './update-modal/update-modal.component';
+
 
 const routes: Routes = [
   {
@@ -21,8 +21,8 @@ const routes: Routes = [
       },
 
       {
-        path: 'smallFields',
-        component: SmallFieldComponent,
+        path: 'reservation',
+        component: ReservationComponent,
         data: {
           title: 'Thông tin sân',
         },
@@ -34,13 +34,7 @@ const routes: Routes = [
           title: 'Thông tin sân',
         },
       },
-      {
-        path: 'update',
-        component: UpdateModalComponent,
-        data: {
-          title: 'Thông tin sân',
-        },
-      },
+
     ],
   },
 ];

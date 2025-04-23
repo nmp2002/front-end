@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { ReservationsService } from '../../../../_services/reservations.service';
 
 @Component({
   selector: 'app-rackrate',
@@ -25,7 +26,7 @@ export class RackRateComponent implements OnInit {
   rackRateDetails: any[] = [];
   selectedRow: any | null = null; // Dòng đang được chọn trong DataGrid
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private reservationsService: ReservationsService) {
     this.rackRateForm = this.fb.group({
       rateType: [''],
       arrivalDate: [''],
@@ -307,16 +308,71 @@ export class RackRateComponent implements OnInit {
   onUpdate() {
     console.log('🚀 Cập nhật dữ liệu RackRate:', this.rackRateDetails);
 
+    // Tính tổng giá và số đêm
     const totalPrice = this.rackRateDetails.reduce((sum, row) => sum + row.nightRate, 0);
     const numOfNights = this.rackRateDetails.length;
     const newAveragePrice = numOfNights > 0 ? totalPrice / numOfNights : 0;
-    this.cost = newAveragePrice;
-    this.dataUpdated.emit(this.rackRateDetails);
-    this.costChange.emit(this.cost);
 
-    console.log('✅ Đã cập nhật dữ liệu lên component cha.');
-    this.close.emit();
+    // Cập nhật giá trung bình
+    this.cost = newAveragePrice;
+
+    // Nếu isUpdate là true, gọi API để lưu thông tin
+    if (this.isUpdate) {
+      const requestList = this.rackRateDetails.map(row => ({
+        id: row.id || null,
+        resid: row.resid || null,
+        roomId: row.roomId || null,
+        roomNo: row.roomNo || null,
+        status: row.status || 1,
+        nightDate: new Date(this.formatDateToISO(row.nightDate)), // Chuyển đổi sang kiểu Date
+        nightRate: row.nightRate,
+        arrivalTime: row.arrivalTime || null,
+        extraPersonQty: row.extraPersonQty || null,
+        extraPersonPrice: row.extraPersonPrice || null,
+        extrasPerson: row.extrasPerson || null,
+        extraBedQty: row.extraBedQty || null,
+        extraBedPrice: row.extraBedPrice || null,
+        extras: row.extras || null,
+        currencyId: row.currencyId || null,
+        paid: row.paid || null,
+        discount: row.discount || null,
+        blankDue: row.blankDue || null,
+        description: row.description || null,
+        vat: row.vat || null,
+        service: row.service || null,
+        tranToId: row.tranToId || null,
+        invoiceId: row.invoiceId || null,
+        rateTypeId: row.rateTypeId || null,
+      }));
+
+      this.reservationsService.updateRackRates(requestList).subscribe(
+        (response) => {
+          console.log('✅ Dữ liệu RackRate đã được lưu thành công:', response);
+
+          // Emit dữ liệu đã cập nhật lên component cha
+          this.dataUpdated.emit(this.rackRateDetails);
+          this.costChange.emit(this.cost);
+
+          console.log('✅ Đã cập nhật dữ liệu lên component cha.');
+          this.close.emit(); // Đóng modal
+        },
+        (error) => {
+          console.error('❌ Lỗi khi lưu dữ liệu RackRate:', error);
+        }
+      );
+    }else {
+      // Nếu không phải chế độ cập nhật, chỉ emit dữ liệu
+      this.dataUpdated.emit(this.rackRateDetails);
+      this.costChange.emit(this.cost);
+      console.log('✅ Đã cập nhật dữ liệu lên component cha.');
+      this.close.emit(); // Đóng modal
+    }
   }
 
+  // Hàm chuyển đổi định dạng ngày sang yyyy-MM-dd
+  formatDateToISO(date: string): string {
+    const [day, month, year] = date.split('/');
+    return `${year}-${month}-${day}`;
+  }
 
 }

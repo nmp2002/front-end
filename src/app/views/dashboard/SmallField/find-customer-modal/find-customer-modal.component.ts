@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { UpdateModalComponent } from '../update-modal/update-modal.component';
+
 @Component({
   selector: 'app-find-customer-modal',
   templateUrl: './find-customer-modal.component.html',
@@ -66,19 +66,7 @@ export class FindCustomerModalComponent {
     this.customers = []; // Reset danh sách khách hàng
   }
 
-  openUpdateModal(): void {
-    const dialogRef = this.dialog.open(UpdateModalComponent, {
-      width: '600px',  // Kích thước modal có thể tùy chỉnh
-      data: { /* Dữ liệu cần truyền vào modal, ví dụ thông tin khách hàng */ }
-    });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        // Xử lý kết quả sau khi modal đóng lại, có thể cập nhật dữ liệu nếu cần
-        console.log('Dữ liệu cập nhật:', result);
-      }
-    });
-  }
 
 
 }

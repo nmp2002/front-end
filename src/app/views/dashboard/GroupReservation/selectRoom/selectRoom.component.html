@@ -1,0 +1,97 @@
+<dx-popup
+  [(visible)]="isOpenSelectRoom"
+  [width]="800"
+  [height]="500"
+  [showTitle]="true"
+  [title]="'Select Room'"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="false"
+>
+  <div class="dialog-content">
+    <div class="header d-flex justify-content-between align-items-center">
+      <h3>Danh sách phòng trống</h3>
+      <div class="selected-rooms d-flex align-items-center">
+        <span class="me-2">Số phòng đã chọn:</span>
+        <dx-number-box
+          [value]="0"
+          [readOnly]="true"
+          [width]="80"
+        ></dx-number-box>
+      </div>
+    </div>
+    <dx-data-grid
+  [dataSource]="roomData"
+  [showBorders]="true"
+  [columnAutoWidth]="true"
+  [allowColumnResizing]="true"
+  [height]="300"
+  [masterDetail]="{ enabled: true, template: 'detailTemplate' }"
+>
+  <dxo-paging [enabled]="false"></dxo-paging>
+  <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
+  <dxi-column dataField="available" caption="Số lượng có sẵn"></dxi-column>
+  <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
+  <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
+
+  <!-- Template cho bảng con -->
+  <div *dxTemplate="let detailData of 'detailTemplate'">
+    <dx-data-grid
+      [dataSource]="detailData.data.childRooms"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [allowColumnResizing]="true"
+    >
+      <dxo-paging [enabled]="false"></dxo-paging>
+      <dxi-column dataField="roomNumber" caption="Phòng"></dxi-column>
+      <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
+      <dxi-column dataField="status" caption="Trạng thái"></dxi-column>
+      <dxi-column
+        dataField="selected"
+        caption="Chọn"
+
+      ></dxi-column>
+    </dx-data-grid>
+  </div>
+</dx-data-grid>
+
+    <div class="footer d-flex justify-content-between align-items-center mt-3">
+      <div class="left-controls">
+        <dx-button
+          text="Quay lại"
+          icon="back"
+          [width]="100"
+          (onClick)="onBack()"
+        ></dx-button>
+      </div>
+      <div class="right-controls d-flex align-items-center">
+        <dx-select-box
+          [dataSource]="areaOptions"
+          [(value)]="selectedArea"
+          [width]="150"
+          placeholder="Khu vực"
+        ></dx-select-box>
+        <dx-number-box
+          [(value)]="totalRooms"
+          [width]="100"
+          [showSpinButtons]="true"
+          placeholder="Số lượng"
+          class="ms-2"
+        ></dx-number-box>
+        <dx-button
+          text="Tiếp"
+          icon="chevronnext"
+          [width]="100"
+          class="ms-2"
+          (onClick)="onNext()"
+        ></dx-button>
+        <dx-button
+          text="Thoát"
+          icon="close"
+          [width]="100"
+          class="ms-2"
+          (onClick)="closeDialog()"
+        ></dx-button>
+      </div>
+    </div>
+  </div>
+</dx-popup>

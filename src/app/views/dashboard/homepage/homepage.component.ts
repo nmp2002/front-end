@@ -3,11 +3,11 @@ import { DayPilot } from 'daypilot-pro-angular';
 import { MatDialog } from '@angular/material/dialog';
 import { EventModalComponent } from '../event-modal/event-modal.component';
 import { BookingModalComponent } from '../booking-modal/booking-modal.component';
-import { RackRateComponent } from '../search-field-result/rackrate.component'
+import { RackRateComponent } from '../SmallField/rackRate/rackrate.component';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
 import { Router } from '@angular/router';
-import { SmallFieldComponent } from '../SmallField/smallField.component';
+import { ReservationComponent } from '../SmallField/Reservation.component';
 import { forkJoin } from 'rxjs';
 @Component({
   selector: 'app-homepage',
@@ -198,7 +198,7 @@ openNewEvent(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
     const selectedRoomId = args.resource;
 
     // Điều hướng đến SmallFieldsComponent
-    this.router.navigate(['/dashboard/smallFields'], {
+    this.router.navigate(['/dashboard/reservation'], {
       queryParams: {
         resCode: nextResCode,
         arrivalDate: arrivalDate.toISOString(),
@@ -234,7 +234,7 @@ openEditEventDialog(event: DayPilot.Event): void {
   console.log('End Date:', endDate);
   console.log("rescode",event.data.resCode);
   // Điều hướng tới trang với query params
-  this.router.navigate(['/dashboard/smallFields'], {
+  this.router.navigate(['/dashboard/reservation'], {
     queryParams: {
       resCode: event.data.id,  // Lấy resCode từ event.data thay vì id
       arrivalDate: startDate.toISOString(),  // Chuyển start date thành ISO string

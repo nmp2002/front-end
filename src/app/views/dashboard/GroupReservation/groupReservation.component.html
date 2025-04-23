@@ -724,6 +724,7 @@
                       [width]="150"
                       class="ms-2 btn-sm"
                       text="Gán phòng"
+                      (onClick)="openSelectRoomDialog()"
                     ></dx-button>
                     <dx-button
                       [width]="150"
@@ -1153,3 +1154,8 @@
   *ngIf="isFindCustomerModalOpen"
   (close)="closeFindCustomerModal()"
 ></app-find-customer-modal>
+<app-select-room
+  *ngIf="isOpenSelectRoom"
+  [isOpenSelectRoom]="isOpenSelectRoom"
+  (close)="closeSelectRoomDialog()"
+></app-select-room>

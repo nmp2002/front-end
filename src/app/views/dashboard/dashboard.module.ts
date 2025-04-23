@@ -31,25 +31,26 @@ import { IconModule } from '@coreui/icons-angular';
 import { ChartjsModule } from '@coreui/angular-chartjs';
 
 import { DashboardRoutingModule } from './dashboard-routing.module';
-import {  HomepageComponent } from './homepage/homepage.component';
-import { RackRateComponent } from './search-field-result/rackrate.component';
+import { HomepageComponent } from './homepage/homepage.component';
+import { RackRateComponent } from './SmallField/rackRate/rackrate.component';
 import { WidgetsModule } from '../widgets/widgets.module';
-import { SmallFieldComponent } from './SmallField/smallField.component';
+import { ReservationComponent } from './SmallField/Reservation.component';
 import { ScheduleModule } from '@syncfusion/ej2-angular-schedule'
 import { DxSchedulerModule } from 'devextreme-angular';
 import { EventModalComponent } from './event-modal/event-modal.component';
 import { BookingModalComponent } from './booking-modal/booking-modal.component';
-import { FindCustomerModalComponent } from './find-customer-modal/find-customer-modal.component';
-import { DepositModalComponent } from './deposit-modal/deposit-modal.component';
+import { FindCustomerModalComponent } from './SmallField/find-customer-modal/find-customer-modal.component';
+import { DepositModalComponent } from './SmallField/deposit-modal/deposit-modal.component';
 import { DialogComponent } from '../dashboard/booking-modal/dialog/dialog.component';
 import { CdkDrag } from '@angular/cdk/drag-drop';
-import { DxDataGridModule ,DxButtonModule, DxNumberBoxModule, DxDateBoxModule,DxTextAreaModule, DxTabPanelModule } from 'devextreme-angular';
+import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxDateBoxModule, DxTextAreaModule, DxTabPanelModule } from 'devextreme-angular';
 import { DxTextBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxRadioGroupModule, DxListModule, DxPopupModule } from 'devextreme-angular';
 import { DxSelectBoxModule } from "devextreme-angular/ui/select-box";
 import { DxFormModule } from "devextreme-angular/ui/form";
 import { DxTreeViewModule } from 'devextreme-angular';
 import { DayPilotModule } from 'daypilot-pro-angular';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
+import { SelectRoomComponent } from './GroupReservation/selectRoom/selectRoom.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -78,21 +79,21 @@ import { GroupReservationComponent } from './GroupReservation/groupReservation.c
     MatSelectModule,
     MatButtonModule,
     MatTableModule,
-    MatDatepickerModule ,
-    MatTabsModule ,
+    MatDatepickerModule,
+    MatTabsModule,
     MatGridListModule,
     MatRadioModule,
     DragDropModule,
     DxDataGridModule,
-     DxPopupModule,
-     DxTreeViewModule,
-     DayPilotModule ,
-     DxTabPanelModule,
+    DxPopupModule,
+    DxTreeViewModule,
+    DayPilotModule,
+    DxTabPanelModule,
     DxButtonModule, DxNumberBoxModule, DxDateBoxModule,
-    DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule,DxTextAreaModule , DxFormModule
+    DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [ HomepageComponent,RackRateComponent,SmallFieldComponent,EventModalComponent,BookingModalComponent,FindCustomerModalComponent, DepositModalComponent,DialogComponent,GroupReservationComponent  ]
+  declarations: [HomepageComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, BookingModalComponent, FindCustomerModalComponent, DepositModalComponent, DialogComponent, GroupReservationComponent]
 })
 export class DashboardModule {
 }

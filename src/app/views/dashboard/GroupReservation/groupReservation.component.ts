@@ -8,7 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
-import { DepositModalComponent } from '../deposit-modal/deposit-modal.component';
+import { DepositModalComponent } from '../SmallField/deposit-modal/deposit-modal.component';
 
 import { DxListComponent } from 'devextreme-angular';
 import { ChangeDetectorRef } from '@angular/core';
@@ -35,7 +35,7 @@ import { TblCreditCard } from '../../../model/TblCreditCard';
 import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
 import { Router } from '@angular/router';
-import { RackRateComponent } from '../search-field-result/rackrate.component';
+
 import { HorizontalAlignment } from 'devextreme/common';
 
 @Component({
@@ -58,6 +58,7 @@ export class GroupReservationComponent implements OnInit {
   isPopupVisible = false;
   showRackRateDialog = false;
   showDepositDialog = false;
+  isSelectRoomDialogVisible = false;
   selectedGuest: any = null;
   selectedRoom: number | null = null;
   selectedRoomId: number | null = null;
@@ -99,6 +100,7 @@ export class GroupReservationComponent implements OnInit {
   skipRateTypeChange = false;
   cost: number = 0;
   code: string = '';
+  isOpenSelectRoom = false;
   rateTypeId!: number;
   discount: number = 0;
   priceDiscount: number = 0;
@@ -1200,7 +1202,7 @@ export class GroupReservationComponent implements OnInit {
     if (selectedDiscount) {
       this.discount = selectedDiscount.discount || 0;
       this.isReadOnly = selectedDiscount.name != 'Customer';
-      
+
       this.calculatePriceDiscount();
     }
   }
@@ -1851,5 +1853,14 @@ export class GroupReservationComponent implements OnInit {
   onCostUpdated(newCost: number) {
     console.log('📌 Giá mới cập nhật từ con:', newCost);
     this.cost = newCost; // Cập nhật cost
+  }
+  // Mở dialog Select Room
+  openSelectRoomDialog() {
+    this.isOpenSelectRoom = true;
+  }
+
+  // Đóng dialog Select Room
+  closeSelectRoomDialog() {
+    this.isOpenSelectRoom = false;
   }
 }
