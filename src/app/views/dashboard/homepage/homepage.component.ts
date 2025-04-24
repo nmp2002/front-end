@@ -9,6 +9,7 @@ import { RoomsService } from '../../../_services/rooms.service';
 import { Router } from '@angular/router';
 import { ReservationComponent } from '../reservation/Reservation.component';
 import { forkJoin } from 'rxjs';
+import { ReservationStateService } from '../../../_services/reservationState.service';
 @Component({
   selector: 'app-homepage',
   templateUrl: './homepage.component.html',
@@ -18,7 +19,7 @@ export class HomepageComponent implements AfterViewInit {
   dp: DayPilot.Scheduler;
   selectedEventId: string | null = null;
 
-  constructor(private dialog: MatDialog,private reservationsService: ReservationsService,private roomsService :RoomsService,private router: Router) {}
+  constructor(private dialog: MatDialog, private reservationsService: ReservationsService, private roomsService: RoomsService, private router: Router,private reservationStateService: ReservationStateService) { }
 
   ngAfterViewInit(): void {
     this.initializeScheduler();
@@ -33,10 +34,10 @@ export class HomepageComponent implements AfterViewInit {
       timeHeaders: [
         { groupBy: "Month", format: "MMMM yyyy" },
         { groupBy: "Day", format: "d" },
-        { groupBy: "Cell",format:" " }
+        { groupBy: "Cell", format: " " }
       ],
 
-      cellDuration:720,
+      cellDuration: 720,
       treeEnabled: true,
       scrollDelayCells: 100,
       height: 500,
@@ -46,18 +47,18 @@ export class HomepageComponent implements AfterViewInit {
       rectangleSelectHandling: "EventSelect",
       rowHeaderColumns: [
         { title: "Room", width: 30 },   // Cột đầu tiên: Tên phòng
-        { title: "Type", width: 30, display: "type"  },   // Cột thứ hai: Số giường
-        { title: "Status", width: 40,display: "status"  }   // Cột thứ ba: Trạng thái phòng (icon)
-    ],
-  // Vô hiệu hóa menu chuột phải mặc định của event
-    onEventRightClick: (args) => this.onTimeRangeRightClick(args), // Gọi lại logic onTimeRangeRightClick
-    onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args), // Xử lý chuột phải trên khoảng thời gian
-    onTimeRangeSelected: (args) => this.onTimeRangeRightClick(args),
-    onRectangleSelect: (args) => {
-      console.log("Rectangle selection started:", args);
-      this.dp.multiselect.clear(); // Xóa tất cả các sự kiện đang được chọn
-    },
-  });
+        { title: "Type", width: 30, display: "type" },   // Cột thứ hai: Số giường
+        { title: "Status", width: 40, display: "status" }   // Cột thứ ba: Trạng thái phòng (icon)
+      ],
+      // Vô hiệu hóa menu chuột phải mặc định của event
+      onEventRightClick: (args) => this.onTimeRangeRightClick(args), // Gọi lại logic onTimeRangeRightClick
+      onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args), // Xử lý chuột phải trên khoảng thời gian
+      onTimeRangeSelected: (args) => this.onTimeRangeRightClick(args),
+      onRectangleSelect: (args) => {
+        console.log("Rectangle selection started:", args);
+        this.dp.multiselect.clear(); // Xóa tất cả các sự kiện đang được chọn
+      },
+    });
 
     this.dp.init();
     this.dp.scrollTo(today);
@@ -73,10 +74,10 @@ export class HomepageComponent implements AfterViewInit {
             {
               text: "Tạo phiếu khách lẻ",
               onClick: () => this.openNewEvent(args)
-        },
+            },
             {
               text: "Tạo phiếu khách đoàn",
-              onClick: () => this.openNewEvent(args)
+              onClick: () => this.openNewGroupReservation(args)
             },
           ]
         },
@@ -189,59 +190,70 @@ export class HomepageComponent implements AfterViewInit {
 
 
 
-openNewEvent(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
-  this.reservationsService.getMaxResCode().subscribe(maxResCode => {
-    const nextResCode = maxResCode ? maxResCode + 1 : 1;
+  openNewEvent(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
+    this.reservationsService.getMaxResCode().subscribe(maxResCode => {
+      const nextResCode = maxResCode ? maxResCode + 1 : 1;
 
+      const arrivalDate = args.start.toDate();
+      const departureDate = args.end.toDate();
+      const selectedRoomId = args.resource;
+
+      // Điều hướng đến SmallFieldsComponent
+      this.router.navigate(['/dashboard/reservation'], {
+        queryParams: {
+          resCode: nextResCode,
+          arrivalDate: arrivalDate.toISOString(),
+          departureDate: departureDate.toISOString(),
+          roomId: selectedRoomId
+        }
+      });
+
+      // Lắng nghe sự kiện trả về
+      this.reservationsService.newEventCreated$.subscribe(newEvent => {
+        if (newEvent) {
+          this.dp.events.add({
+            start: new DayPilot.Date(newEvent.arrivalDate),
+            end: new DayPilot.Date(newEvent.departureDate),
+            id: newEvent.resCode,
+            text: newEvent.resCode,
+            resource: newEvent.roomId
+          });
+          this.dp.message("Created Booking Success");
+        }
+      });
+    });
+  }
+  openNewGroupReservation(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
     const arrivalDate = args.start.toDate();
     const departureDate = args.end.toDate();
-    const selectedRoomId = args.resource;
 
-    // Điều hướng đến SmallFieldsComponent
+    this.reservationStateService.setState({
+      arrivalDate: arrivalDate.toISOString(),
+      departureDate: departureDate.toISOString(),
+    });
+    console.log("arrivalDate", arrivalDate.toISOString());
+    console.log("departureDate", departureDate.toISOString());
+    this.router.navigate(['/dashboard/groupReservation']);
+  }
+
+  openEditEventDialog(event: DayPilot.Event): void {
+    // Kiểm tra xem event.data.start có phải là đối tượng Date hay không
+    const startDate = new Date(event.data.start);  // Chuyển đổi thành đối tượng Date nếu cần
+    const endDate = new Date(event.data.end);      // Chuyển đổi thành đối tượng Date nếu cần
+
+    // Kiểm tra lại sau khi chuyển đổi
+    console.log('Start Date:', startDate);
+    console.log('End Date:', endDate);
+    console.log("rescode", event.data.resCode);
+    // Điều hướng tới trang với query params
     this.router.navigate(['/dashboard/reservation'], {
       queryParams: {
-        resCode: nextResCode,
-        arrivalDate: arrivalDate.toISOString(),
-        departureDate: departureDate.toISOString(),
-        roomId: selectedRoomId
+        resCode: event.data.id,  // Lấy resCode từ event.data thay vì id
+        arrivalDate: startDate.toISOString(),  // Chuyển start date thành ISO string
+        departureDate: endDate.toISOString(),  // Chuyển end date thành ISO string
+        roomId: event.data.roomId  // roomId
       }
     });
-
-    // Lắng nghe sự kiện trả về
-    this.reservationsService.newEventCreated$.subscribe(newEvent => {
-      if (newEvent) {
-        this.dp.events.add({
-          start: new DayPilot.Date(newEvent.arrivalDate),
-          end: new DayPilot.Date(newEvent.departureDate),
-          id: newEvent.resCode,
-          text: newEvent.resCode,
-          resource: newEvent.roomId
-        });
-        this.dp.message("Created Booking Success");
-      }
-    });
-  });
-}
-
-
-openEditEventDialog(event: DayPilot.Event): void {
-  // Kiểm tra xem event.data.start có phải là đối tượng Date hay không
-  const startDate = new Date(event.data.start);  // Chuyển đổi thành đối tượng Date nếu cần
-  const endDate = new Date(event.data.end);      // Chuyển đổi thành đối tượng Date nếu cần
-
-  // Kiểm tra lại sau khi chuyển đổi
-  console.log('Start Date:', startDate);
-  console.log('End Date:', endDate);
-  console.log("rescode",event.data.resCode);
-  // Điều hướng tới trang với query params
-  this.router.navigate(['/dashboard/reservation'], {
-    queryParams: {
-      resCode: event.data.id,  // Lấy resCode từ event.data thay vì id
-      arrivalDate: startDate.toISOString(),  // Chuyển start date thành ISO string
-      departureDate: endDate.toISOString(),  // Chuyển end date thành ISO string
-      roomId: event.data.roomId  // roomId
-    }
-  });
-}
+  }
 
 }

@@ -471,7 +471,7 @@
                   >Ngày đến</label
                 >
                 <dx-date-box
-                  formControlName="arrivalDate"
+                [value]="arrivalDate || ''"
                   id="arrivalDate"
                   [width]="150"
                   [height]="25"
@@ -488,7 +488,7 @@
                   >Ngày đi</label
                 >
                 <dx-date-box
-                  formControlName="departureDate"
+                [value]="departureDate || ''"
                   id="departureDate"
                   [width]="150"
                   [height]="25"
@@ -1113,4 +1113,6 @@
   *ngIf="isOpenSelectRoom"
   [isOpenSelectRoom]="isOpenSelectRoom"
   (close)="closeSelectRoomDialog()"
+  [arrivalDate]="arrivalDate"
+  [departureDate]="departureDate"
 ></app-select-room>
