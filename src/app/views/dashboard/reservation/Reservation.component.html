@@ -191,7 +191,7 @@
                         [value]="form.get('guest')?.get('visaNo')?.value"
                         [height]="27"
                         [width]="250"
-                      (onInput)="removeLeadingSpaces($event, 'visaNo')"
+                        (onInput)="removeLeadingSpaces($event, 'visaNo')"
                       ></dx-text-box>
                     </div>
                     <!-- Cơ quan cấp -->
@@ -397,7 +397,7 @@
                   [autoResizeEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
-                  (onInput)="removeLeadingSpaces($event,'address')"
+                  (onInput)="removeLeadingSpaces($event, 'address')"
                 >
                 </dx-text-area>
               </div>
@@ -421,7 +421,7 @@
                   [focusStateEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
-                  (onInput)="removeLeadingSpaces($event,'job')"
+                  (onInput)="removeLeadingSpaces($event, 'job')"
                 ></dx-text-box>
               </div>
               <!-- Điện thoại -->
@@ -444,7 +444,7 @@
                   [value]="form.get('guest')?.get('phone')?.value"
                   [height]="25"
                   [width]="300"
-                  (onInput)="removeLeadingSpaces($event,'phone')"
+                  (onInput)="removeLeadingSpaces($event, 'phone')"
                 ></dx-text-box>
               </div>
               <!-- Email -->
@@ -468,7 +468,12 @@
                   mode="email"
                   (onInput)="validateEmail($event, 'mail')"
                 ></dx-text-box>
-                <div *ngIf="form.get('guest')?.get('mail')?.hasError('invalidEmail')" class="text-danger">
+                <div
+                  *ngIf="
+                    form.get('guest')?.get('mail')?.hasError('invalidEmail')
+                  "
+                  class="text-danger"
+                >
                   Email không hợp lệ.
                 </div>
               </div>
@@ -481,7 +486,7 @@
                   >Ghi chú đoàn</label
                 >
                 <dx-text-area
-                  [height]="50"
+                  [height]="40"
                   [width]="300"
                   [focusStateEnabled]="false"
                   [autoResizeEnabled]="false"
@@ -505,14 +510,15 @@
                   formControlName="note"
                   id="note"
                   [value]="form.get('guest')?.get('note')?.value"
-                  [height]="50"
+                  [height]="40"
                   [width]="300"
                   [focusStateEnabled]="false"
                   [autoResizeEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
-                  (onInput)="removeLeadingSpaces($event,'note')"
-                >    </dx-text-area>
+                  (onInput)="removeLeadingSpaces($event, 'note')"
+                >
+                </dx-text-area>
               </div>
             </div>
           </div>
@@ -713,7 +719,7 @@
               [selection]="{ mode: 'single' }"
               (onSelectionChanged)="onGuestSelectionChanged($event)"
               (onRowUpdated)="updateGuestForm($event)"
-              [height]="110"
+              [height]="95"
               [showBorders]="true"
             >
               <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
@@ -792,9 +798,7 @@
                 [allowEditing]="false"
                 [format]="'dd/MM/yyyy'"
               ></dxi-column>
-              <dxi-column
-                [cellTemplate]="'actionTemplate'"
-              ></dxi-column>
+              <dxi-column [cellTemplate]="'actionTemplate'"></dxi-column>
               <!-- Template cho nút xóa -->
               <div *dxTemplate="let data of 'actionTemplate'">
                 <dx-button
@@ -816,49 +820,49 @@
                   (onClick)="openEditGuestModal(data.data)"
                 ></dx-button>
                 <dx-popup
-                [(visible)]="isEditGuestModalOpen"
-                [width]="400"
-                [height]="250"
-                [showTitle]="true"
-                title="Chỉnh sửa ngày đến và ngày đi"
-                (onHiding)="closeEditGuestModal()"
-              >
-                <div *dxTemplate="let data of 'content'">
-                  <form [formGroup]="editGuestForm">
-                    <div class="form-group">
-                      <label for="arrivalDate">Ngày đến</label>
-                      <dx-date-box
-                        formControlName="arrivalDate"
-                        displayFormat="dd/MM/yyyy"
-                        [width]="300"
-                      ></dx-date-box>
-                    </div>
-                    <div class="form-group">
-                      <label for="departureDate">Ngày đi</label>
-                      <dx-date-box
-                        formControlName="departureDate"
-                        displayFormat="dd/MM/yyyy"
-                        [width]="300"
-                      ></dx-date-box>
-                    </div>
-                    <div class="form-group mt-3">
-                      <dx-button
-                        text="Lưu"
-                        type="success"
-                        stylingMode="contained"
-                        (onClick)="saveGuestChanges()"
-                      ></dx-button>
-                      <dx-button
-                        text="Hủy"
-                        type="danger"
-                        stylingMode="outlined"
-                        class="ms-2"
-                        (onClick)="closeEditGuestModal()"
-                      ></dx-button>
-                    </div>
-                  </form>
-                </div>
-              </dx-popup>
+                  [(visible)]="isEditGuestModalOpen"
+                  [width]="400"
+                  [height]="250"
+                  [showTitle]="true"
+                  title="Chỉnh sửa ngày đến và ngày đi"
+                  (onHiding)="closeEditGuestModal()"
+                >
+                  <div *dxTemplate="let data of 'content'">
+                    <form [formGroup]="editGuestForm">
+                      <div class="form-group">
+                        <label for="arrivalDate">Ngày đến</label>
+                        <dx-date-box
+                          formControlName="arrivalDate"
+                          displayFormat="dd/MM/yyyy"
+                          [width]="300"
+                        ></dx-date-box>
+                      </div>
+                      <div class="form-group">
+                        <label for="departureDate">Ngày đi</label>
+                        <dx-date-box
+                          formControlName="departureDate"
+                          displayFormat="dd/MM/yyyy"
+                          [width]="300"
+                        ></dx-date-box>
+                      </div>
+                      <div class="form-group mt-3">
+                        <dx-button
+                          text="Lưu"
+                          type="success"
+                          stylingMode="contained"
+                          (onClick)="saveGuestChanges()"
+                        ></dx-button>
+                        <dx-button
+                          text="Hủy"
+                          type="danger"
+                          stylingMode="outlined"
+                          class="ms-2"
+                          (onClick)="closeEditGuestModal()"
+                        ></dx-button>
+                      </div>
+                    </form>
+                  </div>
+                </dx-popup>
               </div>
             </dx-data-grid>
           </div>
@@ -965,8 +969,10 @@
 
               <!-- Cột 2: Các checkbox -->
               <div class="column checkboxes">
-                <dx-check-box text="Khách check in?"
-                [value]="form.get('status')?.value === 2"></dx-check-box>
+                <dx-check-box
+                  text="Khách check in?"
+                  [value]="form.get('status')?.value === 2"
+                ></dx-check-box>
                 <dx-check-box text="Confirmed?"></dx-check-box>
                 <dx-check-box text="Early Check in"></dx-check-box>
                 <dx-check-box text="Late Check out"></dx-check-box>
