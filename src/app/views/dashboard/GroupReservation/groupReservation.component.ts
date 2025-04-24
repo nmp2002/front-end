@@ -21,6 +21,7 @@ import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
 import { Router } from '@angular/router';
 import { HorizontalAlignment } from 'devextreme/common';
+import { ReservationStateService } from '../../../_services/reservationState.service';
 
 @Component({
   selector: 'app-group-reservation',
@@ -47,7 +48,8 @@ export class GroupReservationComponent implements OnInit {
   isReadOnly = true;
   isUpdate = false;
   currentRoomInfo: any;
-
+  arrivalDate: Date| null = null;
+  departureDate: Date | null = null;
   selectMoneyType = [
     { id: 0, name: 'VNĐ' },
     { id: 1, name: 'Dollar' },
@@ -100,7 +102,9 @@ export class GroupReservationComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private reservationsService: ReservationsService
+    private router: Router,
+    private reservationsService: ReservationsService,
+    private reservationStateService: ReservationStateService
   ) {
     this.form = this.fb.group({
       resCode: [''],
@@ -198,6 +202,14 @@ export class GroupReservationComponent implements OnInit {
     });
   }
   ngOnInit(): void {
+    const state = this.reservationStateService.getState();
+    if (state) {
+      this.arrivalDate = state.arrivalDate ? new Date(state.arrivalDate) : null;
+      this.departureDate = state.departureDate ? new Date(state.departureDate) : null;
+    }
+
+    console.log('arrivalDate:', this.arrivalDate);
+    console.log('departureDate:', this.departureDate);
     this.loadMarketSources();
     this.loadGuestType();
     this.loadBorderGate();
@@ -701,11 +713,11 @@ export class GroupReservationComponent implements OnInit {
     console.log('linkGuestRequest:', linkGuestRequest);
     console.log('isUpdate:', this.isUpdate);
     // Chuyển đổi rackRateData sang rackRateRequest
-    
+
     console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
     console.log('firstName', guestRequest.firstName);
     // Gọi API
-    
+
   }
 
 
@@ -722,5 +734,5 @@ export class GroupReservationComponent implements OnInit {
   closeSelectRoomDialog() {
     this.isOpenSelectRoom = false;
   }
-  
+
 }

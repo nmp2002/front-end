@@ -7,6 +7,8 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 })
 export class SelectRoomComponent {
   @Input() isOpenSelectRoom = false;
+  @Input() arrivalDate!: Date | null;
+  @Input() departureDate!: Date | null;
   @Output() close = new EventEmitter<void>();
   // Data for the grid
   roomData = [
