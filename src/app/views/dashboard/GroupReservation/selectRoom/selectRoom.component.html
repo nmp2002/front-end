@@ -14,45 +14,65 @@
         <span class="me-2">Số phòng đã chọn:</span>
         <dx-number-box
           [value]="0"
+          [value]="totalSelectedRooms"
           [readOnly]="true"
           [width]="80"
         ></dx-number-box>
       </div>
     </div>
     <dx-data-grid
-  [dataSource]="roomData"
-  [showBorders]="true"
-  [columnAutoWidth]="true"
-  [allowColumnResizing]="true"
-  [height]="300"
-  [masterDetail]="{ enabled: true, template: 'detailTemplate' }"
->
-  <dxo-paging [enabled]="false"></dxo-paging>
-  <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
-  <dxi-column dataField="available" caption="Số lượng có sẵn"></dxi-column>
-  <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
-  <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
-
-  <!-- Template cho bảng con -->
-  <div *dxTemplate="let detailData of 'detailTemplate'">
-    <dx-data-grid
-      [dataSource]="detailData.data.childRooms"
+      [dataSource]="roomData"
       [showBorders]="true"
       [columnAutoWidth]="true"
       [allowColumnResizing]="true"
+      [height]="300"
+      [masterDetail]="{ enabled: true, template: 'detailTemplate' }"
     >
       <dxo-paging [enabled]="false"></dxo-paging>
-      <dxi-column dataField="roomNumber" caption="Phòng"></dxi-column>
       <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
-      <dxi-column dataField="status" caption="Trạng thái"></dxi-column>
-      <dxi-column
-        dataField="selected"
-        caption="Chọn"
+      <dxi-column dataField="available" caption="Số lượng có sẵn"></dxi-column>
+      <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
+      <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
 
-      ></dxi-column>
+      <!-- Template cho bảng con -->
+      <!-- Template cho bảng con -->
+      <div *dxTemplate="let detailData of 'detailTemplate'">
+        <dx-data-grid
+          [dataSource]="detailData.data.childRooms"
+          [showBorders]="true"
+          [columnAutoWidth]="true"
+          [allowColumnResizing]="true"
+        >
+        <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+          <dxo-paging [enabled]="false"></dxo-paging>
+          <dxi-column dataField="roomCode" caption="Phòng"   [allowEditing]="false"></dxi-column>
+          <dxi-column
+            dataField="roomTypeCode"
+            caption="Loại phòng"
+            [allowEditing]="false"
+          ></dxi-column>
+          <dxi-column caption="Hạng phòng" [allowEditing]="false"></dxi-column>
+          <dxi-column
+            dataField="status"
+            caption="Trạng thái phòng"
+            [allowEditing]="false"
+          ></dxi-column>
+          <dxi-column dataField="selected" caption="Chọn" [width]="80" [allowEditing]="true">
+            <ng-template let-data="data" let-rowIndex="rowIndex" let-row="row" dxTemplate="cell">
+              <dx-check-box
+                [value]="data.selected"
+                (onValueChanged)="onRoomSelected(detailData.data, data, $event.value)"
+
+              ></dx-check-box>
+            </ng-template>
+          </dxi-column>
+
+
+
+
+        </dx-data-grid>
+      </div>
     </dx-data-grid>
-  </div>
-</dx-data-grid>
 
     <div class="footer d-flex justify-content-between align-items-center mt-3">
       <div class="left-controls">

@@ -713,7 +713,6 @@
                       class="ms-2 btn-sm"
                       text="Gán phòng"
                       (onClick)="openSelectRoomDialog()"
-                      (onClick)="openSelectRoomDialog()"
                     ></dx-button>
                     <dx-button
                       [width]="150"
@@ -816,7 +815,6 @@
                   </dxi-column>
                   <dxi-column
                     caption="Ngày đến"
-                    [calculateCellValue]="getArrivalDate"
                     [width]="120"
                     dataType="date"
                     [allowEditing]="false"
@@ -824,7 +822,6 @@
                   ></dxi-column>
                   <dxi-column
                     caption="Ngày đi"
-                    [calculateCellValue]="getDepartureDate"
                     [width]="120"
                     dataType="date"
                     [allowEditing]="false"

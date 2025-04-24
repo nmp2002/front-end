@@ -227,14 +227,17 @@ export class HomepageComponent implements AfterViewInit {
     const arrivalDate = args.start.toDate();
     const departureDate = args.end.toDate();
 
-    this.reservationStateService.setState({
-      arrivalDate: arrivalDate.toISOString(),
-      departureDate: departureDate.toISOString(),
+    console.log("arrivalDate", arrivalDate);
+    console.log("departureDate", departureDate);
+
+    this.router.navigate(['/dashboard/groupReservation'], {
+      queryParams: {
+        arrivalDate: arrivalDate,
+        departureDate: departureDate
+      }
     });
-    console.log("arrivalDate", arrivalDate.toISOString());
-    console.log("departureDate", departureDate.toISOString());
-    this.router.navigate(['/dashboard/groupReservation']);
   }
+
 
   openEditEventDialog(event: DayPilot.Event): void {
     // Kiểm tra xem event.data.start có phải là đối tượng Date hay không

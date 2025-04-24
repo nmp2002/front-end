@@ -1696,7 +1696,7 @@ export class ReservationComponent implements OnInit {
       id: rate.id || undefined,
       resid: rate.resid || formData.resCode,
       roomId: rate.roomId || formData.roomId,
-      roomNo: rate.roomNo || formData.roomNo,
+      roomNo: rate.roomNo || formData.roomId,
       status: rate.status || 1,
       nightDate: rate.nightDate || formData.arrivalDate,
       arrivalTime: rate.arrivalTime || 14,  // Giả định check-in lúc 14h
