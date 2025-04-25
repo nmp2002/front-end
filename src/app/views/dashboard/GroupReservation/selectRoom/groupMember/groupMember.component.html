@@ -1,0 +1,41 @@
+<dx-popup
+  [(visible)]="isGroupFormVisible"
+  [showTitle]="true"
+  [title]="'Thông tin nhóm'"
+  [width]="1300"
+  [height]="700"
+  [dragEnabled]="true"
+  [hideOnOutsideClick]="false"
+>
+  <dx-data-grid
+    [dataSource]="dataSource"
+    [showBorders]="true"
+    [columnAutoWidth]="true"
+    height="550px"
+  >
+   <!-- <dxo-selection mode="multiple"></dxo-selection>-->
+    <dxi-column  caption="Đại diện" [width]="70" dataType="boolean"></dxi-column>
+    <dxi-column dataField="guestType" caption="Khách" width="85"></dxi-column>
+    <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>
+    <dxi-column dataField="roomTypeCode" caption="Hạng phòng" width="95"></dxi-column>
+    <dxi-column dataField="guestName" caption="Tên khách" width="100"></dxi-column>
+    <dxi-column dataField="dob" caption="Ngày sinh" width="100"></dxi-column>
+    <dxi-column dataField="nationality" caption="Quốc tịch" width="100"></dxi-column>
+    <dxi-column dataField="adults" caption="N.Lớn" width="80"></dxi-column>
+    <dxi-column dataField="children" caption="T.Em" width="80"></dxi-column>
+    <dxi-column dataField="breakfast" caption="Ăn sáng" width="90"></dxi-column>
+    <dxi-column dataField="price" caption="Giá phòng" width="120"></dxi-column>
+    <dxi-column dataField="currency" caption="Tiền tệ" width="70"></dxi-column>
+    <dxi-column dataField="note" caption="Ghi chú" width="150"></dxi-column>
+
+    <ng-template let-data="data" dxTemplate="checkboxTemplate">
+      <dx-check-box [(value)]="data.representative"></dx-check-box>
+    </ng-template>
+  </dx-data-grid>
+
+  <div style="margin-top: 16px; text-align: right;">
+    <dx-button text="Quay lại" (onClick)="cancel()" style="margin-right: 10px"></dx-button>
+    <dx-button text="Đồng ý" type="success" style="margin-right: 10px" ></dx-button>
+    <dx-button text="Thoát" type="default" style="margin-right: 10px" ></dx-button>
+  </div>
+</dx-popup>

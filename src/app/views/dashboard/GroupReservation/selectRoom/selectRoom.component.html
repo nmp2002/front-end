@@ -6,6 +6,7 @@
   [title]="'Select Room'"
   [dragEnabled]="true"
   [closeOnOutsideClick]="false"
+
 >
   <div class="dialog-content">
     <div class="header d-flex justify-content-between align-items-center">
@@ -34,44 +35,25 @@
       <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
       <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
 
-      <!-- Template cho bảng con -->
-      <!-- Template cho bảng con -->
       <div *dxTemplate="let detailData of 'detailTemplate'">
         <dx-data-grid
           [dataSource]="detailData.data.childRooms"
           [showBorders]="true"
           [columnAutoWidth]="true"
           [allowColumnResizing]="true"
+          (onCellClick)="handleCellClick($event, detailData.data)"
         >
-        <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+          <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
           <dxo-paging [enabled]="false"></dxo-paging>
-          <dxi-column dataField="roomCode" caption="Phòng"   [allowEditing]="false"></dxi-column>
-          <dxi-column
-            dataField="roomTypeCode"
-            caption="Loại phòng"
-            [allowEditing]="false"
-          ></dxi-column>
+
+          <dxi-column dataField="selected" caption="Chọn" [width]="80" dataType="boolean"></dxi-column>
+          <dxi-column dataField="roomCode" caption="Phòng" [allowEditing]="false"></dxi-column>
+          <dxi-column dataField="roomTypeCode" caption="Loại phòng" [allowEditing]="false"></dxi-column>
           <dxi-column caption="Hạng phòng" [allowEditing]="false"></dxi-column>
-          <dxi-column
-            dataField="status"
-            caption="Trạng thái phòng"
-            [allowEditing]="false"
-          ></dxi-column>
-          <dxi-column dataField="selected" caption="Chọn" [width]="80" [allowEditing]="true">
-            <ng-template let-data="data" let-rowIndex="rowIndex" let-row="row" dxTemplate="cell">
-              <dx-check-box
-                [value]="data.selected"
-                (onValueChanged)="onRoomSelected(detailData.data, data, $event.value)"
-
-              ></dx-check-box>
-            </ng-template>
-          </dxi-column>
-
-
-
-
+          <dxi-column dataField="status" caption="Trạng thái phòng" [allowEditing]="false"></dxi-column>
         </dx-data-grid>
       </div>
+
     </dx-data-grid>
 
     <div class="footer d-flex justify-content-between align-items-center mt-3">
@@ -102,7 +84,7 @@
           icon="chevronnext"
           [width]="100"
           class="ms-2"
-          (onClick)="onNext()"
+          (onClick)="openGroupMembersForm()"
         ></dx-button>
         <dx-button
           text="Thoát"
@@ -115,3 +97,10 @@
     </div>
   </div>
 </dx-popup>
+<app-group-member
+*ngIf="isGroupFormVisible"
+[isGroupFormVisible]="isGroupFormVisible"
+[selectedRooms]="selectedRooms"
+(close)="onGroupFormClosed()"
+>
+</app-group-member>

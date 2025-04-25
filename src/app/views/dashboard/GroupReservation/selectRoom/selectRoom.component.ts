@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { ReservationsService } from '../../../../_services/reservations.service';
 import { TblRooms } from '../../../../model/tblRooms';
 import { ChangeDetectorRef } from '@angular/core';
+import { GroupMemberComponent } from './groupMember/groupMember.component'
 @Component({
   selector: 'app-select-room',
   templateUrl: './selectRoom.component.html',
@@ -18,13 +19,19 @@ export class SelectRoomComponent implements OnInit {
   selectedArea = 'ALL';
   totalRooms = 0;
   rooms: TblRooms[] = [];
+  dataSource: any[] = [];
   sortedRoomCounts: { roomTypeCode: string, count: number }[] = [];
   totalSelectedRooms: number = 0;
+  selectedRooms: any[] = [];
 
+  isGroupFormVisible = false; // Điều khiển hiển thị component con
+  groupFormData: any[] = [];  // Dữ liệu nhận về từ GroupMemberComponent
+  selectedTabIndex: number = 0;
   constructor(
     private roomService: ReservationsService,
-    private cdr: ChangeDetectorRef
-  ) {}
+    private cdr: ChangeDetectorRef,
+
+  ) { }
 
   ngOnInit(): void {
     if (this.arrivalDate && this.departureDate) {
@@ -38,80 +45,108 @@ export class SelectRoomComponent implements OnInit {
     const arrival = this.arrivalDate!;
     const departure = this.departureDate!;
 
+    // ✅ Lưu lại các roomCode đã chọn trước đó
+    const previouslySelectedRoomCodes = new Set(
+      this.selectedRooms.map(room => room.roomCode) // hoặc roomId nếu bạn dùng theo id
+    );
+
     this.roomService.getRoomsAvailable(arrival, departure).subscribe((data) => {
       this.rooms = data;
 
-      // Group rooms by type
+      // Group by roomType
       this.sortedRoomCounts = this.groupAndSortRoomsByType(this.rooms);
 
-      // Prepare roomData with childRooms
-      this.roomData = this.sortedRoomCounts.map(item => ({
-        roomType: item.roomTypeCode,
-        available: item.count,
-        selected: 0,
-        remaining: item.count,
-        childRooms: this.rooms.filter(room => room.roomTypeCode === item.roomTypeCode) .map(room => ({
-          ...room,
-          status: 'Còn trống' ,
-          selected: false
-        }))
-      }));
+      // Build roomData với trạng thái selected giữ nguyên
+      this.roomData = this.sortedRoomCounts.map(item => {
+        const childRooms = this.rooms
+          .filter(room => room.roomTypeCode === item.roomTypeCode)
+          .map(room => {
+            const isSelected = previouslySelectedRoomCodes.has(room.roomCode); // giữ trạng thái
+            return {
+              ...room,
+              status: 'Còn trống',
+              selected: isSelected
+            };
+          });
+
+        const selectedCount = childRooms.filter(r => r.selected).length;
+
+        return {
+          roomType: item.roomTypeCode,
+          available: item.count,
+          selected: selectedCount,
+          remaining: item.count - selectedCount,
+          childRooms: childRooms
+        };
+      });
+
+      // ✅ Cập nhật lại selectedRooms và total
+      this.updateSelectedRoomsDataSource();
+      this.updateTotalSelectedRooms();
 
       this.cdr.detectChanges();
 
       console.log('Available rooms:', this.rooms);
-      console.log('Sorted and grouped room counts:', this.sortedRoomCounts);
       console.log('Room data with child rooms:', this.roomData);
     });
   }
-  onRoomSelected(parentRoom: any, selectedChild: any, value: boolean) {
-    // Cập nhật trạng thái đã chọn cho phòng con
-    selectedChild.selected = value;
 
-    // Cập nhật số lượng phòng đã chọn trong nhóm phòng
-    const selectedCount = parentRoom.childRooms.filter((r: any) => r.selected).length;
-    parentRoom.selected = selectedCount;
+  handleCellClick(e: any, parentRoom: any) {
+    if (e.column?.dataField === 'selected') {
+      e.data.selected = !e.data.selected;
 
-    // Cập nhật số lượng phòng đã chọn tổng cộng
-    this.updateTotalSelectedRooms();
+      parentRoom.selected = parentRoom.childRooms.filter((room: any) => room.selected).length;
+      parentRoom.remaining = parentRoom.available - parentRoom.selected;
 
-    // In ra console để kiểm tra
-    console.log(`>> Loại phòng: ${parentRoom.roomType}, đã chọn: ${selectedCount}`);
+      this.updateTotalSelectedRooms();
+      this.updateSelectedRoomsDataSource(); // ✅ Thêm dòng này để cập nhật ngay dataSource
+    }
+  }
+  updateSelectedRoomsDataSource() {
+    const selected: any[] = [];
+    this.roomData.forEach(group => {
+      selected.push(...group.childRooms.filter((room: any) => room.selected));
+    });
+    console.log('✅ dataSource hiện tại:', this.dataSource);
+    this.selectedRooms = selected;
+    this.dataSource = [...this.selectedRooms]; // ✅ Luôn cập nhật dataSource
   }
 
-
-  onCheckboxClicked(event: any): void {
-    console.log('Checkbox clicked!', event);
+  onTabChanged(e: any) {
+    if (e.previousValue === 1 && e.value === 0) {
+      this.fetchAvailableRooms();
+    }
   }
 
+  openGroupMembersForm() {
+    this.selectedRooms = [];
+    this.roomData.forEach(group => {
+      const selected = group.childRooms.filter((room: any) => room.selected);
+      this.selectedRooms.push(...selected);
+    });
+    console.log('Selected rooms 1:', this.selectedRooms);
+    console.log('Selected rooms 2:', this.selectedRooms.length);
+    if (this.selectedRooms.length > 0) {
+      this.isGroupFormVisible = true;
+      console.log('Selected rooms 3:', this.isGroupFormVisible);
+    } else {
+      console.warn('Không có phòng nào được chọn!');
+    }
+  }
+
+  onGroupFormClosed() {
+
+    this.isGroupFormVisible = false;
+  }
 
 
   updateTotalSelectedRooms() {
     let total = 0;
-
-    // Duyệt qua từng nhóm phòng và tính tổng số phòng đã chọn
     this.roomData.forEach((roomGroup: any) => {
-      roomGroup.selected = 0;  // Reset lại số phòng đã chọn của nhóm phòng
-      roomGroup.childRooms.forEach((room: any) => {
-        if (room.selected) {
-          roomGroup.selected += 1;
-          total += 1;
-        }
-      });
-
-      // Cập nhật lại số phòng còn trống trong nhóm
-      roomGroup.remaining = roomGroup.available - roomGroup.selected;
+      total += roomGroup.childRooms.filter((r: any) => r.selected).length;
     });
-
-    // Cập nhật tổng số phòng đã chọn
     this.totalSelectedRooms = total;
-
-    // In ra console để kiểm tra
-    console.log(`===> Tổng số phòng đã chọn: ${this.totalSelectedRooms}`);
   }
-
-
-
 
   groupAndSortRoomsByType(rooms: TblRooms[]): { roomTypeCode: string, count: number }[] {
     const grouped = rooms.reduce((acc, room) => {
@@ -126,10 +161,6 @@ export class SelectRoomComponent implements OnInit {
 
   onBack() {
     console.log('Back button clicked');
-  }
-
-  onNext() {
-    console.log('Next button clicked');
   }
 
   closeDialog() {

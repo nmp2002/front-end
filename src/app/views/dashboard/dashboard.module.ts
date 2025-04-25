@@ -13,6 +13,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatRadioModule } from '@angular/material/radio';
 import { DragDropModule } from '@angular/cdk/drag-drop'; // Import DragDropModule
+import { DevExtremeModule } from 'devextreme-angular'
 import { ChangeDetectorRef } from '@angular/core';
 import {
   AvatarModule,
@@ -51,6 +52,7 @@ import { DxTreeViewModule } from 'devextreme-angular';
 import { DayPilotModule } from 'daypilot-pro-angular';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 import { SelectRoomComponent } from './GroupReservation/selectRoom/selectRoom.component';
+import{ GroupMemberComponent } from './GroupReservation/selectRoom/groupMember/groupMember.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -89,11 +91,12 @@ import { SelectRoomComponent } from './GroupReservation/selectRoom/selectRoom.co
     DxTreeViewModule,
     DayPilotModule,
     DxTabPanelModule,
+    DevExtremeModule,
     DxButtonModule, DxNumberBoxModule, DxDateBoxModule,
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [HomepageComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, BookingModalComponent, FindCustomerModalComponent, DepositModalComponent, DialogComponent, GroupReservationComponent]
+  declarations: [HomepageComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, BookingModalComponent, FindCustomerModalComponent, DepositModalComponent, DialogComponent, GroupReservationComponent]
 })
 export class DashboardModule {
 }
