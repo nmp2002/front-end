@@ -40,4 +40,19 @@ export class GroupMemberComponent implements OnInit {
     this.close.emit();
     this.isGroupFormVisible = false;
   }
+  onRowDblClick(e: any) {
+    const clickedRowData = e.data;
+    const clickedIndex = e.rowIndex;
+
+    // Clone object
+    const newRow = { ...clickedRowData };
+
+    // Chèn vào ngay sau dòng hiện tại
+    const newData = [...this.dataSource];
+    newData.splice(clickedIndex + 1, 0, newRow); // chèn vào sau
+
+    this.dataSource = newData;
+  }
+
+
 }

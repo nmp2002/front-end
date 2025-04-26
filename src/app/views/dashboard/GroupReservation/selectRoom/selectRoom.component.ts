@@ -23,7 +23,8 @@ export class SelectRoomComponent implements OnInit {
   sortedRoomCounts: { roomTypeCode: string, count: number }[] = [];
   totalSelectedRooms: number = 0;
   selectedRooms: any[] = [];
-
+  selectedChildRooms: any[] = [];
+  selectedRowData: any;
   isGroupFormVisible = false; // Điều khiển hiển thị component con
   groupFormData: any[] = [];  // Dữ liệu nhận về từ GroupMemberComponent
   selectedTabIndex: number = 0;
@@ -158,7 +159,10 @@ export class SelectRoomComponent implements OnInit {
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([roomTypeCode, count]) => ({ roomTypeCode, count }));
   }
-
+  onRoomRowClick(e: any): void {
+    this.selectedRowData = e.data;
+    this.selectedChildRooms = e.data.childRooms || [];
+  }
   onBack() {
     console.log('Back button clicked');
   }
