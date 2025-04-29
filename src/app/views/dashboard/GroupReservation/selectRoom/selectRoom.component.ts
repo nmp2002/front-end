@@ -41,6 +41,9 @@ export class SelectRoomComponent implements OnInit {
       console.warn('arrivalDate hoặc departureDate chưa có giá trị!');
     }
   }
+  get autoHeight(): number {
+    return this.selectedChildRooms?.length ? 500 : 330;
+  }
 
   fetchAvailableRooms(): void {
     const arrival = this.arrivalDate!;

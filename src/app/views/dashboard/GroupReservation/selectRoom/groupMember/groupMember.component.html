@@ -2,43 +2,196 @@
   [(visible)]="isGroupFormVisible"
   [showTitle]="true"
   [title]="'Thông tin nhóm'"
-  [width]="1300"
-  [height]="700"
+  [width]="1400"
+  [height]="620"
   [dragEnabled]="true"
   [hideOnOutsideClick]="false"
-
 >
-  <dx-data-grid
-    [dataSource]="dataSource"
-    [showBorders]="true"
-    [columnAutoWidth]="true"
-    [keyExpr]="'roomCode'"
-    height="550px"
-    (onRowDblClick)="onRowDblClick($event)"
-  >
-   <!-- <dxo-selection mode="multiple"></dxo-selection>-->
-    <dxi-column  caption="Đại diện" [width]="70" dataType="boolean"></dxi-column>
-    <dxi-column dataField="guestType" caption="Khách" width="85"></dxi-column>
-    <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>
-    <dxi-column dataField="roomTypeCode" caption="Hạng phòng" width="95"></dxi-column>
-    <dxi-column dataField="guestName" caption="Tên khách" width="100"></dxi-column>
-    <dxi-column dataField="dob" caption="Ngày sinh" width="100"></dxi-column>
-    <dxi-column dataField="nationality" caption="Quốc tịch" width="100"></dxi-column>
-    <dxi-column dataField="adults" caption="N.Lớn" width="80"></dxi-column>
-    <dxi-column dataField="children" caption="T.Em" width="80"></dxi-column>
-    <dxi-column dataField="breakfast" caption="Ăn sáng" width="90"></dxi-column>
-    <dxi-column dataField="price" caption="Giá phòng" width="90"></dxi-column>
-    <dxi-column dataField="currency" caption="Tiền tệ" width="70"></dxi-column>
-    <dxi-column dataField="note" caption="Ghi chú" width="150"></dxi-column>
+  <div class="dialog-content">
+    <div class="header d-flex justify-content-between align-items-center py-2">
+      <div class="left-tools">
+        <dx-number-box
+          [width]="120"
+          [height]="25"
+          placeholder="Giá mới"
+          class="me-2"
+        ></dx-number-box>
+        <dx-button
+          text="Cập nhật giá cho các phòng đã chọn"
+          type="default"
+          class="me-2"
+          [width]="250"
+          [height]="25"
+        ></dx-button>
+      </div>
 
-    <ng-template let-data="data" dxTemplate="checkboxTemplate">
-      <dx-check-box [(value)]="data.representative"></dx-check-box>
-    </ng-template>
-  </dx-data-grid>
+      <div class="right-tools d-flex align-items-center">
+        <span class="me-2 fw-semibold small">Loại giá:</span>
+        <dx-select-box
+          displayExpr="name"
+          valueExpr="id"
+          [width]="120"
+          [focusStateEnabled]="false"
+          [acceptCustomValue]="true"
+          [height]="25"
+        ></dx-select-box>
+        <dx-button
+          icon="import"
+          stylingMode="outlined"
+          type="default"
+          width="30"
+          height="25"
+          class="me-2"
+        ></dx-button>
+      </div>
+    </div>
 
-  <div style="margin-top: 16px; text-align: right;">
-    <dx-button text="Quay lại" (onClick)="cancel()" style="margin-right: 10px"></dx-button>
-    <dx-button text="Đồng ý" type="success" style="margin-right: 10px" ></dx-button>
-    <dx-button text="Thoát" type="default" style="margin-right: 10px" ></dx-button>
+    <!-- DataGrid bên dưới -->
+    <dx-data-grid
+      [dataSource]="dataSource"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [keyExpr]="'roomCode'"
+      height="450px"
+      [width]="1340"
+      [allowColumnResizing]="true"
+      [columnResizingMode]="'widget'"
+      [allowColumnReordering]="true"
+      (onKeyDown)="handleGridKeyDown($event)"
+    >
+      <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+
+      <!-- Các cột như bạn đã có -->
+      <dxi-column
+        caption="Đại diện"
+        [width]="70"
+        dataType="boolean"
+      ></dxi-column>
+      <dxi-column dataField="guestType" caption="Khách" width="85"></dxi-column>
+      <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>
+      <dxi-column
+        dataField="roomTypeCode"
+        caption="Hạng phòng"
+        width="95"
+      ></dxi-column>
+
+      <!-- Cột Tên khách với nút tìm -->
+      <dxi-column
+        dataField="guestName"
+        caption="Tên khách"
+        width="160"
+        [cellTemplate]="'actionTemplate'"
+        [allowEditing]="true"
+      ></dxi-column>
+
+      <div
+        *dxTemplate="let data of 'actionTemplate'"
+        class="action-template-grid"
+      >
+        <ng-container
+          *ngIf="
+            data.rowType === 'data' && !data.isEditing;
+            else editingTemplate
+          "
+        >
+          <div class="guest-name-text">{{ data.data.guestName }}</div>
+          <dx-button
+            icon="find"
+            stylingMode="outlined"
+            class="icon-blue guest-find-button"
+            width="17"
+            height="17"
+            (click)="openFindCustomerModal(data.data)"
+          ></dx-button>
+        </ng-container>
+        <ng-template #editingTemplate>
+          <dx-text-box
+            [(value)]="data.data.guestName"
+            [width]="'100%'"
+            (valueChange)="data.setValue($event)"
+          ></dx-text-box>
+        </ng-template>
+      </div>
+
+      <!-- Các cột còn lại -->
+      <dxi-column
+        dataField="dob"
+        caption="Ngày sinh"
+        width="80"
+        dataType="date"
+        format="dd/MM/yyyy"
+        [editorOptions]="dateEditorOptions"
+        [allowEditing]="true"
+      ></dxi-column>
+      <dxi-column dataField="nationality" caption="Quốc tịch" width="130">
+        <dxo-lookup
+          [dataSource]="dataNationality"
+          valueExpr="id"
+          displayExpr="name"
+        ></dxo-lookup>
+      </dxi-column>
+      <dxi-column dataField="adults" caption="N.Lớn" width="60"></dxi-column>
+      <dxi-column dataField="children" caption="T.Em" width="50"></dxi-column>
+      <dxi-column
+        dataField="breakfast"
+        caption="Ăn sáng"
+        width="70"
+      ></dxi-column>
+      <dxi-column dataField="price" caption="Giá phòng" width="90"></dxi-column>
+      <dxi-column
+        dataField="currency"
+        caption="Tiền tệ"
+        width="70"
+      ></dxi-column>
+      <dxi-column dataField="note" caption="Ghi chú" width="150"></dxi-column>
+
+      <!-- Cột nút thêm -->
+      <dxi-column [cellTemplate]="'actionTemplateOther'"></dxi-column>
+      <div *dxTemplate="let data of 'actionTemplateOther'" class="d-flex align-items-center">
+        <dx-button
+          icon="plus"
+          stylingMode="outlined"
+          class="icon-blue me-2"
+          width="30"
+          height="20"
+          (onClick)="addRow(data.data)"
+        ></dx-button>
+
+        <dx-button
+          icon="trash"
+          stylingMode="outlined"
+          class="icon-blue"
+          width="30"
+          height="20"
+          (onClick)="deleteRow(data.data)"
+        ></dx-button>
+      </div>
+
+    </dx-data-grid>
+
+    <div style="margin-top: 16px; text-align: right">
+      <dx-button
+        text="Quay lại"
+        (onClick)="cancel()"
+        style="margin-right: 10px"
+      ></dx-button>
+      <dx-button
+        text="Đồng ý"
+        type="success"
+        style="margin-right: 10px"
+      ></dx-button>
+      <dx-button
+        text="Thoát"
+        type="default"
+        style="margin-right: 10px"
+      ></dx-button>
+    </div>
   </div>
 </dx-popup>
+
+<!-- Modal tìm khách -->
+<app-find-customer-modal
+  *ngIf="isFindCustomerModalOpen"
+  [isFindCustomerModalOpen]="isFindCustomerModalOpen"
+  (close)="closeFindCustomerModal()"
+></app-find-customer-modal>

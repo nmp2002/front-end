@@ -1,0 +1,60 @@
+::ng-deep {
+.action-template {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.icon-button {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px; /* Giảm kích thước */
+  height: 5px; /* Giảm kích thước */
+}
+.dx-button-has-icon .dx-button-content {
+  padding: 0px;
+}
+
+}
+::ng-deep .icon-blue .dx-icon {
+  color: #2196f3; /* Xanh da trời – bạn có thể đổi mã màu nếu muốn nhạt hơn (#64b5f6, #90caf9, v.v.) */
+}
+::ng-deep .action-template-grid {
+  display: grid;
+  grid-template-columns: 1fr auto; // Tên khách chiếm hết, nút giữ kích thước
+  align-items: center;
+  gap: 4px;
+}
+
+::ng-deep .guest-name-text {
+  padding-left: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+::ng-deep .guest-find-button .dx-icon {
+  color: #64b5f6; // Xanh da trời nhạt
+}
+
+::ng-deep {
+  .left-tools {
+    display: flex;
+    align-items: center;
+
+    .dx-button,
+    .dx-numberbox {
+      margin-right: 10px;
+    }
+  }
+
+  .dx-numberbox {
+    font-size: 13px;
+
+    input {
+      text-align: right;
+    }
+  }
+}

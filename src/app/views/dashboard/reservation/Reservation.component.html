@@ -137,10 +137,10 @@
                   [searchEnabled]="true"
                   [height]="25"
                   [width]="300"
+                     valueExpr="id"
                   displayExpr="name"
                   formControlName="nationalityId"
                   [value]="form.get('guest')?.get('nationalityId')?.value"
-                  valueExpr="id"
                   [searchMode]="'startswith'"
                   (onValueChanged)="onNationalityChange($event)"
                 ></dx-select-box>
@@ -1297,5 +1297,6 @@
 ></app-deposit-modal>
 <app-find-customer-modal
   *ngIf="isFindCustomerModalOpen"
+  [isFindCustomerModalOpen]="isFindCustomerModalOpen"
   (close)="closeFindCustomerModal()"
 ></app-find-customer-modal>
