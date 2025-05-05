@@ -54,7 +54,7 @@
       [dataSource]="dataSource"
       [showBorders]="true"
       [columnAutoWidth]="true"
-      [keyExpr]="'roomCode'"
+
       height="450px"
       [width]="1340"
       [allowColumnResizing]="true"
@@ -182,6 +182,7 @@
         text="Đồng ý"
         type="success"
         style="margin-right: 10px"
+        (onClick)="handleConfirm()"
       ></dx-button>
       <dx-button
         text="Thoát"

@@ -12,6 +12,7 @@ export class GroupMemberComponent implements OnInit {
   @Input() isGroupFormVisible = false;
   @Input() selectedRooms: any[] = [];
   @Output() close = new EventEmitter<void>();
+  @Output() confirm = new EventEmitter<any[]>();
   rooms: any[] = [];
   dataSource: any[] = [];
   guestTypes: string[] = ['Người lớn', 'Trẻ em'];
@@ -25,22 +26,26 @@ export class GroupMemberComponent implements OnInit {
   ngOnInit(): void {
     console.log('GroupMemberComponent initialized, selectedRooms:', this.selectedRooms);
     this.loadNationality();
-    this.dataSource = this.selectedRooms.map(r => ({
-      representative: false,
-      guestType: 'Người lớn',
-      roomCode: r.roomCode,
-      roomTypeCode: r.roomTypeCode,
-      guestName: '',
-      adults: 1,
-      children: 0,
-      breakfast: 1,
-      price: 0,
-      currency: 'VND',
-      note: ''
-    }));
+    console.log("dataSource", this.dataSource);
+    if (!this.dataSource || this.dataSource.length === 0) {
 
-    this.dataSource = this.dataSource;
+      // Chỉ khởi tạo nếu dataSource chưa có dữ liệu
+      this.dataSource = this.selectedRooms.map(r => ({
+        representative: false,
+        guestType: 'Người lớn',
+        roomCode: r.roomCode,
+        roomTypeCode: r.roomTypeCode,
+        guestName: '',
+        adults: 1,
+        children: 0,
+        breakfast: 1,
+        price: 0,
+        currency: 'VND',
+        note: ''
+      }));
+    }
   }
+
   loadNationality(): void {
     this.reservationsService.getNationality().subscribe(
       (data: TblNationality[]) => {
@@ -68,17 +73,30 @@ export class GroupMemberComponent implements OnInit {
     this.isGroupFormVisible = false;
   }
   addRow(rowData: any) {
-    if (!rowData) return;
+    const clickedIndex = this.dataSource.indexOf(rowData);
+    if (clickedIndex === -1) return;
 
-    const clickedIndex = this.dataSource.findIndex(item => item.roomCode === rowData.roomCode);
+    const newRow = {
+      guestType: rowData.guestType,
+    roomCode: rowData.roomCode,
+    roomTypeCode: rowData.roomTypeCode,
+      guestName: '',
+      dob: null,
+      nationality: null,
+      adults: 1,
+      children: 0,
+      breakfast: 0,
+      price: 0,
+      currency: null,
+      note: '',
+    };
 
-    if (clickedIndex !== -1) {
-      const newRow = { ...rowData }; // clone dòng đang bấm
-      const newData = [...this.dataSource];
-      newData.splice(clickedIndex + 1, 0, newRow); // thêm ngay sau dòng bấm
-      this.dataSource = newData;
-    }
+    const newData = [...this.dataSource];
+    newData.splice(clickedIndex + 1, 0, newRow);
+    this.dataSource = newData;
   }
+
+
   deleteRow(row: any) {
     this.dataSource = this.dataSource.filter(item => item !== row);
   }
@@ -120,6 +138,9 @@ export class GroupMemberComponent implements OnInit {
       });
     }
   }
-
+  handleConfirm() {
+    this.confirm.emit(this.dataSource);
+    this.close.emit();
+  }
 
 }

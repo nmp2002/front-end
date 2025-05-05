@@ -13,6 +13,7 @@ export class SelectRoomComponent implements OnInit {
   @Input() arrivalDate!: Date | null;
   @Input() departureDate!: Date | null;
   @Output() close = new EventEmitter<void>();
+  groupGuestList: any[] = [];
   selectedRoomCodes = new Set<string>();
   roomData: any[] = [];
   areaOptions = ['ALL', 'North', 'South', 'East', 'West'];
@@ -172,5 +173,12 @@ export class SelectRoomComponent implements OnInit {
 
   closeDialog() {
     this.close.emit();
+  }
+  onGroupDataConfirmed(updatedGuestList: any[]) {
+    this.groupGuestList = updatedGuestList;
+    this.isGroupFormVisible = false;
+    console.log('Danh sách khách đã sửa:', this.groupGuestList);
+    // TODO: có thể lưu lại DB hoặc tiếp tục xử lý
+
   }
 }

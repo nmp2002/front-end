@@ -128,7 +128,8 @@
 <app-group-member
   *ngIf="isGroupFormVisible"
   [isGroupFormVisible]="isGroupFormVisible"
-  [selectedRooms]="selectedRooms"
+  [selectedRooms]="groupGuestList.length > 0 ? groupGuestList : selectedRooms"
   (close)="onGroupFormClosed()"
+  (confirm)="onGroupDataConfirmed($event)"
 >
 </app-group-member>
