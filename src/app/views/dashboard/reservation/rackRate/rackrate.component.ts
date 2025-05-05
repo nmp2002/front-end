@@ -117,7 +117,7 @@ export class RackRateComponent implements OnInit {
       this.rackRateDetails = [];
       console.log("existingData", existingData);
       while (currentDate <= endDate) {
-        const dateString = this.formatDate(currentDate);
+        const dateString = this.formatDateToSlash(currentDate);
         console.log("dateString", dateString);
 
         const existingRow = existingData.find(row => {
@@ -128,7 +128,9 @@ export class RackRateComponent implements OnInit {
         console.log("existingRow", existingRow);
 
         this.rackRateDetails.push(existingRow ?? {
+
           nightDate: dateString,
+          roomId:this.roomId,
           roomNo: this.roomId,
           nightRate: existingRow ? existingRow.nightRate : this.cost,
           extraBed: existingRow ? existingRow.extraBed : 0,
@@ -151,12 +153,7 @@ export class RackRateComponent implements OnInit {
   }
 
 
-  formatDate(nightDate: Date): string {
-    const day = nightDate.getDate().toString().padStart(2, '0');
-    const month = (nightDate.getMonth() + 1).toString().padStart(2, '0');
-    const year = nightDate.getFullYear();
-    return `${day}-${month}-${year}`; // Định dạng dd-MM-yyyy
-  }
+
 
   onRowSelected(event: any) {
     this.selectedRow = event.selectedRowsData[0] || null;
@@ -324,7 +321,7 @@ export class RackRateComponent implements OnInit {
         roomId: row.roomId || null,
         roomNo: row.roomNo || null,
         status: row.status || 1,
-        nightDate: new Date(this.formatDateToISO(row.nightDate)), // Chuyển đổi sang kiểu Date
+        nightDate: row.nightDate,
         nightRate: row.nightRate,
         arrivalTime: row.arrivalTime || null,
         extraPersonQty: row.extraPersonQty || null,
@@ -369,10 +366,5 @@ export class RackRateComponent implements OnInit {
     }
   }
 
-  // Hàm chuyển đổi định dạng ngày sang yyyy-MM-dd
-  formatDateToISO(date: string): string {
-    const [day, month, year] = date.split('/');
-    return `${year}-${month}-${day}`;
-  }
 
 }

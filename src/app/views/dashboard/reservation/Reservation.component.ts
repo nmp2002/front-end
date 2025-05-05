@@ -455,10 +455,29 @@ export class ReservationComponent implements OnInit {
     const index = guestsArray.value.findIndex((g: any) => g.guestId === guest.guestId);
 
     if (index !== -1) {
-      guestsArray.removeAt(index); // Xóa dòng khỏi FormArray
+      guestsArray.removeAt(index);
       console.log('Guest deleted:', guest);
+
+      // Lấy giá trị hiện tại
+      let currentNoAdults = this.form.get('noAdults')?.value || 0;
+      let currentNoChildren = this.form.get('noChildren')?.value || 0;
+
+      // Giảm giá trị tương ứng
+      if (guest.personType === 'Người lớn' && currentNoAdults > 0) {
+        currentNoAdults--;
+      } else if (guest.personType === 'Trẻ em' && currentNoChildren > 0) {
+        currentNoChildren--;
+      }
+
+      // Cập nhật lại Form
+      this.form.get('noAdults')?.setValue(currentNoAdults);
+      this.form.get('noChildren')?.setValue(currentNoChildren);
+
+      console.log('Updated noAdults:', currentNoAdults, 'noChildren:', currentNoChildren);
     }
   }
+
+
   // Hàm ánh xạ và cập nhật dữ liệu vào linkGuests
   updateGuestField(field: string, value: any) {
     const linkGuestsArray = this.form.get('guests') as FormArray;
@@ -1198,8 +1217,8 @@ export class ReservationComponent implements OnInit {
     }, new Date(0));
 
     const maxNightRate = this.rackRateData.length > 0
-  ? this.rackRateData.find(item => new Date(item.nightDate).getTime() === maxNightDate.getTime())?.nightRate || this.form.get('nightRate')?.value || 0
-  : this.form.get('nightRate')?.value || 0;
+      ? this.rackRateData.find(item => new Date(item.nightDate).getTime() === maxNightDate.getTime())?.nightRate || this.form.get('nightRate')?.value || 0
+      : this.form.get('nightRate')?.value || 0;
 
     // Thêm các ngày còn thiếu
     let currentDate = new Date(arrivalDate);
@@ -1251,13 +1270,6 @@ export class ReservationComponent implements OnInit {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate());
   }
 
-  // Hàm định dạng ngày thành dd/MM/yyyy
-  private formatDateToSlash(date: Date): string {
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    return `${day}/${month}/${year}`;
-  }
   async checkCurrentRoomAvailability(roomId: number, previousDepartureDate: Date, newDepartureDate: Date): Promise<boolean> {
     return new Promise((resolve, reject) => {
       this.reservationsService.getRoomsAvailable(previousDepartureDate, newDepartureDate).subscribe(
@@ -1429,6 +1441,7 @@ export class ReservationComponent implements OnInit {
             this.form.get('nightRate')?.setValue(0);
             console.warn("⚠️ Không tìm thấy giá phù hợp, nightRate đặt lại = 0");
           }
+          this.updateRackRateDatas();
         },
         (error) => {
           console.error("❌ Lỗi khi lấy dữ liệu giá:", error);
@@ -1437,9 +1450,49 @@ export class ReservationComponent implements OnInit {
     }
   }
 
+  updateRackRateDatas() {
+    const arrivalDate = this.form.get('arrivalDate')?.value;
+    const departureDate = this.form.get('departureDate')?.value;
+    const roomId = this.form.get('roomId')?.value;
+    if (arrivalDate && departureDate) {
+      const startDate = new Date(arrivalDate);
+      const endDate = new Date(departureDate);
+      endDate.setDate(endDate.getDate() - 1);
+
+      let currentDate = new Date(startDate);
+      const existingData = this.rackRateData?.length > 0 ? [...this.rackRateData] : [];
+      this.rackRateData = [];
+
+      while (currentDate <= endDate) {
+        const dateString = this.formatDateToSlash(currentDate);
+        const existingRow = existingData.find(row => row.nightDate === dateString);
+
+        this.rackRateData.push({
+          id: existingRow?.id ?? null,
+          nightDate: dateString,
+          roomId: roomId,
+          roomNo: roomId,
+          nightRate: existingRow?.nightRate ?? this.cost,
+          extraBed: existingRow?.extraBed ?? 0,
+          extraPerson: existingRow?.extraPerson ?? 0,
+          paid: existingRow?.paid ?? 0,
+          remaining: existingRow?.remaining ?? 0,
+          notes: existingRow?.notes ?? ''
+        });
+
+        currentDate.setDate(currentDate.getDate() + 1);
+      }
+      console.log("✅ rackRateData sau khi cập nhật:", this.rackRateData);
+    }
+  }
 
 
-
+  formatDateToSlash(date: Date): string {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
 
   formatDate(date: Date): string {
     const year = date.getFullYear();
@@ -1543,38 +1596,36 @@ export class ReservationComponent implements OnInit {
     // Chuẩn bị dữ liệu từ form để gửi API
     const formData = this.form.value;
 
-    const formatDateToCustomFormat = (dateString: string): string => {
-      const date = new Date(dateString);
+    const formatDateToCustomFormat = (dateInput: string | Date): string => {
+      const date = new Date(dateInput);
+      // Ép giờ về 00:00:00 (giờ địa phương)
+      date.setHours(0, 0, 0);
+
       const day = String(date.getDate()).padStart(2, '0');
-      const monthNames = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const month = monthNames[date.getMonth()];
-      const year = String(date.getFullYear()).slice(-2); // Lấy 2 chữ số cuối
+      const year = String(date.getFullYear()).slice(-2);
       const hours = String(date.getHours()).padStart(2, '0');
       const minutes = String(date.getMinutes()).padStart(2, '0');
       const seconds = String(date.getSeconds()).padStart(2, '0');
 
       return `${day}-${month}-${year} ${hours}:${minutes}:${seconds}`;
     };
+
+
+
+
     let guestId = formData.guest?.id || undefined;
     let newGuestRequest: any = null;
 
-    const formattedArrivalDate = formatDateToCustomFormat(formData.arrivalDate);
-    const formattedDepartureDate = formatDateToCustomFormat(
-      formData.departureDate
-    );
+    const formattedArrivalDate = formatDateToCustomFormat(new Date(formData.arrivalDate));
+    const formattedDepartureDate = formatDateToCustomFormat(new Date(formData.departureDate));
+    console.log('arrivalDate raw:', formData.arrivalDate);
+    console.log('departureDate raw:', formData.departureDate);
+    console.log('arrivalDate formatted:', formattedArrivalDate);
+    console.log('departureDate formatted:', formattedDepartureDate);
+
     const reservationRequest = {
       id: formData.id || undefined,
       resCode: formData.resCode,
@@ -1582,7 +1633,7 @@ export class ReservationComponent implements OnInit {
       guestTypeId: formData.guestTypeId,
       groupId: formData.groupId,
       roomId: formData.roomId,
-      roomNo: formData.roomNo,
+      roomNo: formData.roomId,
       status: formData.status,
       fromDate: formData.fromDate,
       toDate: formData.toDate,

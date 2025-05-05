@@ -35,6 +35,7 @@
           [acceptCustomValue]="true"
           [height]="25"
         ></dx-select-box>
+        <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept=".xlsx, .xls" />
         <dx-button
           icon="import"
           stylingMode="outlined"
@@ -42,7 +43,9 @@
           width="30"
           height="25"
           class="me-2"
+          (onClick)="fileInput.click()"
         ></dx-button>
+
       </div>
     </div>
 

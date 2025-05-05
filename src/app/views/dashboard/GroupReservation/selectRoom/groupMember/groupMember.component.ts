@@ -1,7 +1,8 @@
 import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
 import { TblNationality } from '../../../../../model/TblNationality';
 import { ReservationsService } from '../../../../../_services/reservations.service';
-
+import { HttpClient } from '@angular/common/http';
+import { ExcelImportService } from '../../../../../_services/excel.service';
 @Component({
   selector: 'app-group-member',
   templateUrl: './groupMember.component.html',
@@ -19,7 +20,7 @@ export class GroupMemberComponent implements OnInit {
   selectedRowData: any = null; // Lưu lại dòng nào vừa bấm
   isFindCustomerModalOpen: boolean = false;
   dataNationality: { id: number | undefined; name: string | undefined }[] = [];
-  constructor(private reservationsService: ReservationsService) { }
+  constructor(private reservationsService: ReservationsService,private http: HttpClient,  private excelImportService: ExcelImportService ) { }
 
   ngOnInit(): void {
     console.log('GroupMemberComponent initialized, selectedRooms:', this.selectedRooms);
@@ -104,5 +105,21 @@ export class GroupMemberComponent implements OnInit {
       alert('Hướng dẫn sử dụng hệ thống...');
     }
   }
+  onFileSelected(event: any) {
+    const file: File = event.target.files[0];
+
+    if (file) {
+      this.excelImportService.uploadExcel(file).subscribe({
+        next: (data) => {
+          this.dataSource = data;
+          console.log('Import thành công:', data);
+        },
+        error: (err) => {
+          console.error('Lỗi khi import file Excel:', err);
+        }
+      });
+    }
+  }
+
 
 }
