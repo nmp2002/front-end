@@ -14,16 +14,13 @@
     "declaration": false,
     "downlevelIteration": true,
     "experimentalDecorators": true,
-   
+
     "moduleResolution": "node",
     "importHelpers": true,
     "target": "es2020",
     "module": "es2020",
-    "lib": [
-      "es2020",
-      "dom"
-    ],
-    "strictPropertyInitialization": false,
+    "lib": ["es2020", "dom"],
+    "strictPropertyInitialization": false
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -32,9 +29,10 @@
     "strictTemplates": true,
     "allowSyntheticDefaultImports": true
   },
+  "include": ["src/**/*.ts"],
   "files": [],
   "references": [
-    { "path": "./tsconfig.app.json" },
-    { "path": "./tsconfig.spec.json" },
-  ]
+    { "path": "tsconfig.app.json" },
+    { "path": "tsconfig.spec.json" }
+  ],
 }
