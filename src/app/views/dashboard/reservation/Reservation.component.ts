@@ -1603,7 +1603,7 @@ export class ReservationComponent implements OnInit {
 
       const day = String(date.getDate()).padStart(2, '0');
       const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-                          'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
       const month = monthNames[date.getMonth()];
       const year = String(date.getFullYear()).slice(-2);
       const hours = String(date.getHours()).padStart(2, '0');
@@ -1781,14 +1781,16 @@ export class ReservationComponent implements OnInit {
     };
     console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
     console.log('firstName', guestRequest.firstName);
-    // Gọi API
+
+    // Gọi API tạo hoặc cập nhật reservation
+
     this.reservationsService
       .createOrUpdateReservation(addReservationRequest, this.isUpdate)
       .subscribe(
         (response: any) => {
           console.log('Lưu thông tin thành công:', response);
 
-          // Phát sự kiện thành công kèm thông tin sự kiện
+          // Phát sự kiện thành công
           this.bookingSuccess.emit({
             start: formData.arrivalDate,
             end: formData.departureDate,
@@ -1797,23 +1799,65 @@ export class ReservationComponent implements OnInit {
             resource: formData.roomId,
           });
 
+          // Hiển thị thông báo thành công
+          Swal.fire({
+            icon: 'success',
+            title: 'Thành công!',
+            text: 'Thông tin đặt phòng đã được lưu.',
+            timer: 2000,
+            showConfirmButton: false
+          });
+
+          // Chuyển hướng sau khi lưu
           this.router.navigate(['/dashboard']);
         },
         (error: any) => {
           console.error('Lỗi khi lưu thông tin:', error);
 
-          // Log thêm chi tiết lỗi nếu có
-          if (error.status) {
-            console.error(`Status code: ${error.status}`);
+          let message = 'Đã xảy ra lỗi không xác định.';
+
+          // Ưu tiên lỗi từ backend
+          if (error?.error?.message) {
+            message = error.error.message;
+          } else if (typeof error.error === 'string') {
+            message = error.error;
+          } else if (error.message) {
+            message = error.message;
           }
-          if (error.error) {
-            console.error(`Lỗi từ server: ${JSON.stringify(error.error)}`);
-          }
-          if (error.message) {
-            console.error(`Thông báo lỗi: ${error.message}`);
+
+          // Xử lý riêng nếu là lỗi trùng ResCode
+          if (message.includes('ResCode đã tồn tại')) {
+            this.reservationsService.getMaxResCode().subscribe(
+              (maxResCode: number) => {
+                // Gán mã mới vào formData
+                this.form.get('resCode')?.setValue(maxResCode + 1);
+
+                Swal.fire({
+                  icon: 'warning',
+                  title: 'ResCode bị trùng!',
+                  text: `Mã ResCode đã tồn tại. Hệ thống đã tự động chuyển sang mã mới: ${formData.resCode}`,
+                });
+              },
+              (maxError) => {
+                console.error('Không lấy được maxResCode:', maxError);
+                Swal.fire({
+                  icon: 'error',
+                  title: 'Lỗi!',
+                  text: 'Không thể lấy mã ResCode mới. Vui lòng thử lại.',
+                });
+              }
+            );
+          } else {
+            // Các lỗi khác
+            Swal.fire({
+              icon: 'error',
+              title: 'Lỗi!',
+              text: message,
+            });
           }
         }
       );
+
 
   }
   onRackRateUpdated(updatedData: any[]) {

@@ -48,8 +48,10 @@ export class GroupReservationComponent implements OnInit {
   isReadOnly = true;
   isUpdate = false;
   currentRoomInfo: any;
-  arrivalDate: Date| null = null;
+  arrivalDate: Date | null = null;
   departureDate: Date | null = null;
+  groupGuestList: any[] = [];
+  isGroupFormVisible = true;
   selectMoneyType = [
     { id: 0, name: 'VNĐ' },
     { id: 1, name: 'Dollar' },
@@ -76,28 +78,7 @@ export class GroupReservationComponent implements OnInit {
     discount: number | undefined;
   }[] = [];
   dataSource: any[] = [
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
-    '',
+
   ];
   constructor(
     private fb: FormBuilder,
@@ -323,13 +304,22 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-        console.log('Danh sách mệnh giá:', this.dataCredit);
+
+        console.log('Danh sách mệnh giá:', this.dataRateType);
+
+        // ✅ Gán id mặc định là 2 nếu tồn tại trong danh sách
+        const defaultRateType = this.dataRateType.find(rt => rt.id === 2);
+        if (defaultRateType) {
+          this.rateTypeId = 2; // hoặc this.form.get('rateTypeId').setValue(2) nếu dùng Reactive Form
+        }
+
       },
       (error) => {
         console.error('Lỗi khi lấy mệnh giá:', error);
       }
     );
   }
+
   loadDiscount(): void {
     this.reservationsService.getDiscount().subscribe(
       (data: TblDiscounts[]) => {
@@ -408,6 +398,13 @@ export class GroupReservationComponent implements OnInit {
   // Đóng dialog Select Room
   closeSelectRoomDialog() {
     this.isOpenSelectRoom = false;
+  }
+  // groupReservation.component.ts
+  handleGroupDataConfirmed(updatedGuestList: any[]) {
+    this.groupGuestList = updatedGuestList;
+    this.isGroupFormVisible = false;
+    this.dataSource = [...updatedGuestList];
+    console.log('Dữ liệu nhận được từ SelectRoomComponent:', updatedGuestList);
   }
 
 }

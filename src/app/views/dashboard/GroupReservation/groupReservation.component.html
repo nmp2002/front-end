@@ -674,7 +674,7 @@
                   class="me-1"
                   displayExpr="name"
                   valueExpr="id"
-                  formControlName="rateTypeId"
+                  [(value)]="rateTypeId"
                   [dataSource]="dataRateType"
                   [searchMode]="'startswith'"
                   [width]="200"
@@ -790,6 +790,7 @@
                 <strong>Danh sách khách trong phòng</strong>
                 <dx-data-grid
                   [dataSource]="dataSource"
+                  keyExpr="id"
                   [showBorders]="true"
                   [height]="200"
                   keyExpr="id"
@@ -803,20 +804,21 @@
                     [allowEditing]="true"
                     [width]="170"
                     caption="Tên khách"
-                    dataField="firstName"
+                    dataField="guestName"
                   >
                   </dxi-column>
                   <dxi-column
                     [allowEditing]="false"
                     [width]="100"
                     caption="Phòng"
-                    dataField="nationalityId"
+                    dataField="roomCode"
                   >
                   </dxi-column>
                   <dxi-column
                     caption="Ngày đến"
                     [width]="120"
                     dataType="date"
+                    dataField="arrivalDate"
                     [allowEditing]="false"
                     [format]="'dd/MM/yyyy'"
                   ></dxi-column>
@@ -824,6 +826,7 @@
                     caption="Ngày đi"
                     [width]="120"
                     dataType="date"
+                    dataField="departureDate"
                     [allowEditing]="false"
                     [format]="'dd/MM/yyyy'"
                   ></dxi-column>
@@ -835,19 +838,19 @@
                   ></dxi-column>
                   <dxi-column
                     caption="N.Lớn"
-                    dataField=""
+                    dataField="adults"
                     [width]="60"
                     [allowEditing]="false"
                   ></dxi-column>
                   <dxi-column
                     caption="T.Em"
-                    dataField=""
+                    dataField="children"
                     [width]="50"
                     [allowEditing]="false"
                   ></dxi-column>
                   <dxi-column
                     caption="Ăn sáng"
-                    dataField=""
+                    dataField="breakfast"
                     [width]="70"
                     [allowEditing]="false"
                   ></dxi-column>
@@ -1112,4 +1115,6 @@
   (close)="closeSelectRoomDialog()"
   [arrivalDate]="arrivalDate"
   [departureDate]="departureDate"
+  [rateTypeId]="rateTypeId"
+  (confirmGroupData)="handleGroupDataConfirmed($event)"
 ></app-select-room>

@@ -34,6 +34,7 @@
     >
       <dxo-paging [enabled]="false"></dxo-paging>
       <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
+      <dxi-column dataField="roomTypeName" caption="Tên loại phòng"></dxi-column>
       <dxi-column dataField="available" caption="Số lượng có sẵn"></dxi-column>
       <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
       <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
@@ -130,6 +131,9 @@
   [isGroupFormVisible]="isGroupFormVisible"
   [selectedRooms]="groupGuestList.length > 0 ? groupGuestList : selectedRooms"
   (close)="onGroupFormClosed()"
+  [rateTypeId]="rateTypeId"
+  [arrivalDate]="arrivalDate"
+  [departureDate]="departureDate"
   (confirm)="onGroupDataConfirmed($event)"
 >
 </app-group-member>

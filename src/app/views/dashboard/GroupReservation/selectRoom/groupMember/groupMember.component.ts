@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, SimpleChanges } from '@angular/core';
 import { TblNationality } from '../../../../../model/TblNationality';
 import { ReservationsService } from '../../../../../_services/reservations.service';
 import { HttpClient } from '@angular/common/http';
@@ -10,6 +10,9 @@ import { ExcelImportService } from '../../../../../_services/excel.service';
 })
 export class GroupMemberComponent implements OnInit {
   @Input() isGroupFormVisible = false;
+  @Input() rateTypeId!: number;
+  @Input() arrivalDate!: Date | null;
+  @Input() departureDate!: Date | null;
   @Input() selectedRooms: any[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<any[]>();
@@ -21,27 +24,30 @@ export class GroupMemberComponent implements OnInit {
   selectedRowData: any = null; // Lưu lại dòng nào vừa bấm
   isFindCustomerModalOpen: boolean = false;
   dataNationality: { id: number | undefined; name: string | undefined }[] = [];
-  constructor(private reservationsService: ReservationsService,private http: HttpClient,  private excelImportService: ExcelImportService ) { }
+  constructor(private reservationsService: ReservationsService, private http: HttpClient, private excelImportService: ExcelImportService) { }
 
   ngOnInit(): void {
-    console.log('GroupMemberComponent initialized, selectedRooms:', this.selectedRooms);
     this.loadNationality();
-    console.log("dataSource", this.dataSource);
-    if (!this.dataSource || this.dataSource.length === 0) {
-
-      // Chỉ khởi tạo nếu dataSource chưa có dữ liệu
+    console.log('selectedRooms:', this.selectedRooms);
+  }
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['selectedRooms'] && this.selectedRooms && this.selectedRooms.length > 0) {
       this.dataSource = this.selectedRooms.map(r => ({
-        representative: false,
-        guestType: 'Người lớn',
+        representative: r.representative ?? false,
+        guestType: r.guestType ?? 'Người lớn',
         roomCode: r.roomCode,
+        arrivalDate: r.arrivalDate,
+        departureDate: r.departureDate,
         roomTypeCode: r.roomTypeCode,
-        guestName: '',
-        adults: 1,
-        children: 0,
-        breakfast: 1,
-        price: 0,
-        currency: 'VND',
-        note: ''
+        guestName: r.guestName ?? '',
+        dob: r.dob ?? null,
+        nationality: r.nationality ?? null,
+        adults: r.adults ?? 1,
+        children: r.children ?? 0,
+        breakfast: r.breakfast ?? 1,
+        price: r.price ?? 0,
+        currency: r.currency ?? 'VND',
+        note: r.note ?? ''
       }));
     }
   }
@@ -78,8 +84,8 @@ export class GroupMemberComponent implements OnInit {
 
     const newRow = {
       guestType: rowData.guestType,
-    roomCode: rowData.roomCode,
-    roomTypeCode: rowData.roomTypeCode,
+      roomCode: rowData.roomCode,
+      roomTypeCode: rowData.roomTypeCode,
       guestName: '',
       dob: null,
       nationality: null,
