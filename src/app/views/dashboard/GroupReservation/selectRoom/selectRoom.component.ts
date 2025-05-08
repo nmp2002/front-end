@@ -128,7 +128,6 @@ export class SelectRoomComponent implements OnInit {
     this.roomData.forEach(group => {
       const selected = group.childRooms.filter((room: any) => room.selected);
 
-      // Thêm arrivalDate và departureDate vào mỗi phòng
       selected.forEach((room: any) => {
         room.arrivalDate = this.arrivalDate;
         room.departureDate = this.departureDate;
@@ -137,16 +136,22 @@ export class SelectRoomComponent implements OnInit {
       this.selectedRooms.push(...selected);
     });
 
-    console.log('Selected rooms 1:', this.selectedRooms);
-    console.log('Selected rooms 2:', this.selectedRooms.length);
+    // Gộp phòng mới vào groupGuestList (nếu chưa tồn tại)
+    this.selectedRooms.forEach(room => {
+      const exists = this.groupGuestList.some(g => g.roomCode === room.roomCode);
+      if (!exists) {
+        this.groupGuestList.push(room);
+      }
+    });
 
-    if (this.selectedRooms.length > 0) {
+    if (this.groupGuestList.length > 0) {
       this.isGroupFormVisible = true;
-      console.log('Selected rooms 3:', this.isGroupFormVisible);
     } else {
       console.warn('Không có phòng nào được chọn!');
     }
   }
+
+
 
 
   onGroupFormClosed() {
@@ -195,12 +200,26 @@ export class SelectRoomComponent implements OnInit {
     this.close.emit();
   }
   onGroupDataConfirmed(updatedGuestList: any[]) {
-
-    this.groupGuestList = updatedGuestList;
+    this.groupGuestList = updatedGuestList; // chứa đầy đủ thông tin đã nhập
     this.isGroupFormVisible = false;
     this.confirmGroupData.emit(updatedGuestList);
-    console.log('Danh sách khách đã sửa:', this.groupGuestList);
 
+    // Cập nhật lại selectedRooms và đồng bộ với roomData
+    this.selectedRooms = [...updatedGuestList];
+    this.roomData.forEach(group => {
+      group.childRooms.forEach((room: any) => {
+        room.selected = this.groupGuestList.some(
+          guest => guest.roomCode === room.roomCode
+        );
+      });
+      group.selected = group.childRooms.filter((r: any) => r.selected).length;
+      group.remaining = group.available - group.selected;
+    });
+
+
+    this.updateTotalSelectedRooms();
+    this.updateSelectedRoomsDataSource();
   }
+
 
 }

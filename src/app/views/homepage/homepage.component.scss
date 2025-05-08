@@ -12,20 +12,20 @@
 
 .module-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-  gap: 32px;
-  max-width: 800px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); /* điều chỉnh minmax để có nhiều không gian hơn */
+  gap: 24px;
+  max-width: 900px;
   width: 100%;
 }
 
 .module-card {
   background-color: #fff;
-  border-radius: 12px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  padding: 20px 10px;
+  border-radius: 16px; /* góc bo tròn lớn hơn */
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1); /* thêm độ đổ bóng mềm */
+  padding: 24px 16px; /* làm cho phần nội dung rộng hơn */
   text-align: center;
   cursor: pointer;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease; /* hiệu ứng mượt mà khi hover */
 
   display: flex;
   flex-direction: column;
@@ -34,18 +34,29 @@
 }
 
 .module-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
+  transform: translateY(-6px); /* dịch chuyển lên cao nhiều hơn */
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15); /* đổ bóng sắc nét hơn */
+  background-color: #e6f7ff; /* màu nền thay đổi khi hover */
 }
 
 .module-icon {
-  font-size: 36px;
-  margin-bottom: 12px;
+  font-size: 42px; /* kích thước biểu tượng lớn hơn */
+  margin-bottom: 14px; /* khoảng cách giữa biểu tượng và tên lớn hơn */
   color: #007bff; /* màu xanh đẹp */
+  transition: color 0.3s ease; /* hiệu ứng chuyển màu */
+}
+
+.module-card:hover .module-icon {
+  color: #0056b3; /* đổi màu khi hover */
 }
 
 .module-name {
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 16px; /* tăng kích thước font */
+  font-weight: 600; /* đậm hơn để tên rõ ràng hơn */
   color: #333;
+  transition: color 0.3s ease; /* hiệu ứng chuyển màu */
+}
+
+.module-card:hover .module-name {
+  color: #0056b3; /* đổi màu tên khi hover */
 }

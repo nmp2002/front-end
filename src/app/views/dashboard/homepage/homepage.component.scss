@@ -1,101 +1,214 @@
-// @use "../../../variables.scss" as *;
-// @include separator();
-
-:host {
+.menu-bar {
   display: flex;
-  flex-direction: column;
-  flex-grow: 1;
-  height: 100%;
+  background-color: #f7f7f7;
+  justify-content: space-between;
+  padding: 2px 1px;
+  font-size: 12px;
+  border-bottom: 1px solid #ccc;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
 
-  .view-wrapper {
-    position: relative;
-    flex-direction: column;
+  .menu-items {
     display: flex;
-    height: inherit;
+    align-items: center;
+  }
+  .close-btn ::ng-deep .dx-button-content {
+    color: red !important;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 2px 6px;
+    line-height: 1;
+  }
+  ::ng-deep dx-drop-down-button {
+    font-size: 12px;
+    height: 24px;
 
-    .panels {
-      display: flex;
-      flex-wrap: wrap;
-      height: inherit;
-      justify-content: center;
-      gap: 16px;
-      padding: var(--content-padding) 0 var(--theme-padding);
+    .dx-button {
+      background-color: transparent; // bỏ màu nền
+      border: none;                  // bỏ viền
+      padding: 0 1px;
+      min-width: 70px;
+      height: 22px;
 
-      .left-side-panel-content {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: var(--theme-padding);
-
-        .buttons {
-          display: flex;
-          width: 100%;
-          gap: 16px;
-          margin-top: var(--theme-padding);
-          padding: 0 var(--theme-padding);
-
-          .dx-button {
-            width: calc((100% - var(--theme-padding)) / 2);
-            font-size: 13px;
-            border-radius: 4px;
-          }
-        }
-
-        .calendar {
-          align-self: center;
-          padding: var(--theme-padding) 0;
-
-          .dx-calendar {
-            width: var(--calendar-width);
-          }
-        }
+      &:hover {
+        background-color: #efefef;
       }
+    }
 
-      .scheduler-container {
-        flex: 1;
-        height: inherit;
-        border: 1px grey;
-        border-radius: 8px;
+    .dx-dropdownmenu-popup {
+      font-size: 12px;
+      border: none !important;       // loại bỏ viền popup
+      box-shadow: none !important;   // loại bỏ bóng nếu có
+    }
 
-        ::ng-deep {
-          .dx-scheduler-header {
-            border-radius: 8px 8px 0 0;
-            height: var(--scheduler-toolbar-height);
-          }
+    .dropdown-item {
+      padding: 2px 5px;
+      cursor: pointer;
 
-          .dx-scheduler-appointment-content {
-            color: #333;
-          }
-
-          .dx-scheduler-work-space {
-            border-radius: 0 0 8px 8px;
-          }
-        }
+      &:hover {
+        background-color: #dcdcdc;
       }
     }
   }
 }
 
-.selected-event {
-  background-color: #ff0000 !important; // Màu xanh cho sự kiện được chọn
-  color: white !important; // Màu chữ
+
+
+.booking-layout {
+  display: flex;
+  flex-direction: column;
+  height: 92vh;
+  background-color: #fff;
+  font-family: "Segoe UI", sans-serif;
+
+  .main-filter {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr); /* 4 cột đều */
+    gap: 1px; /* Khoảng cách giữa các cột */
+    padding: 2px 2px 2px;
+    background-color: #f7f7f7;
+    border-bottom: 1px solid #ccc;
+
+
+  .form-group {
+    display: flex;
+    flex-direction: row; /* Sắp xếp các phần tử theo chiều ngang */
+    align-items:flex-start; /* Căn giữa theo chiều dọc */
+    margin-bottom: 5px;
+  }
+
+  label {
+    font-size: 13px;
+    margin-right: 2px; /* Khoảng cách giữa label và text-box */
+    font-weight: 500;
+    color: #333;
+    width: 30%; /* Giới hạn độ rộng của label */
+  }
+
+  ::ng-deep .dx-date-box,
+  ::ng-deep .dx-text-box,
+  ::ng-deep .dx-number-box,
+  ::ng-deep .dx-select-box {
+    font-size: 14px;
+    width: 70%; /* Chiếm phần còn lại của không gian */
+  }
+
+  }
+
+  // ✅ Phần chính: chia 2 cột
+  .main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+
+    .filter-panel {
+      display: flex;
+      flex-direction: column;
+      width: 180px;
+      background-color: #fef0f0;
+      padding: 16px;
+      border-right: 1px solid #ccc;
+      box-shadow: 2px 0 4px rgba(0, 0, 0, 0.05);
+
+      .dx-select-box,
+      .dx-text-box {
+        margin-bottom: 12px;
+        width: 100%;
+        font-size: 14px;
+      }
+
+      .stats {
+        margin-top: 10px;
+        font-size: 13px;
+        line-height: 1.6;
+        border-top: 1px solid #ddd;
+        padding-top: 10px;
+      }
+
+      // Đẩy khối tìm nhanh xuống cuối
+      .quick-search {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid #ccc;
+
+        h4 {
+          font-size: 14px;
+          margin-bottom: 8px;
+          font-weight: bold;
+        }
+
+        .form-group {
+          margin-bottom: 10px;
+          display: flex;
+          flex-direction: column; // Label nằm trên, input nằm dưới
+
+          label {
+            font-size: 13px;
+            margin-bottom: 4px;
+            display: block;
+            text-align: left; // Hoặc right nếu muốn căn phải text
+          }
+
+          ::ng-deep .dx-text-box {
+            width: 100% !important; // Chiếm toàn bộ chiều ngang
+          }
+        }
+
+      }
+    }
+
+    .daypilot-wrapper {
+      flex-grow: 1;
+      padding: 2px;
+      overflow: hidden;
+
+      #dp {
+        width: 100%;
+        height: 100%;
+      }
+    }
+  }
 }
 
-/* Hide time labels */
-.dp-time-header {
-  display: none; /* This will hide the time header */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+
+  label {
+    font-size: 13px;
+    margin-bottom: 4px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  ::ng-deep .dx-select-box {
+    width: 100%;
+    font-size: 14px;
+  }
 }
 
-/* Adjust cell appearance as needed */
-.dp-cell {
-  /* You can set styles here for your cell */
-  height: 50px; /* Example height */
-  border: 1px solid #ccc; /* Example border */
+::ng-deep {
+.scheduler_default_scrollable{
+  height: 485px !important;
+}
 }
 
-::ng-deep{
-  .dx-selectbox .dx-dropdowneditor-icon {
-    transform: rotate(0deg); /* Giữ mũi tên chỉ xuống */
+::ng-deep {
+.selected-room-highlight .scheduler_default_rowheader_inner {
+  font-weight: bold;
+  background-color: #fef0f0;
+  border-left: 3px solid #f5f1e9;
+}
+.booking-count-header {
+  font-size: 12px;
+  font-weight: bold;
+  color: red;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.custom-end-space {
+  padding-left: 15px;
 }
 
 }

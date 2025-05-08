@@ -831,19 +831,16 @@ export class ReservationComponent implements OnInit {
     }
   }
   updateGuestForm(event: any): void {
-    const updatedData = event.data; // Dữ liệu đã chỉnh sửa
+    const updatedData = event.data;
     const guestsArray = this.form.get('guests') as FormArray;
     const linkGuestsArray = this.form.get('linkGuests') as FormArray;
 
-    // Tìm vị trí của dòng trong guests và linkGuests dựa trên guestId
     const guestIndex = guestsArray.value.findIndex((guest: any) => guest.guestId === updatedData.guestId);
     const linkGuestIndex = linkGuestsArray.value.findIndex((link: any) => link.guestId === updatedData.guestId);
 
     if (guestIndex !== -1) {
-      // Cập nhật lại dữ liệu của khách trong guests
       guestsArray.at(guestIndex).patchValue(updatedData);
 
-      // Nếu có linkGuest tương ứng, cập nhật arrivalDate và departureDate
       if (linkGuestIndex !== -1) {
         linkGuestsArray.at(linkGuestIndex).patchValue({
           arrivalDate: updatedData.arrivalDate || null,
@@ -851,13 +848,21 @@ export class ReservationComponent implements OnInit {
         });
       }
 
-      // Đảm bảo chỉ có một khách được chọn làm đại diện
       if (updatedData.daiDien) {
+        // Nếu khách này được chọn làm đại diện, bỏ chọn các khách khác
         guestsArray.controls.forEach((guestControl, index) => {
           if (index !== guestIndex) {
             guestControl.patchValue({ daiDien: false }, { emitEvent: false });
           }
         });
+      } else {
+        // Nếu khách này bỏ chọn làm đại diện, kiểm tra xem còn ai là đại diện không
+        const hasRepresentative = guestsArray.controls.some((ctrl) => ctrl.get('daiDien')?.value === true);
+
+        // Nếu không ai là đại diện, gán khách hiện tại thành đại diện lại
+        if (!hasRepresentative) {
+          guestsArray.at(guestIndex).patchValue({ daiDien: true }, { emitEvent: false });
+        }
       }
     }
 
@@ -1204,71 +1209,112 @@ export class ReservationComponent implements OnInit {
   }
 
   updateRackRateData(arrivalDate: Date, departureDate: Date): void {
-    // Lọc các ngày nằm trong khoảng thời gian mới
-    const filteredRackRateData = this.rackRateData.filter(item => {
-      const nightDate = this.normalizeDate(new Date(item.nightDate));
-      return nightDate >= this.normalizeDate(arrivalDate) && nightDate <= this.normalizeDate(departureDate);
+    console.log("🟡 rackRateData hiện tại:", this.rackRateData);
+
+    // Chuẩn hoá departure và arrival (so sánh chính xác theo ngày)
+    const momentArrival = moment(arrivalDate).startOf('day');
+    const momentDeparture = moment(departureDate).startOf('day');
+
+    // 1️⃣ Loại bỏ những nightDate >= departureDate mới
+    this.rackRateData = this.rackRateData.filter(item => {
+      const parsed = typeof item.nightDate === 'string'
+        ? moment(item.nightDate, 'DD/MM/YYYY', true)
+        : moment(item.nightDate);
+
+      return parsed.isValid() && parsed.startOf('day').isBefore(momentDeparture);
     });
-    console.log("giá trị rackrateData", filteredRackRateData);
-    // Tìm ngày lớn nhất hiện tại trong rackRateData
+
+    // 2️⃣ Tìm maxNightDate sau khi đã xoá
     const maxNightDate = this.rackRateData.reduce((maxDate, item) => {
-      const nightDate = new Date(item.nightDate);
+      let parsed: moment.Moment;
+
+      if (typeof item.nightDate === 'string') {
+        parsed = moment(item.nightDate, 'DD/MM/YYYY', true);
+      } else if (typeof item.nightDate === 'number') {
+        parsed = moment(item.nightDate);
+      } else {
+        return maxDate;
+      }
+
+      if (!parsed.isValid()) return maxDate;
+
+      const nightDate = parsed.startOf('day').toDate();
       return nightDate > maxDate ? nightDate : maxDate;
     }, new Date(0));
 
+    console.log("🟡 Ngày lớn nhất hiện có sau khi xoá:", maxNightDate);
+
+    // 3️⃣ Lấy nightRate cuối cùng hoặc từ form
     const maxNightRate = this.rackRateData.length > 0
-      ? this.rackRateData.find(item => new Date(item.nightDate).getTime() === maxNightDate.getTime())?.nightRate || this.form.get('nightRate')?.value || 0
+      ? this.rackRateData.find(item => {
+          let parsed: moment.Moment;
+
+          if (typeof item.nightDate === 'string') {
+            parsed = moment(item.nightDate, 'DD/MM/YYYY', true);
+          } else if (typeof item.nightDate === 'number') {
+            parsed = moment(item.nightDate);
+          } else {
+            return false;
+          }
+
+          return parsed.isValid() && parsed.isSame(moment(maxNightDate), 'day');
+        })?.nightRate || this.form.get('nightRate')?.value || 0
       : this.form.get('nightRate')?.value || 0;
 
-    // Thêm các ngày còn thiếu
-    let currentDate = new Date(arrivalDate);
-    while (currentDate < departureDate) {
-      const exists = filteredRackRateData.some(item => {
-        const nightDate = this.normalizeDate(new Date(item.nightDate));
-        return nightDate.getTime() === this.normalizeDate(currentDate).getTime();
+    // 4️⃣ Thêm mới từ ngày max + 1 → departureDate (nếu > arrival)
+    let currentDate = moment(maxNightDate).add(1, 'days');
+    console.log("🟡 Ngày bắt đầu thêm mới:", currentDate.toDate());
+
+    while (
+      currentDate.isBefore(momentDeparture) &&
+      currentDate.isAfter(momentArrival)
+    ) {
+      this.rackRateData.push({
+        id: null,
+        resid: this.form.get('resCode')?.value || null,
+        roomId: this.form.get('roomId')?.value || null,
+        roomNo: this.form.get('roomNo')?.value || null,
+        status: 1,
+        nightDate: currentDate.valueOf(), // timestamp
+        nightRate: maxNightRate,
+        arrivalTime: null,
+        extraPersonQty: null,
+        extraPersonPrice: null,
+        extrasPerson: null,
+        extraBedQty: null,
+        extraBedPrice: null,
+        extras: null,
+        currencyId: null,
+        paid: null,
+        discount: null,
+        blankDue: null,
+        description: null,
+        vat: null,
+        service: null,
+        tranToId: null,
+        invoiceId: null,
+        rateTypeId: null,
       });
 
-      if (!exists) {
-        filteredRackRateData.push({
-          id: null, // ID mới sẽ được tạo tự động
-          resid: this.form.get('resCode')?.value || null,
-          roomId: this.form.get('roomId')?.value || null,
-          roomNo: this.form.get('roomNo')?.value || null,
-          status: 1, // Mặc định là 1
-          nightDate: currentDate.getTime(), // Lưu timestamp
-          nightRate: maxNightRate, // Sử dụng giá trị tiền của ngày lớn nhất
-          arrivalTime: null,
-          extraPersonQty: null,
-          extraPersonPrice: null,
-          extrasPerson: null,
-          extraBedQty: null,
-          extraBedPrice: null,
-          extras: null,
-          currencyId: null,
-          paid: null,
-          discount: null,
-          blankDue: null,
-          description: null,
-          vat: null,
-          service: null,
-          tranToId: null,
-          invoiceId: null,
-          rateTypeId: null,
-        });
-      }
-
-      currentDate = moment(currentDate).add(1, 'days').toDate();
+      currentDate = currentDate.add(1, 'days');
     }
 
-    // Cập nhật lại rackRateData
-    this.rackRateData = filteredRackRateData.sort((a, b) => new Date(a.nightDate).getTime() - new Date(b.nightDate).getTime());
-    console.log('✅ rackRateData sau khi cập nhật:', this.rackRateData);
+    // Sắp xếp theo ngày
+    this.rackRateData = this.rackRateData.sort((a, b) =>
+      new Date(a.nightDate).getTime() - new Date(b.nightDate).getTime()
+    );
+
+    console.log("✅ rackRateData sau khi cập nhật:", this.rackRateData);
   }
 
-  // Hàm chuẩn hóa ngày về 00:00:00
-  private normalizeDate(date: Date): Date {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  normalizeDate(date: string | Date): Date {
+    const parsed = typeof date === 'string'
+      ? moment(date, 'DD/MM/YYYY', true)
+      : moment(date);
+
+    return parsed.isValid() ? parsed.startOf('day').toDate() : new Date(0);
   }
+
 
   async checkCurrentRoomAvailability(roomId: number, previousDepartureDate: Date, newDepartureDate: Date): Promise<boolean> {
     return new Promise((resolve, reject) => {
@@ -1750,7 +1796,7 @@ export class ReservationComponent implements OnInit {
       roomNo: rate.roomNo || formData.roomId,
       status: rate.status || 1,
       nightDate: rate.nightDate || formData.arrivalDate,
-      arrivalTime: rate.arrivalTime || 14,  // Giả định check-in lúc 14h
+      arrivalTime: rate.arrivalTime || 14,
       nightRate: rate.nightRate || formData.cost || 0,
       extraPersonQty: rate.extraPersonQty || 0,
       extraPersonPrice: rate.extraPersonPrice || 0,
