@@ -126,7 +126,7 @@ export class BookingModalComponent implements OnInit {
     // Khởi tạo form ở đây
     this.form = this.fb.group({
       // Các trường đã có
-      resCode: [],
+      resCode: [''],
       firstName: [''],
       guestId: [''],
       roomNo: ['1'],

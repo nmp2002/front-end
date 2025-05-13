@@ -54,7 +54,7 @@
       [dataSource]="dataSource"
       [showBorders]="true"
       [columnAutoWidth]="true"
-
+      (onRowUpdated)="handleRowUpdated($event)"
       height="450px"
       [width]="1340"
       [allowColumnResizing]="true"
@@ -69,6 +69,7 @@
         caption="Đại diện"
         [width]="70"
         dataType="boolean"
+        dataField="representative"
       ></dxi-column>
       <dxi-column dataField="guestType" caption="Khách" width="85"></dxi-column>
       <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>

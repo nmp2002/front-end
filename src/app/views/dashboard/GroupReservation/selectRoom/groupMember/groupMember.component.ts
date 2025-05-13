@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output, OnInit, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  SimpleChanges,
+} from '@angular/core';
 import { TblNationality } from '../../../../../model/TblNationality';
 import { ReservationsService } from '../../../../../_services/reservations.service';
 import { HttpClient } from '@angular/common/http';
@@ -6,7 +13,7 @@ import { ExcelImportService } from '../../../../../_services/excel.service';
 @Component({
   selector: 'app-group-member',
   templateUrl: './groupMember.component.html',
-  styleUrls: ['./groupMember.component.scss']
+  styleUrls: ['./groupMember.component.scss'],
 })
 export class GroupMemberComponent implements OnInit {
   @Input() isGroupFormVisible = false;
@@ -24,16 +31,24 @@ export class GroupMemberComponent implements OnInit {
   selectedRowData: any = null; // Lưu lại dòng nào vừa bấm
   isFindCustomerModalOpen: boolean = false;
   dataNationality: { id: number | undefined; name: string | undefined }[] = [];
-  constructor(private reservationsService: ReservationsService, private http: HttpClient, private excelImportService: ExcelImportService) { }
+  constructor(
+    private reservationsService: ReservationsService,
+    private http: HttpClient,
+    private excelImportService: ExcelImportService
+  ) {}
 
   ngOnInit(): void {
     this.loadNationality();
     console.log('selectedRooms:', this.selectedRooms);
   }
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['selectedRooms'] && this.selectedRooms && this.selectedRooms.length > 0) {
-      this.dataSource = this.selectedRooms.map(r => ({
-        representative: r.representative ?? false,
+    if (
+      changes['selectedRooms'] &&
+      this.selectedRooms &&
+      this.selectedRooms.length > 0
+    ) {
+      this.dataSource = this.selectedRooms.map((r) => ({
+        representative: true,
         guestType: r.guestType ?? 'Người lớn',
         roomCode: r.roomCode,
         arrivalDate: r.arrivalDate,
@@ -47,7 +62,7 @@ export class GroupMemberComponent implements OnInit {
         breakfast: r.breakfast ?? 1,
         price: r.price ?? 0,
         currency: r.currency ?? 'VND',
-        note: r.note ?? ''
+        note: r.note ?? '',
       }));
     }
   }
@@ -59,7 +74,6 @@ export class GroupMemberComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-
       },
       (error) => {
         console.error('Lỗi khi lấy dữ liệu guest type:', error);
@@ -71,7 +85,7 @@ export class GroupMemberComponent implements OnInit {
     useMaskBehavior: true, // Cho phép mask định dạng
     openOnFieldClick: true,
     showClearButton: true,
-    invalidDateMessage: "Vui lòng nhập đúng định dạng dd/MM/yyyy"
+    invalidDateMessage: 'Vui lòng nhập đúng định dạng dd/MM/yyyy',
   };
 
   cancel() {
@@ -89,12 +103,13 @@ export class GroupMemberComponent implements OnInit {
       guestName: '',
       dob: null,
       nationality: null,
-      adults: 1,
-      children: 0,
-      breakfast: 0,
-      price: 0,
+      adults: null,
+      children: null,
+      breakfast: null,
+      price: null,
       currency: null,
       note: '',
+      representative: false,
     };
 
     const newData = [...this.dataSource];
@@ -102,9 +117,8 @@ export class GroupMemberComponent implements OnInit {
     this.dataSource = newData;
   }
 
-
   deleteRow(row: any) {
-    this.dataSource = this.dataSource.filter(item => item !== row);
+    this.dataSource = this.dataSource.filter((item) => item !== row);
   }
 
   openFindCustomerModal(rowData: any) {
@@ -140,7 +154,7 @@ export class GroupMemberComponent implements OnInit {
         },
         error: (err) => {
           console.error('Lỗi khi import file Excel:', err);
-        }
+        },
       });
     }
   }
@@ -149,4 +163,46 @@ export class GroupMemberComponent implements OnInit {
     this.close.emit();
   }
 
+  handleRowUpdated(e: any) {
+    const updatedRow = e.data;
+    const roomCode = updatedRow.roomCode;
+
+    // Lấy tất cả dòng cùng phòng
+    const sameRoomRows = this.dataSource.filter(
+      (row) => row.roomCode == roomCode
+    );
+    const updatedIndex = sameRoomRows.findIndex((r) => r == updatedRow);
+    
+
+    if (updatedRow.representative == true) {
+      // Nếu bật đại diện, thì tắt tất cả dòng khác
+      sameRoomRows.forEach((row) => {
+        if (row != updatedRow) row.representative = false;
+      });
+    } else {
+      // Nếu bỏ tick đại diện
+      console.log('updatedRow', e.data);
+      // Kiểm tra có bao nhiêu đại diện hiện tại trong phòng
+      const currentRepresentatives = sameRoomRows.filter(
+        (row) => row.roomCode == roomCode
+      );
+
+      if (currentRepresentatives.length == 1) {
+        // Chỉ còn 1 đại diện và chính là dòng hiện tại → KHÔNG cho bỏ
+        updatedRow.representative = true;
+      } else {
+        // Gán dòng đại diện mới là dòng đầu tiên khác (không phải dòng hiện tại)
+        const newRep = sameRoomRows.find(
+          (row) => row != updatedRow && row.representative
+        );
+        if (!newRep) {
+          const fallbackRow = sameRoomRows.find((row) => row != updatedRow);
+          if (fallbackRow) fallbackRow.representative = true;
+        }
+      }
+    }
+
+    // Bắt buộc phải tạo mảng mới để cập nhật lại Grid
+    this.dataSource = [...this.dataSource];
+  }
 }

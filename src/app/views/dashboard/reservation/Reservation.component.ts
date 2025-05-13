@@ -1600,6 +1600,13 @@ export class ReservationComponent implements OnInit {
     }
   }
 
+  /**
+   * Đồng bộ linkGuests từ guests
+   * 
+   * Loại bỏ linkGuests hiện tại và tạo mới dựa trên dữ liệu của guests
+   * 
+   * @returns {void}
+   */
   syncLinkGuestsFromGuests() {
     const guests = this.form.get('guests')?.value || [];
     const linkGuestsFormArray = this.fb.array<FormGroup>([]);

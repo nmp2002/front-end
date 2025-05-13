@@ -5,7 +5,7 @@ import { Notify } from 'notiflix/build/notiflix-notify-aio';
 import Swal from 'sweetalert2';
 import { GroupRoleService } from '../../../../_services/groupRole.service';
 import { TokenStorageService } from '../../../../_services/token-storage.service';
-import { GroupRole } from '../../../../model/GroupRole';
+import { GroupRole } from '../../../../model/groupRole';
 
 export interface todo {
   groupRoleCode: string;
