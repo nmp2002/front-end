@@ -6,6 +6,7 @@
   [height]="620"
   [dragEnabled]="true"
   [hideOnOutsideClick]="false"
+  [showCloseButton]="false"
 >
   <div class="dialog-content">
     <div class="header d-flex justify-content-between align-items-center py-2">
@@ -61,6 +62,7 @@
       [columnResizingMode]="'widget'"
       [allowColumnReordering]="true"
       (onKeyDown)="handleGridKeyDown($event)"
+      keyExpr="id"
     >
       <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
 
@@ -71,7 +73,13 @@
         dataType="boolean"
         dataField="representative"
       ></dxi-column>
-      <dxi-column dataField="guestType" caption="Khách" width="85"></dxi-column>
+      <dxi-column dataField="guestType" caption="Khách" width="85">
+        <dxo-lookup
+          [dataSource]="guestTypes"
+          valueExpr="id"
+          displayExpr="name"
+        ></dxo-lookup>
+      </dxi-column>
       <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>
       <dxi-column
         dataField="roomTypeCode"

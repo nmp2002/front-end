@@ -25,7 +25,10 @@ export class GroupMemberComponent implements OnInit {
   @Output() confirm = new EventEmitter<any[]>();
   rooms: any[] = [];
   dataSource: any[] = [];
-  guestTypes: string[] = ['Người lớn', 'Trẻ em'];
+  guestTypes: any[] = [
+    { name: 'Người lớn', id: 'Người lớn' },
+    { name: 'Trẻ em', id: 'Trẻ em' },
+  ];
   currencies: string[] = ['VND', 'USD', 'EUR'];
   isFindCustomerModalVisible: boolean = false;
   selectedRowData: any = null; // Lưu lại dòng nào vừa bấm
@@ -63,6 +66,7 @@ export class GroupMemberComponent implements OnInit {
         price: r.price ?? 0,
         currency: r.currency ?? 'VND',
         note: r.note ?? '',
+        id: Date.now(),
       }));
     }
   }
@@ -95,30 +99,75 @@ export class GroupMemberComponent implements OnInit {
   addRow(rowData: any) {
     const clickedIndex = this.dataSource.indexOf(rowData);
     if (clickedIndex === -1) return;
-
+    console.log('rowData', rowData);
+    
     const newRow = {
       guestType: rowData.guestType,
       roomCode: rowData.roomCode,
       roomTypeCode: rowData.roomTypeCode,
       guestName: '',
       dob: null,
-      nationality: null,
+      nationality: rowData.nationality,
       adults: null,
       children: null,
-      breakfast: null,
-      price: null,
-      currency: null,
+      breakfast: rowData.breakfast,
+      price: rowData.price,
+      currency: rowData.currency,
       note: '',
       representative: false,
+      arrivalDate: rowData.arrivalDate,
+      departureDate: rowData.departureDate,
+      id: Date.now(),
     };
 
     const newData = [...this.dataSource];
     newData.splice(clickedIndex + 1, 0, newRow);
     this.dataSource = newData;
+    this.updatePeopleCount();
+  }
+
+  updatePeopleCount() {
+    const groupedRooms = new Map<
+      string,
+      { adults: number; children: number }
+    >();
+
+    // Tính tổng số adults và children cho từng roomCode
+    this.dataSource.forEach((row) => {
+      const key = row.roomCode;
+      if (!groupedRooms.has(key)) {
+        groupedRooms.set(key, { adults: 0, children: 0 });
+      }
+      const current = groupedRooms.get(key)!;
+      current.adults += row.guestType == 'Người lớn' ? 1 : 0;
+      current.children += row.guestType == 'Trẻ em' ? 1 : 0;
+    });
+    console.log('dataSource', this.dataSource);
+
+    // Bước 2: Gán tổng vào từng dòng theo roomCode
+    this.dataSource.forEach((row) => {
+      const total = groupedRooms.get(row.roomCode);
+      if (total) {
+        row.adults = total.adults;
+        row.children = total.children;
+      }
+    });
+
+    // Cập nhật lại để Grid hiển thị đúng
+    this.dataSource = [...this.dataSource];
   }
 
   deleteRow(row: any) {
     this.dataSource = this.dataSource.filter((item) => item !== row);
+    if (row.representative) {
+      for (let i = 0; i < this.dataSource.length; i++) {
+        if (this.dataSource[i].roomCode === row.roomCode) {
+          this.dataSource[i].representative = true;
+          break;
+        }
+      }
+    }
+    this.updatePeopleCount();
   }
 
   openFindCustomerModal(rowData: any) {
@@ -166,32 +215,24 @@ export class GroupMemberComponent implements OnInit {
   handleRowUpdated(e: any) {
     const updatedRow = e.data;
     const roomCode = updatedRow.roomCode;
-
-    // Lấy tất cả dòng cùng phòng
     const sameRoomRows = this.dataSource.filter(
       (row) => row.roomCode == roomCode
     );
     const updatedIndex = sameRoomRows.findIndex((r) => r == updatedRow);
-    
+    console.log('dataSource', this.dataSource);
 
     if (updatedRow.representative == true) {
-      // Nếu bật đại diện, thì tắt tất cả dòng khác
       sameRoomRows.forEach((row) => {
         if (row != updatedRow) row.representative = false;
       });
     } else {
-      // Nếu bỏ tick đại diện
-      console.log('updatedRow', e.data);
-      // Kiểm tra có bao nhiêu đại diện hiện tại trong phòng
       const currentRepresentatives = sameRoomRows.filter(
         (row) => row.roomCode == roomCode
       );
 
       if (currentRepresentatives.length == 1) {
-        // Chỉ còn 1 đại diện và chính là dòng hiện tại → KHÔNG cho bỏ
         updatedRow.representative = true;
       } else {
-        // Gán dòng đại diện mới là dòng đầu tiên khác (không phải dòng hiện tại)
         const newRep = sameRoomRows.find(
           (row) => row != updatedRow && row.representative
         );
@@ -202,7 +243,7 @@ export class GroupMemberComponent implements OnInit {
       }
     }
 
-    // Bắt buộc phải tạo mảng mới để cập nhật lại Grid
     this.dataSource = [...this.dataSource];
+    this.updatePeopleCount();
   }
 }

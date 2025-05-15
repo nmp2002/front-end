@@ -19,10 +19,11 @@ export class SelectRoomComponent implements OnInit {
   selectedRoomCodes = new Set<string>();
   roomData: any[] = [];
   areaOptions = ['ALL', 'North', 'South', 'East', 'West'];
+  dataSource: any[] = [];
   selectedArea = 'ALL';
   totalRooms = 0;
   rooms: TblRooms[] = [];
-  dataSource: any[] = [];
+  
   sortedRoomCounts: { roomTypeCode: string, roomTypeName: string, count: number }[] = [];
 
   totalSelectedRooms: number = 0;
@@ -111,7 +112,7 @@ export class SelectRoomComponent implements OnInit {
     this.roomData.forEach(group => {
       selected.push(...group.childRooms.filter((room: any) => room.selected));
     });
-    console.log('✅ dataSource hiện tại:', this.dataSource);
+    //console.log('dataSource select room:', this.dataSource);
     this.selectedRooms = selected;
     this.dataSource = [...this.selectedRooms];
   }
