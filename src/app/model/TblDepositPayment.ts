@@ -1,0 +1,30 @@
+export class TblDepositPayment {
+  id?: number;
+  resid?: number;
+  groupResid?: number;
+  itemId?: number;
+  bookingId?: number;
+  depositNumber?: number;
+  amount?: number;
+  paid?: number;
+  currencyId?: number;
+  exchangeRate?: number;
+  depositDate?: Date;
+  depositTime?: number;
+  cashierId?: number;
+  customerName?: string;
+  address?: string;
+  note?: string;
+  paymentId?: number;
+  linkInvoiceId?: number;
+  tranToId?: number;
+  isRefund?: string;
+  isCancelled?: string;
+  cancelledId?: number;
+  cancelledDate?: Date;
+  cancelledNote?: string;
+  isDeleted?: string;
+  deletedId?: number;
+  deletedDate?: Date;
+  deletedNote?: string;
+}

@@ -1,9 +1,13 @@
-<div class="modal fade show" tabindex="-1" role="dialog" style="display: block;">
+<div class="modal fade show" tabindex="-1" role="dialog" style="display: block">
   <div class="modal-dialog modal-lg" cdkDrag>
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Rack Rate</h5>
-        <dx-button icon="close" stylingMode="text" (onClick)="onClose()"></dx-button>
+        <dx-button
+          icon="close"
+          stylingMode="text"
+          (onClick)="onClose()"
+        ></dx-button>
       </div>
       <div class="modal-body">
         <form [formGroup]="rackRateForm">
@@ -11,11 +15,17 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label>Loại giá</label>
-              <dx-select-box formControlName="rateType"  [dropDownOptions]="{
-                container: 'mat-dialog-container'
-              }"         [focusStateEnabled]="false"
-              labelMode="floating"
-              [acceptCustomValue]="true"></dx-select-box>
+              <dx-select-box
+                displayExpr="name"
+                valueExpr="id"
+                formControlName="rateTypeId"
+                [dataSource]="dataRateType"
+                [searchMode]="'startswith'"
+                [width]="200"
+                [height]="25"
+                [focusStateEnabled]="false"
+                [acceptCustomValue]="true"
+              ></dx-select-box>
             </div>
             <div class="col-md-3">
               <label>Tính VAT?</label>
@@ -31,15 +41,23 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label>Ngày đến</label>
-              <dx-date-box formControlName="arrivalDate" displayFormat="dd/MM/yyyy"  [dropDownOptions]="{
-                container: 'mat-dialog-container'
-              }"></dx-date-box>
+              <dx-date-box
+                formControlName="arrivalDate"
+                displayFormat="dd/MM/yyyy"
+                [dropDownOptions]="{
+                  container: 'mat-dialog-container'
+                }"
+              ></dx-date-box>
             </div>
             <div class="col-md-6">
               <label>Ngày đi</label>
-              <dx-date-box formControlName="departureDate"  displayFormat="dd/MM/yyyy" [dropDownOptions]="{
-                container: 'mat-dialog-container'
-              }"></dx-date-box>
+              <dx-date-box
+                formControlName="departureDate"
+                displayFormat="dd/MM/yyyy"
+                [dropDownOptions]="{
+                  container: 'mat-dialog-container'
+                }"
+              ></dx-date-box>
             </div>
           </div>
 
@@ -55,49 +73,56 @@
             </div>
           </div>
 
-            <!-- Hàng 4 -->
-            <div class="row mb-3">
-          <div class="col-md-6">
-            <label>Tên khách hàng</label>
-            <dx-text-box formControlName="customerName"></dx-text-box>
+          <!-- Hàng 4 -->
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label>Tên khách hàng</label>
+              <dx-text-box formControlName="customerName"></dx-text-box>
+            </div>
+            <div class="col-md-3">
+              <label>Người lớn</label>
+              <dx-number-box formControlName="adults"></dx-number-box>
+            </div>
+            <div class="col-md-3">
+              <label>Trẻ em</label>
+              <dx-number-box formControlName="children"></dx-number-box>
+            </div>
           </div>
-          <div class="col-md-3">
-            <label>Người lớn</label>
-            <dx-number-box formControlName="adults"></dx-number-box>
-          </div>
-          <div class="col-md-3">
-            <label>Trẻ em</label>
-            <dx-number-box formControlName="children"></dx-number-box>
-          </div>
-        </div>
 
           <!-- Hàng 4 -->
           <div class="row mb-3">
             <div class="col-md-6">
               <label>Trung bình giá</label>
               <dx-number-box
-              formControlName="averagePrice"
-              [format]="'#,##0'"
-              [readOnly]="true"
-              (onValueChanged)="onAveragePriceChanged($event.value)">
-            </dx-number-box>
-
-
-
+                formControlName="averagePrice"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                (onValueChanged)="onAveragePriceChanged($event.value)"
+              >
+              </dx-number-box>
             </div>
             <div class="col-md-6">
               <label>Loại tiền</label>
-              <dx-select-box formControlName="currencyType"  [dropDownOptions]="{
-                container: 'mat-dialog-container'
-              }"         [focusStateEnabled]="false"
-              labelMode="floating"
-              [acceptCustomValue]="true"></dx-select-box>
+              <dx-select-box
+                formControlName="currencyType"
+                [dropDownOptions]="{
+                  container: 'mat-dialog-container'
+                }"
+                [focusStateEnabled]="false"
+                labelMode="floating"
+                [acceptCustomValue]="true"
+              ></dx-select-box>
             </div>
           </div>
-           <!-- Hàng 4 -->
-           <div class="row mb-3">
+          <!-- Hàng 4 -->
+          <div class="row mb-3">
             <div class="col-md-6">
-              <dx-number-box formControlName="PriceperNights" [format]="'#,##0'"      (onValueChanged)="onPricePerNightChanged($event)"  placeholder="Nhập giá mới"></dx-number-box>
+              <dx-number-box
+                formControlName="PriceperNights"
+                [format]="'#,##0'"
+                (onValueChanged)="onPricePerNightChanged($event)"
+                placeholder="Nhập giá mới"
+              ></dx-number-box>
             </div>
             <div class="col-md-6">
               <dx-button
@@ -111,19 +136,40 @@
           <!-- DataGrid -->
           <div class="form-group mt-3">
             <dx-data-grid
-            [dataSource]="rackRateDetails"
-            [showBorders]="true"
-            [columnAutoWidth]="true"
-            [selection]="{ mode: 'single' }"
-            (onSelectionChanged)="onRowSelected($event)">
-
+              [dataSource]="rackRateDetails"
+              [showBorders]="true"
+              [columnAutoWidth]="true"
+              [selection]="{ mode: 'single' }"
+              (onSelectionChanged)="onRowSelected($event)"
+            >
               <dxi-column dataField="nightDate" caption="Ngày"></dxi-column>
               <dxi-column dataField="roomNo" caption="Phòng"></dxi-column>
-              <dxi-column dataField="nightRate"  [format]="'#,##0'" caption="Giá phòng" dataType="number"></dxi-column>
-              <dxi-column dataField="extraBed" caption="Thêm giường" dataType="number"></dxi-column>
-              <dxi-column dataField="extraPerson" caption="Thêm người" dataType="number"></dxi-column>
-              <dxi-column dataField="paid" caption="Đã trả" dataType="number"></dxi-column>
-              <dxi-column dataField="remaining" caption="Còn lại" dataType="number"></dxi-column>
+              <dxi-column
+                dataField="nightRate"
+                [format]="'#,##0'"
+                caption="Giá phòng"
+                dataType="number"
+              ></dxi-column>
+              <dxi-column
+                dataField="extraBed"
+                caption="Thêm giường"
+                dataType="number"
+              ></dxi-column>
+              <dxi-column
+                dataField="extraPerson"
+                caption="Thêm người"
+                dataType="number"
+              ></dxi-column>
+              <dxi-column
+                dataField="paid"
+                caption="Đã trả"
+                dataType="number"
+              ></dxi-column>
+              <dxi-column
+                dataField="remaining"
+                caption="Còn lại"
+                dataType="number"
+              ></dxi-column>
               <dxi-column dataField="notes" caption="Ghi chú"></dxi-column>
             </dx-data-grid>
           </div>
@@ -131,7 +177,11 @@
       </div>
 
       <div class="modal-footer">
-        <dx-button text="Cập nhật" type="success" (onClick)="onUpdate()"></dx-button>
+        <dx-button
+          text="Cập nhật"
+          type="success"
+          (onClick)="onUpdate()"
+        ></dx-button>
         <dx-button text="Thoát" type="danger" (onClick)="onClose()"></dx-button>
       </div>
     </div>

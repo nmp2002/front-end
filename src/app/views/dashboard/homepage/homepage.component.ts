@@ -21,18 +21,115 @@ export class HomepageComponent implements AfterViewInit {
   selectedRoomId: string | null = null;
   allEvents: any[] = [];
   roomsList: any[] = [];
+  viewMode: 'day' | 'hour' = 'day';
   selectedReservation: any = {};
   menuItems1 = [
-    { id: 1, name: 'Item 1' },
-    { id: 2, name: 'Item 2' },
-    { id: 3, name: 'Item 3' }
+    { id: 1, name: 'Lịch sử người dùng' },
+    { id: 2, name: 'Đổi mật khẩu' },
+    { id: 3, name: 'Log off' },
+    { id: 4, name: 'Quản lí người dùng' },
+  ];
+  menuItems2 = [
+    { id: 1, name: 'Sơ đồ theo giờ' },
+    { id: 2, name: 'Sơ đồ theo ngày' },
+  ];
+  menuItems3 = [
+    { id: 1, name: 'Tìm phòng rỗi' },
+    { id: 2, name: 'Chỉnh sửa đặt phòng khách lẻ' },
+    { id: 3, name: 'Xoá đặt phòng' },
+    { id: 4, name: 'Huỷ đặt phòng' },
+    { id: 5, name: 'Chỉnh sửa đặt phòng khách đoàn' },
+    { id: 6, name: 'Huỷ đặt phòng khách đoàn' },
+    { id: 7, name: 'Xoá đặt phòng khách đoàn' },
+    { id: 8, name: 'Tạo đặt phòng' },
+    { id: 9, name: 'Tìm kiếm đặt phòng' },
+    { id: 10, name: 'Tìm kiếm đặt phòng huỷ' },
+  ];
+  menuItems4 = [
+    { id: 1, name: 'Dự kiến khách đến' },
+    { id: 2, name: 'Check in khách vãng lai-khách lẻ' },
+    { id: 3, name: 'Check in khách vãng lai-khách đoàn' },
+    { id: 4, name: 'Check in' }
+  ];
+  menuItems5 = [
+    { id: 1, name: 'Quản lí dịch vụ' },
+    { id: 2, name: 'Tìm kiếm dịch vụ' },
+    { id: 3, name: 'Chuyển đặt phòng' },
+    { id: 4, name: 'Sổ nhật ký khách hàng' },
+    { id: 5, name: 'Sổ chi tiêu khách hàng' },
+    { id: 6, name: 'Tìm kiếm phòng khách đã lưu trú' },
+    { id: 7, name: 'Đăng ký tạm trú, tạm vắng' }
+  ];
+  menuItems6 = [
+    { id: 1, name: 'Dự kiến khách đi' },
+    { id: 2, name: 'Danh sách checkout theo ngày' },
+    { id: 3, name: 'Check out' },
+  ];
+  menuItems7 = [
+    { id: 1, name: 'Kiểm tra tình trạng phòng' },
+    { id: 2, name: 'Thêm vào hàng đợi' },
+    { id: 3, name: 'Sao chép đặt phòng' },
+    { id: 4, name: 'Chuyển phòng nhanh' },
+    { id: 5, name: 'Dán thông tin đặt phòng' },
+    { id: 6, name: 'Kiểm toán đêm' },
+    { id: 7, name: 'Huỷ bỏ thao tác' },
+    { id: 8, name: 'Tổng hợp theo loại phòng' },
+    { id: 9, name: 'Danh sách khách đợi' },
+    { id: 10, name: 'Danh sách khách huỷ đặt phòng' },
+    { id: 11, name: 'Bảng thống kê phòng theo tháng' },
+    { id: 12, name: 'Sơ đồ phòng theo tháng' }
+  ];
+  menuItems8 = [
+    { id: 1, name: 'Danh sách checkin sớm' },
+    { id: 2, name: 'Danh sách khách lưu trú' },
+    { id: 3, name: 'Danh sách trả phòng trong ngày' },
+    { id: 4, name: 'Danh sách đặt phòng không đến' },
+    { id: 5, name: 'Danh sách phòng quá ngày' },
+    { id: 6, name: 'Danh sách phòng trả trước hạn' },
+    { id: 7, name: 'Danh sách phòng F.O.C' },
+    { id: 8, name: 'Danh sách khách sinh nhật' },
+    { id: 9, name: 'Thống kê tình trạng phòng trong ngày' },
+    { id: 10, name: 'Thống kê khách theo quốc tịch' },
+    { id: 11, name: 'Thống kê theo thị phần' },
+    { id: 12, name: 'Thống kê ngày khách lượt khách' },
+    { id: 13, name: 'Thống kê tổng hợp cuối ngày' },
+    { id: 14, name: 'Báo cáo tình trạng phòng' },
+    { id: 15, name: 'Báo cáo doanh thu phòng' },
+    { id: 16, name: 'Báo cáo doanh thu hàng ngày' },
+    { id: 17, name: 'Báo cáo doanh thu tháng' },
+    { id: 18, name: 'Báo cáo doanh thu dự kiến' },
+    { id: 19, name: 'Báo cáo doanh thu thời điểm' },
+    { id: 20, name: 'Báo cáo doanh thu thực tế' },
+    { id: 21, name: 'Báo cáo công suất phòng' },
+    { id: 22, name: 'Báo cáo công suất phòng theo tháng' },
+    { id: 23, name: 'Báo cáo dịch vụ lễ tân theo ngày đi' },
+    { id: 24, name: 'Bảng kê tiền phòng lễ tân' },
+    { id: 25, name: 'Báo cáo tình trạng khách' },
+  ];
+  menuItems9 = [
+    { id: 1, name: 'Thu ngân' },
+    { id: 2, name: 'Báo cáo' },
+    { id: 3, name: 'Buồng phòng' },
+    { id: 4, name: 'Thiết đặt hệ thống' },
+    { id: 5, name: 'Cập nhật hồ sơ công ty' },
+    { id: 6, name: 'Tìm kiếm hồ sơ công ty' },
+  ];
+  statusList = [
+    { label: 'Exp Arr', color: 'rgb(116, 145, 189)', count: 4 },
+    { label: 'No Show', color: 'rgb(85,150,126)', count: 2 },
+    { label: 'Res', color: 'rgb(230,203,136)', count: 6 },
+    { label: 'Confirmed', color: 'rgb(250,126,2)', count: 10 },
+    { label: 'Deposit', color: 'rgb(189,190,1)', count: 8 },
+    { label: 'Day Use', color: 'rgb(247,254,122)', count: 3 },
+    { label: 'F.O.C', color: 'rgb(248,21,255)', count: 1 },
+    { label: 'In House', color: 'rgb(149,99,194)', count: 15 },
+    { label: 'Exp Dept', color: 'rgb(148,240,7)', count: 0 },
+    { label: 'Vacant Dirty', color: 'rgb(5,249,249)', count: 5 },
+    { label: '000', color: 'red', count: 7 },
+    { label: 'Vacant Ready', color: '#ffffff', count: 9 },
   ];
 
-  menuItems2 = [
-    { id: 1, name: 'Item A' },
-    { id: 2, name: 'Item B' },
-    { id: 3, name: 'Item C' }
-  ];
+
   constructor(private dialog: MatDialog, private reservationsService: ReservationsService, private roomsService: RoomsService, private router: Router, private reservationStateService: ReservationStateService) { }
 
   ngAfterViewInit(): void {
@@ -49,12 +146,13 @@ export class HomepageComponent implements AfterViewInit {
       timeHeaders: [
         { groupBy: "Month", format: "MMMM yyyy" },
         { groupBy: "Day", format: "d" },
-        { groupBy: "Cell", format: " " } // Giữ nguyên format là string trống
+        { groupBy: "Cell", format: " " }
       ],
       cellDuration: 720,
       treeEnabled: true,
       scrollDelayCells: 100,
       height: 500,
+
       eventMovingStartEndEnabled: true,
       eventClickHandling: "Select",
       rectangleSelectMode: "Free",
@@ -66,14 +164,69 @@ export class HomepageComponent implements AfterViewInit {
       ],
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
       onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
-      onTimeRangeSelected: (args) => this.onTimeRangeRightClick(args),
+     onTimeRangeSelected: (args) => {
+  const yesterday = DayPilot.Date.today().addDays(-1);
+
+  // So sánh theo ngày (không so sánh theo giờ)
+  if (args.start.getDatePart().toString() === yesterday.toString()) {
+    this.dp.clearSelection(); // Hủy chọn
+    return;
+  }
+
+  this.onTimeRangeRightClick(args); // Gọi logic xử lý như trước
+},
+
       onRectangleSelect: (args) => {
         console.log("Rectangle selection started:", args);
         this.dp.multiselect.clear();
       },
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
       onEventClick: (args) => this.onReservationClick(args),
+    onBeforeCellRender: args => {
+  const cell = args.cell;
+  const cellDateStr = cell.start.toString();
+  const yesterdayStr = DayPilot.Date.today().addDays(-1).toString();
 
+  // Màu trắng cho cuối tuần
+  if (cell.start.getDayOfWeek() === 6 || cell.start.getDayOfWeek() === 0) {
+    (cell as any).backColor = "white";
+  }
+
+  // Màu xám cho ngày hôm qua
+  if (cellDateStr === yesterdayStr) {
+    (cell as any).backColor = "#d3d3d3"; // xám nhạt
+  }
+},
+
+
+      onBeforeEventRender: (args) => {
+        const status = args.data['reservationData']?.status;
+        const isConfirmed = args.data['reservationData']?.isConfirmed;
+
+        switch (status) {
+          case 1:
+            if (isConfirmed === "1") {
+              args.data.backColor = "rgb(250,126,2)";
+              args.data.fontColor = "#000000";
+            } else {
+              // Nếu muốn, có thể đặt màu khác cho status = 1 nhưng không confirmed
+              args.data.backColor = "lightgray"; // ví dụ thôi
+              args.data.fontColor = "#666";
+            }
+            break;
+          case 2:
+            args.data.backColor = "rgb(189,190,1)";
+            break;
+          case 3:
+            args.data.backColor = "rgb(149,99,194)";
+            break;
+          default:
+            args.data.backColor = "#e0e0e0";
+            break;
+        }
+
+        args.data.barHidden = true;
+      },
     });
     this.dp.onBeforeRowHeaderRender = (args) => {
       if (args.row.id === this.selectedRoomId) {
@@ -84,8 +237,22 @@ export class HomepageComponent implements AfterViewInit {
     this.dp.scrollTo(yesterday);
     this.loadSchedulerData();
   }
-
+  onViewModeChange(e: any) {
+    const selectedId = e.itemData.id;
+    this.viewMode = selectedId === 1 ? 'hour' : 'day';
+  }
   onBeforeTimeHeaderRender(args: any): void {
+    const headerDate = args.header.start.toDate();
+    const dayOfWeek = headerDate.getDay(); // 0: Chủ Nhật, 6: Thứ Bảy
+
+    // Chỉ áp dụng cho nhóm Day (dòng có số ngày)
+    if (args.header.level === 1) {
+      if (dayOfWeek === 0 || dayOfWeek === 6) {
+        args.header.html = `<span style="color: red;">${headerDate.getDate()}</span>`;
+      } else {
+        args.header.html = `${headerDate.getDate()}`;
+      }
+    }
     if (args.header.level === 2) { // "Cell" level
       const cellStart = new Date(args.header.start.value);
 
@@ -183,6 +350,10 @@ export class HomepageComponent implements AfterViewInit {
     console.log("Selected full reservation:", this.selectedReservation);
   }
 
+  onStatusClick(status: any) {
+    console.log('Đã chọn trạng thái:', status.label);
+    // Gọi API lọc, hoặc cập nhật dữ liệu trong DayPilot tương ứng
+  }
 
 
   openNewEvent(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
@@ -232,7 +403,6 @@ export class HomepageComponent implements AfterViewInit {
       }
     });
   }
-
 
   openEditEventDialog(event: DayPilot.Event): void {
     // Kiểm tra xem event.data.start có phải là đối tượng Date hay không

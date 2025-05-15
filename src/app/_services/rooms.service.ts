@@ -16,13 +16,13 @@ const httpOptions = {
   providedIn: 'root'
 })
 export class RoomsService{
-    
+
   private baseURL = API_PATH + '/rooms/';
 
     constructor(private http: HttpClient) { }
-      // Lấy danh sách thành phố
+
   getRooms(): Observable<TblRooms[]> {
     return this.http.get<TblRooms[]>(this.baseURL + 'getRooms', httpOptions);
-   
+
   }
 }

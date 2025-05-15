@@ -13,6 +13,9 @@ import { TblCreditCard } from '../model/TblCreditCard';
 import { TblRateType } from '../model/TblRateType';
 import { TblDiscounts } from '../model/tblDiscounts';
 import { TblRackRate } from '../model/TblRackRate';
+import { TblBookingSource } from '../model/TblBookingSource';
+import { TblRegion } from '../model/TblRegion';
+import { TblCompanies } from '../model/TblCompanies';
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -359,6 +362,9 @@ export class ReservationsService {
   getBorderGate(): Observable<TblBorderGate[]> {
     return this.http.get<TblBorderGate[]>(this.baseURL + 'getBorderGate', httpOptions);
   }
+   getBookingSource(): Observable<TblBookingSource[]> {
+    return this.http.get<TblBookingSource[]>(this.baseURL + 'getBookingSource', httpOptions);
+  }
   getNationality(): Observable<TblNationality[]> {
     return this.http.get<TblNationality[]>(this.baseURL + 'getNationality', httpOptions);
   }
@@ -374,8 +380,14 @@ export class ReservationsService {
   getDiscount(): Observable<TblDiscounts[]> {
     return this.http.get<TblDiscounts[]>(this.baseURL + 'getDiscount', httpOptions);
   }
+   getCompanies(): Observable<TblCompanies[]> {
+    return this.http.get<TblCompanies[]>(this.baseURL + 'getCompanies', httpOptions);
+  }
   getAllReservation(): Observable<TblReservations[]> {
     return this.http.get<TblReservations[]>(this.baseURL + 'getAll', httpOptions);
+  }
+  getRegion(nationalityId: number): Observable<TblRegion[]> {
+    return this.http.get<TblRegion[]>(`${this.baseURL}getRegion?nationalityId=${nationalityId}`, httpOptions);
   }
   private newEventCreatedSubject = new Subject<any>();
   newEventCreated$ = this.newEventCreatedSubject.asObservable();

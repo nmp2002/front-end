@@ -42,7 +42,7 @@ import { EventModalComponent } from './event-modal/event-modal.component';
 
 import { FindCustomerModalComponent } from './reservation/find-customer-modal/find-customer-modal.component';
 import { DepositModalComponent } from './reservation/deposit-modal/deposit-modal.component';
-
+import {HourlySchedulerComponent} from './homepage/hourscheduler/hourscheduler.component';
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { DxDataGridModule, DxButtonModule, DxNumberBoxModule, DxDateBoxModule, DxTextAreaModule, DxTabPanelModule } from 'devextreme-angular';
 import { DxTextBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxRadioGroupModule, DxListModule, DxPopupModule } from 'devextreme-angular';
@@ -96,7 +96,7 @@ import{ GroupMemberComponent } from './GroupReservation/selectRoom/groupMember/g
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [HomepageComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent]
+  declarations: [HomepageComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent]
 })
 export class DashboardModule {
 }

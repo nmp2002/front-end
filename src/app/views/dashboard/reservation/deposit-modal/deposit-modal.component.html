@@ -1,9 +1,13 @@
-<div class="modal fade show" tabindex="-1" role="dialog" style="display: block;">
+<div class="modal fade show" tabindex="-1" role="dialog" style="display: block">
   <div class="modal-dialog modal-lg" cdkDrag>
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Deposit</h5>
-        <dx-button icon="close" stylingMode="text" (onClick)="onClose()"></dx-button>
+        <dx-button
+          icon="close"
+          stylingMode="text"
+          (onClick)="onClose()"
+        ></dx-button>
       </div>
 
       <div class="form-section container">
@@ -13,91 +17,153 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label>Số hóa đơn</label>
-                <dx-text-box   [width]="250" [height]="30"></dx-text-box>
+                <dx-text-box [width]="250" [height]="30"></dx-text-box>
               </div>
               <div class="form-group">
                 <label>Ngày giờ</label>
-                <dx-date-box [width]="250" [height]="30" displayFormat="dd/MM/yyyy HH:mm:ss" [value]="currentDate" [readOnly]="true" stylingMode="outlined"></dx-date-box>
+                <dx-date-box
+                  [width]="250"
+                  [height]="30"
+                  displayFormat="dd/MM/yyyy HH:mm:ss"
+                  [value]="currentDate"
+                  [readOnly]="true"
+                  stylingMode="outlined"
+                ></dx-date-box>
               </div>
               <div class="form-group">
                 <label>Tên khách </label>
-                <dx-text-box formControlName="customerName" [width]="250" [height]="30"  stylingMode="outlined"></dx-text-box>
+                <dx-text-box
+                  formControlName="customerName"
+                  [width]="250"
+                  [height]="30"
+                  stylingMode="outlined"
+                ></dx-text-box>
               </div>
               <div class="form-group">
                 <label>Phòng số</label>
-                <dx-text-box formControlName="roomId" [width]="250" [height]="30" [readOnly]="true" stylingMode="outlined"></dx-text-box>
+                <dx-text-box
+                  formControlName="roomId"
+                  [width]="250"
+                  [height]="30"
+                  [readOnly]="true"
+                  stylingMode="outlined"
+                ></dx-text-box>
               </div>
               <div class="form-group">
                 <label>Địa chỉ</label>
-                <dx-text-box formControlName="address" [width]="250" [height]="30"></dx-text-box>
+                <dx-text-box
+                  formControlName="address"
+                  [width]="250"
+                  [height]="30"
+                ></dx-text-box>
               </div>
               <div class="form-group">
                 <label>Thu ngân</label>
-                <dx-select-box [width]="250" [height]="30" [items]="['Quan Tri', 'Thu Ngan 1', 'Thu Ngan 2']" [focusStateEnabled]="false"
-                [searchEnabled]="true" [searchMode]="'startswith'" [acceptCustomValue]="true" stylingMode="outlined"></dx-select-box>
+                <dx-select-box
+                  [width]="250"
+                  [height]="30"
+                  [items]="['Quan Tri', 'Thu Ngan 1', 'Thu Ngan 2']"
+                  [focusStateEnabled]="false"
+                  [searchEnabled]="true"
+                  [searchMode]="'startswith'"
+                  [acceptCustomValue]="true"
+                  stylingMode="outlined"
+                ></dx-select-box>
               </div>
               <div class="form-group">
                 <label for="payment-type">Loại thanh toán</label>
 
                 <!-- Select box chọn phương thức thanh toán -->
-                <dx-select-box displayExpr="name" valueExpr="id"
-                    [dataSource]="dataPayment"
-                    [searchMode]="'startswith'"
-                    [width]="250" [height]="30"
-                    [focusStateEnabled]="false" [acceptCustomValue]="true"
-                    (onValueChanged)="onPaymentTypeChanged($event)">
+                <dx-select-box
+                  displayExpr="name"
+                  valueExpr="id"
+                  [dataSource]="dataPayment"
+                  [searchMode]="'startswith'"
+                  [width]="250"
+                  [height]="30"
+                  [focusStateEnabled]="false"
+                  [acceptCustomValue]="true"
+                  (onValueChanged)="onPaymentTypeChanged($event)"
+                >
                 </dx-select-box>
               </div>
               <div class="form-group">
                 <!-- Label và Select Box chọn loại thẻ -->
-                <label for="creditcard-type" *ngIf="selectedPaymentType === 9">Loại thẻ</label>
-                <dx-select-box *ngIf="selectedPaymentType === 9"
-                    displayExpr="name" valueExpr="id"
-                    [dataSource]="dataCredit"
-                    [searchMode]="'startswith'"
-                    [width]="250" [height]="30"
-                    [focusStateEnabled]="false"
-                    [acceptCustomValue]="true"
-                    (onValueChanged)="onCreditCardSelected($event)">
+                <label for="creditcard-type" *ngIf="selectedPaymentType === 9"
+                  >Loại thẻ</label
+                >
+                <dx-select-box
+                  *ngIf="selectedPaymentType === 9"
+                  displayExpr="name"
+                  valueExpr="id"
+                  [dataSource]="dataCredit"
+                  [searchMode]="'startswith'"
+                  [width]="250"
+                  [height]="30"
+                  [focusStateEnabled]="false"
+                  [acceptCustomValue]="true"
+                  (onValueChanged)="onCreditCardSelected($event)"
+                >
                 </dx-select-box>
-            </div>
+              </div>
 
-            <!-- Nhập số thẻ -->
-            <div class="form-group" *ngIf="selectedCreditCard">
+              <!-- Nhập số thẻ -->
+              <div class="form-group" *ngIf="selectedCreditCard">
                 <label for="card-number">Số thẻ</label>
                 <dx-text-box
-                [width]="250" [height]="30"
-                maskRules="{ '0': /[0-9]/ }"
-                    placeholder="Nhập số thẻ">
+                  [width]="250"
+                  [height]="30"
+                  maskRules="{ '0': /[0-9]/ }"
+                  placeholder="Nhập số thẻ"
+                >
                 </dx-text-box>
-            </div>
-                <!-- Nhập ngày hết hạn -->
-        <div class="form-group" *ngIf="selectedCreditCard">
-          <label for="expiry-date">Ngày hết hạn</label>
-          <dx-date-box
-              [displayFormat]="'dd/MM/yyyy'"
-              [pickerType]="'calendar'"
-              [width]="170" [height]="30"
-              placeholder="Chọn ngày hết hạn">
-          </dx-date-box>
-          <dx-text-box
-          [width]="80" [height]="30"
-              placeholder="CVV">
-          </dx-text-box>
-      </div>
+              </div>
+              <!-- Nhập ngày hết hạn -->
+              <div class="form-group" *ngIf="selectedCreditCard">
+                <label for="expiry-date">Ngày hết hạn</label>
+                <dx-date-box
+                  [displayFormat]="'dd/MM/yyyy'"
+                  [pickerType]="'calendar'"
+                  [width]="170"
+                  [height]="30"
+                  placeholder="Chọn ngày hết hạn"
+                >
+                </dx-date-box>
+                <dx-text-box [width]="80" [height]="30" placeholder="CVV">
+                </dx-text-box>
+              </div>
             </div>
 
             <!-- Cột 2 -->
             <div class="col-md-6">
               <div class="form-group">
                 <label>Tiền đặt trước</label>
-                <dx-number-box [width]="170"    [format]="'#,##0'"  [height]="30"></dx-number-box>
-                <dx-select-box formControlName="code" [width]="80" [height]="30" [items]="['VND', 'USD']" [focusStateEnabled]="false"
-                [searchEnabled]="true" [searchMode]="'startswith'" [acceptCustomValue]="true" stylingMode="outlined"></dx-select-box>
+                <dx-number-box
+                  [width]="170"
+                  formControlName="amount"
+                  [format]="'#,##0'"
+                  [height]="30"
+                ></dx-number-box>
+                <dx-select-box
+                  formControlName="code"
+                  [width]="80"
+                  [height]="30"
+                  [items]="['VND', 'USD']"
+                  [focusStateEnabled]="false"
+                  [searchEnabled]="true"
+                  [searchMode]="'startswith'"
+                  [acceptCustomValue]="true"
+                  stylingMode="outlined"
+                ></dx-select-box>
               </div>
               <div class="form-group">
                 <label>Tổng cộng</label>
-                <dx-number-box [format]="'#,##0'" formControlName="amount" [readOnly]="true" [width]="250" [height]="30"></dx-number-box>
+                <dx-number-box
+                  [format]="'#,##0'"
+                  [width]="250"
+                  [height]="30"
+                  [value]="totalDepositAmount"
+                ></dx-number-box>
               </div>
               <div class="form-group">
                 <label>Đã trừ</label>
@@ -105,40 +171,86 @@
               </div>
               <div class="form-group">
                 <label>Còn lại</label>
-                <dx-number-box [width]="250" [height]="30" [readOnly]="true"> </dx-number-box>
+                <dx-number-box [width]="250" [height]="30" [readOnly]="true">
+                </dx-number-box>
               </div>
               <div class="form-group">
                 <label>Tỷ giá USD → VND</label>
-                <dx-number-box [width]="250" [height]="30" [readOnly]="true"></dx-number-box>
+                <dx-number-box
+                  [width]="250"
+                  [height]="30"
+                  [readOnly]="true"
+                ></dx-number-box>
               </div>
-              <div class="form-group" >
+              <div class="form-group">
                 <label for="card-number">Ghi chú</label>
-                <dx-text-area
-                [width]="250" [height]="80">
-                </dx-text-area>
-            </div>
+                <dx-text-area [width]="250" [height]="80"> </dx-text-area>
+              </div>
             </div>
           </div>
 
           <!-- Nút hành động -->
           <div class="action-buttons">
-            <dx-button text="Đồng ý" type="normal" (onClick)="onSubmit()"></dx-button>
-            <dx-button text="Thêm mới" type="normal"></dx-button>
-            <dx-button text="Xóa"type="normal" ></dx-button>
+            <dx-button
+              text="Đồng ý"
+              type="normal"
+              [disabled]="isAdding || !depositForm.valid"
+              (onClick)="onAddDeposit()"
+            ></dx-button>
+            <dx-button
+              text="Thêm mới"
+              type="normal"
+              (onClick)="onResetForm()"
+            ></dx-button>
+
+            <dx-button text="Xóa" type="normal"></dx-button>
             <dx-button text="In hóa đơn" type="normal"></dx-button>
-            <dx-button text="Thoát" type="normal" (onClick)="onClose()"></dx-button>
+            <dx-button
+              text="Thoát"
+              type="normal"
+              (onClick)="onClose()"
+            ></dx-button>
           </div>
 
           <!-- Bảng lịch sử đặt cọc -->
-          <dx-data-grid [showBorders]="true">
-            <dxi-column dataField="user" caption="User"></dxi-column>
-            <dxi-column dataField="so" caption="Số"></dxi-column>
-            <dxi-column dataField="ngay" caption="Ngày" dataType="date" format="dd/MM/yyyy"></dxi-column>
-            <dxi-column dataField="tongTien" caption="Tổng tiền" format="currency"></dxi-column>
-            <dxi-column dataField="doiTru" caption="Đối trừ"></dxi-column>
-            <dxi-column dataField="tienTra" caption="Tiền trả"></dxi-column>
-            <dxi-column dataField="phuongThuc" caption="Phương thức"></dxi-column>
-            <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
+          <dx-data-grid
+            [showBorders]="true"
+            [dataSource]="dataGridData"
+            keyExpr="depositNumber"
+            (onRowClick)="onRowClick($event)"
+            [selection]="{ mode: 'single' }"
+            [focusedRowEnabled]="true"
+            [focusedRowIndex]="focusedRowIndex"
+            [height]="100"
+          >
+            <dxi-column dataField="cashierId" caption="User"></dxi-column>
+            <dxi-column dataField="depositNumber" caption="Số"></dxi-column>
+            <dxi-column
+              dataField="depositDate"
+              caption="Ngày"
+              dataType="date"
+              format="dd/MM/yyyy"
+            ></dxi-column>
+            <dxi-column
+              dataField="amount"
+              caption="Tổng tiền"
+              [format]="'#,##0'"
+            ></dxi-column>
+            <dxi-column dataField="exchangeRate" caption="Đối trừ"></dxi-column>
+            <dxi-column
+              dataField="paid"
+              caption="Tiền trả"
+              [format]="'#,##0'"
+            ></dxi-column>
+            <dxi-column dataField="paymentId" caption="Phương thức">
+              <dxo-lookup
+                [dataSource]="dataPayment"
+                valueExpr="id"
+                displayExpr="name"
+              ></dxo-lookup>
+            </dxi-column>
+
+            <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
           </dx-data-grid>
         </form>
       </div>
