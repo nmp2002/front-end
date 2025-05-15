@@ -1,8 +1,12 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, catchError, of, throwError } from 'rxjs';
 import { API_PATH } from './hvnhconst';
 import { TblRackRate } from '../model/TblRackRate';
+import { GroupResRequest } from '../model/groupResRequest';
+import { TblReservations } from '../model/TblReservations';
+import { Router } from '@angular/router';
+
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -15,15 +19,16 @@ const httpOptions = {
   providedIn: 'root',
 })
 export class GroupReservationsService {
-  private baseURL = API_PATH + '/reservations/';
+  private baseURL = API_PATH + '/groupReservation/';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private router: Router) {}
 
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
-    return this.http.get<any>(
-      `${this.baseURL}getreservations?id=${id}`,
-      httpOptions
+    return this.http.get<any>(`${this.baseURL}find?id=${id}`, httpOptions).pipe(
+      catchError((error) => {
+        return of(null); // Trả về Observable null để không làm subscribe bị lỗi
+      })
     );
   }
 
@@ -53,93 +58,9 @@ export class GroupReservationsService {
   }
   createOrUpdateGroupReservation(
     addGroupResRequest: {
-      groupResRequest: {
-        resCode?: string;
-        groupCode?: number;
-        groupId?: number;
-        guestTypeId?: number;
-        fromDate?: string;
-        toDate?: string;
-        arrivalDate?: string;
-        departureDate?: string;
-        arrivalTime?: number;
-        departureTime?: number;
-        nights?: number;
-        status?: string;
-        rooms?: number;
-        adults?: number;
-        children?: number;
-        extraBedQty?: number;
-        extraBedPrice?: number;
-        extras?: number;
-        extraPersonQty?: number;
-        extraPersonPrice?: number;
-        extrasPerson?: number;
-        rateTypeId?: number;
-        nightRate?: number;
-        totalRate?: number;
-        currencyId?: number;
-        discountId?: number;
-        discount?: number;
-        subTotal?: number;
-        tax?: number;
-        taxTotal?: number;
-        depositPaid?: number;
-        totalDue?: number;
-        isWait?: boolean;
-        isDeleted?: boolean;
-        isCancel?: boolean;
-        isConfirmed?: boolean;
-        tranferRoom?: boolean;
-        tranferService?: boolean;
-        vehicleRegisId?: number;
-        referralId?: number;
-        bookerId?: number;
-        commission?: number;
-        credit?: number;
-        balancedue?: number;
-        note?: string;
-        vat?: boolean;
-        service?: boolean;
-        bookingManagerId?: number;
-        bookingId?: number;
-        marketSourceId?: number;
-        bookingSourceId?: number;
-        isEdit?: boolean;
-        hiddenRate?: boolean;
-        showName?: boolean;
-        lateCheckout?: boolean;
-        earlyCheckin?: boolean;
-        isBreakfast?: boolean;
-        confirmNum?: string;
-      };
-      reservationRequests: Array<{}>;
-      // rackRateRequest: Array<{
-      //   id?: number;
-      //   resid?: number;
-      //   roomId?: number;
-      //   roomNo?: number;
-      //   status?: number;
-      //   nightDate?: string;
-      //   arrivalTime?: number;
-      //   nightRate?: number;
-      //   extraPersonQty?: number;
-      //   extraPersonPrice?: number;
-      //   extrasPerson?: number;
-      //   extraBedQty?: number;
-      //   extraBedPrice?: number;
-      //   extras?: number;
-      //   currencyId?: number;
-      //   paid?: number;
-      //   discount?: number;
-      //   blankDue?: number;
-      //   description?: string;
-      //   vat?: number;
-      //   service?: number;
-      //   tranToId?: number;
-      //   invoiceId?: number;
-      //   rateTypeId?: number;
-      // }>;
+      groupResRequest: GroupResRequest;
+      reservationRequests: Array<TblReservations>;
+      // rackRateRequest: Array<TblRackRate>;
     },
     isUpdate: boolean
   ): Observable<any> {

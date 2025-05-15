@@ -6,6 +6,7 @@
   [title]="'Select Room'"
   [dragEnabled]="true"
   [closeOnOutsideClick]="false"
+  [showCloseButton]="false"
 >
   <div class="dialog-content">
     <div class="header d-flex justify-content-between align-items-center py-2">
@@ -29,12 +30,15 @@
       [columnAutoWidth]="true"
       [allowColumnResizing]="true"
       [height]="150"
-   [focusedRowEnabled]="true"
+      [focusedRowEnabled]="true"
       (onRowClick)="onRoomRowClick($event)"
     >
       <dxo-paging [enabled]="false"></dxo-paging>
       <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
-      <dxi-column dataField="roomTypeName" caption="Tên loại phòng"></dxi-column>
+      <dxi-column
+        dataField="roomTypeName"
+        caption="Tên loại phòng"
+      ></dxi-column>
       <dxi-column dataField="available" caption="Số lượng có sẵn"></dxi-column>
       <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
       <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
@@ -49,7 +53,7 @@
         [dataSource]="selectedChildRooms"
         [showBorders]="true"
         [columnAutoWidth]="true"
-         [allowColumnResizing]="true"
+        [allowColumnResizing]="true"
         (onCellClick)="handleCellClick($event, selectedRowData)"
       >
         <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
@@ -60,6 +64,7 @@
           caption="Chọn"
           [width]="80"
           dataType="boolean"
+          [editorOptions]="{ useCheckbox: true, readOnly: true }"
         ></dxi-column>
         <dxi-column
           dataField="roomCode"

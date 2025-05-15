@@ -4,7 +4,7 @@ import { Notify } from 'notiflix/build/notiflix-notify-aio';
 import { GroupRoleService } from '../../../../_services/groupRole.service';
 import { TblRoleService } from '../../../../_services/role.service';
 import { TokenStorageService } from '../../../../_services/token-storage.service';
-import { GroupRole } from '../../../../model/GroupRole';
+import { GroupRole } from '../../../../model/groupRole';
 
 @Component({
   selector: 'app-role-create',

@@ -1,27 +1,22 @@
 import { Component, Inject, OnInit, ViewChild } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 
-import { ChangeDetectorRef } from '@angular/core';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { TblMarketSource } from '../../../model/TblMarketSource';
 import { TblGuestType } from '../../../model/TblGuestType';
 import { TblBorderGate } from '../../../model/TblBorderGate';
 import { ActivatedRoute } from '@angular/router';
 import { TblNationality } from '../../../model/TblNationality';
-import * as moment from 'moment';
-import Swal from 'sweetalert2';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { RoomsService } from '../../../_services/rooms.service';
 import { TblRooms } from '../../../model/tblRooms';
 import { TblPaymentOptions } from '../../../model/TblPaymentOptions';
 import { TblCreditCard } from '../../../model/TblCreditCard';
 import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
 import { Router } from '@angular/router';
-import { HorizontalAlignment } from 'devextreme/common';
-import { ReservationStateService } from '../../../_services/reservationState.service';
+import { GroupReservationsService } from 'src/app/_services/groupReservations.service';
+import { idText } from 'typescript';
 
 @Component({
   selector: 'app-group-reservation',
@@ -59,6 +54,7 @@ export class GroupReservationComponent implements OnInit {
   selectedPaymentType: any;
   selectedCreditCard: any;
   previousDepartureDate: Date | null = null; // Lưu ngày đi trước đó
+  previousarrivalDate: Date | null = null; // Lưu ngày đi trước đó
   cost: number = 0;
   code: string = '';
   isOpenSelectRoom = false;
@@ -78,16 +74,18 @@ export class GroupReservationComponent implements OnInit {
     discount: number | undefined;
   }[] = [];
   dataSource: any[] = [];
+  isAll = false;
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private router: Router,
     private reservationsService: ReservationsService,
-    private reservationStateService: ReservationStateService
+    private groupResService: GroupReservationsService,
+    private router: Router
   ) {
     this.form = this.fb.group({
       groupResRequest: this.fb.group({
-        groupCode: [1, [Validators.maxLength(20)]],
+        resCode: [null, [Validators.min(0)]],
+        groupCode: [null, [Validators.maxLength(20)]],
         guestTypeId: [null, [Validators.min(0)]],
         arrivalDate: [null],
         departureDate: [null],
@@ -140,19 +138,165 @@ export class GroupReservationComponent implements OnInit {
         isBreakfast: [false],
         confirmNum: [null, [Validators.maxLength(30)]],
       }),
-      reservationRequests: this.fb.array([]), // giống vậy, dài nên không lặp lại
+      groupRequest: this.fb.group({
+        id: [null],
+        groupCode: [''],
+        groupName: [''],
+        guestTypeId: [null],
+        languageId: [null],
+        contactFirstName: [''],
+        contactLastName: [''],
+        postal: [''],
+        address: [''],
+        nationalityId: [null],
+        countryId: [null],
+        regionId: [null],
+        state: [''],
+        postCode: [''],
+        phone: [''],
+        fax: [''],
+        email: [''],
+        companyId: [null],
+      }),
+      reservationsRequest: this.fb.array([
+        {
+          id: [null],
+          resCode: [null],
+          guestId: [null],
+          guestTypeId: [null],
+          groupId: [null],
+          roomId: [null],
+          roomNo: [null],
+          status: [null],
+          fromDate: [null],
+          toDate: [null],
+          arrivalDate: [null],
+          departureDate: [null],
+          arrivalTime: [null],
+          departureTime: [null],
+          nights: [null],
+          noAdults: [null],
+          noChildren: [null],
+          extraBedQty: [null],
+          extraBedPrice: [null],
+          extras: [null],
+          extraPersonQty: [null],
+          extraPersonPrice: [null],
+          extrasPerson: [null],
+          rateTypeId: [null],
+          nightRate: [null],
+          totalRate: [null],
+          currencyId: [null],
+          rateId: [null],
+          discountId: [null],
+          discount: [null],
+          tax: [null],
+          taxTotal: [null],
+          depositPaid: [null],
+          totalDue: [null],
+          credit: [null],
+          blankDue: [null],
+          isLockMove: [null],
+          isWait: [null],
+          isCancel: [null],
+          isDelete: [null],
+          isConfirmed: [null],
+          earlyCheckIn: [null],
+          note: [null],
+          vehicleRegisId: [null],
+          referralId: [null],
+          bookerId: [null],
+          commission: [null],
+          locked: [null],
+          vat: [null],
+          service: [null],
+          tranToId: [null],
+          groupResId: [null],
+          bookingManagerId: [null],
+          dateCreate: [null],
+          bookingId: [null],
+          moveFromId: [null],
+          business: [null],
+          tourist: [null],
+          hArrivalDate: [null],
+          hArrivalTime: [null],
+          hDepartureDate: [null],
+          hDepartureTime: [null],
+          hNote: [null],
+          companyId: [null],
+          marketSourceId: [null],
+          bookingSourceId: [null],
+          consign: [null],
+          isEdit: [null],
+          isChecked: [null],
+          dateChecked: [null],
+          timeChecked: [null],
+          overstay: [null],
+          understay: [null],
+          exDepartureDate: [null],
+          noBreakfast: [null],
+          hiddenRate: [null],
+          showName: [null],
+          lateCheckOut: [null],
+          isRatePerHours: [null],
+          isBreakfast: [null],
+          confirmNum: [null],
+          externalFolioNumber: [null],
+          shareNum: [null],
+          folioSubNum: [null],
+          checkInDate: [null],
+          checkInTime: [null],
+          checkInId: [null],
+          checkOutDate: [null],
+          checkOutTime: [null],
+          checkOutId: [null],
+          createdId: [null],
+          createdDate: [null],
+          createdTime: [null],
+          updatedId: [null],
+          updatedDate: [null],
+          updatedTime: [null],
+          cancelId: [null],
+          cancelCharge: [null],
+          cancelDate: [null],
+          cancelTime: [null],
+          cancelNote: [null],
+          deleteId: [null],
+          deleteDate: [null],
+          deleteTime: [null],
+          deleteNote: [null],
+          isSmoker: [null],
+          isNoShow: [null],
+          isHouseUse: [null],
+          isComplimentary: [null],
+          isRoomChargeToGroup: [null],
+          isPackageToGroup: [null],
+          isUpdateExRateAtCi: [null],
+          isNoPost: [null],
+          arrivalAirDate: [null],
+          arrivalAirTime: [null],
+          arrivalAirCode: [null],
+          arrivalAirFlight: [null],
+          departureAirDate: [null],
+          departureAirTime: [null],
+          departureAirCode: [null],
+          departureAirFlight: [null],
+        },
+      ]),
+      nationalityRequest: this.fb.group({
+        id: [null],
+        code: [''],
+        name: [''],
+        nameEnglish: [''],
+        continentId: [''],
+        isDefault: [0],
+        pos: [0],
+        active: [1],
+        nameVn: [''],
+      }),
     });
   }
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
-      this.arrivalDate = params['arrivalDate']
-        ? new Date(params['arrivalDate'])
-        : null;
-      this.departureDate = params['departureDate']
-        ? new Date(params['departureDate'])
-        : null;
-    });
-
     this.loadMarketSources();
     this.loadGuestType();
     this.loadBorderGate();
@@ -160,6 +304,44 @@ export class GroupReservationComponent implements OnInit {
     this.loadPaymentOption();
     this.loadRateType();
     this.loadDiscount();
+  }
+  ngAfterViewInit(): void {
+    this.route.queryParams.subscribe((params) => {
+      this.arrivalDate = params['arrivalDate']
+        ? new Date(params['arrivalDate'])
+        : null;
+      this.departureDate = params['departureDate']
+        ? new Date(params['departureDate'])
+        : null;
+
+      if (params['resCode']) {
+        this.groupResService.findById(params['resCode']).subscribe((res) => {
+          if (res === null) {
+            this.router.navigate(['/404']);
+          }
+          this.isUpdate = true;
+
+          this.form.patchValue(res);
+          this.arrivalDate = this.form.get(
+            'groupResRequest.arrivalDate'
+          )?.value;
+          this.departureDate = this.form.get(
+            'groupResRequest.departureDate'
+          )?.value;
+          console.log("res:",res);
+        });
+      } else {
+        this.groupResService.getMaxResCode().subscribe((res) => {
+          res += 1;
+          let padded = res.toString().padStart(5, '0');
+          this.form.patchValue({
+            groupResRequest: {
+              resCode: padded,
+            },
+          });
+        });
+      }
+    });
   }
   removeSpecialCharacters(event: any, fieldName: string): void {
     const input = event.event.target as HTMLInputElement;

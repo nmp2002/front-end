@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { TtiCustomertype } from '../model/tticustomertypedto';
-import { TtiOffice } from '../model/ttiofficedto';
 import { API_PATH } from '../_services/hvnhconst';
 import { Customer } from '../model/customer.model';
 const httpOptions = {
@@ -14,31 +13,10 @@ const API_URL_OFFICE = API_PATH + '/office/';
   providedIn: 'root',
 })
 export class CustomerService {
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
   findCustomertypeAll(): Observable<TtiCustomertype[]> {
     return this.http.get<TtiCustomertype[]>(
       API_URL + 'listcusttype',
-      httpOptions
-    );
-  }
-
-  findAllTtiOffice(offtype: String): Observable<TtiOffice[]> {
-    return this.http.get<TtiOffice[]>(
-      API_URL_OFFICE + 'listoffice?offtype=' + offtype,
-      httpOptions
-    );
-  }
-
-  findAllTtiOfficeBrcd(
-    offtype: String,
-    parentcd: string
-  ): Observable<TtiOffice[]> {
-    return this.http.get<TtiOffice[]>(
-      API_URL_OFFICE +
-      'listofficebrcd?parentcd=' +
-      parentcd +
-      '&offtype=' +
-      offtype,
       httpOptions
     );
   }
@@ -285,12 +263,11 @@ export class CustomerService {
         agencyname,
         isOverride,
         createdDate,
-        createdby
+        createdby,
       },
       httpOptions
     );
   }
-
 
   getPageCustomer(
     page?: number,
@@ -310,7 +287,7 @@ export class CustomerService {
     licenseplates?: string,
     contactmobile?: string,
     quoteno?: string,
-    contactname?: string,
+    contactname?: string
   ): Observable<any> {
     return this.http.post<any>(
       API_URL + 'getAllCustomer',
@@ -358,19 +335,21 @@ export class CustomerService {
   ): Observable<Customer> {
     return this.http.get<Customer>(
       API_URL +
-      'getFullVinInfoAndCustomerByVinnumberId?vinnumberid=' +
-      vinnumberid,
+        'getFullVinInfoAndCustomerByVinnumberId?vinnumberid=' +
+        vinnumberid,
       httpOptions
     );
   }
   getFullVinInfoAndCustomerByVinnumberIdvsCust(
     vinnumberid: number,
-    cusid: number,
+    cusid: number
   ): Observable<Customer> {
     return this.http.get<Customer>(
       API_URL +
-      'getFullVinInfoAndCustomerByVinnumberId?vinnumberid=' +
-      vinnumberid+ '&cusid=' + cusid,
+        'getFullVinInfoAndCustomerByVinnumberId?vinnumberid=' +
+        vinnumberid +
+        '&cusid=' +
+        cusid,
       httpOptions
     );
   }
@@ -381,12 +360,12 @@ export class CustomerService {
   ): Observable<any> {
     return this.http.get<any>(
       API_URL +
-      'getCustomerInfo?vinNoInput=' +
-      vinNoInput +
-      '&dealerCodeInput=' +
-      dealerCodeInput +
-      '&tenantCode=' +
-      tenantCode,
+        'getCustomerInfo?vinNoInput=' +
+        vinNoInput +
+        '&dealerCodeInput=' +
+        dealerCodeInput +
+        '&tenantCode=' +
+        tenantCode,
       httpOptions
     );
   }
@@ -399,14 +378,14 @@ export class CustomerService {
   ): Observable<any> {
     return this.http.get<any>(
       API_URL +
-      'getCustomerInfoDB?textSearch=' +
-      textSearch +
-      '&vinNo=' +
-      vinNo +
-      '&engineNo=' +
-      engineNo +
-      '&mobile=' +
-      mobile,
+        'getCustomerInfoDB?textSearch=' +
+        textSearch +
+        '&vinNo=' +
+        vinNo +
+        '&engineNo=' +
+        engineNo +
+        '&mobile=' +
+        mobile,
       httpOptions
     );
   }
@@ -424,10 +403,9 @@ export class CustomerService {
       httpOptions
     );
   }
-  getCustomerDetailByVin(tiCode: string,vinNo?:string): Observable<any> {
+  getCustomerDetailByVin(tiCode: string, vinNo?: string): Observable<any> {
     return this.http.get<any>(
-      API_URL + 'getCustomerDetailByVin?tiCode=' + tiCode+'&vinNo=' +
-      vinNo,
+      API_URL + 'getCustomerDetailByVin?tiCode=' + tiCode + '&vinNo=' + vinNo,
       httpOptions
     );
   }
@@ -482,12 +460,12 @@ export class CustomerService {
   ): Observable<any> {
     return this.http.get(
       API_URL +
-      'checkCusVinExist?vinno=' +
-      vinno +
-      '&engine=' +
-      engine +
-      '&tenantcode=' +
-      tenantcode,
+        'checkCusVinExist?vinno=' +
+        vinno +
+        '&engine=' +
+        engine +
+        '&tenantcode=' +
+        tenantcode,
       httpOptions
     );
   }
@@ -506,30 +484,13 @@ export class CustomerService {
     );
   }
 
-  findAllTtiOfficeBrcdagency(
-    offtype: string,
-    parentcd: string,
-    agencycode: string
-  ): Observable<TtiOffice[]> {
-    return this.http.get<TtiOffice[]>(
-      API_URL_OFFICE +
-      'listofficebrcdagency?parentcd=' +
-      parentcd +
-      '&offtype=' +
-      offtype +
-      '&agencycode=' +
-      agencycode,
-      httpOptions
-    );
-  }
-
   compareTwoStringJaro(s1: string, s2: string) {
     // If the strings are equal
-    if (s1 == s2)
-      return 1.0;
+    if (s1 == s2) return 1.0;
 
     // Length of two strings
-    var len1 = s1.length, len2 = s2.length;
+    var len1 = s1.length,
+      len2 = s2.length;
 
     // Maximum distance upto which matching
     // is allowed
@@ -544,11 +505,12 @@ export class CustomerService {
 
     // Traverse through the first string
     for (var i = 0; i < len1; i++) {
-
       // Check if there is any matches
-      for (var j = Math.max(0, i - max_dist);
-        j < Math.min(len2, i + max_dist + 1); j++)
-
+      for (
+        var j = Math.max(0, i - max_dist);
+        j < Math.min(len2, i + max_dist + 1);
+        j++
+      )
         // If there is a match
         if (s1[i] == s2[j] && hash_s2[j] == 0) {
           hash_s1[i] = 1;
@@ -559,8 +521,7 @@ export class CustomerService {
     }
 
     // If there is no match
-    if (match == 0)
-      return 0.0;
+    if (match == 0) return 0.0;
 
     // Number of transpositions
     var t = 0;
@@ -573,34 +534,27 @@ export class CustomerService {
     // in between the indices
     for (var i = 0; i < len1; i++)
       if (hash_s1[i]) {
-
         // Find the next matched character
         // in second string
-        while (hash_s2[point] == 0)
-          point++;
+        while (hash_s2[point] == 0) point++;
 
-        if (s1[i] != s2[point++])
-          t++;
+        if (s1[i] != s2[point++]) t++;
       }
 
     t /= 2;
 
     // Return the Jaro Similarity
-    return ((match) / (len1)
-      + (match) / (len2)
-      + (match - t) / (match))
-      / 3.0;
+    return (match / len1 + match / len2 + (match - t) / match) / 3.0;
   }
 
-
-  getKeyInfo(
-    vinNoInput: string,
-    tenantCode: string
-  ): Observable<any> {
+  getKeyInfo(vinNoInput: string, tenantCode: string): Observable<any> {
     return this.http.get<any>(
-      API_URL + 'getKeyInfo?vinNoInput=' +vinNoInput + '&tenantCode=' +tenantCode,
+      API_URL +
+        'getKeyInfo?vinNoInput=' +
+        vinNoInput +
+        '&tenantCode=' +
+        tenantCode,
       httpOptions
     );
   }
-
 }

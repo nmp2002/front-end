@@ -6,7 +6,7 @@ import Swal from 'sweetalert2';
 import { GroupRoleService } from '../../../../_services/groupRole.service';
 import { TblRoleService } from '../../../../_services/role.service';
 import { TokenStorageService } from '../../../../_services/token-storage.service';
-import { GroupRole } from '../../../../model/GroupRole';
+import { GroupRole } from '../../../../model/groupRole';
 import { TblRole } from '../../../../model/tblRole';
 
 export interface todo {

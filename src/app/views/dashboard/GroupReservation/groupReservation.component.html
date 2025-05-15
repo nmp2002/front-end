@@ -14,11 +14,13 @@
                   >Mã đặt phòng</label
                 >
                 <dx-text-box
+                  [value]="form.get('groupResRequest.resCode')?.value"
                   formControlName="resCode"
                   id="resCode"
                   [focusStateEnabled]="false"
                   [width]="150"
                   [height]="25"
+                  [readOnly]="true"
                 ></dx-text-box>
                 <!-- Nút để mở modal -->
               </div>
@@ -29,12 +31,11 @@
                   >Mã đoàn</label
                 >
                 <dx-text-box
-                  [value]="form.get('firstName')?.value"
-                  formControlName="firstName"
+                  [value]="form.get('groupRequest.groupCode')?.value"
+                  formControlName="groupName"
                   id=""
                   [height]="25"
                   [width]="150"
-                  (onInput)="removeSpecialCharacters($event, 'firstName')"
                 ></dx-text-box>
                 <dx-button [width]="25" [height]="25">...</dx-button>
                 <dx-button [width]="125" [height]="25">Tìm theo mã</dx-button>
@@ -46,7 +47,7 @@
                   >Tên đoàn</label
                 >
                 <dx-text-box
-                  [value]="form.get('firstName')?.value"
+                  [value]="form.get('groupRequest.groupName')?.value"
                   formControlName="firstName"
                   id=""
                   [height]="25"
@@ -64,7 +65,7 @@
                   >Người liên hệ</label
                 >
                 <dx-text-box
-                  [value]="form.get('guest')?.get('identifyNo')?.value"
+                  [value]="form.get('groupRequest.contactFirstName')?.value"
                   formControlName="identifyNo"
                   id="identifyNo"
                   [height]="25"
@@ -83,6 +84,7 @@
                   >Hoa hồng</label
                 >
                 <dx-text-box
+                  [value]="form.get('groupResRequest.commission')?.value"
                   [focusStateEnabled]="false"
                   [height]="25"
                   [width]="150"
@@ -106,7 +108,7 @@
                   [width]="300"
                   displayExpr="name"
                   formControlName="nationalityId"
-                  [value]="form.get('guest')?.get('nationalityId')?.value"
+                  [value]="form.get('nationalityRequest.id')?.value"
                   valueExpr="id"
                   [searchMode]="'startswith'"
                   (onValueChanged)="onNationalityChange($event)"
@@ -129,9 +131,8 @@
                   [width]="300"
                   displayExpr="name"
                   formControlName="nationalityId"
-                  [value]="form.get('guest')?.get('nationalityId')?.value"
+                  [value]="form.get('nationalityRequest.id')?.value"
                   valueExpr="id"
-                  [searchMode]="'startswith'"
                   (onValueChanged)="onNationalityChange($event)"
                 ></dx-select-box>
               </div>
@@ -265,7 +266,15 @@
                   [acceptCustomValue]="true"
                   [height]="25"
                   [width]="300"
-                ></dx-select-box>
+                  [dataSource]="dataMarketSource"
+                  displayExpr="name"
+                  valueExpr="id"
+                  [searchMode]="'startswith'"
+                  [searchEnabled]="true"
+                  [value]="form.get('groupResRequest.marketSourceId')?.value"
+                >
+                  ></dx-select-box
+                >
               </div>
               <div class="form-group d-flex align-items-center">
                 <label
@@ -297,7 +306,7 @@
                   [searchMode]="'startswith'"
                   [searchEnabled]="true"
                   formControlName="guestTypeId"
-                  [value]="form.get('guest')?.get('guestTypeId')?.value"
+                  [value]="form.get('groupResRequest.guestTypeId')?.value"
                   [height]="25"
                   [width]="300"
                 ></dx-select-box>
@@ -336,10 +345,12 @@
                 <dx-check-box
                   text="Công ty thanh toán tiền phòng?"
                   [height]="25"
+                  [value]="form.get('groupResRequest.tranferRoom')?.value"
                 ></dx-check-box>
                 <dx-check-box
                   text="Hiện tên khách"
                   [height]="25"
+                  [value]="form.get('groupResRequest.showName')?.value"
                 ></dx-check-box>
               </div>
               <div
@@ -349,6 +360,7 @@
                 <dx-check-box
                   text="Công ty thanh toán dịch vụ?"
                   [height]="25"
+                  [value]="form.get('groupResRequest.tranferService')?.value"
                 ></dx-check-box>
               </div>
             </div>
@@ -367,7 +379,7 @@
                 <dx-text-area
                   formControlName="address"
                   id="address"
-                  [value]="form.get('guest')?.get('address')?.value"
+                  [value]="form.get('groupRequest.address')?.value"
                   [height]="50"
                   [width]="300"
                   [focusStateEnabled]="false"
@@ -395,6 +407,8 @@
                   [focusStateEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
+                  formControlName="phone"
+                  [value]="form.get('groupRequest.phone')?.value"
                 ></dx-text-box>
                 <dx-text-box
                   [height]="25"
@@ -402,6 +416,8 @@
                   [focusStateEnabled]="false"
                   [spellcheck]="true"
                   stylingMode="outlined"
+                  formControlName="fax"
+                  [value]="form.get('groupRequest.fax')?.value"
                 ></dx-text-box>
               </div>
               <!-- Email -->
@@ -419,7 +435,7 @@
                   formControlName="mail"
                   id="mail"
                   mode="email"
-                  [value]="form.get('guest')?.get('mail')?.value"
+                  [value]="form.get('groupRequest.email')?.value"
                   [height]="25"
                   [width]="300"
                 ></dx-text-box>
@@ -440,6 +456,7 @@
                   id="note"
                   [height]="50"
                   [width]="300"
+                  [value]="form.get('groupResRequest.note')?.value"
                 ></dx-text-area>
               </div>
               <div class="form-group d-flex align-items-center">
@@ -471,7 +488,7 @@
                   >Ngày đến</label
                 >
                 <dx-date-box
-                [value]="arrivalDate || ''"
+                  [value]="arrivalDate || ''"
                   id="arrivalDate"
                   [width]="150"
                   [height]="25"
@@ -488,7 +505,7 @@
                   >Ngày đi</label
                 >
                 <dx-date-box
-                [value]="departureDate || ''"
+                  [value]="departureDate || ''"
                   id="departureDate"
                   [width]="150"
                   [height]="25"
@@ -507,6 +524,7 @@
                   [height]="25"
                   stylingMode="outlined"
                   [min]="1"
+                  [value]="form.get('groupResRequest.nights')?.value"
                 ></dx-number-box>
               </div>
             </div>
@@ -539,6 +557,7 @@
                 <dx-check-box
                   text="Bao gồm ăn sáng"
                   formControlName="isBreakfast"
+                  [value]="form.get('groupResRequest.isBreakfast')?.value"
                 ></dx-check-box>
               </div>
             </div>
@@ -550,10 +569,10 @@
                   [width]="150"
                   [height]="25"
                   stylingMode="outlined"
-                  [(value)]="form.value.noAdults"
+                  [value]="form.get('groupResRequest.adults')?.value"
                   [min]="0"
+                  [readOnly]="true"
                 ></dx-number-box>
-                <dx-button text="+" class="ms-2 btn-sm"></dx-button>
               </div>
 
               <!-- Trẻ em -->
@@ -563,10 +582,10 @@
                   [width]="150"
                   [height]="25"
                   stylingMode="outlined"
-                  [(value)]="form.value.noChildren"
+                  [value]="form.get('groupResRequest.children')?.value"
                   [min]="0"
+                  [readOnly]="true"
                 ></dx-number-box>
-                <dx-button text="+" class="ms-2 btn-sm"></dx-button>
               </div>
             </div>
 
@@ -579,6 +598,8 @@
                   [min]="1"
                   [width]="150"
                   stylingMode="outlined"
+                  [value]="form.get('groupResRequest.rooms')?.value"
+                  [readOnly]="true"
                 ></dx-number-box>
               </div>
 
@@ -588,6 +609,7 @@
                   [height]="25"
                   [width]="150"
                   stylingMode="outlined"
+                  [readOnly]="true"
                 ></dx-number-box>
               </div>
             </div>
@@ -674,7 +696,7 @@
                   class="me-1"
                   displayExpr="name"
                   valueExpr="id"
-                  [(value)]="rateTypeId"
+                  [value]="form.get('groupResRequest.rateTypeId')?.value"
                   [dataSource]="dataRateType"
                   [searchMode]="'startswith'"
                   [width]="200"
@@ -686,6 +708,7 @@
                   class="me-1"
                   [height]="25"
                   [width]="300"
+                  [disabled]="!isAll"
                 ></dx-text-box>
                 <dx-select-box
                   [dataSource]="selectMoneyType"
@@ -696,15 +719,25 @@
                   [valueExpr]="'id'"
                   [displayExpr]="'name'"
                   class="me-1"
+                  [value]="form.get('groupResRequest.currencyId')?.value"
                 ></dx-select-box>
-                <dx-check-box text="All?"></dx-check-box>
+                <dx-check-box (onValueChanged)="isAll = !isAll" text="All?"></dx-check-box>
               </div>
               <div class="form-container">
                 <!-- Cột 2: Các checkbox -->
                 <div class="column checkboxes">
-                  <dx-check-box text="Confirmed?"></dx-check-box>
-                  <dx-check-box text="Early Check in"></dx-check-box>
-                  <dx-check-box text="In hóa đơn ẩn giá phòng"></dx-check-box>
+                  <dx-check-box
+                    [value]="form.get('groupResRequest.isConfirmed')?.value"
+                    text="Confirmed?"
+                  ></dx-check-box>
+                  <dx-check-box
+                    [value]="form.get('groupResRequest.earlyCheckin')?.value"
+                    text="Early Check in"
+                  ></dx-check-box>
+                  <dx-check-box
+                    [value]="form.get('groupResRequest.hiddenRate')?.value"
+                    text="In hóa đơn ẩn giá phòng"
+                  ></dx-check-box>
                 </div>
                 <div class="column checkboxes">
                   <div class="action-buttons mt-3">
@@ -767,16 +800,16 @@
             <div class="col-md-3">
               <div class="form-group d-flex justify-content-around">
                 <label for="price-type">Tiền phòng</label>
-                <dx-text-box [height]="25" [width]="250"> </dx-text-box>
+                <dx-text-box [readOnly]="true" [value]="form.get('groupResRequest.totalRate')?.value" [height]="25" [width]="250"> </dx-text-box>
               </div>
               <div class="form-group d-flex justify-content-around">
                 <label for="price-type">Đã thanh toán</label>
-                <dx-text-box [height]="25" [width]="250"> </dx-text-box>
+                <dx-text-box [readOnly]="true" [value]="form.get('groupResRequest.credit')?.value" [height]="25" [width]="250"> </dx-text-box>
               </div>
               <hr />
               <div class="form-group d-flex justify-content-around">
                 <label for="price-type">Còn lại</label>
-                <dx-text-box [height]="25" [width]="250"> </dx-text-box>
+                <dx-text-box [readOnly]="true" [value]="form.get('groupResRequest.balancedue')?.value" [height]="25" [width]="250"> </dx-text-box>
               </div>
             </div>
           </div>
@@ -1107,7 +1140,6 @@
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
   <dx-button class="ms-2 btn-sm" text="Thoát"></dx-button>
 </div>
-
 
 <app-select-room
   *ngIf="isOpenSelectRoom"
