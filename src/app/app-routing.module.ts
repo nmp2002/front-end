@@ -27,6 +27,13 @@ const routes: Routes = [
           )
       },
       {
+        path: 'sales',
+        loadChildren: () =>
+          import('./views/sales&marketing/sales.module').then(
+            (m) => m.SalesModule
+          )
+      },
+      {
         path: 'user',
         canActivateChild: [AuthGuardService],
         loadChildren: () =>

@@ -9,6 +9,7 @@ import { ReservationsService } from '../../../../_services/reservations.service'
 })
 export class RackRateComponent implements OnInit {
   @Input() arrivalDate!: Date;
+  @Input() rateTypeId!: number;
   @Input() isUpdate: boolean = false;
   @Input() departureDate!: Date;
   @Input() rackRateData: any[] = []
@@ -16,6 +17,7 @@ export class RackRateComponent implements OnInit {
   @Input() cost!: number;
   @Input() code!: string;
   @Input() customerName!: string;
+  dataRateType: { id: number | undefined; name: string | undefined }[] = [];
   @Input() noAdults!: number;
   @Output() close = new EventEmitter<void>();
   @Output() costChange = new EventEmitter<number>(); // Sự kiện khi cost thay đổi
@@ -28,6 +30,7 @@ export class RackRateComponent implements OnInit {
 
   constructor(private fb: FormBuilder, private reservationsService: ReservationsService) {
     this.rackRateForm = this.fb.group({
+      id: [''],
       rateType: [''],
       arrivalDate: [''],
       departureDate: [''],
@@ -48,7 +51,7 @@ export class RackRateComponent implements OnInit {
     console.log('arrivalDate:', this.arrivalDate);
     console.log('departureDate:', this.departureDate);
     console.log('roomId:', this.roomId);
-    console.log("rackrateData", this.rackRateData);
+    console.log("rackrateData123", this.rackRateData);
     console.log('update', this.isUpdate);
     this.originalCost = this.cost;
 

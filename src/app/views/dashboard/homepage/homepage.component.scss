@@ -1,6 +1,6 @@
 .menu-bar {
   display: flex;
-  background-color: #f7f7f7;
+  background-color: #ffffff;
   justify-content: space-between;
   padding: 2px 1px;
   font-size: 12px;
@@ -10,7 +10,9 @@
   .menu-items {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
   }
+
   .close-btn ::ng-deep .dx-button-content {
     color: red !important;
     font-weight: bold;
@@ -18,13 +20,14 @@
     padding: 2px 6px;
     line-height: 1;
   }
+
   ::ng-deep dx-drop-down-button {
     font-size: 12px;
     height: 24px;
 
     .dx-button {
-      background-color: transparent; // bỏ màu nền
-      border: none;                  // bỏ viền
+      background-color: transparent;
+      border: none;
       padding: 0 1px;
       min-width: 70px;
       height: 22px;
@@ -36,8 +39,8 @@
 
     .dx-dropdownmenu-popup {
       font-size: 12px;
-      border: none !important;       // loại bỏ viền popup
-      box-shadow: none !important;   // loại bỏ bóng nếu có
+      border: none !important;
+      box-shadow: none !important;
     }
 
     .dropdown-item {
@@ -49,9 +52,14 @@
       }
     }
   }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 11px;
+    padding: 4px;
+  }
 }
-
-
 
 .booking-layout {
   display: flex;
@@ -62,39 +70,49 @@
 
   .main-filter {
     display: grid;
-    grid-template-columns: repeat(5, 1fr); /* 4 cột đều */
-    gap: 1px; /* Khoảng cách giữa các cột */
-    padding: 2px 2px 2px;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 1px;
+    padding: 2px;
     background-color: #f7f7f7;
-    border-bottom: 1px solid #ccc;
+    border-bottom: 2px solid #ffffff;
+    border-top: 3px solid #ffffffca;
 
+    .form-group {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      margin: 2px 0;
+    }
 
-  .form-group {
-    display: flex;
-    flex-direction: row; /* Sắp xếp các phần tử theo chiều ngang */
-    align-items:flex-start; /* Căn giữa theo chiều dọc */
-    margin-bottom: 5px;
+    label {
+      font-size: 13px;
+      margin-right: 2px;
+      font-weight: 500;
+      color: #333;
+      width: 30%;
+    }
+
+    ::ng-deep .dx-date-box,
+    ::ng-deep .dx-text-box,
+    ::ng-deep .dx-number-box,
+    ::ng-deep .dx-select-box {
+      font-size: 14px;
+      width: 70%;
+    }
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 480px) {
+      grid-template-columns: repeat(1, 1fr);
+    }
   }
 
-  label {
-    font-size: 13px;
-    margin-right: 2px; /* Khoảng cách giữa label và text-box */
-    font-weight: 500;
-    color: #333;
-    width: 30%; /* Giới hạn độ rộng của label */
-  }
-
-  ::ng-deep .dx-date-box,
-  ::ng-deep .dx-text-box,
-  ::ng-deep .dx-number-box,
-  ::ng-deep .dx-select-box {
-    font-size: 14px;
-    width: 70%; /* Chiếm phần còn lại của không gian */
-  }
-
-  }
-
-  // ✅ Phần chính: chia 2 cột
   .main-content {
     display: flex;
     flex: 1;
@@ -124,7 +142,6 @@
         padding-top: 10px;
       }
 
-      // Đẩy khối tìm nhanh xuống cuối
       .quick-search {
         margin-top: auto;
         padding-top: 10px;
@@ -139,33 +156,43 @@
         .form-group {
           margin-bottom: 10px;
           display: flex;
-          flex-direction: column; // Label nằm trên, input nằm dưới
+          flex-direction: column;
 
           label {
             font-size: 13px;
             margin-bottom: 4px;
             display: block;
-            text-align: left; // Hoặc right nếu muốn căn phải text
+            text-align: left;
           }
 
           ::ng-deep .dx-text-box {
-            width: 100% !important; // Chiếm toàn bộ chiều ngang
+            width: 100% !important;
           }
         }
+      }
 
+      @media (max-width: 768px) {
+        display: none;
       }
     }
 
-    .daypilot-wrapper {
-      flex-grow: 1;
-      padding: 2px;
-      overflow: hidden;
+    .daypilot-wrapper,
+.hour-scheduler-wrapper {
+  flex-grow: 1;
+  padding: 2px;
+  overflow: hidden;
 
-      #dp {
-        width: 100%;
-        height: 100%;
-      }
-    }
+  #dp,
+  #dp-hour {
+    width: 100%;
+    height: 100%;
+  }
+
+  @media (max-width: 768px) {
+    padding: 0;
+  }
+}
+
   }
 }
 
@@ -188,27 +215,81 @@
 }
 
 ::ng-deep {
-.scheduler_default_scrollable{
-  height: 485px !important;
+  .scheduler_default_scrollable {
+    height: 485px !important;
+  }
+
+  .selected-room-highlight .scheduler_default_rowheader_inner {
+    font-weight: bold;
+    background-color: #fef0f0;
+    border-left: 3px solid #f5f1e9;
+  }
+
+  .booking-count-header {
+    font-size: 12px;
+    font-weight: bold;
+    color: red;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .custom-end-space {
+    padding-left: 15px;
+  }
+
+  .dx-dropdownbutton-popup-wrapper .dx-list:not(.dx-list-select-decorator-enabled) .dx-list-item-content {
+    font-size: 14px;
+    padding: 2px 4px;
+    padding-left: 15px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  // Responsive DevExtreme Controls
+  .dx-button,
+  .dx-select-box,
+  .dx-text-box,
+  .dx-date-box {
+    @media (max-width: 768px) {
+      font-size: 12px;
+      height: 28px;
+    }
+
+    @media (max-width: 480px) {
+      font-size: 11px;
+      height: 24px;
+    }
+  }
 }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0 0 0 200px;
 }
 
-::ng-deep {
-.selected-room-highlight .scheduler_default_rowheader_inner {
-  font-weight: bold;
-  background-color: #fef0f0;
-  border-left: 3px solid #f5f1e9;
-}
-.booking-count-header {
-  font-size: 12px;
-  font-weight: bold;
-  color: red;
-  text-align: center;
-  margin-top: 4px;
+.legend-item {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background-color 0.2s;
 }
 
-.custom-end-space {
-  padding-left: 15px;
+.legend-item:hover {
+  background-color: #e0e0e0;
 }
 
+.legend-color-box {
+  width: 16px;
+  height: 12px;
+  border-radius: 1px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 10px; /* nhỏ để vừa khung */
+
+}
+
+.mt-2 {
+  margin-top: 0.3rem !important;
 }

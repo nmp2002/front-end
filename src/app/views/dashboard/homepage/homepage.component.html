@@ -2,11 +2,12 @@
 <div class="menu-bar">
   <div class="menu-items">
     <dx-drop-down-button
-    icon="toolbox"
+      icon="toolbox"
       text="Quản trị"
       [items]="menuItems1"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 150 }"
     >
     </dx-drop-down-button>
 
@@ -16,79 +17,88 @@
       [items]="menuItems2"
       displayExpr="name"
       valueExpr="id"
+      (onItemClick)="onViewModeChange($event)"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="event"
       text="Đặt phòng"
-      [items]="menuItems2"
+      [items]="menuItems3"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="user"
       text="Quản lý khách check-in"
-      [items]="menuItems2"
+      [items]="menuItems4"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="group"
       text="Quản lý khách lưu trú"
-      [items]="menuItems2"
+      [items]="menuItems5"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="runner"
       text="Quản lý check-out"
-      [items]="menuItems2"
+      [items]="menuItems6"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="preferences"
       text="Tiện ích"
-      [items]="menuItems2"
+      [items]="menuItems7"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="chart"
       text="Báo cáo & Thống kê"
-      [items]="menuItems2"
+      [items]="menuItems8"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 270 }"
     >
     </dx-drop-down-button>
 
     <dx-drop-down-button
       icon="repeat"
       text="Chuyển phân hệ"
-      [items]="menuItems2"
+      [items]="menuItems9"
       displayExpr="name"
       valueExpr="id"
+      [dropDownOptions]="{ width: 180 }"
     >
     </dx-drop-down-button>
   </div>
   <dx-button
-  icon="close"
-  hint="Quay về trang chủ"
-  stylingMode="text"
-  class="close-btn"
-  (onClick)="goHome()">
-</dx-button>
+    icon="close"
+    hint="Quay về trang chủ"
+    stylingMode="text"
+    class="close-btn"
+    (onClick)="goHome()"
+  >
+  </dx-button>
 </div>
 
 <div class="booking-layout">
@@ -238,9 +248,33 @@
       </div>
     </div>
 
-    <!-- Giữa: DayPilot -->
-    <div class="daypilot-wrapper">
+    <!-- View theo ngày -->
+    <div *ngIf="viewMode === 'day'" class="daypilot-wrapper">
       <div id="dp"></div>
     </div>
+
+    <!-- View theo giờ -->
+    <div *ngIf="viewMode === 'hour'" class="daypilot-wrapper">
+      <app-hourscheduler [roomsList]="roomsList"></app-hourscheduler>
+    </div>
+  </div>
+</div>
+<div class="legend d-flex flex-wrap mt-2">
+  <div
+    class="legend-item d-flex align-items-center me-3 mb-2"
+    *ngFor="let status of statusList"
+    (click)="onStatusClick(status)"
+  >
+    <div
+      class="legend-color-box"
+      [style.backgroundColor]="status.color"
+      [style.width.px]="20"
+      [style.height.px]="16"
+    >
+      {{ status.count || 0 }}
+    </div>
+    <span class="legend-label ms-2">
+      {{ status.label }}
+    </span>
   </div>
 </div>
