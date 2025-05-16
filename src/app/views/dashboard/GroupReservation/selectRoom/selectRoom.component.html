@@ -87,13 +87,6 @@
 
     <div class="footer d-flex justify-content-between align-items-center mt-3">
       <div class="left-controls">
-        <dx-button
-          text="Quay lại"
-          icon="back"
-          [width]="100"
-          [height]="30"
-          (onClick)="onBack()"
-        ></dx-button>
       </div>
       <div class="right-controls d-flex align-items-center">
         <dx-select-box
@@ -129,6 +122,8 @@
         ></dx-button>
       </div>
     </div>
+    <div class="text-danger">{{ errorMessage }}</div>
+    
   </div>
 </dx-popup>
 <app-group-member

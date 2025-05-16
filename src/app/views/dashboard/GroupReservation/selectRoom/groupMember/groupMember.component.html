@@ -63,6 +63,7 @@
       [allowColumnReordering]="true"
       (onKeyDown)="handleGridKeyDown($event)"
       keyExpr="id"
+      (onCellClick)="handleCellClick($event)">
     >
       <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
 
@@ -74,11 +75,7 @@
         dataField="representative"
       ></dxi-column>
       <dxi-column dataField="guestType" caption="Khách" width="85">
-        <dxo-lookup
-          [dataSource]="guestTypes"
-          valueExpr="id"
-          displayExpr="name"
-        ></dxo-lookup>
+        
       </dxi-column>
       <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>
       <dxi-column

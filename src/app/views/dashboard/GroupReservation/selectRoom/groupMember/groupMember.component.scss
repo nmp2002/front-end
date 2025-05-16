@@ -1,22 +1,21 @@
 ::ng-deep {
-.action-template {
-  position: relative;
-  display: flex;
-  justify-content: flex-end;
-}
+  .action-template {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+  }
 
-.icon-button {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 5px; /* Giảm kích thước */
-  height: 5px; /* Giảm kích thước */
-}
-.dx-button-has-icon .dx-button-content {
-  padding: 0px;
-}
-
+  .icon-button {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 5px; /* Giảm kích thước */
+    height: 5px; /* Giảm kích thước */
+  }
+  .dx-button-has-icon .dx-button-content {
+    padding: 0px;
+  }
 }
 ::ng-deep .icon-blue .dx-icon {
   color: #2196f3; /* Xanh da trời – bạn có thể đổi mã màu nếu muốn nhạt hơn (#64b5f6, #90caf9, v.v.) */

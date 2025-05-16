@@ -74,6 +74,7 @@ export class GroupReservationComponent implements OnInit {
     discount: number | undefined;
   }[] = [];
   dataSource: any[] = [];
+  roomData: any[] = [];
   isAll = false;
   constructor(
     private fb: FormBuilder,
@@ -536,6 +537,7 @@ export class GroupReservationComponent implements OnInit {
   }
   // Mở dialog Select Room
   openSelectRoomDialog() {
+    console.log('room data: ', this.roomData);
     this.isOpenSelectRoom = true;
   }
 
@@ -550,4 +552,5 @@ export class GroupReservationComponent implements OnInit {
     this.dataSource = [...updatedGuestList];
     console.log('dataSource group reservation:', updatedGuestList);
   }
+
 }

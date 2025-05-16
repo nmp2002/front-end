@@ -66,7 +66,7 @@ export class GroupMemberComponent implements OnInit {
         price: r.price ?? 0,
         currency: r.currency ?? 'VND',
         note: r.note ?? '',
-        id: Date.now(),
+        id: r.roomCode + Date.now(),
       }));
     }
   }
@@ -117,7 +117,7 @@ export class GroupMemberComponent implements OnInit {
       representative: false,
       arrivalDate: rowData.arrivalDate,
       departureDate: rowData.departureDate,
-      id: Date.now(),
+      id: rowData.roomCode + Date.now(),
     };
 
     const newData = [...this.dataSource];
@@ -156,7 +156,18 @@ export class GroupMemberComponent implements OnInit {
     // Cập nhật lại để Grid hiển thị đúng
     this.dataSource = [...this.dataSource];
   }
-
+  handleCellClick(e: any) {
+    const column = e.column;        // Thông tin cột được click
+    const cellValue = e.value;      // Giá trị của ô
+    const rowIndex = e.rowIndex;    // Chỉ số dòng
+  
+    if (column.dataField === 'guestType') {
+      const newValue = cellValue === 'Người lớn' ? 'Trẻ em' : 'Người lớn';
+      this.dataSource[rowIndex].guestType = newValue;
+      this.updatePeopleCount();
+    }
+  }
+  
   deleteRow(row: any) {
     this.dataSource = this.dataSource.filter((item) => item !== row);
     if (row.representative) {
