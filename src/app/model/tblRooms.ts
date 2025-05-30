@@ -18,5 +18,6 @@ export class TblRooms{
     iCol: number;
     roomTypeName: string;
     roomTypeCode: string;
-
+    selected:boolean;
+    
 }

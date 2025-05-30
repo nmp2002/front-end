@@ -35,18 +35,24 @@
           [focusStateEnabled]="false"
           [acceptCustomValue]="true"
           [height]="25"
+          [placeholder]="''"
         ></dx-select-box>
-        <input type="file" #fileInput hidden (change)="onFileSelected($event)" accept=".xlsx, .xls" />
+        <input
+          type="file"
+          #fileInput
+          hidden
+          (change)="onFileSelected($event)"
+          accept=".xlsx, .xls"
+        />
         <dx-button
           icon="import"
-          stylingMode="outlined"
+          stylingMode="text"
           type="default"
           width="30"
           height="25"
           class="me-2"
           (onClick)="fileInput.click()"
         ></dx-button>
-
       </div>
     </div>
 
@@ -63,7 +69,6 @@
       [allowColumnReordering]="true"
       (onKeyDown)="handleGridKeyDown($event)"
       keyExpr="id"
-      (onCellClick)="handleCellClick($event)">
     >
       <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
 
@@ -72,16 +77,31 @@
         caption="Đại diện"
         [width]="70"
         dataType="boolean"
-        dataField="representative"
+        dataField="manager"
       ></dxi-column>
-      <dxi-column dataField="guestType" caption="Khách" width="85">
-        
+      <dxi-column
+        dataField="guestType"
+        caption="Khách"
+        width="85"
+        [lookup]="{
+          dataSource: guestTypes,
+          valueExpr: 'id',
+          displayExpr: 'name'
+        }"
+      >
       </dxi-column>
-      <dxi-column dataField="roomCode" caption="Phòng" width="80"></dxi-column>
+
+      <dxi-column
+        [allowEditing]="false"
+        dataField="roomNo"
+        caption="Phòng"
+        width="80"
+      ></dxi-column>
       <dxi-column
         dataField="roomTypeCode"
         caption="Hạng phòng"
         width="95"
+        [allowEditing]="false"
       ></dxi-column>
 
       <!-- Cột Tên khách với nút tìm -->
@@ -90,7 +110,6 @@
         caption="Tên khách"
         width="160"
         [cellTemplate]="'actionTemplate'"
-        [allowEditing]="true"
       ></dxi-column>
 
       <div
@@ -106,7 +125,7 @@
           <div class="guest-name-text">{{ data.data.guestName }}</div>
           <dx-button
             icon="find"
-            stylingMode="outlined"
+            stylingMode="text"
             class="icon-blue guest-find-button"
             width="17"
             height="17"
@@ -130,7 +149,6 @@
         dataType="date"
         format="dd/MM/yyyy"
         [editorOptions]="dateEditorOptions"
-        [allowEditing]="true"
       ></dxi-column>
       <dxi-column dataField="nationality" caption="Quốc tịch" width="130">
         <dxo-lookup
@@ -139,11 +157,22 @@
           displayExpr="name"
         ></dxo-lookup>
       </dxi-column>
-      <dxi-column dataField="adults" caption="N.Lớn" width="60"></dxi-column>
-      <dxi-column dataField="children" caption="T.Em" width="50"></dxi-column>
       <dxi-column
-        dataField="breakfast"
+        [allowEditing]="false"
+        dataField="noAdults"
+        caption="N.Lớn"
+        width="60"
+      ></dxi-column>
+      <dxi-column
+        [allowEditing]="false"
+        dataField="noChildren"
+        caption="T.Em"
+        width="50"
+      ></dxi-column>
+      <dxi-column
+        dataField="noBreakfast"
         caption="Ăn sáng"
+        [allowEditing]="false"
         width="70"
       ></dxi-column>
       <dxi-column dataField="price" caption="Giá phòng" width="90"></dxi-column>
@@ -151,15 +180,24 @@
         dataField="currency"
         caption="Tiền tệ"
         width="70"
-      ></dxi-column>
+        [lookup]="{
+          dataSource: currencies,
+          valueExpr: 'id',
+          displayExpr: 'name'
+        }"
+      >
+      </dxi-column>
       <dxi-column dataField="note" caption="Ghi chú" width="150"></dxi-column>
 
       <!-- Cột nút thêm -->
       <dxi-column [cellTemplate]="'actionTemplateOther'"></dxi-column>
-      <div *dxTemplate="let data of 'actionTemplateOther'" class="d-flex align-items-center">
+      <div
+        *dxTemplate="let data of 'actionTemplateOther'"
+        class="d-flex align-items-center justify-content-center"
+      >
         <dx-button
           icon="plus"
-          stylingMode="outlined"
+          stylingMode="text"
           class="icon-blue me-2"
           width="30"
           height="20"
@@ -168,14 +206,13 @@
 
         <dx-button
           icon="trash"
-          stylingMode="outlined"
+          stylingMode="text"
           class="icon-blue"
           width="30"
           height="20"
           (onClick)="deleteRow(data.data)"
         ></dx-button>
       </div>
-
     </dx-data-grid>
 
     <div style="margin-top: 16px; text-align: right">

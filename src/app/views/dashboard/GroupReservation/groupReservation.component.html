@@ -2,7 +2,7 @@
   <!-- Tab 1: Thông tin đặt phòng -->
   <dxi-item title="1 - Thông tin nhóm đặt phòng">
     <form style="height: 100%" [formGroup]="form">
-      <div style="height: 100%" class="d-flex flex-column form-section">
+      <div style="height: 100%" formGroupName="groupResRequest" class="d-flex flex-column form-section">
         <!-- Row 1 -->
         <div class="container">
           <div class="row">
@@ -477,18 +477,17 @@
 
         <div class="container">
           <!-- Row 2 -->
-          <div class="row">
+          <div  class="row">
             <!--Ngày đến  -->
             <div class="col-md-2">
-              <div class="form-group d-flex align-items-center">
+              <div  class="form-group d-flex align-items-center">
                 <label
-                  for="ngayNhapCanh"
                   class="form-label me-2"
                   style="width: 37%"
                   >Ngày đến</label
                 >
                 <dx-date-box
-                  [value]="arrivalDate || ''"
+                  formControlName="arrivalDate"
                   id="arrivalDate"
                   [width]="150"
                   [height]="25"
@@ -499,17 +498,15 @@
               <!-- Ngày đi -->
               <div class="form-group d-flex align-items-center">
                 <label
-                  for="departureDate"
                   class="form-label me-2"
                   style="width: 37%"
                   >Ngày đi</label
                 >
                 <dx-date-box
-                  [value]="departureDate || ''"
+                  formControlName="departureDate"
                   id="departureDate"
                   [width]="150"
                   [height]="25"
-                  type="date"
                   [focusStateEnabled]="false"
                   displayFormat="dd/MM/yyyy"
                 ></dx-date-box>
@@ -522,9 +519,7 @@
                   formControlName="nights"
                   [width]="150"
                   [height]="25"
-                  stylingMode="outlined"
                   [min]="1"
-                  [value]="form.get('groupResRequest.nights')?.value"
                 ></dx-number-box>
               </div>
             </div>
@@ -557,7 +552,6 @@
                 <dx-check-box
                   text="Bao gồm ăn sáng"
                   formControlName="isBreakfast"
-                  [value]="form.get('groupResRequest.isBreakfast')?.value"
                 ></dx-check-box>
               </div>
             </div>
@@ -569,7 +563,7 @@
                   [width]="150"
                   [height]="25"
                   stylingMode="outlined"
-                  [value]="form.get('groupResRequest.adults')?.value"
+                  formControlName="adults"
                   [min]="0"
                   [readOnly]="true"
                 ></dx-number-box>
@@ -582,7 +576,7 @@
                   [width]="150"
                   [height]="25"
                   stylingMode="outlined"
-                  [value]="form.get('groupResRequest.children')?.value"
+                  formControlName="children"
                   [min]="0"
                   [readOnly]="true"
                 ></dx-number-box>
@@ -598,7 +592,7 @@
                   [min]="1"
                   [width]="150"
                   stylingMode="outlined"
-                  [value]="form.get('groupResRequest.rooms')?.value"
+                  formControlName="rooms"
                   [readOnly]="true"
                 ></dx-number-box>
               </div>
@@ -610,6 +604,7 @@
                   [width]="150"
                   stylingMode="outlined"
                   [readOnly]="true"
+
                 ></dx-number-box>
               </div>
             </div>
@@ -696,7 +691,7 @@
                   class="me-1"
                   displayExpr="name"
                   valueExpr="id"
-                  [value]="form.get('groupResRequest.rateTypeId')?.value"
+                  formControlName="rateTypeId"
                   [dataSource]="dataRateType"
                   [searchMode]="'startswith'"
                   [width]="200"
@@ -719,23 +714,26 @@
                   [valueExpr]="'id'"
                   [displayExpr]="'name'"
                   class="me-1"
-                  [value]="form.get('groupResRequest.currencyId')?.value"
+                  formControlName="currencyId"
                 ></dx-select-box>
-                <dx-check-box (onValueChanged)="isAll = !isAll" text="All?"></dx-check-box>
+                <dx-check-box
+                  (onValueChanged)="isAll = !isAll"
+                  text="All?"
+                ></dx-check-box>
               </div>
               <div class="form-container">
                 <!-- Cột 2: Các checkbox -->
                 <div class="column checkboxes">
                   <dx-check-box
-                    [value]="form.get('groupResRequest.isConfirmed')?.value"
+                    formControlName="isConfirmed"
                     text="Confirmed?"
                   ></dx-check-box>
                   <dx-check-box
-                    [value]="form.get('groupResRequest.earlyCheckin')?.value"
+                    formControlName="earlyCheckin"
                     text="Early Check in"
                   ></dx-check-box>
                   <dx-check-box
-                    [value]="form.get('groupResRequest.hiddenRate')?.value"
+                    formControlName="hiddenRate"
                     text="In hóa đơn ẩn giá phòng"
                   ></dx-check-box>
                 </div>
@@ -800,16 +798,34 @@
             <div class="col-md-3">
               <div class="form-group d-flex justify-content-around">
                 <label for="price-type">Tiền phòng</label>
-                <dx-text-box [readOnly]="true" [value]="form.get('groupResRequest.totalRate')?.value" [height]="25" [width]="250"> </dx-text-box>
+                <dx-text-box
+                  [readOnly]="true"
+                  formControlName="totalRate"
+                  [height]="25"
+                  [width]="250"
+                >
+                </dx-text-box>
               </div>
               <div class="form-group d-flex justify-content-around">
                 <label for="price-type">Đã thanh toán</label>
-                <dx-text-box [readOnly]="true" [value]="form.get('groupResRequest.credit')?.value" [height]="25" [width]="250"> </dx-text-box>
+                <dx-text-box
+                  [readOnly]="true"
+                  formControlName="credit"
+                  [height]="25"
+                  [width]="250"
+                >
+                </dx-text-box>
               </div>
               <hr />
               <div class="form-group d-flex justify-content-around">
                 <label for="price-type">Còn lại</label>
-                <dx-text-box [readOnly]="true" [value]="form.get('groupResRequest.balancedue')?.value" [height]="25" [width]="250"> </dx-text-box>
+                <dx-text-box
+                  [readOnly]="true"
+                  formControlName="balancedue"
+                  [height]="25"
+                  [width]="250"
+                >
+                </dx-text-box>
               </div>
             </div>
           </div>
@@ -825,12 +841,21 @@
                   [dataSource]="dataSource"
                   [showBorders]="true"
                   [height]="200"
+                  (onRowUpdated)="handleRowUpdated($event)"
                 >
                   <dxo-load-panel [enabled]="true"></dxo-load-panel>
                   <dxo-scrolling mode="virtual"></dxo-scrolling>
                   <dxo-sorting mode="none"></dxo-sorting>
                   <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
-                  <dxi-column [width]="30"> </dxi-column>
+                  <dxi-column
+                    [width]="30"
+                    dataField="manager"
+                    dataType="boolean"
+                    [allowEditing]="true"
+                    caption=""
+                  >
+                    >
+                  </dxi-column>
                   <dxi-column
                     [allowEditing]="true"
                     [width]="170"
@@ -842,7 +867,7 @@
                     [allowEditing]="false"
                     [width]="100"
                     caption="Phòng"
-                    dataField="roomCode"
+                    dataField="roomNo"
                   >
                   </dxi-column>
                   <dxi-column
@@ -863,25 +888,25 @@
                   ></dxi-column>
                   <dxi-column
                     caption="Số đêm"
-                    dataField=""
+                    dataField="nights"
                     [width]="70"
                     [allowEditing]="false"
                   ></dxi-column>
                   <dxi-column
                     caption="N.Lớn"
-                    dataField="adults"
+                    dataField="noAdults"
                     [width]="60"
                     [allowEditing]="false"
                   ></dxi-column>
                   <dxi-column
                     caption="T.Em"
-                    dataField="children"
+                    dataField="noChildren"
                     [width]="50"
                     [allowEditing]="false"
                   ></dxi-column>
                   <dxi-column
                     caption="Ăn sáng"
-                    dataField="breakfast"
+                    dataField="noBreakfast"
                     [width]="70"
                     [allowEditing]="false"
                   ></dxi-column>
@@ -893,28 +918,35 @@
                   ></dxi-column>
                   <dxi-column
                     caption="Giá phòng"
-                    dataField=""
+                    dataField="nightRate"
                     [width]="130"
                     [allowEditing]="false"
+                    [format]="'#,##0'"
                   ></dxi-column>
                   <dxi-column
                     caption="Tổng tiền"
-                    dataField=""
+                    dataField="totalRate"
                     [width]="130"
                     [allowEditing]="false"
+                    [format]="'#,##0'"
                   ></dxi-column>
                   <dxi-column
                     caption="Đã trả"
-                    dataField=""
+                    dataField="credit"
                     [width]="150"
                     [allowEditing]="false"
+                    [format]="'#,##0'"
                   ></dxi-column>
                   <dxi-column
                     caption="Còn nợ"
                     dataField=""
                     [width]="150"
                     [allowEditing]="false"
-                  ></dxi-column>
+                    [calculateCellValue]="calculateConNo"
+                    [format]="'#,##0'"
+                  >
+                    ></dxi-column
+                  >
 
                   <dxi-column [cellTemplate]="'actionTemplate'"></dxi-column>
                   <!-- Template cho nút xóa -->
@@ -924,7 +956,7 @@
                   >
                     <dx-button
                       icon="trash"
-                      stylingMode="outlined"
+                      stylingMode="text"
                       type="danger"
                       width="40"
                       height="20"
@@ -932,52 +964,12 @@
                     <!-- Nút Sửa -->
                     <dx-button
                       icon="edit"
-                      stylingMode="outlined"
+                      stylingMode="text"
                       type="default"
                       width="40"
                       height="20"
                       class="ms-2"
                     ></dx-button>
-                    <dx-popup
-                      [width]="400"
-                      [height]="250"
-                      [showTitle]="true"
-                      title="Chỉnh sửa ngày đến và ngày đi"
-                    >
-                      <div *dxTemplate="let data of 'content'">
-                        <form>
-                          <div class="form-group">
-                            <label for="arrivalDate">Ngày đến</label>
-                            <dx-date-box
-                              formControlName="arrivalDate"
-                              displayFormat="dd/MM/yyyy"
-                              [width]="300"
-                            ></dx-date-box>
-                          </div>
-                          <div class="form-group">
-                            <label for="departureDate">Ngày đi</label>
-                            <dx-date-box
-                              formControlName="departureDate"
-                              displayFormat="dd/MM/yyyy"
-                              [width]="300"
-                            ></dx-date-box>
-                          </div>
-                          <div class="form-group mt-3">
-                            <dx-button
-                              text="Lưu"
-                              type="success"
-                              stylingMode="contained"
-                            ></dx-button>
-                            <dx-button
-                              text="Hủy"
-                              type="danger"
-                              stylingMode="outlined"
-                              class="ms-2"
-                            ></dx-button>
-                          </div>
-                        </form>
-                      </div>
-                    </dx-popup>
                   </div>
                 </dx-data-grid>
               </div>
@@ -1136,16 +1128,18 @@
 <div class="action-button">
   <dx-button class="ms-2 btn-sm" text="Cập nhật"></dx-button>
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
-  <dx-button class="ms-2 btn-sm" text="Thoát"></dx-button>
+  <dx-button (onClick)="exit()" class="ms-2 btn-sm" text="Thoát"></dx-button>
 </div>
 
 <app-select-room
   *ngIf="isOpenSelectRoom"
   [isOpenSelectRoom]="isOpenSelectRoom"
   (close)="closeSelectRoomDialog()"
-  [arrivalDate]="arrivalDate"
-  [departureDate]="departureDate"
+  [arrivalDate]="this.form.get('groupResRequest.arrivalDate')?.value"
+  [departureDate]="this.form.get('groupResRequest.departureDate')?.value"
   [rateTypeId]="rateTypeId"
+  [(groupGuestList)]="groupGuestList"
   [(roomDataValue)]="roomData"
-  (confirmGroupData)="handleGroupDataConfirmed($event)"
+  (groupGuestListChange)="handleGroupDataConfirmed($event)"
+  [resCode]="this.form.get('groupResRequest.resCode')?.value"
 ></app-select-room>

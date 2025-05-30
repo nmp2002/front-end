@@ -4,6 +4,9 @@
     display: flex;
     justify-content: flex-end;
   }
+  .dx-dropdowneditor-button {
+    display: none !important;
+  }
 
   .icon-button {
     position: absolute;

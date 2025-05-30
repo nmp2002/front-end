@@ -43,8 +43,6 @@ export class GroupReservationComponent implements OnInit {
   isReadOnly = true;
   isUpdate = false;
   currentRoomInfo: any;
-  arrivalDate: Date | null = null;
-  departureDate: Date | null = null;
   groupGuestList: any[] = [];
   isGroupFormVisible = true;
   selectMoneyType = [
@@ -136,7 +134,7 @@ export class GroupReservationComponent implements OnInit {
         showName: [false],
         lateCheckout: [false],
         earlyCheckin: [false],
-        isBreakfast: [false],
+        isBreakfast: [true],
         confirmNum: [null, [Validators.maxLength(30)]],
       }),
       groupRequest: this.fb.group({
@@ -164,6 +162,7 @@ export class GroupReservationComponent implements OnInit {
           id: [null],
           resCode: [null],
           guestId: [null],
+          guestName: [null],
           guestTypeId: [null],
           groupId: [null],
           roomId: [null],
@@ -306,15 +305,19 @@ export class GroupReservationComponent implements OnInit {
     this.loadRateType();
     this.loadDiscount();
   }
+  calculateConNo = (rowData: any): number => {
+    const a = rowData.totalRate; // ví dụ: tổng tiền
+    const b = rowData.credit; // ví dụ: đã thanh toán
+
+    if (b != null) {
+      return a - b; // nếu b null thì coi là 0
+    } else {
+      return a;
+    }
+  };
+
   ngAfterViewInit(): void {
     this.route.queryParams.subscribe((params) => {
-      this.arrivalDate = params['arrivalDate']
-        ? new Date(params['arrivalDate'])
-        : null;
-      this.departureDate = params['departureDate']
-        ? new Date(params['departureDate'])
-        : null;
-
       if (params['resCode']) {
         this.groupResService.findById(params['resCode']).subscribe((res) => {
           if (res === null) {
@@ -323,13 +326,20 @@ export class GroupReservationComponent implements OnInit {
           this.isUpdate = true;
 
           this.form.patchValue(res);
-          this.arrivalDate = this.form.get(
-            'groupResRequest.arrivalDate'
-          )?.value;
-          this.departureDate = this.form.get(
-            'groupResRequest.departureDate'
-          )?.value;
-          console.log("res:",res);
+
+          this.groupGuestList = res.reservationsRequest;
+          this.dataSource = [...this.groupGuestList];
+        });
+      } else if (params['arrivalDate'] && params['departureDate']) {
+        this.form.patchValue({
+          groupResRequest: {
+            arrivalDate: params['arrivalDate'],
+            departureDate: params['departureDate'],
+            nights: this.calculateNights(
+              new Date(params['arrivalDate']),
+              new Date(params['departureDate'])
+            ),
+          },
         });
       } else {
         this.groupResService.getMaxResCode().subscribe((res) => {
@@ -343,12 +353,83 @@ export class GroupReservationComponent implements OnInit {
         });
       }
     });
+    this.listenToFormChanges();
+  }
+
+  listenToFormChanges() {
+    this.form
+      .get('groupResRequest.departureDate')
+      ?.valueChanges.subscribe((value) => {
+        this.handleFormChange('departureDate');
+      });
+    this.form
+      .get('groupResRequest.arrivalDate')
+      ?.valueChanges.subscribe((value) => {
+        this.handleFormChange('arrivalDate');
+      });
+    this.form.get('groupResRequest.nights')?.valueChanges.subscribe((value) => {
+      this.handleFormChange('nights');
+    });
+  }
+  handleFormChange(field: string) {
+    if (field == 'departureDate' || field == 'arrivalDate') {
+      this.updateNight();
+    } else if (field == 'nights') {
+      this.onNightsChange();
+    }
+    this.updateDataSource();
+  }
+  updateDataSource() {
+    const arrivalDate = this.form.get('groupResRequest.arrivalDate')?.value;
+    const departureDate = this.form.get('groupResRequest.departureDate')?.value;
+    const nights = this.form.get('groupResRequest.nights')?.value;
+    this.dataSource = this.dataSource.map((row) => {
+      return {
+        ...row,
+        arrivalDate: arrivalDate,
+        departureDate: departureDate,
+        nights: nights,
+      };
+    });
+    this.groupGuestList = this.dataSource;
+  }
+
+  updateDataField(fieldName: string, value: any): void {
+    this.form.get(fieldName)?.setValue(value);
   }
   removeSpecialCharacters(event: any, fieldName: string): void {
     const input = event.event.target as HTMLInputElement;
     // Chỉ cho phép chữ cái (bao gồm tiếng Việt), số và khoảng trắng
     input.value = input.value.replace(/[^a-zA-Z0-9\s\u00C0-\u1EF9]/g, '');
     this.form.get(fieldName)?.setValue(input.value); // Cập nhật giá trị vào form
+  }
+
+  handleRowUpdated(e: any) {
+    const updatedRow = e.data;
+    const roomNo = updatedRow.roomNo;
+    const sameRoomRows = this.dataSource.filter((row) => row.roomNo == roomNo);
+    //console.log("same room:", sameRoomRows);
+
+    if (updatedRow.manager) {
+      sameRoomRows.forEach((row) => {
+        if (row != updatedRow) row.manager = false;
+      });
+    } else {
+      if (sameRoomRows.length == 1) {
+        updatedRow.manager = true;
+      } else {
+        const newRep = sameRoomRows.find(
+          (row) => row != updatedRow && row.manager
+        );
+        if (!newRep) {
+          const fallbackRow = sameRoomRows.find((row) => row != updatedRow);
+          if (fallbackRow) fallbackRow.manager = true;
+        }
+      }
+    }
+
+    this.dataSource = [...this.dataSource];
+    this.groupGuestList = this.dataSource;
   }
 
   onNationalityChange(event: any) {
@@ -519,9 +600,22 @@ export class GroupReservationComponent implements OnInit {
   }
 
   calculateNights(startDate: Date | null, endDate: Date | null): number {
-    if (!startDate || !endDate) return 0; // Nếu một trong hai giá trị null, trả về 0
-    const diffTime = endDate.getTime() - startDate.getTime();
+    if (!startDate || !endDate) return 0;
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = end.getTime() - start.getTime();
     return Math.ceil(diffTime / (1000 * 3600 * 24));
+  }
+
+  onNightsChange() {
+    const nights = this.form.get('groupResRequest.nights')?.value;
+    var departureDate = new Date(
+      this.form.get('groupResRequest.arrivalDate')?.value
+    );
+    departureDate.setDate(departureDate.getDate() + nights);
+    this.form
+      .get('groupResRequest.departureDate')
+      ?.setValue(departureDate, { emitEvent: false });
   }
 
   formatDate(date: Date): string {
@@ -530,14 +624,31 @@ export class GroupReservationComponent implements OnInit {
     const day = date.getDate().toString().padStart(2, '0');
     return `${year}-${month}-${day}`;
   }
-
+  updateNight() {
+    this.form
+      .get('groupResRequest.nights')
+      ?.setValue(
+        this.calculateNights(
+          this.form.get('groupResRequest.arrivalDate')?.value,
+          this.form.get('groupResRequest.departureDate')?.value
+        ),
+        { emitEvent: false }
+      );
+    // console.log(
+    //   'Arrival Date:',
+    //   this.form.get('groupResRequest.arrivalDate')?.value
+    // );
+    // console.log(
+    //   'Departure Date:',
+    //   this.form.get('groupResRequest.departureDate')?.value
+    // );
+  }
   onCostUpdated(newCost: number) {
-    console.log('📌 Giá mới cập nhật từ con:', newCost);
+    // console.log('📌 Giá mới cập nhật từ con:', newCost);
     this.cost = newCost; // Cập nhật cost
   }
   // Mở dialog Select Room
   openSelectRoomDialog() {
-    console.log('room data: ', this.roomData);
     this.isOpenSelectRoom = true;
   }
 
@@ -550,7 +661,9 @@ export class GroupReservationComponent implements OnInit {
     this.groupGuestList = updatedGuestList;
     this.isGroupFormVisible = false;
     this.dataSource = [...updatedGuestList];
-    console.log('dataSource group reservation:', updatedGuestList);
+    // console.log('dataSource group reservation:', updatedGuestList);
   }
-
+  exit() {
+    this.router.navigate(['/']);
+  }
 }

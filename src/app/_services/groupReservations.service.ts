@@ -32,6 +32,23 @@ export class GroupReservationsService {
     );
   }
 
+  getAvailableRooms(
+    arrivalDate: Date,
+    departureDate: Date,
+    resCode: Number
+  ): Observable<any> {
+    const reservationRequest = {
+      arrivalDate: this.formatDateToDDMMMYY(arrivalDate),
+      departureDate: this.formatDateToDDMMMYY(departureDate),
+      resCode: resCode,
+    };
+    return this.http.put<any>(
+      `${this.baseURL}available`,
+      reservationRequest,
+      httpOptions
+    );
+  }
+
   // Định dạng ngày theo "dd-MMM-yy"
   private formatDateToDDMMMYY(date: Date): string {
     const options = {

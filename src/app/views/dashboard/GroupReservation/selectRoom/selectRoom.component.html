@@ -129,7 +129,7 @@
 <app-group-member
   *ngIf="isGroupFormVisible"
   [isGroupFormVisible]="isGroupFormVisible"
-  [selectedRooms]="groupGuestList.length > 0 ? groupGuestList : selectedRooms"
+  [selectedRooms]="groupGuestList"
   (close)="onGroupFormClosed()"
   [rateTypeId]="rateTypeId"
   [arrivalDate]="arrivalDate"
