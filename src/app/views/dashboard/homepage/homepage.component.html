@@ -9,8 +9,10 @@
         <dx-date-box
           [height]="25"
           [(value)]="selectedReservation.arrivalDate"
+          id="arrivalDate"
           [width]="150"
           displayFormat="dd/MM/yyyy"
+          [readOnly]="true"
         ></dx-date-box>
       </div>
       <div class="form-group">
@@ -18,8 +20,10 @@
         <dx-date-box
           [height]="25"
           [(value)]="selectedReservation.departureDate"
+          id="departureDate"
           [width]="150"
           displayFormat="dd/MM/yyyy"
+          [readOnly]="true"
         ></dx-date-box>
       </div>
       <div class="form-group">
@@ -27,7 +31,9 @@
         <dx-number-box
           [height]="25"
           [(value)]="selectedReservation.nights"
+          id="nights"
           [width]="150"
+          [readOnly]="true"
         ></dx-number-box>
       </div>
     </div>
@@ -74,18 +80,17 @@
     <div class="col-md-12 text-end">
       <div class="form-group">
         <label>Tên khách</label>
-       <dx-text-box [height]="25" [width]="200" [value]="selectedReservation.guestFirstName" [readOnly]="true"></dx-text-box>
+       <dx-text-box [height]="25" [width]="200" id="guestFirstName" [value]="selectedReservation.guestFirstName" [readOnly]="true"></dx-text-box>
       </div>
       <div class="form-group">
         <label>Nhóm</label>
-        <dx-select-box
+        <dx-text-box
           [height]="25"
-          [focusStateEnabled]="true"
-          [searchMode]="'startswith'"
-          [searchEnabled]="true"
+          id="group"
           [width]="200"
           [placeholder]="''"
-        ></dx-select-box>
+          [readOnly]="true"
+        ></dx-text-box>
       </div>
       <div class="form-group">
         <label>Chọn ngày</label>
