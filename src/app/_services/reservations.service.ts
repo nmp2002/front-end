@@ -16,6 +16,10 @@ import { TblRackRate } from '../model/TblRackRate';
 import { TblBookingSource } from '../model/TblBookingSource';
 import { TblRegion } from '../model/TblRegion';
 import { TblCompanies } from '../model/TblCompanies';
+import { TblVisaOffice } from '../model/TblVisaOffice';
+import { TblVisaType } from '../model/TblVisaType';
+import { TblGuests } from '../model/tblGuests';
+import { ReservationInfoDTO } from '../model/ReservationInfoDTO';
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -127,6 +131,7 @@ export class ReservationsService {
         rateId?: number;
         discountId?: number;
         discount?: number;
+        discountAmount?: number;
         tax?: number;
         taxTotal?: number;
         depositPaid?: number;
@@ -219,6 +224,25 @@ export class ReservationsService {
         departureAirCode?: string;
         departureAirFlight?: string;
       };
+      linkPaymentRequest:{
+        id?: number;
+        datePayment?: string;
+        timePayment?: number;
+        linkId?: number;
+        paymentId?: number;
+        cashierId?: number;
+        guestId?: number;
+        companyId?: number;
+        creditCardId?: number;
+        deptorId?: number;
+        cardNumber?: string;
+        expiredDate?: string;
+        cvv?: string;
+        amount: number;
+        exchangeRate?: number;
+        currencyId: number;
+        note?: string;
+      }
       guestRequest: Array<{
         id?: number;
         titleId?: number;
@@ -365,6 +389,12 @@ export class ReservationsService {
    getBookingSource(): Observable<TblBookingSource[]> {
     return this.http.get<TblBookingSource[]>(this.baseURL + 'getBookingSource', httpOptions);
   }
+   getVisaOffice(): Observable<TblVisaOffice[]> {
+    return this.http.get<TblVisaOffice[]>(this.baseURL + 'getVisaOffice', httpOptions);
+  }
+   getVisaType(): Observable<TblVisaType[]> {
+    return this.http.get<TblVisaType[]>(this.baseURL + 'getVisaType', httpOptions);
+  }
   getNationality(): Observable<TblNationality[]> {
     return this.http.get<TblNationality[]>(this.baseURL + 'getNationality', httpOptions);
   }
@@ -383,11 +413,15 @@ export class ReservationsService {
    getCompanies(): Observable<TblCompanies[]> {
     return this.http.get<TblCompanies[]>(this.baseURL + 'getCompanies', httpOptions);
   }
-  getAllReservation(): Observable<TblReservations[]> {
-    return this.http.get<TblReservations[]>(this.baseURL + 'getAll', httpOptions);
-  }
+  getAllReservation(): Observable<ReservationInfoDTO[]> {
+  return this.http.get<ReservationInfoDTO[]>(this.baseURL + 'getAll', httpOptions);
+}
+
   getRegion(nationalityId: number): Observable<TblRegion[]> {
     return this.http.get<TblRegion[]>(`${this.baseURL}getRegion?nationalityId=${nationalityId}`, httpOptions);
+  }
+  getByIdentifyNo(identifyNo: string): Observable<TblGuests[]> {
+    return this.http.get<TblGuests[]>(`${this.baseURL}getByIdentifyNo?identifyNo=${identifyNo}`, httpOptions);
   }
   private newEventCreatedSubject = new Subject<any>();
   newEventCreated$ = this.newEventCreatedSubject.asObservable();
@@ -407,6 +441,26 @@ export class ReservationsService {
       ...httpOptions
     });
   }
+  checkRoomAvailableForUpdate(
+  roomId: number,
+  arrivalDate: Date,
+  departureDate: Date,
+  resCode: number
+): Observable<boolean> {
+  const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
+  const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
+
+  return this.http.get<boolean>(`${this.baseURL}check-room-available`, {
+    params: {
+      roomId: roomId.toString(),
+      arrivalDate: formattedArrivalDate,
+      departureDate: formattedDepartureDate,
+      resCode: resCode.toString()
+    },
+    ...httpOptions
+  });
+}
+
   // 🔹 API lấy thông tin giá phòng theo roomId, arrivalDate, rateTypeId
   getRoomDetails(roomId: number, arrivalDate: string, rateTypeId?: number): Observable<any> {
     let url = `${this.baseURL}cost?roomId=${roomId}&arrivalDate=${arrivalDate}`;
@@ -429,6 +483,23 @@ export class ReservationsService {
       httpOptions
     );
   }
+  updateReservationDates(
+  resCode: number,
+  arrivalDate: Date,
+  departureDate: Date
+): Observable<any> {
+  const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
+  const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
+
+  return this.http.put<any>(`${this.baseURL}update-dates`, {}, {
+    params: {
+      resCode: resCode.toString(),
+      arrivalDate: formattedArrivalDate,
+      departureDate: formattedDepartureDate
+    },
+    ...httpOptions
+  });
+}
 
 
 }

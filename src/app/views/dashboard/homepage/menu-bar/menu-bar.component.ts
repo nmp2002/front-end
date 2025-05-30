@@ -1,0 +1,132 @@
+import { Component, Input } from '@angular/core';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-menu-bar',
+  templateUrl: './menu-bar.component.html',
+  styleUrls: ['./menu-bar.component.scss']
+})
+export class MenuBarComponent {
+  @Input() disabledMenuItems: { [menu: string]: number[] } = {};
+ menuItems1 = [
+    { id: 1, name: 'Lịch sử người dùng' },
+    { id: 2, name: 'Đổi mật khẩu' },
+    { id: 3, name: 'Log off' },
+    { id: 4, name: 'Quản lí người dùng' },
+  ];
+  menuItems2 = [
+    { id: 1, name: 'Sơ đồ theo giờ' },
+    { id: 2, name: 'Sơ đồ theo ngày' },
+  ];
+  menuItems3 = [
+    { id: 1, name: 'Tìm phòng rỗi' },
+    { id: 2, name: 'Chỉnh sửa đặt phòng khách lẻ' },
+    { id: 3, name: 'Xoá đặt phòng' },
+    { id: 4, name: 'Huỷ đặt phòng' },
+    { id: 5, name: 'Chỉnh sửa đặt phòng khách đoàn' },
+    { id: 6, name: 'Huỷ đặt phòng khách đoàn' },
+    { id: 7, name: 'Xoá đặt phòng khách đoàn' },
+    { id: 8, name: 'Tạo đặt phòng' },
+    { id: 9, name: 'Tìm kiếm đặt phòng' },
+    { id: 10, name: 'Tìm kiếm đặt phòng huỷ' },
+  ];
+  menuItems4 = [
+    { id: 1, name: 'Dự kiến khách đến' },
+    { id: 2, name: 'Check in khách vãng lai-khách lẻ' },
+    { id: 3, name: 'Check in khách vãng lai-khách đoàn' },
+    { id: 4, name: 'Check in' }
+  ];
+  menuItems5 = [
+    { id: 1, name: 'Quản lí dịch vụ' },
+    { id: 2, name: 'Tìm kiếm dịch vụ' },
+    { id: 3, name: 'Chuyển đặt phòng' },
+    { id: 4, name: 'Sổ nhật ký khách hàng' },
+    { id: 5, name: 'Sổ chi tiêu khách hàng' },
+    { id: 6, name: 'Tìm kiếm phòng khách đã lưu trú' },
+    { id: 7, name: 'Đăng ký tạm trú, tạm vắng' }
+  ];
+  menuItems6 = [
+    { id: 1, name: 'Dự kiến khách đi' },
+    { id: 2, name: 'Danh sách checkout theo ngày' },
+    { id: 3, name: 'Check out' },
+  ];
+  menuItems7 = [
+    { id: 1, name: 'Kiểm tra tình trạng phòng' },
+    { id: 2, name: 'Thêm vào hàng đợi' },
+    { id: 3, name: 'Sao chép đặt phòng' },
+    { id: 4, name: 'Chuyển phòng nhanh' },
+    { id: 5, name: 'Dán thông tin đặt phòng' },
+    { id: 6, name: 'Kiểm toán đêm' },
+    { id: 7, name: 'Huỷ bỏ thao tác' },
+    { id: 8, name: 'Tổng hợp theo loại phòng' },
+    { id: 9, name: 'Danh sách khách đợi' },
+    { id: 10, name: 'Danh sách khách huỷ đặt phòng' },
+    { id: 11, name: 'Bảng thống kê phòng theo tháng' },
+    { id: 12, name: 'Sơ đồ phòng theo tháng' }
+  ];
+  menuItems8 = [
+    { id: 1, name: 'Danh sách checkin sớm' },
+    { id: 2, name: 'Danh sách khách lưu trú' },
+    { id: 3, name: 'Danh sách trả phòng trong ngày' },
+    { id: 4, name: 'Danh sách đặt phòng không đến' },
+    { id: 5, name: 'Danh sách phòng quá ngày' },
+    { id: 6, name: 'Danh sách phòng trả trước hạn' },
+    { id: 7, name: 'Danh sách phòng F.O.C' },
+    { id: 8, name: 'Danh sách khách sinh nhật' },
+    { id: 9, name: 'Thống kê tình trạng phòng trong ngày' },
+    { id: 10, name: 'Thống kê khách theo quốc tịch' },
+    { id: 11, name: 'Thống kê theo thị phần' },
+    { id: 12, name: 'Thống kê ngày khách lượt khách' },
+    { id: 13, name: 'Thống kê tổng hợp cuối ngày' },
+    { id: 14, name: 'Báo cáo tình trạng phòng' },
+    { id: 15, name: 'Báo cáo doanh thu phòng' },
+    { id: 16, name: 'Báo cáo doanh thu hàng ngày' },
+    { id: 17, name: 'Báo cáo doanh thu tháng' },
+    { id: 18, name: 'Báo cáo doanh thu dự kiến' },
+    { id: 19, name: 'Báo cáo doanh thu thời điểm' },
+    { id: 20, name: 'Báo cáo doanh thu thực tế' },
+    { id: 21, name: 'Báo cáo công suất phòng' },
+    { id: 22, name: 'Báo cáo công suất phòng theo tháng' },
+    { id: 23, name: 'Báo cáo dịch vụ lễ tân theo ngày đi' },
+    { id: 24, name: 'Bảng kê tiền phòng lễ tân' },
+    { id: 25, name: 'Báo cáo tình trạng khách' },
+  ];
+  menuItems9 = [
+    { id: 1, name: 'Thu ngân' },
+    { id: 2, name: 'Báo cáo' },
+    { id: 3, name: 'Buồng phòng' },
+    { id: 4, name: 'Thiết đặt hệ thống' },
+    { id: 5, name: 'Cập nhật hồ sơ công ty' },
+    { id: 6, name: 'Tìm kiếm hồ sơ công ty' },
+  ];
+
+  constructor(private router: Router) {}
+  ngOnInit() {
+  this.applyDisabledItems();
+}
+
+ngOnChanges() {
+  this.applyDisabledItems();
+}
+
+applyDisabledItems() {
+  Object.keys(this.disabledMenuItems || {}).forEach(menuKey => {
+    const menuArr = (this as any)[menuKey];
+    if (Array.isArray(menuArr)) {
+      (this as any)[menuKey] = menuArr.map((item: any) => ({
+        ...item,
+        disabled: this.disabledMenuItems[menuKey].includes(item.id)
+      }));
+    }
+  });
+}
+  goHome() {
+    this.router.navigate(['/homepage']);
+  }
+
+  onViewModeChange(event: any) {
+    // Xử lý khi chọn mục trong menu "Sơ đồ buồng phòng"
+    // Ví dụ: chuyển trang hoặc cập nhật trạng thái view
+    // console.log('View mode changed:', event);
+  }
+}

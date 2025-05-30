@@ -45,6 +45,8 @@ export class SelectRoomComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    console.log('roomDataValue:', this.roomDataValue);
+
     if (this.arrivalDate && this.departureDate) {
       this.fetchAvailableRooms();
     } else {
@@ -72,7 +74,7 @@ export class SelectRoomComponent implements OnInit {
     const departure = this.departureDate!;
 
     const previouslySelectedRoomCodes = new Set(
-      this.selectedRooms.map((room) => room.roomCode)
+      this.roomDataValue.map((room) => room.roomCode)
     );
 
     this.roomService.getRoomsAvailable(arrival, departure).subscribe((data) => {
@@ -91,7 +93,6 @@ export class SelectRoomComponent implements OnInit {
           });
 
         const selectedCount = childRooms.filter((r) => r.selected).length;
-
         return {
           roomType: item.roomTypeCode,
           available: item.count,
@@ -100,7 +101,9 @@ export class SelectRoomComponent implements OnInit {
           remaining: item.count - selectedCount,
           childRooms: childRooms,
         };
+
       });
+
       //từ từ hãng cập nhật, kiểm tra roomData mới với lại roomDataValue xem
       //có room nào bị mất chưa, nếu mất rồi thì đưa ra thông báo những room đã mất
       const removedRooms = this.getRemovedRooms(
@@ -225,7 +228,7 @@ export class SelectRoomComponent implements OnInit {
     this.selectedRowData = e.data;
     this.selectedChildRooms = e.data.childRooms || [];
   }
-  
+
 
   closeDialog() {
     this.roomDataValueChange.emit(this.roomData);

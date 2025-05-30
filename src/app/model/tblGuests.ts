@@ -19,7 +19,7 @@ export class TblGuests {
     nationalityId?: number;
     countryId?: number;
     regionId?: number;
-    birthday?: string;
+    birthday?: Date;
     exactBirthday?: string;
     visaNo?: string;
     job?: string;

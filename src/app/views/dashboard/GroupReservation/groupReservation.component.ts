@@ -550,6 +550,7 @@ export class GroupReservationComponent implements OnInit {
     this.groupGuestList = updatedGuestList;
     this.isGroupFormVisible = false;
     this.dataSource = [...updatedGuestList];
+
     console.log('dataSource group reservation:', updatedGuestList);
   }
 

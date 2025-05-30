@@ -53,6 +53,7 @@ import { DayPilotModule } from 'daypilot-pro-angular';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 import { SelectRoomComponent } from './GroupReservation/selectRoom/selectRoom.component';
 import{ GroupMemberComponent } from './GroupReservation/selectRoom/groupMember/groupMember.component';
+import { MenuBarComponent } from './homepage/menu-bar/menu-bar.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -96,7 +97,7 @@ import{ GroupMemberComponent } from './GroupReservation/selectRoom/groupMember/g
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [HomepageComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent]
+  declarations: [HomepageComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent]
 })
 export class DashboardModule {
 }

@@ -18,18 +18,20 @@
               <dx-select-box
                 displayExpr="name"
                 valueExpr="id"
+
                 formControlName="rateTypeId"
                 [dataSource]="dataRateType"
                 [searchMode]="'startswith'"
-                [width]="200"
-                [height]="25"
                 [focusStateEnabled]="false"
                 [acceptCustomValue]="true"
               ></dx-select-box>
             </div>
             <div class="col-md-3">
               <label>Tính VAT?</label>
-              <dx-check-box formControlName="vat"></dx-check-box>
+              <dx-check-box     [value]="rackRateForm.get('vat')?.value === 1"
+                  (onValueChanged)="
+                    rackRateForm.get('vat')?.setValue($event.value ? 1 : 0)
+                  "></dx-check-box>
             </div>
             <div class="col-md-3">
               <label>Tính dịch vụ ?</label>
@@ -39,7 +41,7 @@
 
           <!-- Hàng 2 -->
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-3">
               <label>Ngày đến</label>
               <dx-date-box
                 formControlName="arrivalDate"
@@ -49,7 +51,7 @@
                 }"
               ></dx-date-box>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-3">
               <label>Ngày đi</label>
               <dx-date-box
                 formControlName="departureDate"
@@ -59,20 +61,15 @@
                 }"
               ></dx-date-box>
             </div>
-          </div>
-
-          <!-- Hàng 3 -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label>Phòng số</label>
-              <dx-text-box formControlName="roomNo"></dx-text-box>
-            </div>
-            <div class="col-md-6">
+                  <div class="col-md-3">
               <label>Số đêm</label>
               <dx-text-box formControlName="numberOfNights"></dx-text-box>
             </div>
+                 <div class="col-md-3">
+              <label>Phòng số</label>
+              <dx-text-box formControlName="roomNo"></dx-text-box>
+            </div>
           </div>
-
           <!-- Hàng 4 -->
           <div class="row mb-3">
             <div class="col-md-6">
@@ -118,7 +115,7 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <dx-number-box
-                formControlName="PriceperNights"
+                [value]="selectedRow?.nightRate"
                 [format]="'#,##0'"
                 (onValueChanged)="onPricePerNightChanged($event)"
                 placeholder="Nhập giá mới"
@@ -141,6 +138,7 @@
               [columnAutoWidth]="true"
               [selection]="{ mode: 'single' }"
               (onSelectionChanged)="onRowSelected($event)"
+              [height]="205"
             >
               <dxi-column dataField="nightDate" caption="Ngày"></dxi-column>
               <dxi-column dataField="roomNo" caption="Phòng"></dxi-column>

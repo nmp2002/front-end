@@ -29,6 +29,7 @@ export class TblReservations {
   rateId: number;
   discountId: number;
   discount: number;
+  discountAmount: number;
   tax: number;
   taxTotal: number;
   depositPaid: number;
