@@ -416,53 +416,59 @@ export class HomepageComponent implements AfterViewInit {
   }
 
   loadSchedulerData(): void {
-    this.roomsService.getRooms().subscribe((rooms: any[]) => {
-      if (!rooms || rooms.length === 0) return;
-      this.roomsList = rooms;
-      const resources = rooms.map(room => ({
-        id: room.id.toString(),
-        name: room.roomNo,
-        type: room.roomTypeCode,
-        status: room.status,
-      }));
+  this.roomsService.getRooms().subscribe((rooms: any[]) => {
+    if (!rooms || rooms.length === 0) return;
+    this.roomsList = rooms;
+    const resources = rooms.map(room => ({
+      id: room.id.toString(),
+      name: room.roomNo,
+      type: room.roomTypeCode,
+      status: room.status,
+    }));
+    const today = new Date();
+    today.setHours(12, 0, 0, 0); // So sánh ngày, bỏ phần giờ
+    this.reservationsService.getAllReservation().subscribe((dtos: ReservationInfoDTO[]) => {
+      const allEvents = dtos.map(dto => {
+        const reservation = dto.reservation;
+        const guests = dto.guests;
+        const linkGuests = dto.linkGuests;
 
-      this.reservationsService.getAllReservation().subscribe((dtos: ReservationInfoDTO[]) => {
-        const allEvents = dtos.map(dto => {
-          const reservation = dto.reservation;
-          const guests = dto.guests;
-          const linkGuests = dto.linkGuests;
+        const arrival = new Date(reservation.arrivalDate);
+        const departure = new Date(reservation.departureDate);
 
-          const arrival = new Date(reservation.arrivalDate);
-          const departure = new Date(reservation.departureDate);
+        arrival.setHours(20, 0, 0, 0);
+        departure.setHours(12, 0, 0, 0);
 
-          arrival.setHours(20, 0, 0, 0);
-          departure.setHours(12, 0, 0, 0);
+        // ⭐ Nếu arrival < hôm nay thì cắt start = hôm nay
+        const eventStart = arrival < today ? new DayPilot.Date(today) : new DayPilot.Date(arrival);
+        console.log("Event start date:", eventStart);
+        console.log("today date:", today);
+        let guestFirstName = '';
+        if (Array.isArray(guests)) {
+          const guestObj = guests.find(g => g.id === reservation.guestId);
+          guestFirstName = guestObj ? guestObj.firstName : '';
+        }
 
-          let guestFirstName = '';
-          if (Array.isArray(guests)) {
-            const guestObj = guests.find(g => g.id === reservation.guestId);
-            guestFirstName = guestObj ? guestObj.firstName : '';
-          }
+        return {
+          id: reservation.resCode?.toString() || 'undefined',
+          text: guestFirstName || (reservation.resCode ? reservation.resCode.toString() : 'No resCode'),
+          roomId: reservation.roomId,
+          start: eventStart,
+          end: new DayPilot.Date(departure),
+          resource: reservation.roomId?.toString(),
+          reservationData: reservation,
+          guestData: guests,
+          linkGuestData: linkGuests
+        };
+      // ⭐ Chỉ hiển thị event còn kéo dài đến hôm nay trở đi
+      }).filter(ev => ev.end.toDate() > today);
 
-          return {
-            id: reservation.resCode?.toString() || 'undefined',
-            text: guestFirstName || (reservation.resCode ? reservation.resCode.toString() : 'No resCode'),
-            roomId: reservation.roomId,
-            start: new DayPilot.Date(arrival.toISOString()),
-            end: new DayPilot.Date(departure.toISOString()),
-            resource: reservation.roomId?.toString(),
-            reservationData: reservation,
-            guestData: guests,
-            linkGuestData: linkGuests
-          };
-
-        });
-        this.allEvents = allEvents;
-        this.dp.update({ resources, events: allEvents });
-        console.log("All events:", allEvents);
-      });
+      this.allEvents = allEvents;
+      this.dp.update({ resources, events: allEvents });
+      console.log("All events:", allEvents);
     });
-  }
+  });
+}
 
 
   onRoomSelected(e: any): void {
