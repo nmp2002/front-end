@@ -1319,50 +1319,134 @@ export class ReservationComponent implements OnInit {
     });
   }
 
-  // Thêm người lớn
   addAdult() {
-    const currentAdults = this.form.get('noAdults')!.value;
-    const updatedAdults = currentAdults + 1;
-    this.form.patchValue({ noAdults: updatedAdults });
+  const currentAdults = this.form.get('noAdults')!.value;
+  const updatedAdults = currentAdults + 1;
+  this.form.patchValue({ noAdults: updatedAdults });
 
-    const guestsArray = this.form.get('guests') as FormArray;
-    const firstGuest = guestsArray.at(0)?.value;
+  const guestsArray = this.form.get('guests') as FormArray;
+  const firstGuest = guestsArray.at(0)?.value;
 
-    const newGuestForm = this.createGuest({
-      daiDien: false,
-      firstName: ``,
-      gender: 'Nam',
-      idNumber: '',
-      birthday: '',
-      personType: 'Người lớn',
-      arrivalDate: firstGuest?.arrivalDate || this.form.get('arrivalDate')?.value,
-      departureDate: firstGuest?.departureDate || this.form.get('departureDate')?.value
-    });
+  const newGuestForm = this.createGuest({
+    daiDien: false,
+    firstName: ``,
+    gender: 'Nam',
+    idNumber: '',
+    birthday: '',
+    personType: 'Người lớn',
+    arrivalDate: firstGuest?.arrivalDate || this.form.get('arrivalDate')?.value,
+    departureDate: firstGuest?.departureDate || this.form.get('departureDate')?.value
+  });
 
-    guestsArray.push(newGuestForm);
-    this.refreshGuestList();
-  }
+  guestsArray.push(newGuestForm);
 
-  // Thêm trẻ em
-  addChild() {
-    const currentChildren = this.form.get('noChildren')!.value;
-    const updatedChildren = currentChildren + 1;
-    this.form.patchValue({ noChildren: updatedChildren });
+  // Lấy guestId vừa thêm
+  const newIndex = guestsArray.length - 1;
+  const newGuestId = guestsArray.at(newIndex).get('guestId')?.value;
 
-    const guestsArray = this.form.get('guests') as FormArray;
-    const firstGuest = guestsArray.at(0)?.value;
-    const newGuestForm = this.createGuest({
-      daiDien: false,
-      firstName: ``,
-      gender: 'Nữ',
-      personType: 'Trẻ em',
-      arrivalDate: firstGuest?.arrivalDate || this.form.get('arrivalDate')?.value,
-      departureDate: firstGuest?.departureDate || this.form.get('departureDate')?.value
-    });
+  // Cập nhật selectedGuestIndex và selectedRowKeys
+  this.selectedGuestIndex = newIndex;
+  this.selectedRowKeys = [newGuestId];
 
-    guestsArray.push(newGuestForm);
-    this.refreshGuestList();
-  }
+  // Patch lại form với thông tin khách mới (rỗng)
+  const newGuest = guestsArray.at(newIndex).value;
+  this.form.patchValue({
+    firstName: newGuest.firstName || '',
+    gender: newGuest.gender || '',
+    identifyNo: newGuest.idNumber || '',
+    guest: {
+      firstName: newGuest.firstName || '',
+      birthday: newGuest.birthday || '',
+      nationalityId: newGuest.nationalityId || '',
+      guestTypeId: newGuest.guestTypeId || '',
+      address: newGuest.address || '',
+      job: newGuest.job || '',
+      phone: newGuest.phone || '',
+      mail: newGuest.mail || '',
+      note: newGuest.note || '',
+      visaNo: newGuest.visaNo || '',
+      borderGateId: newGuest.borderGateId || '',
+      visaOfficeId: newGuest.visaOfficeId || '',
+      visaTypeId: newGuest.visaTypeId || '',
+      identifyRegionId: newGuest.identifyRegionId || '',
+      visaFromDate: newGuest.visaFromDate ? new Date(newGuest.visaFromDate) : null,
+      visaToDate: newGuest.visaToDate ? new Date(newGuest.visaToDate) : null,
+      xncNo: newGuest.xncNo || '',
+      inVietnamToDate: newGuest.inVietnamToDate || '',
+      identifyNo: newGuest.identifyNo || '',
+      personType: newGuest.personType || 'Người lớn',
+      arrivalDate: newGuest.arrivalDate,
+      departureDate: newGuest.departureDate,
+    },
+    dob: newGuest.dob ? new Date(newGuest.dob) : null,
+  }, { emitEvent: false });
+
+  // Cập nhật lại DataGrid
+  this.refreshGuestList();
+}
+
+addChild() {
+  const currentChildren = this.form.get('noChildren')!.value;
+  const updatedChildren = currentChildren + 1;
+  this.form.patchValue({ noChildren: updatedChildren });
+
+  const guestsArray = this.form.get('guests') as FormArray;
+  const firstGuest = guestsArray.at(0)?.value;
+  const newGuestForm = this.createGuest({
+    daiDien: false,
+    firstName: ``,
+    gender: 'Nữ',
+    personType: 'Trẻ em',
+    arrivalDate: firstGuest?.arrivalDate || this.form.get('arrivalDate')?.value,
+    departureDate: firstGuest?.departureDate || this.form.get('departureDate')?.value
+  });
+
+  guestsArray.push(newGuestForm);
+
+  // Lấy guestId vừa thêm
+  const newIndex = guestsArray.length - 1;
+  const newGuestId = guestsArray.at(newIndex).get('guestId')?.value;
+
+  // Cập nhật selectedGuestIndex và selectedRowKeys
+  this.selectedGuestIndex = newIndex;
+  this.selectedRowKeys = [newGuestId];
+
+  // Patch lại form với thông tin khách mới (rỗng)
+  const newGuest = guestsArray.at(newIndex).value;
+  this.form.patchValue({
+    firstName: newGuest.firstName || '',
+    gender: newGuest.gender || '',
+    identifyNo: newGuest.idNumber || '',
+    guest: {
+      firstName: newGuest.firstName || '',
+      birthday: newGuest.birthday || '',
+      nationalityId: newGuest.nationalityId || '',
+      guestTypeId: newGuest.guestTypeId || '',
+      address: newGuest.address || '',
+      job: newGuest.job || '',
+      phone: newGuest.phone || '',
+      mail: newGuest.mail || '',
+      note: newGuest.note || '',
+      visaNo: newGuest.visaNo || '',
+      borderGateId: newGuest.borderGateId || '',
+      visaOfficeId: newGuest.visaOfficeId || '',
+      visaTypeId: newGuest.visaTypeId || '',
+      identifyRegionId: newGuest.identifyRegionId || '',
+      visaFromDate: newGuest.visaFromDate ? new Date(newGuest.visaFromDate) : null,
+      visaToDate: newGuest.visaToDate ? new Date(newGuest.visaToDate) : null,
+      xncNo: newGuest.xncNo || '',
+      inVietnamToDate: newGuest.inVietnamToDate || '',
+      identifyNo: newGuest.identifyNo || '',
+      personType: newGuest.personType || 'Trẻ em',
+      arrivalDate: newGuest.arrivalDate,
+      departureDate: newGuest.departureDate,
+    },
+    dob: newGuest.dob ? new Date(newGuest.dob) : null,
+  }, { emitEvent: false });
+
+  // Cập nhật lại DataGrid
+  this.refreshGuestList();
+}
 
 
   onNationalityChange(event: any) {
