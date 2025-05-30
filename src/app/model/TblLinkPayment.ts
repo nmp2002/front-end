@@ -1,0 +1,19 @@
+export class TblLinkPayment{
+  id?:number;
+  datePayment?:Date;
+  timePayment?:number;
+  linkId?:number;
+  paymentId?:number;
+  cashierId?:number;
+  guestId?:number;
+  companyId?:number;
+  creditCardId?:number;
+  deptorId?:number;
+  cardNumber?:string;
+  expiredDate?:Date;
+  cvv?:string;
+  amount?:number;
+  exchangeRate?:number;
+  currencyId?:number;
+  note?:string;
+}

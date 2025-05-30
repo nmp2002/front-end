@@ -15,19 +15,26 @@ const httpOptions = {
 @Injectable({
   providedIn: 'root',
 })
-export class ReservationsService {
+export class DepositPaymentService {
   private baseURL = API_PATH + '/deposit/';
 
   constructor(private http: HttpClient) { }
-  saveDeposit(depositList: TblDepositPayment[]): Observable<any> {
-    return this.http.put<any>(
-      this.baseURL + 'save',
-      depositList,
-      httpOptions
-    );
-  }
+ saveDeposit(deposit: TblDepositPayment): Observable<any> {
+  return this.http.put<any>(
+    this.baseURL + 'save',
+    deposit,
+    httpOptions
+  );
+}
 
-  getMaxId(): Observable<any> {
-      return this.http.get<any>(this.baseURL + 'maxId', httpOptions);
+
+  getMaxDepositNumber(): Observable<any> {
+      return this.http.get<any>(this.baseURL + 'maxDepositNumber', httpOptions);
   }
+   getDepositPaymentByResId(resid: number): Observable<any> {
+      return this.http.get<any>(
+        this.baseURL + 'getDepositPayment?resid=' + resid,
+        httpOptions
+      );
+    }
 }

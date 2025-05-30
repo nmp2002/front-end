@@ -17,7 +17,7 @@
             <div class="col-md-6">
               <div class="form-group">
                 <label>Số hóa đơn</label>
-                <dx-text-box [width]="250" [height]="30"></dx-text-box>
+                <dx-text-box [width]="250" [height]="30" formControlName="depositNumber"></dx-text-box>
               </div>
               <div class="form-group">
                 <label>Ngày giờ</label>
@@ -216,6 +216,7 @@
           <dx-data-grid
             [showBorders]="true"
             [dataSource]="dataGridData"
+            [selectedRowKeys]="selectedRowKeys"
             keyExpr="depositNumber"
             (onRowClick)="onRowClick($event)"
             [selection]="{ mode: 'single' }"
