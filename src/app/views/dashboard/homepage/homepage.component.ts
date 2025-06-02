@@ -199,6 +199,11 @@ export class HomepageComponent implements AfterViewInit {
           return;
         }
 
+        // Reset chọn event, nhưng giữ selection vùng trống
+        this.selectedEventId = null;
+        this.selectedReservation = {};
+        // Nếu cần, bạn có thể xử lý thêm logic tại đây
+        console.log("Vùng trống vừa được chọn:", args.start, args.end);
 
       },
       onEventResized: async (args) => {

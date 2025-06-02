@@ -14,6 +14,7 @@ import Swal from 'sweetalert2';
 })
 export class DepositModalComponent implements OnInit {
   @Input() roomId!: number;
+  @Input() showDepositDialog = false;
   @Input() cost!: number;
   @Input() depositPayments!: any[];
   @Input() code!: string;

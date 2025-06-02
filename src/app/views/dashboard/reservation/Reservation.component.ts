@@ -58,8 +58,8 @@ export class ReservationComponent implements OnInit {
   selectedGuestIndex: number | null = null;
   selectedRowKeys: number[] = [];
   isFindCustomerModalOpen = false;
+   popupVisible = false;
   isPopupVisible = false;
-  showRackRateDialog = false;
   showDepositDialog = false;
   selectedGuest: any = null;
   selectedRoom: number | null = null;
@@ -2296,7 +2296,8 @@ addChild() {
 
     console.log('Dữ liệu truyền đi:', { arrivalDate, departureDate, roomId, cost, code, noAdults, updatedData });
     // Gọi dialog với dữ liệu
-    this.showRackRateDialog = true;
+  //  this.showRackRateDialog = true;
+       this.popupVisible = true;
   }
 
   // Hàm mở modal
@@ -2319,7 +2320,7 @@ addChild() {
   }
 
   closeRackRateDialog() {
-    this.showRackRateDialog = false;
+    this.popupVisible = false;
   }
   refreshGrid() {
     if (this.grid) {
