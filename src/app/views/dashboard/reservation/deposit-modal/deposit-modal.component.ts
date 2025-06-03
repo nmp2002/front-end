@@ -102,11 +102,33 @@ export class DepositModalComponent implements OnInit {
   }
 
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['depositPayments'] && changes['depositPayments'].currentValue) {
-      this.setDepositPayments(changes['depositPayments'].currentValue);
+  ngOnChanges(changes: SimpleChanges): void {
+  // Khi popup được mở ra
+  if (changes['showDepositDialog'] && changes['showDepositDialog'].currentValue === true) {
+    if (this.depositPayments && this.depositPayments.length > 0) {
+      this.dataGridData = [...this.depositPayments];
+      this.selectedRowKeys = [this.dataGridData[0].depositNumber];
+      this.focusedRowIndex = 0;
+      // Patch depositForm với dữ liệu của bản ghi đầu tiên
+      const firstRecord = this.dataGridData[0];
+      this.depositForm.patchValue({
+        depositNumber: firstRecord.depositNumber,
+        roomId: firstRecord.roomId,
+        customerName: firstRecord.customerName,
+        address: firstRecord.address,
+        amount: firstRecord.amount,
+        // ... các trường khác nếu cần ...
+      });
+    } else {
+      // Nếu không có bản ghi nào, reset form với depositNumber mới
+      this.onResetForm();
     }
   }
+
+  if (changes['depositPayments'] && changes['depositPayments'].currentValue) {
+    this.setDepositPayments(changes['depositPayments'].currentValue);
+  }
+}
 
   setDepositPayments(payments: any[]) {
     this.dataGridData = payments;

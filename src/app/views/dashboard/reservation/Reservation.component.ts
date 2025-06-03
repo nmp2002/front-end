@@ -182,11 +182,11 @@ export class ReservationComponent implements OnInit {
         this.createGuest({ daiDien: true, firstName: '', gender: 'Nam', idNumber: '', birthday: '', nationalityId: '', address: '', job: '', phone: '', mail: '', note: '', guestTypeId: '', visaNo: '', visaFromDate: '', visaToDate: '', visaFree: '', xncNo: '', identifyNo: '', personType: 'Người lớn', borderGateId: '', inVietnamToDate: '', identifyRegionId: '', visaOfficeId: '', visaTypeId: '', arrivalDate: '', departureDate: '' }) // Người đại diện mặc định
       ]),
       linkGuests: this.fb.array([
-        this.createLinkGuest() // có thể truyền dữ liệu vào nếu cần
+        this.createLinkGuest()
       ]),
       marketSourceId: [null],
-      noAdults: [1],   // Mặc định 1 người lớn
-      noChildren: [0], // Mặc định 0 trẻ em
+      noAdults: [1],
+      noChildren: [0],
       fromDate: [null],
       discountAmount: [null],
       toDate: [null],
@@ -640,6 +640,8 @@ export class ReservationComponent implements OnInit {
               creditCardId: linkPayment.creditCardId || null,
               currencyId: linkPayment.currencyId || null,
               cardNumber: linkPayment.cardNumber || '',
+              cvv: linkPayment.cvv || '',
+              expireDate: linkPayment.expireDate ? new Date(linkPayment.expireDate) : null,
               paymentDate: linkPayment.paymentDate ? new Date(linkPayment.paymentDate) : null,
               note: linkPayment.note || '',
               createdDate: linkPayment.createdDate ? new Date(linkPayment.createdDate) : null,
@@ -2491,8 +2493,12 @@ addChild() {
     const linkPaymentRequest = {
       id: this.paymentForm.get('id')?.value || undefined,
       resId: this.form.get('resCode')?.value,
+      creditCardId:this.paymentForm.get('creditCardId')?.value,
+      cardNumber: this.paymentForm.get('cardNumber')?.value,
       paymentId: this.paymentForm.get('paymentId')?.value,
       amount: this.paymentForm.get('amount')?.value,
+      cvv:this.paymentForm.get('cvv')?.value,
+      expireDate: this.paymentForm.get('expireDate')?.value,
       currencyId: this.paymentForm.get('currencyId')?.value,
       paymentDate: this.paymentForm.get('paymentDate')?.value,
       note: this.paymentForm.get('note')?.value,

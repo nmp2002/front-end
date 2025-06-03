@@ -2,6 +2,7 @@ import { Component, OnInit, Inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { AuthService } from '../../_services/auth.service';
 import { TokenStorageService } from '../../_services/token-storage.service';
+import { first } from 'rxjs';
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -49,6 +50,9 @@ export class LoginComponent implements OnInit {
   }
 
   reloadPage(): void {
-    this.router.navigate(['/dashboard']);
+    this.router.navigate(['/homepage']);
+  }
+  redirectToHome(): void {
+    this.router.navigate(['/homepage']); // Chuyển hướng về trang chủ
   }
 }

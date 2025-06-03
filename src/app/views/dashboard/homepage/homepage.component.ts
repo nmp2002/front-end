@@ -12,17 +12,23 @@ import { forkJoin } from 'rxjs';
 import { ReservationStateService } from '../../../_services/reservationState.service';
 import { ReservationInfoDTO } from 'src/app/model/ReservationInfoDTO';
 import Swal from 'sweetalert2';
+interface Floor {
+  id: number | string;
+  name: string;
+}
 @Component({
   selector: 'app-homepage',
   templateUrl: './homepage.component.html',
   styleUrls: ['./homepage.component.scss'],
 })
+
 export class HomepageComponent implements AfterViewInit {
   dp: DayPilot.Scheduler;
   selectedEventId: string | null = null;
   selectedRoomId: string | null = null;
   allEvents: any[] = [];
   roomsList: any[] = [];
+ floorList: Floor[] = [];
   skipRoomSelect = false;
   suppressRoomSelect = false;
   viewMode: 'day' | 'hour' = 'day';
@@ -424,6 +430,8 @@ export class HomepageComponent implements AfterViewInit {
     this.roomsService.getRooms().subscribe((rooms: any[]) => {
       if (!rooms || rooms.length === 0) return;
       this.roomsList = rooms;
+      this.floorList = Array.from(new Set(rooms.map(room => room.floor)))
+        .map(floor => ({ id: floor, name: floor.toString() }));
       const resources = rooms.map(room => ({
         id: room.id.toString(),
         name: room.roomNo,
@@ -436,7 +444,7 @@ export class HomepageComponent implements AfterViewInit {
           const reservation = dto.reservation;
           const guests = dto.guests;
           const linkGuests = dto.linkGuests;
-
+          const rooms = dto.room;
           const arrival = new Date(reservation.arrivalDate);
           const departure = new Date(reservation.departureDate);
 
@@ -458,7 +466,8 @@ export class HomepageComponent implements AfterViewInit {
             resource: reservation.roomId?.toString(),
             reservationData: reservation,
             guestData: guests,
-            linkGuestData: linkGuests
+            linkGuestData: linkGuests,
+            roomData: rooms
           };
 
         });
@@ -511,6 +520,8 @@ export class HomepageComponent implements AfterViewInit {
         guestFirstName = guestObj ? guestObj.firstName : '';
       }
       this.selectedReservation.guestFirstName = guestFirstName;
+      this.selectedReservation.roomTypeName = event.roomData.roomTypeName;
+      this.selectedReservation.floor = event.roomData.floor;
 
       // Ngăn onRoomSelected chạy
       this.suppressRoomSelect = true;
