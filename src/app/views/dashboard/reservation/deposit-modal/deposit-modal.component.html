@@ -5,7 +5,7 @@
   [showTitle]="true"
   title="Deposit"
   [dragEnabled]="true"
-  [closeOnOutsideClick]="true"
+  [closeOnOutsideClick]="false"
   (onHiding)="onClose()"
 >
       <div class="form-section container">
@@ -73,6 +73,7 @@
 
                 <!-- Select box chọn phương thức thanh toán -->
                 <dx-select-box
+                  formControlName="paymentId"
                   displayExpr="name"
                   valueExpr="id"
                   [dataSource]="dataPayment"
@@ -92,6 +93,7 @@
                 >
                 <dx-select-box
                   *ngIf="selectedPaymentType === 9"
+
                   displayExpr="name"
                   valueExpr="id"
                   [dataSource]="dataCredit"
@@ -182,7 +184,7 @@
               </div>
               <div class="form-group">
                 <label for="card-number">Ghi chú</label>
-                <dx-text-area [width]="250" [height]="80"> </dx-text-area>
+                <dx-text-area [width]="250" [height]="80" formControlName="note"> </dx-text-area>
               </div>
             </div>
           </div>
@@ -201,7 +203,7 @@
               (onClick)="onResetForm()"
             ></dx-button>
 
-            <dx-button text="Xóa" type="normal"></dx-button>
+            <dx-button text="Xóa" type="normal"   (onClick)="onDeleteDeposit()"></dx-button>
             <dx-button text="In hóa đơn" type="normal"></dx-button>
             <dx-button
               text="Thoát"

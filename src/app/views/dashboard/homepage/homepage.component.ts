@@ -28,7 +28,7 @@ export class HomepageComponent implements AfterViewInit {
   selectedRoomId: string | null = null;
   allEvents: any[] = [];
   roomsList: any[] = [];
- floorList: Floor[] = [];
+  floorList: Floor[] = [];
   skipRoomSelect = false;
   suppressRoomSelect = false;
   viewMode: 'day' | 'hour' = 'day';
@@ -313,20 +313,31 @@ export class HomepageComponent implements AfterViewInit {
         const lateCheckOut = args.data['reservationData']?.lateCheckOut;
         const earlyCheckIn = args.data['reservationData']?.earlyCheckIn;
         const today = new Date();
+        const isPastArrival = arrivalDate < today && status === 1;
+        const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+
+        // Ẩn event nếu ngày kết thúc = hôm qua
+        if (departureDate.toDateString() === yesterdayDate.toDateString()) {
+          args.data.hidden = true;
+          return;
+        }
 
         // So sánh ngày (bỏ phần giờ)
         const isToday = arrivalDate.toDateString() === today.toDateString();
         const isTodayDeparture = departureDate.toDateString() === today.toDateString();
         switch (status) {
           case 1:
-            if (isToday) {
+            if (isPastArrival) {
+              args.data.backColor = "rgb(85,150,126)";
+              args.data.fontColor = "#ffffff";
+            } else if (isToday) {
               args.data.backColor = "rgb(116, 145, 189)";
               args.data.fontColor = "#000000";
-            }
-            else if (lateCheckOut === "1") {
+            } else if (lateCheckOut === "1") {
               args.data.backColor = "rgb(148,240,7)";
               args.data.fontColor = "#000000";
-
             } else if (depositPaid > 0) {
               args.data.backColor = "rgb(189,190,1)";
               args.data.fontColor = "#000000";
