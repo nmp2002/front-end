@@ -19,22 +19,29 @@ export class DepositPaymentService {
   private baseURL = API_PATH + '/deposit/';
 
   constructor(private http: HttpClient) { }
- saveDeposit(deposit: TblDepositPayment): Observable<any> {
-  return this.http.put<any>(
-    this.baseURL + 'save',
-    deposit,
-    httpOptions
-  );
-}
+  saveDeposit(deposit: TblDepositPayment): Observable<any> {
+    return this.http.put<any>(
+      this.baseURL + 'save',
+      deposit,
+      httpOptions
+    );
+  }
 
 
   getMaxDepositNumber(): Observable<any> {
-      return this.http.get<any>(this.baseURL + 'maxDepositNumber', httpOptions);
+    return this.http.get<any>(this.baseURL + 'maxDepositNumber', httpOptions);
   }
-   getDepositPaymentByResId(resid: number): Observable<any> {
-      return this.http.get<any>(
-        this.baseURL + 'getDepositPayment?resid=' + resid,
-        httpOptions
-      );
-    }
+  getDepositPaymentByResId(resid: number): Observable<any> {
+    return this.http.get<any>(
+      this.baseURL + 'getDepositPayment?resid=' + resid,
+      httpOptions
+    );
+  }
+  deleteDeposit(depositNumber: number): Observable<any> {
+    return this.http.delete<any>(
+      this.baseURL + 'delete/' + depositNumber,
+      httpOptions
+    );
+  }
+
 }

@@ -1,15 +1,13 @@
-<div class="modal fade show" tabindex="-1" role="dialog" style="display: block">
-  <div class="modal-dialog modal-lg" cdkDrag>
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">Deposit</h5>
-        <dx-button
-          icon="close"
-          stylingMode="text"
-          (onClick)="onClose()"
-        ></dx-button>
-      </div>
-
+<dx-popup
+  [(visible)]="showDepositDialog"
+  [width]="'900px'"
+  [height]="'auto'"
+  [showTitle]="true"
+  title="Deposit"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="false"
+  (onHiding)="onClose()"
+>
       <div class="form-section container">
         <form [formGroup]="depositForm">
           <div class="row">
@@ -75,6 +73,7 @@
 
                 <!-- Select box chọn phương thức thanh toán -->
                 <dx-select-box
+                  formControlName="paymentId"
                   displayExpr="name"
                   valueExpr="id"
                   [dataSource]="dataPayment"
@@ -94,6 +93,7 @@
                 >
                 <dx-select-box
                   *ngIf="selectedPaymentType === 9"
+
                   displayExpr="name"
                   valueExpr="id"
                   [dataSource]="dataCredit"
@@ -184,7 +184,7 @@
               </div>
               <div class="form-group">
                 <label for="card-number">Ghi chú</label>
-                <dx-text-area [width]="250" [height]="80"> </dx-text-area>
+                <dx-text-area [width]="250" [height]="80" formControlName="note"> </dx-text-area>
               </div>
             </div>
           </div>
@@ -203,7 +203,7 @@
               (onClick)="onResetForm()"
             ></dx-button>
 
-            <dx-button text="Xóa" type="normal"></dx-button>
+            <dx-button text="Xóa" type="normal"   (onClick)="onDeleteDeposit()"></dx-button>
             <dx-button text="In hóa đơn" type="normal"></dx-button>
             <dx-button
               text="Thoát"
@@ -255,6 +255,4 @@
           </dx-data-grid>
         </form>
       </div>
-    </div>
-  </div>
-</div>
+   </dx-popup>

@@ -1,6 +1,13 @@
 <div class="module-container">
   <div class="module-grid">
-    <div class="module-card" *ngFor="let module of modules" (click)="navigate(module.route!)">
+    <div
+      class="module-card"
+      *ngFor="let module of modules"
+      [class.disabled]="module.disabled"
+      (click)="!module.disabled && navigate(module.route!)"
+      [attr.aria-disabled]="module.disabled"
+      tabindex="0"
+    >
       <i [ngClass]="'dx-icon dx-icon-' + module.icon" class="module-icon"></i>
       <div class="module-name">{{ module.name }}</div>
     </div>

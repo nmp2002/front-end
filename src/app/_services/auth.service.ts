@@ -36,7 +36,21 @@ export class AuthService {
       password
     }, httpOptions);
   }
+   getUserAllowedModules(): string[] {
+    const user = this.tokenStorage.getUser();
 
+    if (!user) {
+      return [];
+    }
+    if (user.allowedModules && Array.isArray(user.allowedModules)) {
+      return user.allowedModules;
+    }
+    // Nếu không có allowedModules, lấy từ lstMenu (mảng menu object, lấy name)
+    if (user.lstMenu && Array.isArray(user.lstMenu)) {
+      return user.lstMenu.map((m: any) => m.name);
+    }
+    return [];
+  }
   register(username: string, email: string, password: string): Observable<any> {
     return this.http.post(AUTH_API + 'signup', {
       username,

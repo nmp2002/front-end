@@ -12,112 +12,28 @@ import { forkJoin } from 'rxjs';
 import { ReservationStateService } from '../../../_services/reservationState.service';
 import { ReservationInfoDTO } from 'src/app/model/ReservationInfoDTO';
 import Swal from 'sweetalert2';
+interface Floor {
+  id: number | string;
+  name: string;
+}
 @Component({
   selector: 'app-homepage',
   templateUrl: './homepage.component.html',
   styleUrls: ['./homepage.component.scss'],
 })
+
 export class HomepageComponent implements AfterViewInit {
   dp: DayPilot.Scheduler;
   selectedEventId: string | null = null;
   selectedRoomId: string | null = null;
   allEvents: any[] = [];
   roomsList: any[] = [];
+  floorList: Floor[] = [];
   skipRoomSelect = false;
   suppressRoomSelect = false;
   viewMode: 'day' | 'hour' = 'day';
   selectedReservation: any = {};
-  menuItems1 = [
-    { id: 1, name: 'Lịch sử người dùng' },
-    { id: 2, name: 'Đổi mật khẩu' },
-    { id: 3, name: 'Log off' },
-    { id: 4, name: 'Quản lí người dùng' },
-  ];
-  menuItems2 = [
-    { id: 1, name: 'Sơ đồ theo giờ' },
-    { id: 2, name: 'Sơ đồ theo ngày' },
-  ];
-  menuItems3 = [
-    { id: 1, name: 'Tìm phòng rỗi' },
-    { id: 2, name: 'Chỉnh sửa đặt phòng khách lẻ' },
-    { id: 3, name: 'Xoá đặt phòng' },
-    { id: 4, name: 'Huỷ đặt phòng' },
-    { id: 5, name: 'Chỉnh sửa đặt phòng khách đoàn' },
-    { id: 6, name: 'Huỷ đặt phòng khách đoàn' },
-    { id: 7, name: 'Xoá đặt phòng khách đoàn' },
-    { id: 8, name: 'Tạo đặt phòng' },
-    { id: 9, name: 'Tìm kiếm đặt phòng' },
-    { id: 10, name: 'Tìm kiếm đặt phòng huỷ' },
-  ];
-  menuItems4 = [
-    { id: 1, name: 'Dự kiến khách đến' },
-    { id: 2, name: 'Check in khách vãng lai-khách lẻ' },
-    { id: 3, name: 'Check in khách vãng lai-khách đoàn' },
-    { id: 4, name: 'Check in' }
-  ];
-  menuItems5 = [
-    { id: 1, name: 'Quản lí dịch vụ' },
-    { id: 2, name: 'Tìm kiếm dịch vụ' },
-    { id: 3, name: 'Chuyển đặt phòng' },
-    { id: 4, name: 'Sổ nhật ký khách hàng' },
-    { id: 5, name: 'Sổ chi tiêu khách hàng' },
-    { id: 6, name: 'Tìm kiếm phòng khách đã lưu trú' },
-    { id: 7, name: 'Đăng ký tạm trú, tạm vắng' }
-  ];
-  menuItems6 = [
-    { id: 1, name: 'Dự kiến khách đi' },
-    { id: 2, name: 'Danh sách checkout theo ngày' },
-    { id: 3, name: 'Check out' },
-  ];
-  menuItems7 = [
-    { id: 1, name: 'Kiểm tra tình trạng phòng' },
-    { id: 2, name: 'Thêm vào hàng đợi' },
-    { id: 3, name: 'Sao chép đặt phòng' },
-    { id: 4, name: 'Chuyển phòng nhanh' },
-    { id: 5, name: 'Dán thông tin đặt phòng' },
-    { id: 6, name: 'Kiểm toán đêm' },
-    { id: 7, name: 'Huỷ bỏ thao tác' },
-    { id: 8, name: 'Tổng hợp theo loại phòng' },
-    { id: 9, name: 'Danh sách khách đợi' },
-    { id: 10, name: 'Danh sách khách huỷ đặt phòng' },
-    { id: 11, name: 'Bảng thống kê phòng theo tháng' },
-    { id: 12, name: 'Sơ đồ phòng theo tháng' }
-  ];
-  menuItems8 = [
-    { id: 1, name: 'Danh sách checkin sớm' },
-    { id: 2, name: 'Danh sách khách lưu trú' },
-    { id: 3, name: 'Danh sách trả phòng trong ngày' },
-    { id: 4, name: 'Danh sách đặt phòng không đến' },
-    { id: 5, name: 'Danh sách phòng quá ngày' },
-    { id: 6, name: 'Danh sách phòng trả trước hạn' },
-    { id: 7, name: 'Danh sách phòng F.O.C' },
-    { id: 8, name: 'Danh sách khách sinh nhật' },
-    { id: 9, name: 'Thống kê tình trạng phòng trong ngày' },
-    { id: 10, name: 'Thống kê khách theo quốc tịch' },
-    { id: 11, name: 'Thống kê theo thị phần' },
-    { id: 12, name: 'Thống kê ngày khách lượt khách' },
-    { id: 13, name: 'Thống kê tổng hợp cuối ngày' },
-    { id: 14, name: 'Báo cáo tình trạng phòng' },
-    { id: 15, name: 'Báo cáo doanh thu phòng' },
-    { id: 16, name: 'Báo cáo doanh thu hàng ngày' },
-    { id: 17, name: 'Báo cáo doanh thu tháng' },
-    { id: 18, name: 'Báo cáo doanh thu dự kiến' },
-    { id: 19, name: 'Báo cáo doanh thu thời điểm' },
-    { id: 20, name: 'Báo cáo doanh thu thực tế' },
-    { id: 21, name: 'Báo cáo công suất phòng' },
-    { id: 22, name: 'Báo cáo công suất phòng theo tháng' },
-    { id: 23, name: 'Báo cáo dịch vụ lễ tân theo ngày đi' },
-    { id: 24, name: 'Bảng kê tiền phòng lễ tân' },
-    { id: 25, name: 'Báo cáo tình trạng khách' },
-  ];
-  menuItems9 = [
-    { id: 1, name: 'Thu ngân' },
-    { id: 2, name: 'Báo cáo' },
-    { id: 3, name: 'Buồng phòng' },
-    { id: 4, name: 'Thiết đặt hệ thống' },
-    { id: 5, name: 'Cập nhật hồ sơ công ty' },
-    { id: 6, name: 'Tìm kiếm hồ sơ công ty' },
-  ];
+
   statusList = [
     { label: 'Exp Arr', color: 'rgb(116, 145, 189)', count: 4 },
     { label: 'No Show', color: 'rgb(85,150,126)', count: 2 },
@@ -199,6 +115,11 @@ export class HomepageComponent implements AfterViewInit {
           return;
         }
 
+        // Reset chọn event, nhưng giữ selection vùng trống
+        this.selectedEventId = null;
+        this.selectedReservation = {};
+        // Nếu cần, bạn có thể xử lý thêm logic tại đây
+        console.log("Vùng trống vừa được chọn:", args.start, args.end);
 
       },
       onEventResized: async (args) => {
@@ -302,20 +223,31 @@ export class HomepageComponent implements AfterViewInit {
         const lateCheckOut = args.data['reservationData']?.lateCheckOut;
         const earlyCheckIn = args.data['reservationData']?.earlyCheckIn;
         const today = new Date();
+        const isPastArrival = arrivalDate < today && status === 1;
+        const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+
+        // Ẩn event nếu ngày kết thúc = hôm qua
+        if (departureDate.toDateString() === yesterdayDate.toDateString()) {
+          args.data.hidden = true;
+          return;
+        }
 
         // So sánh ngày (bỏ phần giờ)
         const isToday = arrivalDate.toDateString() === today.toDateString();
         const isTodayDeparture = departureDate.toDateString() === today.toDateString();
         switch (status) {
           case 1:
-            if (isToday) {
+            if (isPastArrival) {
+              args.data.backColor = "rgb(85,150,126)";
+              args.data.fontColor = "#ffffff";
+            } else if (isToday) {
               args.data.backColor = "rgb(116, 145, 189)";
               args.data.fontColor = "#000000";
-            }
-            else if (lateCheckOut === "1") {
+            } else if (lateCheckOut === "1") {
               args.data.backColor = "rgb(148,240,7)";
               args.data.fontColor = "#000000";
-
             } else if (depositPaid > 0) {
               args.data.backColor = "rgb(189,190,1)";
               args.data.fontColor = "#000000";
@@ -419,6 +351,8 @@ export class HomepageComponent implements AfterViewInit {
     this.roomsService.getRooms().subscribe((rooms: any[]) => {
       if (!rooms || rooms.length === 0) return;
       this.roomsList = rooms;
+      this.floorList = Array.from(new Set(rooms.map(room => room.floor)))
+        .map(floor => ({ id: floor, name: floor.toString() }));
       const resources = rooms.map(room => ({
         id: room.id.toString(),
         name: room.roomNo,
@@ -431,7 +365,7 @@ export class HomepageComponent implements AfterViewInit {
           const reservation = dto.reservation;
           const guests = dto.guests;
           const linkGuests = dto.linkGuests;
-
+          const rooms = dto.room;
           const arrival = new Date(reservation.arrivalDate);
           const departure = new Date(reservation.departureDate);
 
@@ -453,7 +387,8 @@ export class HomepageComponent implements AfterViewInit {
             resource: reservation.roomId?.toString(),
             reservationData: reservation,
             guestData: guests,
-            linkGuestData: linkGuests
+            linkGuestData: linkGuests,
+            roomData: rooms
           };
 
         });
@@ -506,6 +441,8 @@ export class HomepageComponent implements AfterViewInit {
         guestFirstName = guestObj ? guestObj.firstName : '';
       }
       this.selectedReservation.guestFirstName = guestFirstName;
+      this.selectedReservation.roomTypeName = event.roomData.roomTypeName;
+      this.selectedReservation.floor = event.roomData.floor;
 
       // Ngăn onRoomSelected chạy
       this.suppressRoomSelect = true;

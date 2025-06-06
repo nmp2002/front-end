@@ -6,6 +6,7 @@ import { TblPaymentOptions } from '../../../../model/TblPaymentOptions';
 import { TblDepositPayment } from 'src/app/model/TblDepositPayment';
 import { DepositPaymentService } from 'src/app/_services/depositPayment.service';
 import Swal from 'sweetalert2';
+import notify from 'devextreme/ui/notify';
 
 @Component({
   selector: 'app-deposit-modal',
@@ -14,6 +15,7 @@ import Swal from 'sweetalert2';
 })
 export class DepositModalComponent implements OnInit {
   @Input() roomId!: number;
+  @Input() showDepositDialog = false;
   @Input() cost!: number;
   @Input() depositPayments!: any[];
   @Input() code!: string;
@@ -101,11 +103,34 @@ export class DepositModalComponent implements OnInit {
   }
 
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes['depositPayments'] && changes['depositPayments'].currentValue) {
-      this.setDepositPayments(changes['depositPayments'].currentValue);
+  ngOnChanges(changes: SimpleChanges): void {
+  // Khi popup được mở ra
+  if (changes['showDepositDialog'] && changes['showDepositDialog'].currentValue === true) {
+    if (this.depositPayments && this.depositPayments.length > 0) {
+      this.dataGridData = [...this.depositPayments];
+      this.selectedRowKeys = [this.dataGridData[0].depositNumber];
+      this.focusedRowIndex = 0;
+      const firstRecord = this.dataGridData[0];
+      this.depositForm.patchValue({
+        depositNumber: firstRecord.depositNumber,
+        roomId: firstRecord.roomId,
+        customerName: firstRecord.customerName,
+        address: firstRecord.address,
+        amount: firstRecord.amount,
+        note: firstRecord.note || '',
+        currencyId: firstRecord.currencyId || 1,
+        paymentId: firstRecord.paymentId || 0,
+      });
+    } else {
+      // Nếu không có bản ghi nào, reset form với depositNumber mới
+      this.onResetForm();
     }
   }
+
+  if (changes['depositPayments'] && changes['depositPayments'].currentValue) {
+    this.setDepositPayments(changes['depositPayments'].currentValue);
+  }
+}
 
   setDepositPayments(payments: any[]) {
     this.dataGridData = payments;
@@ -129,80 +154,91 @@ export class DepositModalComponent implements OnInit {
     console.log('Modal đóng lại');
     this.close.emit();
   }
-  onAddDeposit() {
-    if (this.depositForm.valid) {
-      const formData = this.depositForm.value;
+   onAddDeposit() {
+  if (this.depositForm.valid) {
+    const formData = this.depositForm.value;
 
-      const newRecord: TblDepositPayment = {
-        id: formData.id,
-        resid: this.resCode,
-        groupResid: formData.groupResid,
-        itemId: formData.itemId,
-        bookingId: formData.bookingId,
-        depositNumber: formData.depositNumber,
-        amount: formData.amount,
-        paid: formData.paid,
-        currencyId: formData.currencyId,
-        exchangeRate: formData.exchangeRate,
-        depositDate: formData.depositDate,
-        depositTime: formData.depositTime,
-        cashierId: formData.cashierId,
-        customerName: formData.customerName,
-        address: formData.address,
-        note: formData.note,
-        paymentId: this.selectedPaymentType,
-        linkInvoiceId: formData.linkInvoiceId,
-        tranToId: formData.tranToId,
-        isRefund: formData.isRefund,
-        isCancelled: formData.isCancelled,
-        cancelledId: formData.cancelledId,
-        cancelledDate: formData.cancelledDate,
-        cancelledNote: formData.cancelledNote,
-        isDeleted: formData.isDeleted,
-        deletedId: formData.deletedId,
-        deletedDate: formData.deletedDate,
-        deletedNote: formData.deletedNote
-      };
+    const newRecord: TblDepositPayment = {
+      id: formData.id,
+      resid: this.resCode,
+      groupResid: formData.groupResid,
+      itemId: formData.itemId,
+      bookingId: formData.bookingId,
+      depositNumber: formData.depositNumber,
+      amount: formData.amount,
+      paid: formData.paid,
+      currencyId: formData.currencyId,
+      exchangeRate: formData.exchangeRate,
+      depositDate: formData.depositDate,
+      depositTime: formData.depositTime,
+      cashierId: formData.cashierId,
+      customerName: formData.customerName,
+      address: formData.address,
+      note: formData.note,
+      paymentId: this.selectedPaymentType,
+      linkInvoiceId: formData.linkInvoiceId,
+      tranToId: formData.tranToId,
+      isRefund: formData.isRefund,
+      isCancelled: formData.isCancelled,
+      cancelledId: formData.cancelledId,
+      cancelledDate: formData.cancelledDate,
+      cancelledNote: formData.cancelledNote,
+      isDeleted: formData.isDeleted,
+      deletedId: formData.deletedId,
+      deletedDate: formData.deletedDate,
+      deletedNote: formData.deletedNote
+    };
 
-      if (this.editingId !== null) {
-        const index = this.dataGridData.findIndex(item => item.id === this.editingId);
-        if (index > -1) {
-          this.dataGridData[index] = { ...this.dataGridData[index], ...newRecord };
-        }
-      } else {
-        this.dataGridData.push(newRecord);
+    if (this.editingId !== null) {
+      // Sửa bản ghi đã tồn tại
+      const index = this.dataGridData.findIndex(item => item.id === this.editingId);
+      if (index > -1) {
+        this.dataGridData[index] = { ...this.dataGridData[index], ...newRecord };
       }
-
-      // ✅ Cập nhật tổng số tiền và emit lên cha
-      this.updateTotalDepositAmount();
-
-      this.isAdding = true;
-      this.depositPaymentService.saveDeposit(newRecord).subscribe({
-        next: (response) => {
-          Swal.fire({
-            icon: 'success',
-            title: 'Thành công',
-            text: 'Lưu thông tin đặt cọc thành công!',
-            confirmButtonText: 'OK'
-          });
-          this.isAdding = false;
-          this.depositChanged.emit(this.dataGridData);
-        },
-        error: (err) => {
-          Swal.fire({
-            icon: 'error',
-            title: 'Lỗi',
-            text: 'Có lỗi xảy ra khi lưu thông tin đặt cọc!',
-            confirmButtonText: 'Đóng'
-          });
-          console.error('Lỗi khi lưu:', err);
-          this.isAdding = false;
-        }
-      });
+    } else {
+      // Thêm mới nếu chưa có depositNumber trùng
+      const exists = this.dataGridData.some(dp => dp.depositNumber === newRecord.depositNumber);
+      if (exists) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Trùng mã đặt cọc',
+          text: 'Mã depositNumber đã tồn tại, vui lòng sửa thay vì thêm mới!',
+          confirmButtonText: 'Đóng'
+        });
+        return; // Không thêm mới nếu đã tồn tại
+      }
+      this.dataGridData.push(newRecord);
     }
+
+    this.updateTotalDepositAmount();
+    this.isAdding = true;
+
+    this.depositPaymentService.saveDeposit(newRecord).subscribe({
+      next: (response) => {
+        Swal.fire({
+          icon: 'success',
+          title: 'Thành công',
+          text: 'Lưu thông tin đặt cọc thành công!',
+          confirmButtonText: 'OK'
+        });
+        this.isAdding = false;
+        this.depositChanged.emit(this.dataGridData);
+        this.editingId = null; // reset về chế độ thêm mới
+        this.depositForm.reset(); // reset form sau khi lưu
+      },
+      error: (err) => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Lỗi',
+          text: 'Có lỗi xảy ra khi lưu thông tin đặt cọc!',
+          confirmButtonText: 'Đóng'
+        });
+        console.error('Lỗi khi lưu:', err);
+        this.isAdding = false;
+      }
+    });
   }
-
-
+}
 
 
   onRowClick(e: any) {
@@ -218,6 +254,8 @@ export class DepositModalComponent implements OnInit {
       amount: selectedData.amount || 0,
       code: selectedData.currency || '',
       depositNumber: selectedData.depositNumber || '',
+      note:selectedData.note || '',
+      paymentId: selectedData.paymentId || 0,
       // ... các field khác nếu cần
     });
 
@@ -227,6 +265,38 @@ export class DepositModalComponent implements OnInit {
   }
 
 
+  onDeleteDeposit(): void {
+  const depositNumber = this.depositForm.get('depositNumber')?.value;
+
+  if (!depositNumber) {
+    notify("Vui lòng chọn một bản ghi để xoá.", "warning", 2000);
+    return;
+  }
+
+  Swal.fire({
+    title: 'Bạn có chắc chắn?',
+    text: "Bạn có muốn xoá hoá đơn đặt cọc này không?",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Có, xoá!',
+    cancelButtonText: 'Huỷ',
+    reverseButtons: true
+  }).then((result) => {
+    if (result.isConfirmed) {
+      this.depositPaymentService.deleteDeposit(depositNumber).subscribe({
+        next: () => {
+          Swal.fire('Đã xoá!', 'Hoá đơn đã được xoá thành công.', 'success');
+          // tải lại danh sách sau khi xoá
+          this.depositForm.reset();
+          this.editingId = null;
+        },
+        error: (err) => {
+          Swal.fire('Lỗi!', 'Không thể xoá hoá đơn: ' + err.error, 'error');
+        }
+      });
+    }
+  });
+}
 
   generateRandomCode(): number {
     return Math.floor(100000 + Math.random() * 900000); // 6 chữ số
@@ -260,7 +330,7 @@ export class DepositModalComponent implements OnInit {
             customerName: formData.customerName,
             address: formData.address,
             note: '',
-            paymentId: 0,
+            paymentId: null,
             linkInvoiceId: 0,
             tranToId: 0,
             isRefund: '0',

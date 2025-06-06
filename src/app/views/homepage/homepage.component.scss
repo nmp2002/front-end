@@ -60,3 +60,8 @@
 .module-card:hover .module-name {
   color: #0056b3; /* đổi màu tên khi hover */
 }
+.module-card.disabled {
+  opacity: 0.5;
+  pointer-events: none;  // Không cho click
+  cursor: not-allowed;
+}
