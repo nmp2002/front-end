@@ -9,6 +9,7 @@ import { SelectComponent } from './select/select.component';
 import { ChecksRadiosComponent } from './checks-radios/checks-radios.component';
 import { LayoutComponent } from './layout/layout.component';
 import { ValidationComponent } from './validation/validation.component';
+import { ServiceComponent } from '../dashboard/event-modal/packages/packages.component';
 
 const routes: Routes = [
   {
@@ -76,6 +77,13 @@ const routes: Routes = [
         component: ValidationComponent,
         data: {
           title: 'Validation'
+        }
+      },
+      {
+        path:'service',
+        component: ServiceComponent,
+        data:{
+          title:'Service'
         }
       }
     ]

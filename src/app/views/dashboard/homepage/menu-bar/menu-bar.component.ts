@@ -7,6 +7,8 @@ import { Router } from '@angular/router';
   styleUrls: ['./menu-bar.component.scss']
 })
 export class MenuBarComponent {
+  isServicePopupVisible = false;
+   isFindCustomerModalOpen = false;
   @Input() disabledMenuItems: { [menu: string]: number[] } = {};
  menuItems1 = [
     { id: 1, name: 'Lịch sử người dùng' },
@@ -129,4 +131,22 @@ applyDisabledItems() {
     // Ví dụ: chuyển trang hoặc cập nhật trạng thái view
     // console.log('View mode changed:', event);
   }
+  onMenu5ItemClick(event: any) {
+  const selectedItemId = event.itemData?.id;
+  console.log('Selected item ID:', selectedItemId);
+  switch (selectedItemId) {
+    case 1: // Quản lí dịch vụ
+      break;
+    case 2: // Tìm kiếm dịch vụ
+      // Mở popup khác nếu muốn, hoặc set biến khác
+      break;
+    case 3: // Chuyển đặt phòng
+      // Mở popup khác
+      break;
+    default:
+      break;
+  }
+}
+
+
 }

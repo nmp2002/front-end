@@ -205,3 +205,9 @@
     </span>
   </div>
 </div>
+<app-packages
+  *ngIf="isServicePopupVisible"
+  [isServicePopupVisible]="isServicePopupVisible"
+    [eventData]="selectedEventData"
+   (close)="closeServicePopup"
+></app-packages>

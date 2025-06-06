@@ -13,7 +13,7 @@ import {
   SharedModule
 } from '@coreui/angular';
 
-import { DocsComponentsModule } from '@docs-components/docs-components.module';
+
 
 import { FormsRoutingModule } from './forms-routing.module';
 import { RangesComponent } from './ranges/ranges.component';
@@ -24,7 +24,8 @@ import { ChecksRadiosComponent } from './checks-radios/checks-radios.component';
 import { InputGroupsComponent } from './input-groups/input-groups.component';
 import { LayoutComponent } from './layout/layout.component';
 import { ValidationComponent } from './validation/validation.component';
-
+import {ServiceComponent} from '../dashboard/event-modal/packages/packages.component';
+import { DocsComponentsModule } from 'src/components';
 
 @NgModule({
   declarations: [
@@ -35,6 +36,7 @@ import { ValidationComponent } from './validation/validation.component';
     ChecksRadiosComponent,
     InputGroupsComponent,
     LayoutComponent,
+    ServiceComponent,
     ValidationComponent
   ],
   imports: [
@@ -53,6 +55,17 @@ import { ValidationComponent } from './validation/validation.component';
     DropdownModule,
     SharedModule,
     ListGroupModule
+  ],
+  exports: [
+    RangesComponent,
+    FloatingLabelsComponent,
+    FormControlsComponent,
+    SelectComponent,
+    ChecksRadiosComponent,
+    InputGroupsComponent,
+    LayoutComponent,
+    ServiceComponent,
+    ValidationComponent
   ]
 })
 export class CoreUIFormsModule {

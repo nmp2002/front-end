@@ -29,6 +29,7 @@ import { ModalsComponent } from './modals/modals.component';
 import { ToastersComponent } from './toasters/toasters.component';
 import { ReactiveFormsModule } from '@angular/forms';
 import { AppToastComponent } from './toasters/toast-simple/toast.component';
+import { CoreUIFormsModule } from '../forms/forms.module';
 
 @NgModule({
   declarations: [
@@ -62,3 +63,4 @@ import { AppToastComponent } from './toasters/toast-simple/toast.component';
 })
 export class NotificationsModule {
 }
+

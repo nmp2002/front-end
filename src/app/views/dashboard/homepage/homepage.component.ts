@@ -24,6 +24,7 @@ interface Floor {
 
 export class HomepageComponent implements AfterViewInit {
   dp: DayPilot.Scheduler;
+  isServicePopupVisible = false;
   selectedEventId: string | null = null;
   selectedRoomId: string | null = null;
   allEvents: any[] = [];
@@ -33,6 +34,7 @@ export class HomepageComponent implements AfterViewInit {
   suppressRoomSelect = false;
   viewMode: 'day' | 'hour' = 'day';
   selectedReservation: any = {};
+  selectedEventData: any; // Khai báo biến dùng để truyền vào app-service
 
   statusList = [
     { label: 'Exp Arr', color: 'rgb(116, 145, 189)', count: 4 },
@@ -48,6 +50,7 @@ export class HomepageComponent implements AfterViewInit {
     { label: '000', color: 'red', count: 7 },
     { label: 'Vacant Ready', color: '#ffffff', count: 9 },
   ];
+  injector: any;
 
 
   constructor(private dialog: MatDialog, private reservationsService: ReservationsService, private roomsService: RoomsService, private router: Router, private reservationStateService: ReservationStateService) { }
@@ -109,19 +112,29 @@ export class HomepageComponent implements AfterViewInit {
       onTimeRangeSelected: (args) => {
         const yesterday = DayPilot.Date.today().addDays(-1);
 
-        // So sánh theo ngày (không so sánh theo giờ)
         if (args.start.getDatePart().toString() === yesterday.toString()) {
-          this.dp.clearSelection(); // Hủy chọn
+          this.dp.clearSelection();
           return;
         }
 
-        // Reset chọn event, nhưng giữ selection vùng trống
+        // Lưu id của event được chọn trước đó
+        const previouslySelectedId = this.selectedEventId;
+
+        // Reset selected
         this.selectedEventId = null;
         this.selectedReservation = {};
-        // Nếu cần, bạn có thể xử lý thêm logic tại đây
-        console.log("Vùng trống vừa được chọn:", args.start, args.end);
 
+        // Nếu có event đã được chọn trước, gọi update riêng cho nó
+        if (previouslySelectedId) {
+          const previousEvent = this.dp.events.list.find(e => e.id === previouslySelectedId);
+          if (previousEvent) {
+            this.dp.events.update(previousEvent);
+          }
+        }
+
+        console.log("Vùng trống vừa được chọn:", args.start, args.end);
       },
+
       onEventResized: async (args) => {
         const eventId = args.e.id();
         const newStart = args.newStart.toDate();
@@ -196,6 +209,7 @@ export class HomepageComponent implements AfterViewInit {
         this.dp.multiselect.clear();
       },
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
+
       onEventClick: (args) => this.onReservationClick(args),
       onBeforeCellRender: args => {
         const cell = args.cell;
@@ -212,8 +226,6 @@ export class HomepageComponent implements AfterViewInit {
           (cell as any).backColor = "#d3d3d3"; // xám nhạt
         }
       },
-
-
       onBeforeEventRender: (args) => {
         const status = args.data['reservationData']?.status;
         const isConfirmed = args.data['reservationData']?.isConfirmed;
@@ -239,12 +251,13 @@ export class HomepageComponent implements AfterViewInit {
         const isTodayDeparture = departureDate.toDateString() === today.toDateString();
         switch (status) {
           case 1:
-            if (isPastArrival) {
-              args.data.backColor = "rgb(85,150,126)";
-              args.data.fontColor = "#ffffff";
-            } else if (isToday) {
+            if (isToday) {
               args.data.backColor = "rgb(116, 145, 189)";
               args.data.fontColor = "#000000";
+            }
+            else if (isPastArrival) {
+              args.data.backColor = "rgb(85,150,126)";
+              args.data.fontColor = "#ffffff";
             } else if (lateCheckOut === "1") {
               args.data.backColor = "rgb(148,240,7)";
               args.data.fontColor = "#000000";
@@ -283,17 +296,9 @@ export class HomepageComponent implements AfterViewInit {
       },
 
     });
-
-    this.dp.onBeforeRowHeaderRender = (args) => {
-      if (args.row.id === this.selectedRoomId) {
-        args.row.cssClass = "selected-room-highlight";
-      }
-
-    };
     this.dp.init();
     this.dp.scrollTo(yesterday);
     this.loadSchedulerData();
-
   }
   onViewModeChange(e: any) {
     const selectedId = e.itemData.id;
@@ -321,7 +326,6 @@ export class HomepageComponent implements AfterViewInit {
       dayEnd.setHours(23, 59, 59, 999);
 
       const totalRooms = this.roomsList.length;
-
       // Tập hợp các phòng đã được đặt trong ngày
       const occupiedRooms = new Set<string>();
       for (const event of this.allEvents) {
@@ -431,6 +435,7 @@ export class HomepageComponent implements AfterViewInit {
 
     if (event && event.reservationData) {
       this.selectedReservation = { ...event.reservationData };
+      this.selectedEventData = event;
       this.selectedReservation.arrivalDate = new Date(this.selectedReservation.arrivalDate);
       this.selectedReservation.departureDate = new Date(this.selectedReservation.departureDate);
 
@@ -575,8 +580,8 @@ export class HomepageComponent implements AfterViewInit {
           onClick: () => this.loadSchedulerData()
         },
         {
-          text: "Dùng dịch vụ",
-          onClick: () => this.loadSchedulerData()
+          text: 'Dùng dịch vụ',
+          onClick: () => this.openServicePopup()
         },
         {
           text: "Minibar",
@@ -630,5 +635,15 @@ export class HomepageComponent implements AfterViewInit {
     });
 
     menu.show(args);
+  }
+  // Hàm mở modal
+  openServicePopup(): void {
+
+    this.isServicePopupVisible = true; // Mở modal
+    console.log("mở popup")
+  }
+  // Hàm đóng modal
+  closeServicePopup(): void {
+    this.isServicePopupVisible = false; // Đóng modal
   }
 }
