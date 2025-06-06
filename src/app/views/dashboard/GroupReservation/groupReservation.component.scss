@@ -2,11 +2,16 @@
   .right-align .dx-texteditor-input {
     text-align: right;
   }
-
+  .dx-selectbox .dx-texteditor-input {
+    background-color: white !important;
+  }
+  .readonly .dx-texteditor-input {
+    color: #000;
+    border-radius: 1px solid #ccc;
+    border: 1px solid #ccc;
+  }
   .form-container {
     display: flex;
-    align-items: center; /* Căn giữa theo chiều dọc */
-    gap: 5px; /* Khoảng cách giữa 2 cột */
   }
 
   .column {

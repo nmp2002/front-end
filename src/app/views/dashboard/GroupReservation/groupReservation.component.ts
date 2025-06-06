@@ -16,7 +16,7 @@ import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
 import { Router } from '@angular/router';
 import { GroupReservationsService } from 'src/app/_services/groupReservations.service';
-import { idText } from 'typescript';
+import { TblBookingSource } from 'src/app/model/TblBookingSource';
 
 @Component({
   selector: 'app-group-reservation',
@@ -66,6 +66,8 @@ export class GroupReservationComponent implements OnInit {
   dataPayment: { id: number | undefined; name: string | undefined }[] = [];
   dataCredit: { id: number | undefined; name: string | undefined }[] = [];
   dataRateType: { id: number | undefined; name: string | undefined }[] = [];
+  dataBookingSource: { id: number | undefined; name: string | undefined }[] =
+    [];
   dataDiscount: {
     id: number | undefined;
     name: string | undefined;
@@ -83,30 +85,88 @@ export class GroupReservationComponent implements OnInit {
   ) {
     this.form = this.fb.group({
       groupResRequest: this.fb.group({
-        resCode: [null, [Validators.min(0)]],
-        groupCode: [null, [Validators.maxLength(20)]],
-        guestTypeId: [null, [Validators.min(0)]],
+        resCode: [null],
+        groupCode: [null],
+        linkPayment: this.fb.group({
+          id: [null],
+          datePayment: [null],
+          timePayment: [null],
+          linkId: [null],
+          paymentId: [null],
+          cashierId: [null],
+          guestId: [null],
+          companyId: [null],
+          creditCardId: [null],
+          deptorId: [null],
+          cardNumber: [null],
+          expireDate: [null],
+          cvv: [null],
+          amount: [null],
+          exchangeRate: [null],
+          currencyId: [null],
+          note: [null],
+          groupPayment: [null],
+        }),
+        group: this.fb.group({
+          id: [null],
+          groupCode: [''],
+          groupName: [''],
+          guestTypeId: [null],
+          languageId: [null],
+          contactFirstName: [''],
+          contactLastName: [''],
+          contactPhone: [''],
+          contactEmail: [''],
+          contactId: [''],
+          postal: [''],
+          address: [''],
+          nationalityId: [88],
+          countryId: [null],
+          regionId: [null],
+          state: [''],
+          postCode: [''],
+          phone: [''],
+          fax: [''],
+          email: [''],
+          companyId: [null],
+        }),
+        company: this.fb.group({
+          id: [null],
+          code: [null],
+          name: [null],
+          countryId: [null],
+          regionId: [null],
+          address: [null],
+          phone: [null],
+          fax: [null],
+          email: [null],
+          website: [null],
+          note: [null],
+          taxCode: [null],
+          companyType: [null],
+        }),
+        guestTypeId: [4],
         arrivalDate: [null],
         departureDate: [null],
         arrivalTime: [null],
         departureTime: [null],
-        nights: [null, [Validators.min(0)]],
+        nights: [null],
         status: [null],
-        rooms: [null, [Validators.min(0)]],
-        adults: [null, [Validators.min(1)]],
-        children: [null, [Validators.min(0)]],
-        extraBedQty: [null, [Validators.min(0)]],
-        extraBedPrice: [null, [Validators.min(0)]],
-        extraPersonQty: [null, [Validators.min(0)]],
-        extraPersonPrice: [null, [Validators.min(0)]],
+        rooms: [0],
+        adults: [0],
+        children: [0],
+        extraBedQty: [null],
+        extraBedPrice: [null],
+        extraPersonQty: [null],
+        extraPersonPrice: [null],
         rateTypeId: [null],
-        nightRate: [null, [Validators.min(0)]],
-        totalRate: [null, [Validators.min(0)]],
-        currencyId: [null],
+        nightRate: [null],
+        totalRate: [0],
+        currencyId: [0],
         discountId: [null],
-        discount: [null, [Validators.min(0)]],
+        discount: [null],
         subTotal: [null],
-        tax: [null, [Validators.min(0)]],
+        tax: [null],
         taxTotal: [null],
         depositPaid: [null],
         totalDue: [null],
@@ -119,43 +179,23 @@ export class GroupReservationComponent implements OnInit {
         vehicleRegisId: [null],
         referralId: [null],
         bookerId: [null],
-        commission: [null, [Validators.min(0)]],
-        credit: [null],
-        balancedue: [null],
-        note: [null, [Validators.maxLength(255)]],
+        commission: [null],
+        credit: [0],
+        balancedue: [1],
+        note: [null],
         vat: [false],
         service: [false],
         bookingManagerId: [null],
         bookingId: [null],
-        marketSourceId: [null],
-        bookingSourceId: [null],
+        marketSourceId: [1],
+        bookingSourceId: [1],
         isEdit: [false],
         hiddenRate: [false],
         showName: [false],
         lateCheckout: [false],
         earlyCheckin: [false],
         isBreakfast: [true],
-        confirmNum: [null, [Validators.maxLength(30)]],
-      }),
-      groupRequest: this.fb.group({
-        id: [null],
-        groupCode: [''],
-        groupName: [''],
-        guestTypeId: [null],
-        languageId: [null],
-        contactFirstName: [''],
-        contactLastName: [''],
-        postal: [''],
-        address: [''],
-        nationalityId: [null],
-        countryId: [null],
-        regionId: [null],
-        state: [''],
-        postCode: [''],
-        phone: [''],
-        fax: [''],
-        email: [''],
-        companyId: [null],
+        confirmNum: [null],
       }),
       reservationsRequest: this.fb.array([
         {
@@ -304,6 +344,7 @@ export class GroupReservationComponent implements OnInit {
     this.loadPaymentOption();
     this.loadRateType();
     this.loadDiscount();
+    this.loadBookingSource();
   }
   calculateConNo = (rowData: any): number => {
     const a = rowData.totalRate; // ví dụ: tổng tiền
@@ -324,35 +365,33 @@ export class GroupReservationComponent implements OnInit {
             this.router.navigate(['/404']);
           }
           this.isUpdate = true;
-
+          let a = res.groupResRequest.resCode;
+          res.groupResRequest.resCode = a.toString().padStart(5, '0');
           this.form.patchValue(res);
+          // console.log('form:', this.form.value);
 
           this.groupGuestList = res.reservationsRequest;
           this.dataSource = [...this.groupGuestList];
         });
       } else if (params['arrivalDate'] && params['departureDate']) {
-        this.form.patchValue({
-          groupResRequest: {
-            arrivalDate: params['arrivalDate'],
-            departureDate: params['departureDate'],
-            nights: this.calculateNights(
-              new Date(params['arrivalDate']),
-              new Date(params['departureDate'])
-            ),
-          },
-        });
-      } else {
         this.groupResService.getMaxResCode().subscribe((res) => {
           res += 1;
           let padded = res.toString().padStart(5, '0');
           this.form.patchValue({
             groupResRequest: {
               resCode: padded,
+              arrivalDate: params['arrivalDate'],
+              departureDate: params['departureDate'],
+              nights: this.calculateNights(
+                new Date(params['arrivalDate']),
+                new Date(params['departureDate'])
+              ),
             },
           });
         });
       }
     });
+    // this.loadRoomData();
     this.listenToFormChanges();
   }
 
@@ -518,7 +557,13 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-        console.log('Danh sách thẻ tín dụng:', this.dataCredit);
+        // console.log('Danh sách thẻ tín dụng:', this.dataCredit);
+        const creditCardId = this.form.get(
+          'groupResRequest.linkPayment.creditCardId'
+        )?.value;
+        if (creditCardId) {
+          this.selectedCreditCard = creditCardId;
+        }
       },
       (error) => {
         console.error('Lỗi khi lấy danh sách thẻ tín dụng:', error);
@@ -544,6 +589,27 @@ export class GroupReservationComponent implements OnInit {
       },
       (error) => {
         console.error('Lỗi khi lấy mệnh giá:', error);
+      }
+    );
+  }
+
+  loadBookingSource(): void {
+    this.reservationsService.getBookingSource().subscribe(
+      (data: TblBookingSource[]) => {
+        this.dataBookingSource = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+
+        const defaultBookingSource = this.dataBookingSource.find(
+          (n) => n.id === 1
+        );
+        if (defaultBookingSource) {
+          this.form.get('bookingSourceId')?.setValue(1);
+        }
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
       }
     );
   }
@@ -634,14 +700,7 @@ export class GroupReservationComponent implements OnInit {
         ),
         { emitEvent: false }
       );
-    // console.log(
-    //   'Arrival Date:',
-    //   this.form.get('groupResRequest.arrivalDate')?.value
-    // );
-    // console.log(
-    //   'Departure Date:',
-    //   this.form.get('groupResRequest.departureDate')?.value
-    // );
+   
   }
   onCostUpdated(newCost: number) {
     // console.log('📌 Giá mới cập nhật từ con:', newCost);
@@ -663,6 +722,13 @@ export class GroupReservationComponent implements OnInit {
     this.dataSource = [...updatedGuestList];
     // console.log('dataSource group reservation:', updatedGuestList);
   }
+  onSubmit(formGroup: any) {
+    const result = formGroup.instance.validate();
+    if (result.isValid) {
+      
+    } 
+  }
+
   exit() {
     this.router.navigate(['/']);
   }

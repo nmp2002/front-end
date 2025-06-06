@@ -84,5 +84,5 @@ export class GroupReservationsService {
     const url = this.baseURL + (isUpdate ? 'updateGroupRes' : 'addGroupRes');
     return this.http.put(url, addGroupResRequest, httpOptions);
   }
-  // Lấy danh sách thành phố
+  
 }
