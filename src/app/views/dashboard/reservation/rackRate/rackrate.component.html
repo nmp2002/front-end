@@ -42,6 +42,9 @@
             <div class="col-md-3">
               <label>Ngày đến</label>
               <dx-date-box
+                    [readOnly]="true"
+                    id="readonly"
+                [stylingMode]="'filled'"
                 formControlName="arrivalDate"
                 displayFormat="dd/MM/yyyy"
                 [dropDownOptions]="{
@@ -52,6 +55,9 @@
             <div class="col-md-3">
               <label>Ngày đi</label>
               <dx-date-box
+                  [readOnly]="true"
+                   id="readonly"
+                [stylingMode]="'filled'"
                 formControlName="departureDate"
                 displayFormat="dd/MM/yyyy"
                 [dropDownOptions]="{
@@ -61,18 +67,21 @@
             </div>
                   <div class="col-md-3">
               <label>Số đêm</label>
-              <dx-text-box formControlName="numberOfNights"></dx-text-box>
+              <dx-text-box formControlName="numberOfNights"  id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"></dx-text-box>
             </div>
                  <div class="col-md-3">
               <label>Phòng số</label>
-              <dx-text-box formControlName="roomNo"></dx-text-box>
+              <dx-text-box formControlName="roomNo"  id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"></dx-text-box>
             </div>
           </div>
           <!-- Hàng 4 -->
           <div class="row mb-3">
             <div class="col-md-6">
               <label>Tên khách hàng</label>
-              <dx-text-box formControlName="customerName"></dx-text-box>
+              <dx-text-box formControlName="customerName"   id="readonly"   [readOnly]="true"
+                [stylingMode]="'filled'"></dx-text-box>
             </div>
             <div class="col-md-3">
               <label>Người lớn</label>
@@ -92,6 +101,8 @@
                 formControlName="averagePrice"
                 [format]="'#,##0'"
                 [readOnly]="true"
+                 id="readonly"
+                 [stylingMode]="'filled'"
                 (onValueChanged)="onAveragePriceChanged($event.value)"
               >
               </dx-number-box>

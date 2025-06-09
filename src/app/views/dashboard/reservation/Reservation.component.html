@@ -82,7 +82,7 @@
                   <!-- Sử dụng dx-check-box để chọn 'Tên VN?' -->
                   <div class="me-3">
                     <dx-check-box
-                     [tabIndex]="4"
+                      [tabIndex]="4"
                       [height]="18"
                       formControlName="tenVN"
                       text="Tên VN?"
@@ -103,7 +103,7 @@
                 <dx-text-box
                   [value]="form.get('guest')?.get('identifyNo')?.value"
                   formControlName="identifyNo"
-                   [tabIndex]="5"
+                  [tabIndex]="5"
                   id="identifyNo"
                   [height]="25"
                   [width]="300"
@@ -125,7 +125,7 @@
                 >
                 <dx-select-box
                   [focusStateEnabled]="false"
-                   [tabIndex]="6"
+                  [tabIndex]="6"
                   [height]="25"
                   [dataSource]="dataRegion"
                   formControlName="identifyRegionId"
@@ -151,7 +151,7 @@
                 <!-- Text box hiển thị ngày -->
                 <dx-text-box
                   id="birthday"
-                   [tabIndex]="7"
+                  [tabIndex]="7"
                   formControlName="birthday"
                   [mask]="'00/00/0000'"
                   placeholder="dd/MM/yyyy"
@@ -164,7 +164,7 @@
                 <!-- Date box để chọn từ lịch -->
                 <dx-date-box
                   [displayFormat]="'dd/MM/yyyy'"
-                   [tabIndex]="8"
+                  [tabIndex]="8"
                   [showClearButton]="true"
                   [value]="birthdayDate!"
                   (onValueChanged)="onDateBoxPicked($event)"
@@ -183,7 +183,7 @@
                 >
                 <dx-select-box
                   [dataSource]="dataNationality"
-                   [tabIndex]="9"
+                  [tabIndex]="9"
                   [focusStateEnabled]="true"
                   [searchMode]="'startswith'"
                   [searchEnabled]="true"
@@ -204,7 +204,11 @@
                   class="form-label me-2"
                   style="width: 37%"
                 ></label>
-                <dx-button class="btn-sm" (click)="openDialog()"  [tabIndex]="10">
+                <dx-button
+                  class="btn-sm"
+                  (click)="openDialog()"
+                  [tabIndex]="10"
+                >
                   Mở thông tin visa
                 </dx-button>
               </div>
@@ -376,7 +380,7 @@
                 >
                 <dx-select-box
                   [dataSource]="dataBookingSource"
-                   [tabIndex]="11"
+                  [tabIndex]="11"
                   displayExpr="name"
                   valueExpr="id"
                   [focusStateEnabled]="true"
@@ -398,7 +402,7 @@
                 >
                 <dx-select-box
                   [dataSource]="dataGuestType"
-                   [tabIndex]="12"
+                  [tabIndex]="12"
                   displayExpr="name"
                   valueExpr="id"
                   [focusStateEnabled]="true"
@@ -420,7 +424,7 @@
                 >
                 <dx-select-box
                   [dataSource]="dataMarketSource"
-                   [tabIndex]="13"
+                  [tabIndex]="13"
                   [focusStateEnabled]="true"
                   [searchMode]="'startswith'"
                   formControlName="marketSourceId"
@@ -438,7 +442,7 @@
                 >
                 <dx-select-box
                   [dataSource]="dataCompanies"
-                   [tabIndex]="14"
+                  [tabIndex]="14"
                   [focusStateEnabled]="true"
                   formControlName="companyId"
                   [searchMode]="'startswith'"
@@ -448,15 +452,21 @@
                   displayExpr="name"
                   valueExpr="id"
                 ></dx-select-box>
-                <dx-button class="ms-2 btn-sm"  [tabIndex]="15">+</dx-button>
+                <dx-button class="ms-2 btn-sm" [tabIndex]="15">+</dx-button>
               </div>
               <!--Mã đoàn -->
               <div class="form-group d-flex align-items-center">
                 <label for="congTy" class="form-label me-2" style="width: 37%"
                   >Mã đoàn</label
                 >
-                <dx-text-box [width]="300" [height]="25"  [tabIndex]="16"></dx-text-box>
-                <dx-button class="ms-2 btn-sm"  [tabIndex]="17">Tìm đoàn</dx-button>
+                <dx-text-box
+                  [width]="300"
+                  [height]="25"
+                  [tabIndex]="16"
+                ></dx-text-box>
+                <dx-button class="ms-2 btn-sm" [tabIndex]="17"
+                  >Tìm đoàn</dx-button
+                >
               </div>
               <!-- Người đặt -->
               <div class="form-group d-flex align-items-center">
@@ -466,7 +476,11 @@
                   style="width: 37%"
                   >Người đặt</label
                 >
-                <dx-text-box [height]="25" [width]="300"  [tabIndex]="18"></dx-text-box>
+                <dx-text-box
+                  [height]="25"
+                  [width]="300"
+                  [tabIndex]="18"
+                ></dx-text-box>
               </div>
               <!-- Người tạo-->
               <div class="form-group d-flex align-items-center">
@@ -478,7 +492,7 @@
                 >
                 <dx-select-box
                   [focusStateEnabled]="true"
-                   [tabIndex]="19"
+                  [tabIndex]="19"
                   [acceptCustomValue]="true"
                   [height]="25"
                   [width]="300"
@@ -499,7 +513,7 @@
                 >
                 <dx-text-area
                   formControlName="address"
-                   [tabIndex]="20"
+                  [tabIndex]="20"
                   id="address"
                   [value]="form.get('guest')?.get('address')?.value"
                   [height]="50"
@@ -525,7 +539,7 @@
                 >
                 <dx-text-box
                   formControlName="job"
-                   [tabIndex]="21"
+                  [tabIndex]="21"
                   id="job"
                   [value]="form.get('guest')?.get('job')?.value"
                   [height]="25"
@@ -549,7 +563,7 @@
                 >
                 <dx-text-box
                   formControlName="phone"
-                   [tabIndex]="22"
+                  [tabIndex]="22"
                   id="phone"
                   [showMaskMode]="'onFocus'"
                   [useMaskedValue]="false"
@@ -581,7 +595,7 @@
                 >
                 <dx-text-box
                   formControlName="mail"
-                   [tabIndex]="23"
+                  [tabIndex]="23"
                   id="mail"
                   mode="email"
                   [height]="25"
@@ -605,7 +619,7 @@
                   >Ghi chú đoàn</label
                 >
                 <dx-text-area
-                 [tabIndex]="24"
+                  [tabIndex]="24"
                   [height]="40"
                   [width]="300"
                   [readOnly]="true"
@@ -613,7 +627,7 @@
                   [focusStateEnabled]="true"
                   [autoResizeEnabled]="false"
                   [spellcheck]="true"
-                  stylingMode="outlined"
+                  [stylingMode]="'filled'"
                 >
                 </dx-text-area>
               </div>
@@ -629,7 +643,7 @@
                   >Ghi chú</label
                 >
                 <dx-text-area
-                 [tabIndex]="25"
+                  [tabIndex]="25"
                   formControlName="note"
                   id="note"
                   [value]="form.get('guest')?.get('note')?.value"
@@ -653,14 +667,11 @@
             <!--Ngày đến  -->
             <div class="col-md-3">
               <div class="form-group d-flex align-items-center">
-                <label
-                  for="ngayNhapCanh"
-                  class="form-label me-2"
-                  style="width: 37%"
+                <label class="form-label me-2" style="width: 37%"
                   >Ngày đến</label
                 >
                 <dx-date-box
-                 [tabIndex]="26"
+                  [tabIndex]="26"
                   formControlName="arrivalDate"
                   id="arrivalDate"
                   [width]="150"
@@ -669,14 +680,14 @@
                   [acceptCustomValue]="false"
                   [height]="25"
                   [disabled]="isRoomSelectionDisabled"
-                   [focusStateEnabled]="true"
+                  [focusStateEnabled]="true"
                   displayFormat="dd/MM/yyyy"
                   [min]="minDate"
                 ></dx-date-box>
                 <dx-text-box
-                   [tabIndex]="27"
+                  [tabIndex]="27"
                   formControlName="arrivalTime"
-                   [focusStateEnabled]="true"
+                  [focusStateEnabled]="true"
                   [mask]="'00:00:00'"
                   placeholder="HH:mm:ss"
                   [height]="25"
@@ -693,7 +704,7 @@
                   >Ngày đi</label
                 >
                 <dx-date-box
-                 [tabIndex]="28"
+                  [tabIndex]="28"
                   formControlName="departureDate"
                   id="departureDate"
                   [width]="150"
@@ -702,12 +713,12 @@
                   [openOnFieldClick]="false"
                   [acceptCustomValue]="false"
                   type="date"
-                   [focusStateEnabled]="true"
+                  [focusStateEnabled]="true"
                   displayFormat="dd/MM/yyyy"
                   [min]="minDate"
                 ></dx-date-box>
                 <dx-text-box
-                   [tabIndex]="29"
+                  [tabIndex]="29"
                   formControlName="departureTime"
                   [mask]="'00:00:00'"
                   placeholder="HH:mm:ss"
@@ -729,7 +740,7 @@
                   id="nguoiLon"
                   [readOnly]="true"
                   [height]="25"
-                  stylingMode="outlined"
+                  [stylingMode]="'filled'"
                   formControlName="noAdults"
                   [min]="0"
                 ></dx-number-box>
@@ -748,7 +759,7 @@
                   id="treEm"
                   [height]="25"
                   [readOnly]="true"
-                  stylingMode="outlined"
+                  [stylingMode]="'filled'"
                   formControlName="noChildren"
                   [min]="0"
                 ></dx-number-box>
@@ -1030,7 +1041,7 @@
                 [searchMode]="'startswith'"
                 [width]="200"
                 [height]="25"
-                 [focusStateEnabled]="true"
+                [focusStateEnabled]="true"
                 [acceptCustomValue]="true"
                 (onValueChanged)="onPaymentTypeChanged($event)"
               >
@@ -1051,7 +1062,7 @@
                 [searchMode]="'startswith'"
                 [width]="200"
                 [height]="25"
-                 [focusStateEnabled]="true"
+                [focusStateEnabled]="true"
                 [acceptCustomValue]="true"
                 (onValueChanged)="onCreditCardSelected($event)"
               >
@@ -1110,7 +1121,7 @@
                 (onValueChanged)="onRateTypeChange($event)"
                 [width]="200"
                 [height]="25"
-                 [focusStateEnabled]="true"
+                [focusStateEnabled]="true"
                 [acceptCustomValue]="true"
               ></dx-select-box>
             </div>
@@ -1184,7 +1195,9 @@
                 [width]="150"
                 [height]="25"
                 [value]="cost"
+                (onValueChanged)="onNightRateChanged($event)"
               ></dx-number-box>
+
               <dx-select-box
                 [value]="code"
                 [width]="90"
@@ -1202,29 +1215,30 @@
                 formControlName="discountId"
                 displayExpr="name"
                 valueExpr="id"
-                placeholder="Chọn giảm giá"
                 [width]="110"
                 [height]="25"
-                 [focusStateEnabled]="true"
-                [searchEnabled]="true"
-                [searchMode]="'startswith'"
-                [acceptCustomValue]="true"
+                [showClearButton]="false"
+                [openOnFieldClick]="false"
+                [acceptCustomValue]="false"
                 stylingMode="outlined"
                 (onValueChanged)="onDiscountChanged($event)"
               ></dx-select-box>
               <dx-number-box
                 [value]="discount"
+                id="discount"
                 formControlName="discount"
                 class="right-align"
                 [width]="40"
                 [height]="25"
                 [readOnly]="true"
+                [stylingMode]="'filled'"
               ></dx-number-box>
               <dx-number-box
                 [format]="'#,##0'"
                 class="right-align"
                 formControlName="discountAmount"
                 id="discountAmount"
+                [readOnly]="!isManualDiscount"
                 [width]="90"
                 [height]="25"
               ></dx-number-box>
@@ -1245,14 +1259,18 @@
             <!-- Đặt trước -->
             <div class="form-group">
               <label for="deposit">Đặt trước</label>
-              <dx-number-box
-                class="right-align"
-                [format]="'#,##0'"
-                formControlName="depositPaid"
-                id="depositPaid"
-                [width]="150"
-                [height]="25"
-              ></dx-number-box>
+             <dx-number-box
+  class="right-align"
+  [format]="'#,##0'"
+  [readOnly]="true"
+  [stylingMode]="'filled'"
+  [value]="totalDepositPaid"
+  id="depositPaid"
+  [width]="150"
+  [height]="25"
+  [min]="0">
+</dx-number-box>
+
             </div>
 
             <!-- Đã trả -->
@@ -1261,6 +1279,9 @@
               <dx-number-box
                 class="right-align"
                 [width]="150"
+                id="depositPaid"
+                   [readOnly]="true"
+                [stylingMode]="'filled'"
                 [height]="25"
               ></dx-number-box>
             </div>
@@ -1270,6 +1291,9 @@
               <label for="balance">Còn lại</label>
               <dx-number-box
                 class="right-align"
+                   [readOnly]="true"
+                   id="depositPaid"
+                [stylingMode]="'filled'"
                 [width]="150"
                 [height]="25"
               ></dx-number-box>
@@ -1410,7 +1434,7 @@
               id="danToc"
               [width]="200"
               [height]="25"
-               [focusStateEnabled]="true"
+              [focusStateEnabled]="true"
               [acceptCustomValue]="true"
             ></dx-select-box>
           </div>
@@ -1420,7 +1444,7 @@
             <label for="tonGiao">Tôn giáo</label>
             <dx-select-box
               id="tonGiao"
-               [focusStateEnabled]="true"
+              [focusStateEnabled]="true"
               [acceptCustomValue]="true"
               placeholder="Chọn tôn giáo"
               [width]="200"
@@ -1468,11 +1492,35 @@
   ></dx-button>
 </div>
 <div class="action-buttons mt-3">
-  <dx-button class="ms-2 btn-sm" text="Dịch vụ"></dx-button>
-  <dx-button class="ms-2 btn-sm" text="Minibar"></dx-button>
-  <dx-button class="ms-2 btn-sm" text="Giặt là"></dx-button>
-  <dx-button class="ms-2 btn-sm" text="Hỏng đồ"></dx-button>
-  <dx-button class="ms-2 btn-sm" text="Thanh toán"></dx-button>
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Dịch vụ"
+    [disabled]="!isCheckedIn()"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Minibar"
+    [disabled]="!isCheckedIn()"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Giặt là"
+    [disabled]="!isCheckedIn()"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Hỏng đồ"
+    [disabled]="!isCheckedIn()"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Thanh toán"
+    [disabled]="!isCheckedIn()"
+  ></dx-button>
 </div>
 
 <app-rackrate

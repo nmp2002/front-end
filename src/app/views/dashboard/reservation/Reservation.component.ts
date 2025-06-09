@@ -89,6 +89,19 @@ export class ReservationComponent implements OnInit {
   isRoomSelectionDisabled: boolean = false;
   selectedPaymentType: any;
   selectedCreditCard: any;
+  // 👇 Khai báo rõ để tránh lỗi TS4111
+  initialCreditCardId: number | null = null;
+
+  initialCardInfo: {
+    cardNumber: string;
+    cvv: string;
+    expireDate: Date | null;
+  } = {
+      cardNumber: '',
+      cvv: '',
+      expireDate: null
+    };
+
   previousRoomId: number | null = null; // Lưu lại phòng trước đó
   previousArrivalDate: Date | null = null; // Lưu ngày đến trước đó
   previousDepartureDate: Date | null = null; // Lưu ngày đi trước đó
@@ -99,6 +112,7 @@ export class ReservationComponent implements OnInit {
   rateTypeId!: number;
   discount: number = 0;
   priceDiscount: number = 0;
+  isManualDiscount = false;
   dataMarketSource: { id: number | undefined; name: string | undefined }[] = [];
   dataGuestType: { id: number | undefined; name: string | undefined }[] = [];
   dataBorderGate: { id: number | undefined; name: string | undefined }[] = [];
@@ -113,6 +127,7 @@ export class ReservationComponent implements OnInit {
   dataVisaOffice: { id: number | undefined; name: string | undefined }[] = [];
   dataVisaType: { id: number | undefined; name: string | undefined }[] = [];
   isTodayArrival = false;
+  totalDepositPaid: number = 0;
   depositPayments: TblDepositPayment[] = [];
   originalRackRateData: any[] = [];
   constructor(private fb: FormBuilder,
@@ -488,6 +503,7 @@ export class ReservationComponent implements OnInit {
         if (data && data.reservation) {
           const reservation = data.reservation;
           this.depositPayments = data.depositPayment || [];
+          this.totalDepositPaid = this.depositPayments.reduce((sum, p) => sum + (p.amount || 0), 0);
           let guests = data.guests.map((guest: any) => ({
             ...guest,
             personType: guest.personType || 'Người lớn',
@@ -648,6 +664,14 @@ export class ReservationComponent implements OnInit {
               updatedDate: linkPayment.updatedDate ? new Date(linkPayment.updatedDate) : null
             });
           }
+          // Dữ liệu ban đầu từ DB để so sánh và phục hồi
+          this.initialCreditCardId = linkPayment.creditCardId;
+          this.initialCardInfo = {
+            cardNumber: linkPayment.cardNumber || '',
+            cvv: linkPayment.cvv || '',
+            expireDate: linkPayment.expireDate ? new Date(linkPayment.expireDate) : null
+          };
+
           this.currentRoomInfo = {
             id: reservation.roomId,
             roomNo: reservation.roomNo,
@@ -1732,23 +1756,56 @@ export class ReservationComponent implements OnInit {
     }
   }
 
-  onDiscountChanged(event: any) {
-    const selectedDiscount = this.dataDiscount.find(d => d.id === event.value);
-    if (selectedDiscount) {
-      this.discount = selectedDiscount.discount || 0;
+
+  onDiscountChanged(event: any): void {
+    const selectedDiscountId = event.value;
+    const selectedDiscount = this.dataDiscount.find(d => d.id === selectedDiscountId);
+    const discountAmountControl = this.form.get('discountAmount');
+
+    this.isManualDiscount = selectedDiscountId === 6;
+
+    if (this.isManualDiscount) {
+      this.discount = 0;
+      discountAmountControl?.enable();
+      discountAmountControl?.setValue(0);
+    } else {
+      discountAmountControl?.disable();
+      this.discount = selectedDiscount?.discount || 0;
       this.calculatePriceDiscount();
     }
   }
+  isCheckedIn(): boolean {
+    return this.form.get('status')?.value === 3;
+
+  }
+
 
   calculatePriceDiscount() {
     const nights = this.form.get('nights')?.value || 1;
     this.priceDiscount = (this.cost * nights * this.discount) / 100;
-    this.form.get('discountAmount')?.setValue(this.priceDiscount); // Cập nhật vào form
+    this.form.get('discountAmount')?.setValue(this.priceDiscount);
   }
-  onCreditCardSelected(e: any) {
-    console.log("Thẻ tín dụng được chọn:", e.value); // Debug
-    this.selectedCreditCard = e.value;
+  onCreditCardSelected(event: any): void {
+    const selectedCardId = event.value;
+    this.selectedCreditCard = !!selectedCardId;
+
+    if (selectedCardId === this.initialCreditCardId) {
+      // Nếu chọn lại đúng loại thẻ đã lưu từ DB → patch lại dữ liệu cũ
+      this.paymentForm.patchValue({
+        cardNumber: this.initialCardInfo.cardNumber,
+        cvv: this.initialCardInfo.cvv,
+        expireDate: this.initialCardInfo.expireDate
+      });
+    } else {
+      // Nếu chọn loại khác → reset
+      this.paymentForm.patchValue({
+        cardNumber: null,
+        cvv: null,
+        expireDate: null
+      });
+    }
   }
+
 
   calculateNights(startDate: Date | null, endDate: Date | null): number {
     if (!startDate || !endDate) return 0;
@@ -1770,13 +1827,17 @@ export class ReservationComponent implements OnInit {
     let newDepartureDate = departureDate;
     let newNights = nights;
 
-    // ✅ Nếu thay đổi ngày đến hoặc số đêm, cập nhật ngày đi
     if (changedField === 'arrivalDate' || changedField === 'nights') {
-      newDepartureDate = moment(arrivalDate).add(nights, 'days').toDate();
+      if (nights === 0) {
+        // Nếu nights = 0, departure = arrival (ở đúng 1 đêm)
+        newDepartureDate = arrivalDate;
+      } else {
+        newDepartureDate = moment(arrivalDate).add(nights, 'days').toDate();
+      }
       this.form.get('departureDate')!.setValue(newDepartureDate, { emitEvent: false });
     }
 
-    // ✅ Nếu thay đổi ngày đi, cập nhật lại số đêm
+
     if (changedField === 'departureDate' && departureDate) {
       if (moment(departureDate).isBefore(moment(arrivalDate), 'day')) {
         Swal.fire({
@@ -1791,9 +1852,11 @@ export class ReservationComponent implements OnInit {
         return;
       }
 
+      // ✅ departure = arrival → hiểu là 1 đêm → nights = 0
       newNights = moment(departureDate).diff(moment(arrivalDate), 'days');
       this.form.get('nights')!.setValue(newNights, { emitEvent: false });
     }
+
 
     // ✅ Kiểm tra phòng trống nếu thay đổi ngày (arrivalDate, departureDate, nights)
     if (changedField === 'arrivalDate' || changedField === 'departureDate' || changedField === 'nights') {
@@ -1861,6 +1924,18 @@ export class ReservationComponent implements OnInit {
     this.previousArrivalDate = newArrivalDate;
     this.previousDepartureDate = newDepartureDate;
   }
+  onNightRateChanged(e: any): void {
+    this.cost = e.value; // Cập nhật giá trị mới nếu cần
+
+    const arrivalDate = this.form.get('arrivalDate')?.value;
+    const departureDate = this.form.get('departureDate')?.value;
+
+    if (arrivalDate && departureDate) {
+      this.updateRackRateData(arrivalDate, departureDate);
+    } else {
+      console.warn("❗ Chưa có arrivalDate hoặc departureDate để cập nhật rack rate.");
+    }
+  }
 
   updateRackRateData(arrivalDate: Date, departureDate: Date): void {
     const momentArrival = moment(arrivalDate).startOf('day');
@@ -1893,7 +1968,8 @@ export class ReservationComponent implements OnInit {
           updatedRackRates.push({
             ...old,
             id: null,
-            nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+            nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
+            nightRate: this.cost
           });
         }
       }
@@ -1904,14 +1980,14 @@ export class ReservationComponent implements OnInit {
           updatedRackRates.push({
             ...sortedDbRates[i],
             id: null,
-             nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+            nightDate: moment(newDates[i]).format('DD/MM/YYYY')
           });
         } else {
           const lastRate = sortedDbRates[sortedDbRates.length - 1];
           updatedRackRates.push({
             ...lastRate,
             id: null,
-             nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+            nightDate: moment(newDates[i]).format('DD/MM/YYYY')
           });
         }
       }
@@ -1921,38 +1997,40 @@ export class ReservationComponent implements OnInit {
         updatedRackRates.push({
           ...sortedDbRates[i],
           id: null,
-           nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+          nightDate: moment(newDates[i]).format('DD/MM/YYYY')
         });
       }
-    } else if (newDates.length === 1) {
-      // Trường hợp đặc biệt: chỉ có 1 ngày (arrival = departure)
-      updatedRackRates.push({
-        id: null,
-        resid: this.form.get('resCode')?.value || null,
-        roomId: this.form.get('roomId')?.value || null,
-        roomNo: this.form.get('roomNo')?.value || null,
-        status: 1,
-          nightDate: moment(newDates[0]).format('DD/MM/YYYY'),
-        nightRate: this.cost,
-        arrivalTime: null,
-        extraPersonQty: null,
-        extraPersonPrice: null,
-        extrasPerson: null,
-        extraBedQty: null,
-        extraBedPrice: null,
-        extras: null,
-        currencyId: null,
-        paid: null,
-        discount: null,
-        blankDue: null,
-        description: null,
-        vat: null,
-        service: null,
-        tranToId: null,
-        invoiceId: null,
-        rateTypeId: this.form.get('rateTypeId')?.value || null,
-      });
-    } else {
+    }  else if (newDates.length >= 1) {
+  // Trường hợp: không có dữ liệu cũ hoặc là arrival = departure
+  for (let i = 0; i < newDates.length; i++) {
+    updatedRackRates.push({
+      id: null,
+      resid: this.form.get('resCode')?.value || null,
+      roomId: this.form.get('roomId')?.value || null,
+      roomNo: this.form.get('roomNo')?.value || null,
+      status: 1,
+      nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
+      nightRate: this.cost,
+      arrivalTime: null,
+      extraPersonQty: null,
+      extraPersonPrice: null,
+      extrasPerson: null,
+      extraBedQty: null,
+      extraBedPrice: null,
+      extras: null,
+      currencyId: null,
+      paid: null,
+      discount: null,
+      blankDue: null,
+      description: null,
+      vat: null,
+      service: null,
+      tranToId: null,
+      invoiceId: null,
+      rateTypeId: this.form.get('rateTypeId')?.value || null,
+    });
+  }
+ } else {
       console.warn("❗ Không hỗ trợ trường hợp không có dữ liệu từ DB.");
       return;
     }
@@ -2088,18 +2166,18 @@ export class ReservationComponent implements OnInit {
     console.log("💡 Giá trị hiện tại của rateTypeId:", this.rateTypeId);
     this.updateDates(changedField);
     if (changedField === 'arrivalDate' || changedField === 'departureDate' || changedField === 'nights' || changedField === 'dates') {
-       this.getAvailableRooms(true);
+      this.getAvailableRooms(true);
       console.log("đang sửa");
-    // 👉 Cập nhật lại rackRate nếu thay đổi ngày
-    if (this.isUpdate) {
-    console.log('ta nói là đang update');
-      this.updateRackRateData(
-        this.form.get('arrivalDate')?.value,
-        this.form.get('departureDate')?.value
-      );
-    } else {
-      this.updateRackRateDatas();
-    }
+      // 👉 Cập nhật lại rackRate nếu thay đổi ngày
+      if (this.isUpdate) {
+        console.log('ta nói là đang update');
+        this.updateRackRateData(
+          this.form.get('arrivalDate')?.value,
+          this.form.get('departureDate')?.value
+        );
+      } else {
+        this.updateRackRateDatas();
+      }
     }
 
     // 👉 Chỉ gọi lại khi rateTypeId hoặc roomId thay đổi
