@@ -18,10 +18,10 @@
       <div class="col-md-12 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 90px">Phòng</label>
         <dx-select-box
-          formControlName="room"
+          formControlName="linkGuestId"
           [dataSource]="roomList"
           displayExpr="guestName"
-          valueExpr="roomId"
+          valueExpr="linkGuestId"
           [searchMode]="'startswith'"
           [searchEnabled]="true"
           [height]="25"
@@ -52,7 +52,7 @@
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 100px">Số phiếu</label>
-        <dx-text-box formControlName="receiptNo" [height]="25"></dx-text-box>
+        <dx-text-box formControlName="refNumber" [height]="25"></dx-text-box>
       </div>
     </div>
 
@@ -70,6 +70,7 @@
           [height]="25"
           width="100%"
           [placeholder]="''"
+          (onValueChanged)="patchGuestPackageIfExists($event.value)"
         ></dx-select-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
@@ -125,8 +126,14 @@
         ></dx-select-box>
       </div> -->
       <div class="col-md-4 offset-md-8 d-flex align-items-center">
-        <label class="me-2 mb-0" style="width: 100px" for="discount">Giảm giá</label>
-        <dx-number-box [disabled]="true"  stylingMode="outlined" [height]="25"></dx-number-box>
+        <label class="me-2 mb-0" style="width: 100px" for="discount"
+          >Giảm giá</label
+        >
+        <dx-number-box
+          [disabled]="true"
+          stylingMode="outlined"
+          [height]="25"
+        ></dx-number-box>
       </div>
     </div>
 
@@ -148,7 +155,7 @@
       </div> -->
       <div class="col-md-4 offset-md-8 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 130px">Ngày đi</label>
-        <dx-date-box displayFormat="dd/MM/yyyy" [height]="25"></dx-date-box>
+        <dx-date-box formControlName="fromDate" displayFormat="dd/MM/yyyy" [height]="25"></dx-date-box>
       </div>
     </div>
 
@@ -163,8 +170,14 @@
         <dx-check-box text="Service?"></dx-check-box>
       </div> -->
       <div class="col-md-4 offset-md-8 d-flex align-items-center">
-        <label class="me-2 mb-0" style="width: 100px" for="amount">Tổng tiền</label>
-        <dx-number-box [disabled]="true"  stylingMode="outlined" [height]="25"></dx-number-box>
+        <label class="me-2 mb-0" style="width: 100px" for="amount"
+          >Tổng tiền</label
+        >
+        <dx-number-box
+          [disabled]="true"
+          stylingMode="outlined"
+          [height]="25"
+        ></dx-number-box>
       </div>
     </div>
 

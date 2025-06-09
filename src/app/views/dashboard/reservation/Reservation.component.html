@@ -726,6 +726,8 @@
                 <label for="nguoiLon" style="width: 37%">Người lớn</label>
                 <dx-number-box
                   [width]="150"
+                  id="nguoiLon"
+                  [readOnly]="true"
                   [height]="25"
                   stylingMode="outlined"
                   formControlName="noAdults"
@@ -743,7 +745,9 @@
                 <label for="treEm" style="width: 37%">Trẻ em</label>
                 <dx-number-box
                   [width]="150"
+                  id="treEm"
                   [height]="25"
+                  [readOnly]="true"
                   stylingMode="outlined"
                   formControlName="noChildren"
                   [min]="0"

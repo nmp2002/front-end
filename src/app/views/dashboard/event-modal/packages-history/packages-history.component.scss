@@ -1,0 +1,66 @@
+
+
+/* Nhỏ font label */
+label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.packages-history-compact {
+  font-size: 0.75rem;
+
+  .form-label,
+  label {
+    font-size: 0.7rem;
+    margin-bottom: 0.2rem;
+  }
+    dx-check-box {
+    font-size: 0.7rem !important;
+    height: 22px !important;
+    line-height: 22px !important;
+
+    ::ng-deep .dx-checkbox-icon {
+      width: 14px !important;
+      height: 14px !important;
+    }
+
+    ::ng-deep .dx-checkbox-text {
+      font-size: 0.7rem !important;
+      padding-left: 4px !important;
+    }
+  }
+  dx-text-box,
+  dx-select-box,
+  dx-date-box,
+  dx-check-box,
+  input,
+  select {
+    font-size: 0.7rem !important;
+    height: 24px !important;
+    min-height: 24px;
+    padding: 0 2px; // giảm padding nếu cần
+  }
+
+  .dx-button {
+    font-size: 0.7rem;
+    height: 28px;
+    min-width: 80px;
+    padding: 2px 10px;
+  }
+
+  .row {
+    margin-bottom: 0.25rem; // giảm khoảng cách giữa các dòng
+  }
+
+  .col-md-2,
+  .col-md-4 {
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}
+
+
+/* Giảm padding trong text box */
+.dx-texteditor-container {
+  padding: 0 !important;
+}

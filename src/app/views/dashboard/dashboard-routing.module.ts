@@ -5,6 +5,7 @@ import { AuthGuardService } from '../../_services/auth-guard.service';
 import { HomepageComponent } from './homepage/homepage.component';
 import { ReservationComponent } from './reservation/Reservation.component';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
+import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
 
 
 const routes: Routes = [
@@ -34,7 +35,14 @@ const routes: Routes = [
           title: 'Thông tin sân',
         },
       },
+       {
+        path:'packages-history',
+        component: PackagesHistoryComponent,
+        data: {
+          title: 'Lịch sử dịch vụ',
+      },
 
+  },
     ],
   },
 ];

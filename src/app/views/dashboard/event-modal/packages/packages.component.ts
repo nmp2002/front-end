@@ -21,7 +21,8 @@ export class ServiceComponent implements OnInit {
     { id: 'early', name: 'EARLY CHECK IN' },
     { id: 'late', name: 'LATE CHECK OUT' }
   ];
-  roomList: { roomId: number; guestName: string }[] = [];
+  roomList: { roomId: number; guestName: string; linkGuestId: number | null }[] = [];
+
   currencyList = ['VND', 'USD', 'EUR'];
 
   constructor(private fb: FormBuilder, private packagesService: PackagesService) {
@@ -77,6 +78,7 @@ export class ServiceComponent implements OnInit {
     this.loadPackages();
     this.extractRoomList();
   }
+
   loadPackages() {
     this.packagesService.getPackages().subscribe(
       (data: TblPackages[]) => {
@@ -107,7 +109,8 @@ export class ServiceComponent implements OnInit {
         const guest = this.eventData.guestData.find((g: any) => g.id === link.guestId);
         return {
           roomId: roomId,
-          guestName: `${roomId}: ${guest?.firstName ?? 'Không rõ tên'}`
+          guestName: `${roomId}: ${guest?.firstName ?? 'Không rõ tên'}`,
+          linkGuestId: link.id
         };
       });
 
@@ -121,7 +124,8 @@ export class ServiceComponent implements OnInit {
       if (hasAtLeastTwoGuests && hasManager) {
         this.roomList.push({
           roomId: roomId,
-          guestName: `${roomId}: Toàn phòng`
+          guestName: `${roomId}: Toàn phòng`,
+          linkGuestId: null
         });
       }
 
@@ -131,6 +135,93 @@ export class ServiceComponent implements OnInit {
       console.warn('Thiếu dữ liệu guestData, linkGuestData hoặc roomData');
     }
   }
+ patchGuestPackageIfExists(packageId: number): void {
+  const reservationId = this.eventData?.reservationData?.resCode;
+
+  if (!packageId || !reservationId) {
+    console.warn('Thiếu packageId hoặc reservationId');
+    return;
+  }
+
+  this.packagesService.findGuestPackageByRes(packageId, reservationId).subscribe({
+    next: (data: TblGuestPackage | null) => {
+      if (data) {
+        this.packagesForm.patchValue({
+          id: data.id,
+          packageId: data.packageId,
+          personType: data.personType,
+          reservationId: data.reservationId,
+          linkGuestId: data.linkGuestId,
+          vDate: data.vDate ? new Date(data.vDate) : this.now,
+          createTime: data.timeCreate ? new Date(data.timeCreate * 1000) : this.now,
+          fromTime: data.fromTime,
+          toTime: data.toTime,
+          amount: data.amount,
+          discount: data.discount,
+          totalDue: data.totalDue,
+          credit: data.credit,
+          debit: data.debit,
+          blankDue: data.blankDue,
+          discountId: data.discountId,
+          currencyId: data.currencyId,
+          groupResId: data.groupResId,
+          include: data.include,
+          note: data.note,
+          vat: data.vat,
+          service: data.service,
+          tranToId: data.tranToId,
+          refNumber: data.refNumber,
+          posterId: data.posterId,
+          nightAuditUserId: data.nightAuditUserId,
+          reDate: data.reDate,
+          reTime: data.reTime,
+          reNote: data.reNote,
+          linkInvoiceId: data.linkInvoiceId,
+          suplierId: data.suplierId,
+          fromDate: data.fromDate,
+          toDate: data.toDate,
+          quantity: data.quantity,
+          price: data.price,
+          postType: data.postType,
+          isCancel: data.isCancel,
+          cashPaymentId: data.cashPaymentId,
+          priceIn: data.priceIn,
+          discountPercent: data.discountPercent,
+          linkId: data.linkId
+        });
+
+        const matchedRoom = this.roomList.find(room => room.linkGuestId === data.linkGuestId);
+        if (matchedRoom) {
+          this.packagesForm.patchValue({
+            guestName: matchedRoom.guestName
+          });
+        }
+
+        console.log('🔁 Đã patch dữ liệu từ gói đã lưu trước đó:', data);
+      } else {
+        this.resetPackageFormPartial();
+      }
+    },
+    error: (err) => {
+      console.warn('Không có gói dịch vụ nào đã lưu trước đó:', err);
+      this.resetPackageFormPartial();
+    }
+  });
+}
+resetPackageFormPartial(): void {
+  this.packagesForm.patchValue({
+    refNumber: '',
+    amount: null,
+    fromDate: null,
+    toDate: null,
+    note: '',
+    guestName: '',
+    vDate: this.now,
+    createTime: this.now
+  });
+}
+
+
 
   onClose() {
     this.isServicePopupVisible = false;
@@ -139,13 +230,14 @@ export class ServiceComponent implements OnInit {
   onSubmit() {
     if (this.packagesForm.valid) {
       const formData = this.packagesForm.value;
+      const nowInSeconds = Math.floor(Date.now() / 1000);
 
       const guestPackage: TblGuestPackage = {
         id: undefined, // hoặc formData.id nếu đang cập nhật
         reservationId: this.eventData?.reservationData?.resCode ?? null,
         linkGuestId: this.eventData?.linkGuestData?.[0]?.id ?? null,
         vDate: formData.vDate,
-        timeCreate: formData.timeCreate,
+        timeCreate: nowInSeconds,
         fromTime: formData.fromTime,
         toTime: formData.toTime,
         amount: formData.amount,

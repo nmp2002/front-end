@@ -30,4 +30,14 @@ export class PackagesService {
         httpOptions
       );
     }
+   findGuestPackageByRes(packageId: number, reservationId: number): Observable<TblGuestPackage> {
+  const url = `${this.baseURL}find-by-res?packageId=${packageId}&reservationId=${reservationId}`;
+  return this.http.get<TblGuestPackage>(url, httpOptions);
+}
+ searchGuestPackages(model: any): Observable<TblGuestPackage[]> {
+  const url = this.baseURL + 'search';
+  return this.http.post<TblGuestPackage[]>(url, model, httpOptions);
+}
+
+
 }
