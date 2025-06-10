@@ -9,7 +9,8 @@
         <dx-date-box
           [height]="25"
           [(value)]="selectedReservation.arrivalDate"
-          id="arrivalDate"
+          id="readonly"
+             [stylingMode]="'filled'"
           [width]="150"
           displayFormat="dd/MM/yyyy"
           [readOnly]="true"
@@ -20,7 +21,8 @@
         <dx-date-box
           [height]="25"
           [(value)]="selectedReservation.departureDate"
-          id="departureDate"
+          id="readonly"
+            [stylingMode]="'filled'"
           [width]="150"
           displayFormat="dd/MM/yyyy"
           [readOnly]="true"
@@ -31,7 +33,8 @@
         <dx-number-box
           [height]="25"
           [(value)]="selectedReservation.nights"
-          id="nights"
+          id="readonly"
+             [stylingMode]="'filled'"
           [width]="150"
           [readOnly]="true"
         ></dx-number-box>
@@ -45,6 +48,9 @@
         <dx-text-box
           [height]="25"
           [width]="200"
+          id="readonly"
+             [stylingMode]="'filled'"
+          [readOnly]="true"
           [value]="selectedReservation.roomTypeName"
         ></dx-text-box>
       </div>
@@ -52,6 +58,9 @@
         <label>Loại phòng</label>
         <dx-text-box
           [height]="25"
+          id="readonly"
+            [stylingMode]="'filled'"
+          [readOnly]="true"
           [width]="200"
           [value]="selectedReservation.roomTypeName"
         ></dx-text-box>
@@ -60,11 +69,13 @@
         <label>Phòng số</label>
         <dx-select-box
           [height]="25"
+
           [(value)]="selectedReservation.roomId"
           [focusStateEnabled]="true"
           [searchMode]="'startswith'"
           [searchEnabled]="true"
           [width]="125"
+
           [dataSource]="roomsList"
           displayExpr="roomNo"
           valueExpr="id"
@@ -95,7 +106,8 @@
         <dx-text-box
           [height]="25"
           [width]="200"
-          id="guestFirstName"
+          id="readonly"
+            [stylingMode]="'filled'"
           [value]="selectedReservation.guestFirstName"
           [readOnly]="true"
         ></dx-text-box>
@@ -104,7 +116,8 @@
         <label>Nhóm</label>
         <dx-text-box
           [height]="25"
-          id="group"
+          id="readonly"
+            [stylingMode]="'filled'"
           [width]="200"
           [placeholder]="''"
           [readOnly]="true"
@@ -120,7 +133,8 @@
     <div class="col-md-12 text-end">
       <div class="form-group">
         <label>Ghi chú</label>
-        <dx-text-area [height]="80" [width]="300"></dx-text-area>
+        <dx-text-area [height]="80" [width]="300" id="readonly"
+            [stylingMode]="'filled'" [readOnly]="true" [value]="selectedReservation.note"></dx-text-area>
       </div>
     </div>
   </div>

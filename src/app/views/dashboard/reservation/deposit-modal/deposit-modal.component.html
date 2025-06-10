@@ -24,8 +24,8 @@
                   [height]="30"
                   displayFormat="dd/MM/yyyy HH:mm:ss"
                   [value]="currentDate"
-                  [readOnly]="true"
-                  stylingMode="outlined"
+                  id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"
                 ></dx-date-box>
               </div>
               <div class="form-group">
@@ -43,8 +43,8 @@
                   formControlName="roomId"
                   [width]="250"
                   [height]="30"
-                  [readOnly]="true"
-                  stylingMode="outlined"
+                  id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"
                 ></dx-text-box>
               </div>
               <div class="form-group">
@@ -140,6 +140,7 @@
                 <label>Tiền đặt trước</label>
                 <dx-number-box
                   [width]="170"
+                  [min]="1"
                   formControlName="amount"
                   [format]="'#,##0'"
                   [height]="30"
@@ -162,6 +163,9 @@
                   [format]="'#,##0'"
                   [width]="250"
                   [height]="30"
+                   [readOnly]="true"
+                  id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"
                   [value]="totalDepositAmount"
                 ></dx-number-box>
               </div>
@@ -171,7 +175,8 @@
               </div>
               <div class="form-group">
                 <label>Còn lại</label>
-                <dx-number-box [width]="250" [height]="30" [readOnly]="true">
+                <dx-number-box [width]="250" [height]="30" id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'">
                 </dx-number-box>
               </div>
               <div class="form-group">
@@ -180,6 +185,8 @@
                   [width]="250"
                   [height]="30"
                   [readOnly]="true"
+                  id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"
                 ></dx-number-box>
               </div>
               <div class="form-group">

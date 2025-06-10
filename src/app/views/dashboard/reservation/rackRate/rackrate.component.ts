@@ -19,6 +19,8 @@ export class RackRateComponent implements OnInit {
   @Input() cost!: number;
   @Input() code!: string;
   @Input() customerName!: string;
+  @Input() adults!: number;
+  @Input() children!: number;
   dataRateType: { id: number | undefined; name: string | undefined }[] = [];
   @Input() noAdults!: number;
   @Output() close = new EventEmitter<void>();
@@ -39,19 +41,19 @@ export class RackRateComponent implements OnInit {
       nightRate: [0],
       roomNo: [''],
       nightDate: [''],
-      numberOfNights: [''],
       customerName: [''],
+      numberOfNights: [''],
       averagePrice: [''],
-      adults: [''],
+      adults: [],
       currencyType: [''],
-      children: [''],
+      children: [],
       vat: [0],
       service: [0],
     });
   }
 
   ngOnInit(): void {
-    console.log('rate:', this.rateTypeId);
+    console.log('rate:', this.customerName);
     this.loadRateType();
     this.originalCost = this.cost;
 
@@ -64,8 +66,11 @@ export class RackRateComponent implements OnInit {
       currencyType: this.code,
       nightRate: [0],
       customerName: this.customerName,
+      adults: this.adults || 0,
+      children: this.children || 0,
 
     });
+    console.log('🚀 rackRateData:', this.rackRateForm);
     if (this.isUpdate && this.rackRateData?.length) {
       // Định dạng lại date
       this.rackRateData = this.rackRateData.map(item => ({
@@ -78,7 +83,7 @@ export class RackRateComponent implements OnInit {
       this.rackRateDetails = [...this.rackRateData];
       this.originalRackRateDetails = JSON.parse(JSON.stringify(this.rackRateData));
       this.rackRateForm.patchValue({
-         numberOfNights: this.calculateNights(this.arrivalDate, this.departureDate)
+        numberOfNights: this.calculateNights(this.arrivalDate, this.departureDate)
       });
       this.dataUpdated.emit(this.rackRateDetails);
     } else if (this.rackRateData?.length) {
@@ -300,13 +305,13 @@ export class RackRateComponent implements OnInit {
 
 
   // Hàm tính số đêm giữa 2 ngày
- calculateNights(arrival: any, departure: any): number {
-  const arrivalDate = new Date(arrival);
-  const departureDate = new Date(departure);
-  const diffTime = departureDate.getTime() - arrivalDate.getTime();
-  let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-  return diffDays <= 0 ? 1 : diffDays;
-}
+  calculateNights(arrival: any, departure: any): number {
+    const arrivalDate = new Date(arrival);
+    const departureDate = new Date(departure);
+    const diffTime = departureDate.getTime() - arrivalDate.getTime();
+    let diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    return diffDays <= 0 ? 1 : diffDays;
+  }
 
 
   onAveragePriceChanged(newPrice: number) {

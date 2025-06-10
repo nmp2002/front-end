@@ -49,7 +49,7 @@ export class DepositModalComponent implements OnInit {
       itemId: [0],
       bookingId: [0],
       depositNumber: [''],
-      amount: [0],
+      amount: [],
       paid: [0],
       currencyId: [1],
       exchangeRate: [0],
@@ -320,7 +320,7 @@ export class DepositModalComponent implements OnInit {
             itemId: 0,
             bookingId: 0,
             depositNumber: newDepositNumber.toString(),  // gán depositNumber mới (chuyển thành string nếu cần)
-            amount: 0,
+            amount: null,
             paid: 0,
             currencyId: '',
             exchangeRate: 0,

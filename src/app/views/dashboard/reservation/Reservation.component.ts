@@ -603,6 +603,7 @@ export class ReservationComponent implements OnInit {
             earlyCheckIn: reservation.earlyCheckIn,
             hiddenRate: reservation.hiddenRate,
             lateCheckOut: reservation.lateCheckOut,
+            note:reservation.note,
             isConfirmed: reservation.isConfirmed,
           }, { emitEvent: false });
 
@@ -788,9 +789,6 @@ export class ReservationComponent implements OnInit {
       guestGroup.get('mail')?.valueChanges.subscribe(value => {
         this.updateGuestField('mail', value);
       });
-      guestGroup.get('note')?.valueChanges.subscribe(value => {
-        this.updateGuestField('note', value);
-      });
       guestGroup.get('identifyRegionId')?.valueChanges.subscribe(value => {
         this.updateGuestField('identifyRegionId', value);
       });
@@ -951,7 +949,6 @@ export class ReservationComponent implements OnInit {
             job: selectedGuest.job || '',
             phone: selectedGuest.phone || '',
             mail: selectedGuest.mail || '',
-            note: selectedGuest.note || '',
             visaNo: selectedGuest.visaNo || '',
             borderGateId: selectedGuest.borderGateId || '',
             visaOfficeId: selectedGuest.visaOfficeId || '',
@@ -993,7 +990,6 @@ export class ReservationComponent implements OnInit {
           phone: selectedGuest.phone || '',
           mail: selectedGuest.mail || '',
           guestTypeId: selectedGuest.guestTypeId || '',
-          note: selectedGuest.note || '',
           visaNo: selectedGuest.visaNo || '',
           borderGateId: selectedGuest.borderGateId || '',
           visaOfficeId: selectedGuest.visaOfficeId || '',
@@ -1090,7 +1086,7 @@ export class ReservationComponent implements OnInit {
           job: this.form.get('guest')?.get('job')?.value,
           phone: this.form.get('guest')?.get('phone')?.value,
           mail: this.form.get('guest')?.get('mail')?.value,
-          note: this.form.get('guest')?.get('note')?.value,
+          note: this.form.get('note')?.value,
           dob: this.form.get('dob')?.value,
           visaNo: this.form.get('guest')?.get('visaNo')?.value,
           borderGateId: this.form.get('guest.borderGateId')?.value,
@@ -1299,7 +1295,6 @@ export class ReservationComponent implements OnInit {
       job: [initialData.job || ''],
       mail: [initialData.mail || ''],
       guestTypeId: [initialData.guestTypeId || ''],
-      note: [initialData.note || ''],
       address: [initialData.address || ''],
       nationalityId: [initialData.nationalityId || ''],
       idNumber: [initialData.idNumber || ''],
@@ -1389,7 +1384,6 @@ export class ReservationComponent implements OnInit {
         job: newGuest.job || '',
         phone: newGuest.phone || '',
         mail: newGuest.mail || '',
-        note: newGuest.note || '',
         visaNo: newGuest.visaNo || '',
         borderGateId: newGuest.borderGateId || '',
         visaOfficeId: newGuest.visaOfficeId || '',
@@ -1452,7 +1446,6 @@ export class ReservationComponent implements OnInit {
         job: newGuest.job || '',
         phone: newGuest.phone || '',
         mail: newGuest.mail || '',
-        note: newGuest.note || '',
         visaNo: newGuest.visaNo || '',
         borderGateId: newGuest.borderGateId || '',
         visaOfficeId: newGuest.visaOfficeId || '',
@@ -1499,46 +1492,50 @@ export class ReservationComponent implements OnInit {
   }
 
   loadMarketSources(): void {
-    this.reservationsService.getMarketSource().subscribe(
-      (data: TblMarketSource[]) => {
-        this.dataMarketSource = data.map((source) => ({
-          id: source.id ? Number(source.id) : undefined,
-          name: source.name,
-        }));
-        if (!this.isUpdate) {
-          // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
-          const defaultSource = this.dataMarketSource.find(ms => ms.id === 1);
-          if (defaultSource) {
-            this.form.get('marketSourceId')?.setValue(1);
-          }
+  this.reservationsService.getMarketSource().subscribe(
+    (data: TblMarketSource[]) => {
+      // Sắp xếp theo pos tăng dần trước khi map
+      const sortedData = data.slice().sort((a, b) => (Number(a.pos) ?? 0) - (Number(b.pos) ?? 0));
+      this.dataMarketSource = sortedData.map((source) => ({
+        id: source.id ? Number(source.id) : undefined,
+        name: source.name,
+      }));
+      if (!this.isUpdate) {
+        // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
+        const defaultSource = this.dataMarketSource.find(ms => ms.id === 1);
+        if (defaultSource) {
+          this.form.get('marketSourceId')?.setValue(1);
         }
-      },
-      (error) => {
-        console.error('Lỗi khi lấy dữ liệu market source:', error);
       }
-    );
-  }
+    },
+    (error) => {
+      console.error('Lỗi khi lấy dữ liệu market source:', error);
+    }
+  );
+}
 
   loadGuestType(): void {
-    this.reservationsService.getGuestType().subscribe(
-      (data: TblGuestType[]) => {
-        this.dataGuestType = data.map((source) => ({
-          id: source.id ? Number(source.id) : undefined,
-          name: source.name,
-        }));
-        if (!this.isUpdate) {
-          // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
-          const defaultGuestType = this.dataGuestType.find(ms => ms.id === 4);
-          if (defaultGuestType) {
-            this.form.get('guestTypeId')?.setValue(4);
-          }
+  this.reservationsService.getGuestType().subscribe(
+    (data: TblGuestType[]) => {
+      // Sắp xếp theo pos tăng dần trước khi map
+      const sortedData = data.slice().sort((a, b) => (Number(a.pos) ?? 0) - (Number(b.pos) ?? 0));
+      this.dataGuestType = sortedData.map((source) => ({
+        id: source.id ? Number(source.id) : undefined,
+        name: source.name,
+      }));
+      if (!this.isUpdate) {
+        // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
+        const defaultGuestType = this.dataGuestType.find(ms => ms.id === 4);
+        if (defaultGuestType) {
+          this.form.get('guestTypeId')?.setValue(4);
         }
-      },
-      (error) => {
-        console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
-    );
-  }
+    },
+    (error) => {
+      console.error('Lỗi khi lấy dữ liệu guest type:', error);
+    }
+  );
+}
   loadNationality(): void {
     this.reservationsService.getNationality().subscribe(
       (data: TblNationality[]) => {
@@ -1766,10 +1763,8 @@ export class ReservationComponent implements OnInit {
 
     if (this.isManualDiscount) {
       this.discount = 0;
-      discountAmountControl?.enable();
       discountAmountControl?.setValue(0);
     } else {
-      discountAmountControl?.disable();
       this.discount = selectedDiscount?.discount || 0;
       this.calculatePriceDiscount();
     }
@@ -2395,6 +2390,13 @@ export class ReservationComponent implements OnInit {
     //  this.showRackRateDialog = true;
     this.popupVisible = true;
   }
+ get customerName(): string {
+  const guestsArray = this.form.get('guests') as FormArray;
+  if (!guestsArray || guestsArray.length === 0) return '';
+  const guest = guestsArray.value.find((g: any) => g.daiDien === true);
+  console.log('guest:', guest);
+  return guest ? guest.firstName || '' : '';
+}
 
   // Hàm mở modal
   openFindCustomerModal(): void {

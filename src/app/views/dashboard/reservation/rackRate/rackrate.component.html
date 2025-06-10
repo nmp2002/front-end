@@ -85,11 +85,13 @@
             </div>
             <div class="col-md-3">
               <label>Người lớn</label>
-              <dx-number-box formControlName="adults"></dx-number-box>
+              <dx-number-box formControlName="adults" id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"></dx-number-box>
             </div>
             <div class="col-md-3">
               <label>Trẻ em</label>
-              <dx-number-box formControlName="children"></dx-number-box>
+              <dx-number-box formControlName="children" id="readonly"    [readOnly]="true"
+                [stylingMode]="'filled'"></dx-number-box>
             </div>
           </div>
 
@@ -102,6 +104,7 @@
                 [format]="'#,##0'"
                 [readOnly]="true"
                  id="readonly"
+                 [min]="1"
                  [stylingMode]="'filled'"
                 (onValueChanged)="onAveragePriceChanged($event.value)"
               >

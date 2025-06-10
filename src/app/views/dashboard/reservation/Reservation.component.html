@@ -209,7 +209,7 @@
                   (click)="openDialog()"
                   [tabIndex]="10"
                 >
-                  Mở thông tin visa
+                  Thông tin nhập cảnh
                 </dx-button>
               </div>
               <!-- Popup chứa thông tin visa -->
@@ -634,7 +634,6 @@
               <!-- Ghi chú -->
               <div
                 class="form-group d-flex align-items-center"
-                formGroupName="guest"
               >
                 <label
                   for="issuingAuthority"
@@ -646,7 +645,7 @@
                   [tabIndex]="25"
                   formControlName="note"
                   id="note"
-                  [value]="form.get('guest')?.get('note')?.value"
+                  [value]="form.get('note')?.value"
                   [height]="40"
                   [width]="300"
                   [focusStateEnabled]="true"
@@ -1195,6 +1194,7 @@
                 [width]="150"
                 [height]="25"
                 [value]="cost"
+                [min]="1"
                 (onValueChanged)="onNightRateChanged($event)"
               ></dx-number-box>
 
@@ -1259,18 +1259,18 @@
             <!-- Đặt trước -->
             <div class="form-group">
               <label for="deposit">Đặt trước</label>
-             <dx-number-box
-  class="right-align"
-  [format]="'#,##0'"
-  [readOnly]="true"
-  [stylingMode]="'filled'"
-  [value]="totalDepositPaid"
-  id="depositPaid"
-  [width]="150"
-  [height]="25"
-  [min]="0">
-</dx-number-box>
-
+              <dx-number-box
+                class="right-align"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                [stylingMode]="'filled'"
+                [value]="totalDepositPaid"
+                id="depositPaid"
+                [width]="150"
+                [height]="25"
+                [min]="0"
+              >
+              </dx-number-box>
             </div>
 
             <!-- Đã trả -->
@@ -1280,7 +1280,7 @@
                 class="right-align"
                 [width]="150"
                 id="depositPaid"
-                   [readOnly]="true"
+                [readOnly]="true"
                 [stylingMode]="'filled'"
                 [height]="25"
               ></dx-number-box>
@@ -1291,8 +1291,8 @@
               <label for="balance">Còn lại</label>
               <dx-number-box
                 class="right-align"
-                   [readOnly]="true"
-                   id="depositPaid"
+                [readOnly]="true"
+                id="depositPaid"
                 [stylingMode]="'filled'"
                 [width]="150"
                 [height]="25"
@@ -1532,13 +1532,16 @@
   (costChange)="onCostUpdated($event)"
   [arrivalDate]="form.get('arrivalDate')?.value"
   [departureDate]="form.get('departureDate')?.value"
-  [noAdults]="form.get('noAdults')?.value"
+  [adults]="form.get('noAdults')?.value"
+  [children]="form.get('noChildren')?.value"
   [roomId]="form.get('roomId')?.value"
   [rateTypeId]="form.get('rateTypeId')?.value"
   [cost]="cost"
   [rackRateData]="rackRateData"
   [code]="code"
-  [customerName]="form.get('linkGuests')?.value?.length ? form.get('linkGuests')?.value?.[0]?.firstName || '' : ''"
+  [customerName]="customerName"
+
+
 >
 </app-rackrate>
 <app-deposit-modal
@@ -1560,3 +1563,5 @@
   [isFindCustomerModalOpen]="isFindCustomerModalOpen"
   (close)="closeFindCustomerModal()"
 ></app-find-customer-modal>
+
+
