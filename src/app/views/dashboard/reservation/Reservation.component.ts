@@ -939,7 +939,6 @@ export class ReservationComponent implements OnInit {
         this.form.patchValue({
           firstName: selectedGuest.firstName || '',
           gender: selectedGuest.gender || '',
-          identifyNo: selectedGuest.idNumber || '',
           guest: {
             firstName: selectedGuest.firstName || '',
             birthday: selectedGuest.birthday || '',
@@ -1964,7 +1963,8 @@ export class ReservationComponent implements OnInit {
             ...old,
             id: null,
             nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
-            nightRate: this.cost
+            nightRate: this.cost,
+             extraBedQty: this.form.get('extraBedQty')?.value ?? 0
           });
         }
       }
@@ -1975,14 +1975,16 @@ export class ReservationComponent implements OnInit {
           updatedRackRates.push({
             ...sortedDbRates[i],
             id: null,
-            nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+            nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
+             extraBedQty: this.form.get('extraBedQty')?.value ?? 0
           });
         } else {
           const lastRate = sortedDbRates[sortedDbRates.length - 1];
           updatedRackRates.push({
             ...lastRate,
             id: null,
-            nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+            nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
+             extraBedQty: this.form.get('extraBedQty')?.value ?? 0
           });
         }
       }
@@ -1992,7 +1994,8 @@ export class ReservationComponent implements OnInit {
         updatedRackRates.push({
           ...sortedDbRates[i],
           id: null,
-          nightDate: moment(newDates[i]).format('DD/MM/YYYY')
+          nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
+           extraBedQty: this.form.get('extraBedQty')?.value ?? 0
         });
       }
     }  else if (newDates.length >= 1) {
@@ -2010,7 +2013,7 @@ export class ReservationComponent implements OnInit {
       extraPersonQty: null,
       extraPersonPrice: null,
       extrasPerson: null,
-      extraBedQty: null,
+       extraBedQty: this.form.get('extraBedQty')?.value ?? 0,
       extraBedPrice: null,
       extras: null,
       currencyId: null,
@@ -2284,6 +2287,7 @@ export class ReservationComponent implements OnInit {
           extraBed: 0,
           extraPerson: 0,
           paid: 0,
+          extraBedQty: this.form.get('extraBedQty')?.value ?? 0,
           remaining: 0,
           notes: ''
         });
@@ -2394,7 +2398,6 @@ export class ReservationComponent implements OnInit {
   const guestsArray = this.form.get('guests') as FormArray;
   if (!guestsArray || guestsArray.length === 0) return '';
   const guest = guestsArray.value.find((g: any) => g.daiDien === true);
-  console.log('guest:', guest);
   return guest ? guest.firstName || '' : '';
 }
 

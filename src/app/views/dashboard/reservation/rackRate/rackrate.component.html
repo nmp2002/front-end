@@ -5,198 +5,235 @@
   [showTitle]="true"
   title="Rack Rate"
   [dragEnabled]="true"
-    [closeOnOutsideClick]="false"
+  [closeOnOutsideClick]="false"
   (onHiding)="onClose()"
 >
-        <form [formGroup]="rackRateForm">
-          <!-- Hàng 1 -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label>Loại giá</label>
-              <dx-select-box
-                displayExpr="name"
-                valueExpr="id"
-
-                formControlName="rateTypeId"
-                [dataSource]="dataRateType"
-                [searchMode]="'startswith'"
-                [focusStateEnabled]="false"
-                [acceptCustomValue]="true"
-              ></dx-select-box>
-            </div>
-            <div class="col-md-3">
-              <label>Tính VAT?</label>
-              <dx-check-box     [value]="rackRateForm.get('vat')?.value === 1"
-                  (onValueChanged)="
-                    rackRateForm.get('vat')?.setValue($event.value ? 1 : 0)
-                  "></dx-check-box>
-            </div>
-            <div class="col-md-3">
-              <label>Tính dịch vụ ?</label>
-              <dx-check-box formControlName="service"></dx-check-box>
-            </div>
-          </div>
-
-          <!-- Hàng 2 -->
-          <div class="row mb-3">
-            <div class="col-md-3">
-              <label>Ngày đến</label>
-              <dx-date-box
-                    [readOnly]="true"
-                    id="readonly"
-                [stylingMode]="'filled'"
-                formControlName="arrivalDate"
-                displayFormat="dd/MM/yyyy"
-                [dropDownOptions]="{
-                  container: 'mat-dialog-container'
-                }"
-              ></dx-date-box>
-            </div>
-            <div class="col-md-3">
-              <label>Ngày đi</label>
-              <dx-date-box
-                  [readOnly]="true"
-                   id="readonly"
-                [stylingMode]="'filled'"
-                formControlName="departureDate"
-                displayFormat="dd/MM/yyyy"
-                [dropDownOptions]="{
-                  container: 'mat-dialog-container'
-                }"
-              ></dx-date-box>
-            </div>
-                  <div class="col-md-3">
-              <label>Số đêm</label>
-              <dx-text-box formControlName="numberOfNights"  id="readonly"    [readOnly]="true"
-                [stylingMode]="'filled'"></dx-text-box>
-            </div>
-                 <div class="col-md-3">
-              <label>Phòng số</label>
-              <dx-text-box formControlName="roomNo"  id="readonly"    [readOnly]="true"
-                [stylingMode]="'filled'"></dx-text-box>
-            </div>
-          </div>
-          <!-- Hàng 4 -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label>Tên khách hàng</label>
-              <dx-text-box formControlName="customerName"   id="readonly"   [readOnly]="true"
-                [stylingMode]="'filled'"></dx-text-box>
-            </div>
-            <div class="col-md-3">
-              <label>Người lớn</label>
-              <dx-number-box formControlName="adults" id="readonly"    [readOnly]="true"
-                [stylingMode]="'filled'"></dx-number-box>
-            </div>
-            <div class="col-md-3">
-              <label>Trẻ em</label>
-              <dx-number-box formControlName="children" id="readonly"    [readOnly]="true"
-                [stylingMode]="'filled'"></dx-number-box>
-            </div>
-          </div>
-
-          <!-- Hàng 4 -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <label>Trung bình giá</label>
-              <dx-number-box
-                formControlName="averagePrice"
-                [format]="'#,##0'"
-                [readOnly]="true"
-                 id="readonly"
-                 [min]="1"
-                 [stylingMode]="'filled'"
-                (onValueChanged)="onAveragePriceChanged($event.value)"
-              >
-              </dx-number-box>
-            </div>
-            <div class="col-md-6">
-              <label>Loại tiền</label>
-              <dx-select-box
-                formControlName="currencyType"
-                [dropDownOptions]="{
-                  container: 'mat-dialog-container'
-                }"
-                [focusStateEnabled]="false"
-                labelMode="floating"
-                [acceptCustomValue]="true"
-              ></dx-select-box>
-            </div>
-          </div>
-          <!-- Hàng 4 -->
-          <div class="row mb-3">
-            <div class="col-md-6">
-              <dx-number-box
-
-                [format]="'#,##0'"
-                (onValueChanged)="onPricePerNightChanged($event)"
-                placeholder="Nhập giá mới"
-              ></dx-number-box>
-            </div>
-            <div class="col-md-6">
-              <dx-button
-                text="Cập nhật giá cho các ngày đã chọn"
-                (onClick)="onUpdatePrice()"
-                type="default"
-              ></dx-button>
-            </div>
-          </div>
-
-          <!-- DataGrid -->
-          <div class="form-group mt-3">
-            <dx-data-grid
-              [dataSource]="rackRateDetails"
-              [showBorders]="true"
-              [columnAutoWidth]="true"
-              [selection]="{ mode: 'multiple' }"
-              (onSelectionChanged)="onRowSelected($event)"
-              [editing]="{ mode: 'cell', allowUpdating: true }"
-              [height]="205"
-            >
-              <dxi-column dataField="nightDate" caption="Ngày"  [allowEditing]="false"></dxi-column>
-              <dxi-column dataField="roomNo" caption="Phòng"  [allowEditing]="false"></dxi-column>
-              <dxi-column
-                dataField="nightRate"
-                [format]="'#,##0'"
-                caption="Giá phòng"
-                editorType="dxNumberBox"
-                dataType="number"
-              ></dxi-column>
-              <dxi-column
-                dataField="extraBed"
-                caption="Thêm giường"
-                dataType="number"
-                 [allowEditing]="false"
-              ></dxi-column>
-              <dxi-column
-                dataField="extraPerson"
-                caption="Thêm người"
-                dataType="number"
-                 [allowEditing]="false"
-              ></dxi-column>
-              <dxi-column
-                dataField="paid"
-                caption="Đã trả"
-                dataType="number"
-                 [allowEditing]="false"
-              ></dxi-column>
-              <dxi-column
-                dataField="remaining"
-                caption="Còn lại"
-                dataType="number"
-                 [allowEditing]="false"
-              ></dxi-column>
-              <dxi-column dataField="notes" caption="Ghi chú"   [allowEditing]="false"></dxi-column>
-            </dx-data-grid>
-          </div>
-        </form>
-
-      <div class="modal-footer">
-        <dx-button
-          text="Cập nhật"
-          type="success"
-          (onClick)="onUpdate()"
-        ></dx-button>
-        <dx-button text="Thoát" type="danger" (onClick)="onClose()"></dx-button>
+  <form [formGroup]="rackRateForm">
+    <!-- Hàng 1 -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label>Loại giá</label>
+        <dx-select-box
+          displayExpr="name"
+          valueExpr="id"
+          formControlName="rateTypeId"
+          [dataSource]="dataRateType"
+          [searchMode]="'startswith'"
+          [focusStateEnabled]="false"
+          [acceptCustomValue]="true"
+        ></dx-select-box>
       </div>
+      <div class="col-md-3">
+        <label>Tính VAT?</label>
+        <dx-check-box
+          [value]="rackRateDetails.length > 0 && rackRateDetails[0].vat === 1"
+          (onValueChanged)="onVatChanged($event.value)"
+        ></dx-check-box>
+      </div>
+      <div class="col-md-3">
+        <label>Tính dịch vụ ?</label>
+        <dx-check-box
+          [value]="
+            rackRateDetails.length > 0 && rackRateDetails[0].service === 1
+          "
+          (onValueChanged)="onServiceChanged($event.value)"
+        ></dx-check-box>
+      </div>
+    </div>
+
+    <!-- Hàng 2 -->
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <label>Ngày đến</label>
+        <dx-date-box
+          [readOnly]="true"
+          id="readonly"
+          [stylingMode]="'filled'"
+          formControlName="arrivalDate"
+          displayFormat="dd/MM/yyyy"
+          [dropDownOptions]="{
+            container: 'mat-dialog-container'
+          }"
+        ></dx-date-box>
+      </div>
+      <div class="col-md-3">
+        <label>Ngày đi</label>
+        <dx-date-box
+          [readOnly]="true"
+          id="readonly"
+          [stylingMode]="'filled'"
+          formControlName="departureDate"
+          displayFormat="dd/MM/yyyy"
+          [dropDownOptions]="{
+            container: 'mat-dialog-container'
+          }"
+        ></dx-date-box>
+      </div>
+      <div class="col-md-3">
+        <label>Số đêm</label>
+        <dx-text-box
+          formControlName="numberOfNights"
+          id="readonly"
+          [readOnly]="true"
+          [stylingMode]="'filled'"
+        ></dx-text-box>
+      </div>
+      <div class="col-md-3">
+        <label>Phòng số</label>
+        <dx-text-box
+          formControlName="roomNo"
+          id="readonly"
+          [readOnly]="true"
+          [stylingMode]="'filled'"
+        ></dx-text-box>
+      </div>
+    </div>
+    <!-- Hàng 4 -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label>Tên khách hàng</label>
+        <dx-text-box
+          formControlName="customerName"
+          id="readonly"
+          [readOnly]="true"
+          [stylingMode]="'filled'"
+        ></dx-text-box>
+      </div>
+      <div class="col-md-3">
+        <label>Người lớn</label>
+        <dx-number-box
+          formControlName="adults"
+          id="readonly"
+          [readOnly]="true"
+          [stylingMode]="'filled'"
+        ></dx-number-box>
+      </div>
+      <div class="col-md-3">
+        <label>Trẻ em</label>
+        <dx-number-box
+          formControlName="children"
+          id="readonly"
+          [readOnly]="true"
+          [stylingMode]="'filled'"
+        ></dx-number-box>
+      </div>
+    </div>
+
+    <!-- Hàng 4 -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <label>Trung bình giá</label>
+        <dx-number-box
+          formControlName="averagePrice"
+          [format]="'#,##0'"
+          [readOnly]="true"
+          id="readonly"
+          [min]="1"
+          [stylingMode]="'filled'"
+          (onValueChanged)="onAveragePriceChanged($event.value)"
+        >
+        </dx-number-box>
+      </div>
+      <div class="col-md-6">
+        <label>Loại tiền</label>
+        <dx-select-box
+          formControlName="currencyType"
+          [dropDownOptions]="{
+            container: 'mat-dialog-container'
+          }"
+          [focusStateEnabled]="false"
+          labelMode="floating"
+          [acceptCustomValue]="true"
+        ></dx-select-box>
+      </div>
+    </div>
+    <!-- Hàng 4 -->
+    <div class="row mb-3">
+      <div class="col-md-6">
+        <dx-number-box
+          [min]="1"
+          [format]="'#,##0'"
+          (onValueChanged)="onPricePerNightChanged($event)"
+          placeholder="Nhập giá mới"
+        ></dx-number-box>
+      </div>
+      <div class="col-md-6">
+        <dx-button
+          text="Cập nhật giá cho các ngày đã chọn"
+          (onClick)="onUpdatePrice()"
+          type="default"
+        ></dx-button>
+      </div>
+    </div>
+
+    <!-- DataGrid -->
+    <div class="form-group mt-3">
+      <dx-data-grid
+        [dataSource]="rackRateDetails"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [selection]="{ mode: 'multiple' }"
+        (onSelectionChanged)="onRowSelected($event)"
+        [editing]="{ mode: 'cell', allowUpdating: true }"
+        [height]="205"
+      >
+        <dxi-column
+          dataField="nightDate"
+          caption="Ngày"
+          [allowEditing]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="roomNo"
+          caption="Phòng"
+          [allowEditing]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="nightRate"
+          [format]="'#,##0'"
+          caption="Giá phòng"
+          editorType="dxNumberBox"
+          dataType="number"
+        ></dxi-column>
+        <dxi-column
+          dataField="extraBedQty"
+          caption="Thêm giường"
+          [format]="'#,##0'"
+          dataType="number"
+          [allowEditing]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="extraPerson"
+          caption="Thêm người"
+          dataType="number"
+          [allowEditing]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="paid"
+          caption="Đã trả"
+          dataType="number"
+          [allowEditing]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="remaining"
+          caption="Còn lại"
+          dataType="number"
+          [allowEditing]="false"
+        ></dxi-column>
+        <dxi-column
+          dataField="notes"
+          caption="Ghi chú"
+          [allowEditing]="false"
+        ></dxi-column>
+      </dx-data-grid>
+    </div>
+  </form>
+
+  <div class="modal-footer">
+    <dx-button
+      text="Cập nhật"
+      type="success"
+      (onClick)="onUpdate()"
+    ></dx-button>
+    <dx-button text="Thoát" type="danger" (onClick)="onClose()"></dx-button>
+  </div>
 </dx-popup>

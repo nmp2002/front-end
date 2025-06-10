@@ -18,6 +18,7 @@ export class RackRateComponent implements OnInit {
   @Input() roomId!: number;
   @Input() cost!: number;
   @Input() code!: string;
+  @Input() extraBedQty!: number;
   @Input() customerName!: string;
   @Input() adults!: number;
   @Input() children!: number;
@@ -53,7 +54,7 @@ export class RackRateComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('rate:', this.customerName);
+    console.log('rate:', this.rackRateData);
     this.loadRateType();
     this.originalCost = this.cost;
 
@@ -94,7 +95,8 @@ export class RackRateComponent implements OnInit {
         numberOfNights: this.calculateNights(this.arrivalDate, this.departureDate),
         nightDate: this.isDateFormatted(item.nightDate)
           ? item.nightDate
-          : this.formatDateToSlash(new Date(item.nightDate))
+          : this.formatDateToSlash(new Date(item.nightDate)),
+            extraBedQty: item.extraBedQty ?? this.extraBedQty ?? 0
       }));
 
       this.rackRateDetails = [...this.rackRateData];
@@ -151,14 +153,14 @@ export class RackRateComponent implements OnInit {
         });
 
         console.log("existingRow", existingRow);
-
+        console.log("extraBedQty", this.extraBedQty);
         this.rackRateDetails.push(existingRow ?? {
-
           nightDate: dateString,
           roomId: this.roomId,
           roomNo: this.roomId,
           nightRate: existingRow ? existingRow.nightRate : this.cost,
           extraBed: existingRow ? existingRow.extraBed : 0,
+          extraBedQty: this.extraBedQty ?? 0,
           extraPerson: existingRow ? existingRow.extraPerson : 0,
           paid: existingRow ? existingRow.paid : 0,
           remaining: existingRow ? existingRow.remaining : 0,
@@ -179,8 +181,32 @@ export class RackRateComponent implements OnInit {
     }
   }
 
+  onVatChanged(checked: boolean) {
+    const vatValue = checked ? 1 : 0;
+    this.rackRateForm.get('vat')?.setValue(vatValue);
 
+    // Cập nhật tất cả các dòng trong rackRateDetails
+    this.rackRateDetails = this.rackRateDetails.map(row => ({
+      ...row,
+      vat: vatValue
+    }));
 
+    // Kiểm tra kết quả cập nhật
+    console.log('✅ rackRateDetails sau khi cập nhật VAT:', this.rackRateDetails);
+
+    this.dataUpdated.emit(this.rackRateDetails);
+  }
+  onServiceChanged(checked: boolean) {
+    const serviceValue = checked ? 1 : 0;
+    // Cập nhật toàn bộ bảng
+    this.rackRateDetails = this.rackRateDetails.map(row => ({
+      ...row,
+      service: serviceValue
+    }));
+    // Nếu muốn cập nhật lại form hoặc emit event thì thêm ở đây
+    this.rackRateForm.get('service')?.setValue(serviceValue);
+    this.dataUpdated.emit(this.rackRateDetails);
+  }
 
   onRowSelected(event: any) {
     this.selectedRows = event.selectedRowsData || [];

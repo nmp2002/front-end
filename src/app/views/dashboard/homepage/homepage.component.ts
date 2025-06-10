@@ -77,7 +77,6 @@ export class HomepageComponent implements AfterViewInit {
       treeEnabled: true,
       scrollDelayCells: 100,
       height: 500,
-
       eventMovingStartEndEnabled: true,
       eventClickHandling: "Select",
       rectangleSelectMode: "Free",
@@ -116,7 +115,14 @@ export class HomepageComponent implements AfterViewInit {
           this.dp.clearSelection();
           return;
         }
-
+        const eventsInRange = this.dp.events.forRange(args.start, args.end).filter(ev => {
+          const resource = typeof ev.resource === 'function' ? ev.resource() : ev.resource;
+          return resource === args.resource;
+        });
+        if (eventsInRange.length > 0) {
+          this.dp.clearSelection();
+          return;
+        }
         // Lưu id của event được chọn trước đó
         const previouslySelectedId = this.selectedEventId;
 
