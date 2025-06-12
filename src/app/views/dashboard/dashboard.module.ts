@@ -13,7 +13,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { MatRadioModule } from '@angular/material/radio';
 import { DragDropModule } from '@angular/cdk/drag-drop'; // Import DragDropModule
-import { DevExtremeModule } from 'devextreme-angular'
+import { DevExtremeModule, DxTemplateModule } from 'devextreme-angular'
 import { ChangeDetectorRef } from '@angular/core';
 import {
   AvatarModule,
@@ -56,6 +56,7 @@ import{ GroupMemberComponent } from './GroupReservation/selectRoom/groupMember/g
 import { MenuBarComponent } from './homepage/menu-bar/menu-bar.component';
 import { ServiceComponent } from './event-modal/packages/packages.component';
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
+import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -64,6 +65,7 @@ import { PackagesHistoryComponent } from './event-modal/packages-history/package
     IconModule,
     TabsModule,
     CommonModule,
+     DxTemplateModule,
     GridModule,
     ProgressModule,
     ReactiveFormsModule,
@@ -99,7 +101,7 @@ import { PackagesHistoryComponent } from './event-modal/packages-history/package
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [HomepageComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent,ServiceComponent,PackagesHistoryComponent],
+  declarations: [HomepageComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent,ServiceComponent,PackagesHistoryComponent,FolioHistoryComponent],
 })
 export class DashboardModule {
 }

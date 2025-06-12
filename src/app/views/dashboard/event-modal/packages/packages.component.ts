@@ -17,10 +17,6 @@ export class ServiceComponent implements OnInit {
   dataPackages: { id: number | undefined; name: string | undefined }[] = [];
   packagesForm: FormGroup;
   now = new Date();
-  serviceList = [
-    { id: 'early', name: 'EARLY CHECK IN' },
-    { id: 'late', name: 'LATE CHECK OUT' }
-  ];
   roomList: { roomId: number; guestName: string; linkGuestId: number | null }[] = [];
 
   currencyList = ['VND', 'USD', 'EUR'];

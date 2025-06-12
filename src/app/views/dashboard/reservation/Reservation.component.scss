@@ -1,4 +1,7 @@
 ::ng-deep {
+  .dx-widget {
+    font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
+  }
 
   .dx-radiobutton-icon-checked .dx-radiobutton-icon-dot {
     display: block;
@@ -9,7 +12,8 @@
     background: #337ab7;
     content: "";
     border-radius: 5px;
-}
+  }
+
   #resCode .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
 
@@ -17,6 +21,7 @@
     border-radius: 0.5px solid #ccc;
     border: 0.5px solid #ccc;
   }
+
   #nguoiLon .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
 
@@ -24,6 +29,7 @@
     border-radius: 0.5px solid #ccc;
     border: 0.5px solid #ccc;
   }
+
   #treEm .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
 
@@ -31,13 +37,15 @@
     border-radius: 0.5px solid #ccc;
     border: 0.5px solid #ccc;
   }
-   #discount .dx-texteditor-input {
+
+  #discount .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
 
     color: #000;
     border-radius: 0.5px solid #ccc;
     border: 0.5px solid #ccc;
   }
+
   #noBreakfast .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
     /* Giữ màu nền của input */
@@ -48,6 +56,7 @@
     border: 0.5px solid #ccc;
     /* Giữ viền của input */
   }
+
   #noteGroup .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
     /* Giữ màu nền của input */
@@ -58,6 +67,7 @@
     border: 0.5px solid #ccc;
     /* Giữ viền của input */
   }
+
   #depositPaid .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
     /* Giữ màu nền của input */
@@ -68,6 +78,7 @@
     border: 0.5px solid #ccc;
     /* Giữ viền của input */
   }
+
   .right-align .dx-texteditor-input {
     text-align: right;
   }
@@ -263,9 +274,17 @@ button[mat-button]:hover {
     border: 1px solid #ccc;
   }
 
-  .dx-datagrid .dx-datagrid-table .dx-header-row>td {
-    padding-top: 4px;
-    padding-bottom: 4px;
+ .dx-datagrid .dx-datagrid-table .dx-header-row > td {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  background-color: #f5f5f5; /* xám nhạt */         /* chữ đậm */
+  color: #333;                /* màu chữ đậm rõ */
+}
+
+
+  .dx-datagrid .dx-row>td,
+  .dx-datagrid .dx-row>tr>td {
+    padding: 6px;
   }
 
   /* Điều chỉnh phần nội dung dữ liệu */
@@ -400,9 +419,9 @@ button[mat-button]:hover {
 
   .action-button {
     position: absolute;
-    top: 4px;
+    top: 29px;
     /* Điều chỉnh vị trí từ trên */
-    right: 20px;
+    right: 5px;
     /* Điều chỉnh vị trí từ bên phải */
     display: flex;
     gap: 0.4px;

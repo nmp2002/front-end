@@ -6,6 +6,7 @@ import { HomepageComponent } from './homepage/homepage.component';
 import { ReservationComponent } from './reservation/Reservation.component';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
+import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
 
 
 const routes: Routes = [
@@ -35,14 +36,20 @@ const routes: Routes = [
           title: 'Thông tin sân',
         },
       },
-       {
-        path:'packages-history',
+      {
+        path: 'packages-history',
         component: PackagesHistoryComponent,
         data: {
           title: 'Lịch sử dịch vụ',
+        },
       },
-
-  },
+      {
+        path: 'folio-history',
+        component: FolioHistoryComponent,
+        data: {
+          title: 'Lịch sử dịch vụ',
+        },
+      },
     ],
   },
 ];
@@ -51,4 +58,4 @@ const routes: Routes = [
   imports: [RouterModule.forChild(routes)],
   exports: [RouterModule],
 })
-export class DashboardRoutingModule {}
+export class DashboardRoutingModule { }

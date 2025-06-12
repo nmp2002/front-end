@@ -20,6 +20,8 @@ import { TblVisaOffice } from '../model/TblVisaOffice';
 import { TblVisaType } from '../model/TblVisaType';
 import { TblGuests } from '../model/tblGuests';
 import { ReservationInfoDTO } from '../model/ReservationInfoDTO';
+import { TblRoomArea } from '../model/TblRoomArea';
+import { TblRoomTypes } from '../model/TblRoomTypes';
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -400,6 +402,12 @@ export class ReservationsService {
   }
   getPayment(): Observable<TblPaymentOptions[]> {
     return this.http.get<TblPaymentOptions[]>(this.baseURL + 'getPaymentOptions', httpOptions);
+  }
+  getRoomArea(): Observable<TblRoomArea[]> {
+    return this.http.get<TblRoomArea[]>(this.baseURL + 'getRoomArea', httpOptions);
+  }
+   getRoomType(): Observable<TblRoomTypes[]> {
+    return this.http.get<TblRoomTypes[]>(this.baseURL + 'getRoomTypes', httpOptions);
   }
   getCredit(): Observable<TblCreditCard[]> {
     return this.http.get<TblCreditCard[]>(this.baseURL + 'getCreditCard', httpOptions);

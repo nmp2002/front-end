@@ -1,0 +1,165 @@
+::ng-deep {
+  .dx-widget {
+    font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
+  }
+
+  .folio-history-container {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    font-size: 12px;
+
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .folio-content {
+      display: flex;
+      height: 600px;
+      overflow: auto;
+
+      .tree-container {
+         padding-right: 3px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        background-color: white;
+        width: 180px;
+        /* hoặc tự điều chỉnh */
+        height: 100%;
+        /* hoặc set chiều cao mong muốn */
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      dx-tree-view {
+        width: 180px !important;
+        min-width: 180px;
+        max-width: none;
+        flex-shrink: 0; // đảm bảo không bị ép nhỏ khi container co lại
+      }
+
+      .dx-treeview-item {
+        display: block;
+        cursor: pointer;
+        padding: 5px 1px;
+        min-height: 32px;
+      }
+
+      .folio-grid {
+        flex: 1;
+      }
+
+      .folio-footer {
+        margin-top: 10px;
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+::ng-deep {
+
+  /* Điều chỉnh header */
+  .dx-datagrid-headers .dx-header-row .dx-cell {
+    padding: 1px 2px;
+    /* Giảm padding tối đa */
+    font-size: 12px;
+    /* Thu nhỏ font chữ */
+    height: 4px;
+    /* Giảm chiều cao */
+    border: 1px solid #a29a9a;
+  }
+
+  /* Điều chỉnh hàng dữ liệu */
+  .dx-datagrid-rowsview .dx-row>td {
+    padding: 1px 2px;
+    font-size: 12px;
+    height: 4px;
+    border: 1px solid #ccc;
+  }
+
+  .dx-datagrid .dx-row>td,
+  .dx-datagrid .dx-row>tr>td {
+    padding: 6px;
+  }
+
+  .dx-datagrid .dx-datagrid-table .dx-header-row > td {
+  padding-top: 4px;
+  padding-bottom: 4px;
+  background-color: #f5f5f5; /* xám nhạt */         /* chữ đậm */
+  color: #333;                /* màu chữ đậm rõ */
+}
+
+  /* Điều chỉnh phần nội dung dữ liệu */
+  .dx-datagrid .dx-datagrid-content .dx-cell {
+    padding: 1px 2px;
+    /* Giảm padding nội dung */
+    font-size: 12px;
+    /* Thu nhỏ font chữ */
+    border-right: 1px solid #9a9595;
+  }
+
+
+  /* Màu nền cho hàng được chọn */
+  .dx-datagrid .dx-row.dx-selection {
+    background-color: #19a1eb;
+  }
+
+  /* Điều chỉnh nút "Delete" */
+  .dx-datagrid .dx-command-edit .dx-button {
+    padding: 1px 3px;
+    font-size: 12px;
+  }
+
+  .dx-button-has-text .dx-button-content {
+    padding: 10px 5px;
+  }
+
+  .dx-datagrid-content .dx-datagrid-table .dx-row>td,
+  .dx-datagrid-content .dx-datagrid-table .dx-row>tr>td {
+    vertical-align: middle;
+  }
+
+  .dx-overlay-shader {
+    pointer-events: auto;
+    background-color: transparent !important;
+  }
+
+
+  .dx-overlay-content {
+    background-color: white; // Giữ nền trắng cho popup
+    z-index: 1050; // Đảm bảo popup hiển thị trên cùng
+  }
+}
+
+::ng-deep {
+
+  // Áp dụng cho dòng tùy chỉnh (main-row trong dataRowTemplate)
+  .dx-data-grid .main-row td {
+    border: 1px solid #ccc;
+    padding: 1px 2px;
+    font-size: 12px;
+    height: 4px;
+  }
+
+  // Nếu muốn đồng bộ với dòng gốc của DataGrid
+  .dx-data-grid .footer-summary-row td {
+    border: 1px solid #ccc;
+    padding: 1px 2px;
+    font-size: 12px;
+  }
+
+  .action-buttons {
+    display: flex;
+    justify-content: flex-end; // hoặc center, hoặc flex-start tùy bạn muốn đặt bên phải hay giữa
+    margin-top: 4px;
+    gap: 2px;
+  }
+
+  .button-space {
+    min-width: 100px;
+  }
+
+}

@@ -310,9 +310,10 @@ export class ReservationComponent implements OnInit {
         arrivalDate,
         departureDate,
         roomId: params['roomId'] || '',
-        nights: isNaN(nights) ? 1 : nights,
+        nights: isNaN(nights) ? 0 : nights,
 
       });
+            console.log('nights', nights);
       // Cập nhật arrivalDate và departureDate cho guest đầu tiên
       const guestsArray = this.form.get('guests') as FormArray;
       if (guestsArray && guestsArray.length > 0) {
@@ -597,6 +598,7 @@ export class ReservationComponent implements OnInit {
             noBreakfast: reservation.noBreakfast,
             nightRate: reservation.nightRate,
             arrivalDate: new Date(reservation.arrivalDate),
+            nights: reservation.nights || 0,
             departureDate: new Date(reservation.departureDate),
             arrivalTime: secondsToTimeString(reservation.arrivalTime),
             departureTime: secondsToTimeString(reservation.departureTime),
@@ -2260,21 +2262,26 @@ export class ReservationComponent implements OnInit {
     const departureDate = this.form.get('departureDate')?.value;
     const roomId = this.form.get('roomId')?.value;
 
-    // Nếu đang update và chọn lại đúng phòng ban đầu thì giữ nguyên dữ liệu rackRateData gốc
     if (this.isUpdate && roomId === this.currentRoomInfo?.id) {
       this.rackRateData = [...this.originalRackRateData];
       return;
     }
 
-    // Nếu là tạo mới hoặc đổi phòng, reset lại rackRateData theo giá mới
     if (arrivalDate && departureDate) {
       const startDate = new Date(arrivalDate);
       const endDate = new Date(departureDate);
-      endDate.setDate(endDate.getDate() - 1);
 
-      let currentDate = new Date(startDate);
+      // Nếu ngày đi < ngày đến thì không tạo đêm nào
+      if (endDate < startDate) {
+        this.rackRateData = [];
+        console.log("❌ departureDate < arrivalDate, rackRateData = []");
+        return;
+      }
+
       this.rackRateData = [];
+      let currentDate = new Date(startDate);
 
+      // Lặp từ ngày đến đến ngày đi (bao gồm cả ngày đi)
       while (currentDate <= endDate) {
         const dateString = this.formatDateToSlash(currentDate);
 
@@ -2283,7 +2290,7 @@ export class ReservationComponent implements OnInit {
           nightDate: dateString,
           roomId: roomId,
           roomNo: roomId,
-          nightRate: this.cost, // ✅ Luôn lấy giá mới
+          nightRate: this.cost,
           extraBed: 0,
           extraPerson: 0,
           paid: 0,
@@ -2292,11 +2299,22 @@ export class ReservationComponent implements OnInit {
           notes: ''
         });
 
+        // Nếu ngày đến = ngày đi thì chỉ tạo 1 đêm, break luôn
+        if (
+          startDate.getFullYear() === endDate.getFullYear() &&
+          startDate.getMonth() === endDate.getMonth() &&
+          startDate.getDate() === endDate.getDate()
+        ) {
+          break;
+        }
+
         currentDate.setDate(currentDate.getDate() + 1);
+        // Nếu đã qua ngày đi thì dừng
+        if (currentDate > endDate) break;
       }
       console.log("✅ rackRateData sau khi cập nhật:", this.rackRateData);
     }
-  }
+}
 
   formatDateToSlash(date: Date): string {
     const day = date.getDate().toString().padStart(2, '0');

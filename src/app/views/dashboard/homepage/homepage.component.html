@@ -3,14 +3,14 @@
 <div class="booking-layout">
   <div class="main-filter row">
     <!-- Cột 1 -->
-    <div class="col-md-12 text-end custom-end-space">
+    <div class="col-md-2 text-end custom-end-space">
       <div class="form-group">
         <label>Ngày đến</label>
         <dx-date-box
           [height]="25"
           [(value)]="selectedReservation.arrivalDate"
           id="readonly"
-             [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [width]="150"
           displayFormat="dd/MM/yyyy"
           [readOnly]="true"
@@ -22,7 +22,7 @@
           [height]="25"
           [(value)]="selectedReservation.departureDate"
           id="readonly"
-            [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [width]="150"
           displayFormat="dd/MM/yyyy"
           [readOnly]="true"
@@ -34,7 +34,7 @@
           [height]="25"
           [(value)]="selectedReservation.nights"
           id="readonly"
-             [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [width]="150"
           [readOnly]="true"
         ></dx-number-box>
@@ -42,14 +42,14 @@
     </div>
 
     <!-- Cột 2 -->
-    <div class="col-md-12 text-end custom-end-space">
+    <div class="col-md-3 text-end custom-end-space">
       <div class="form-group">
         <label>Hạng phòng</label>
         <dx-text-box
           [height]="25"
           [width]="200"
           id="readonly"
-             [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [readOnly]="true"
           [value]="selectedReservation.roomTypeName"
         ></dx-text-box>
@@ -59,7 +59,7 @@
         <dx-text-box
           [height]="25"
           id="readonly"
-            [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [readOnly]="true"
           [width]="200"
           [value]="selectedReservation.roomTypeName"
@@ -69,21 +69,17 @@
         <label>Phòng số</label>
         <dx-select-box
           [height]="25"
-
           [(value)]="selectedReservation.roomId"
           [focusStateEnabled]="true"
           [searchMode]="'startswith'"
           [searchEnabled]="true"
           [width]="125"
-
           [dataSource]="roomsList"
           displayExpr="roomNo"
           valueExpr="id"
           (onValueChanged)="onRoomSelected($event)"
           [placeholder]="''"
-        >
-        </dx-select-box>
-
+        ></dx-select-box>
         <dx-select-box
           [height]="25"
           [focusStateEnabled]="true"
@@ -100,14 +96,14 @@
     </div>
 
     <!-- Cột 3 -->
-    <div class="col-md-12 text-end">
+    <div class="col-md-3 text-end">
       <div class="form-group">
         <label>Tên khách</label>
         <dx-text-box
           [height]="25"
           [width]="200"
           id="readonly"
-            [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [value]="selectedReservation.guestFirstName"
           [readOnly]="true"
         ></dx-text-box>
@@ -117,7 +113,7 @@
         <dx-text-box
           [height]="25"
           id="readonly"
-            [stylingMode]="'filled'"
+          [stylingMode]="'filled'"
           [width]="200"
           [placeholder]="''"
           [readOnly]="true"
@@ -125,16 +121,26 @@
       </div>
       <div class="form-group">
         <label>Chọn ngày</label>
-        <dx-date-box displayFormat="dd/MM/yyyy" [height]="25" [width]="200"></dx-date-box>
+        <dx-date-box
+          displayFormat="dd/MM/yyyy"
+          [height]="25"
+          [width]="200"
+        ></dx-date-box>
       </div>
     </div>
 
     <!-- Cột 4 -->
-    <div class="col-md-12 text-end">
+    <div class="col-md-4 text-end">
       <div class="form-group">
         <label>Ghi chú</label>
-        <dx-text-area [height]="80" [width]="300" id="readonly"
-            [stylingMode]="'filled'" [readOnly]="true" [value]="selectedReservation.note"></dx-text-area>
+        <dx-text-area
+          [height]="80"
+          [width]="300"
+          id="readonly"
+          [stylingMode]="'filled'"
+          [readOnly]="true"
+          [value]="selectedReservation.note"
+        ></dx-text-area>
       </div>
     </div>
   </div>
@@ -145,7 +151,10 @@
       <div class="form-group">
         <label for="area">Khu vực</label>
         <dx-select-box
+          [dataSource]="dataRoomArea"
           [focusStateEnabled]="true"
+          displayExpr="name"
+          valueExpr="id"
           [searchMode]="'startswith'"
           [searchEnabled]="true"
           [height]="25"
@@ -157,6 +166,9 @@
         <label for="room-type">Loại phòng</label>
         <dx-select-box
           [focusStateEnabled]="true"
+          [dataSource]="dataRoomTypes"
+          displayExpr="name"
+          valueExpr="id"
           [searchMode]="'startswith'"
           [searchEnabled]="true"
           [height]="25"
@@ -222,6 +234,6 @@
 <app-packages
   *ngIf="isServicePopupVisible"
   [isServicePopupVisible]="isServicePopupVisible"
-    [eventData]="selectedEventData"
-   (close)="closeServicePopup"
+  [eventData]="selectedEventData"
+  (close)="(closeServicePopup)"
 ></app-packages>
