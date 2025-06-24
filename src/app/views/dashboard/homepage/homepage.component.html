@@ -1,4 +1,4 @@
-<app-menu-bar></app-menu-bar>
+<app-menu-bar [selectedReservation]="selectedReservation"></app-menu-bar>
 
 <div class="booking-layout">
   <div class="main-filter row">
@@ -91,6 +91,7 @@
           [searchEnabled]="true"
           [width]="75"
           [placeholder]="''"
+          (onValueChanged)="onFloorChanged($event)"
         ></dx-select-box>
       </div>
     </div>
@@ -125,6 +126,8 @@
           displayFormat="dd/MM/yyyy"
           [height]="25"
           [width]="200"
+          [(value)]="selectedDate"
+          (onValueChanged)="onDateChanged($event)"
         ></dx-date-box>
       </div>
     </div>
