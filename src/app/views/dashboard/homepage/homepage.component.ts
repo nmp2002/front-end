@@ -20,6 +20,7 @@ interface Floor {
 })
 export class HomepageComponent implements AfterViewInit {
   dp: DayPilot.Scheduler;
+  selectedDate: string | number | Date = new Date();
   isServicePopupVisible = false;
   selectedEventId: string | null = null;
   selectedRoomId: string | null = null;
@@ -124,6 +125,12 @@ export class HomepageComponent implements AfterViewInit {
         const yesterday = DayPilot.Date.today().addDays(-1);
         if (args.start.getDatePart().toString() === yesterday.toString()) {
           args.allowed = false;
+        }
+      },
+      onBeforeRowHeaderRender: (args) => {
+        if (args.row.id === this.selectedRoomId) {
+          args.row.cssClass =
+            (args.row.cssClass || '') + ' dp-resource-selected';
         }
       },
       onEventResizing: (args) => {
@@ -597,7 +604,6 @@ export class HomepageComponent implements AfterViewInit {
 
     const selectedRoomId = e.value?.toString();
     if (selectedRoomId) {
-      // Đưa phòng vừa chọn lên đầu danh sách
       const selectedRoom = this.roomsList.find(
         (room) => room.id.toString() === selectedRoomId
       );
@@ -608,15 +614,48 @@ export class HomepageComponent implements AfterViewInit {
             (room) => room.id.toString() !== selectedRoomId
           ),
         ];
+        this.selectedReservation.floor = selectedRoom.floor;
       }
       this.selectedRoomId = selectedRoomId;
+      this.selectedEventId = null; // <-- Reset highlight event
+      this.selectedEventData = null;
       if (this.dp) {
         this.dp.scrollToResource(selectedRoomId);
         this.dp.update();
       }
+      this.floorList = Array.from(
+        new Set(this.roomsList.map((room) => room.floor))
+      ).map((floor) => ({ id: floor, name: floor.toString() }));
+    }
+  }
+  onDateChanged(e: any): void {
+    const date = new Date(e.value);
+    if (date && this.dp) {
+      this.dp.scrollTo(new DayPilot.Date(date));
     }
   }
 
+  onFloorChanged(e: any): void {
+    const selectedFloor = e.value;
+    this.selectedReservation.floor = selectedFloor;
+    const firstRoom = this.roomsList.find(
+      (room) => room.floor === selectedFloor
+    );
+    if (firstRoom) {
+      this.selectedReservation = {
+        roomId: firstRoom.id,
+        roomTypeName: firstRoom.roomTypeName,
+        floor: selectedFloor,
+      };
+      this.selectedRoomId = firstRoom.id.toString();
+      this.selectedEventId = null; // <-- Reset highlight event
+      this.selectedEventData = null;
+      if (this.dp) {
+        this.dp.scrollToResource(firstRoom.id.toString());
+        this.dp.update();
+      }
+    }
+  }
   onReservationClick(args: any): void {
     const eventId = args.e.id();
     this.selectedEventId = eventId;
