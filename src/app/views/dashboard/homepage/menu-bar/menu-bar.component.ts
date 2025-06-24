@@ -7,10 +7,11 @@ import { Router } from '@angular/router';
   styleUrls: ['./menu-bar.component.scss']
 })
 export class MenuBarComponent {
+  @Input() selectedReservation: any;
   isServicePopupVisible = false;
-   isFindCustomerModalOpen = false;
+  isFindCustomerModalOpen = false;
   @Input() disabledMenuItems: { [menu: string]: number[] } = {};
- menuItems1 = [
+  menuItems1 = [
     { id: 1, name: 'Lịch sử người dùng' },
     { id: 2, name: 'Đổi mật khẩu' },
     { id: 3, name: 'Log off' },
@@ -39,7 +40,7 @@ export class MenuBarComponent {
     { id: 4, name: 'Check in' }
   ];
   menuItems5 = [
-    { id: 1, name: 'Quản lí dịch vụ' },
+    { id: 1, name: 'Quản lí dịch vụ', disabled: false },
     { id: 2, name: 'Tìm kiếm dịch vụ' },
     { id: 3, name: 'Chuyển đặt phòng' },
     { id: 4, name: 'Sổ nhật ký khách hàng' },
@@ -102,26 +103,35 @@ export class MenuBarComponent {
     { id: 6, name: 'Tìm kiếm hồ sơ công ty' },
   ];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) { }
   ngOnInit() {
-  this.applyDisabledItems();
-}
+    this.updateMenu5Disabled();
+    this.applyDisabledItems();
+  }
 
-ngOnChanges() {
-  this.applyDisabledItems();
-}
-
-applyDisabledItems() {
-  Object.keys(this.disabledMenuItems || {}).forEach(menuKey => {
-    const menuArr = (this as any)[menuKey];
-    if (Array.isArray(menuArr)) {
-      (this as any)[menuKey] = menuArr.map((item: any) => ({
-        ...item,
-        disabled: this.disabledMenuItems[menuKey].includes(item.id)
-      }));
-    }
-  });
-}
+  ngOnChanges() {
+    this.updateMenu5Disabled();
+    this.applyDisabledItems();
+  }
+  updateMenu5Disabled() {
+    // Chỉ disable nếu chưa check-in
+    this.menuItems5 = this.menuItems5.map(item =>
+      item.id === 1
+        ? { ...item, disabled: this.selectedReservation?.status !== 3 }
+        : item
+    );
+  }
+  applyDisabledItems() {
+    Object.keys(this.disabledMenuItems || {}).forEach(menuKey => {
+      const menuArr = (this as any)[menuKey];
+      if (Array.isArray(menuArr)) {
+        (this as any)[menuKey] = menuArr.map((item: any) => ({
+          ...item,
+          disabled: this.disabledMenuItems[menuKey].includes(item.id)
+        }));
+      }
+    });
+  }
   goHome() {
     this.router.navigate(['/homepage']);
   }
@@ -132,21 +142,27 @@ applyDisabledItems() {
     // console.log('View mode changed:', event);
   }
   onMenu5ItemClick(event: any) {
-  const selectedItemId = event.itemData?.id;
-  console.log('Selected item ID:', selectedItemId);
-  switch (selectedItemId) {
-    case 1: // Quản lí dịch vụ
-      break;
-    case 2: // Tìm kiếm dịch vụ
-      // Mở popup khác nếu muốn, hoặc set biến khác
-      break;
-    case 3: // Chuyển đặt phòng
-      // Mở popup khác
-      break;
-    default:
-      break;
+    const selectedItemId = event.itemData?.id;
+    console.log('Selected item ID:', selectedItemId);
+    switch (selectedItemId) {
+      case 1: // Quản lí dịch vụ
+        // Lấy roomNo hoặc roomId từ reservation đang chọn
+        const roomNo = this.selectedReservation?.roomId || this.selectedReservation?.roomNo;
+        this.router.navigate(['/dashboard/folio-history'], {
+          queryParams: { roomNo }
+        });
+        break;
+      case 2: // Tìm kiếm dịch vụ
+          this.router.navigate(['/dashboard/packages-history']
+        );
+        break;
+      case 3: // Chuyển đặt phòng
+        // Mở popup khác
+        break;
+      default:
+        break;
+    }
   }
-}
 
 
 }
