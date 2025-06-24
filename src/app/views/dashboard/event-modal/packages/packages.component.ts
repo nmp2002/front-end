@@ -115,7 +115,7 @@ export class ServiceComponent implements OnInit {
 
       // Kiểm tra điều kiện để thêm "Toàn phòng"
       const hasAtLeastTwoGuests = this.eventData.linkGuestData.length >= 2;
-      const hasManager = this.eventData.linkGuestData.some((link: any) => link.manager === 1);
+      const hasManager = this.eventData.linkGuestData.some((link: any) => link.manager == 1);
 
       if (hasAtLeastTwoGuests && hasManager) {
         this.roomList.push({

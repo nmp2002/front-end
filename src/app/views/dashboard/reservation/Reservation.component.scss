@@ -152,7 +152,6 @@
     padding: 6px;
   }
 
-
   .container {
     font-size: 12px;
     border: 1px solid #ccc;
@@ -175,7 +174,6 @@
         text-align: left;
         margin-right: 3px;
       }
-
     }
 
     .dx-placeholder::before {
@@ -208,7 +206,6 @@
     .custom-text-area {
       height: 150px;
     }
-
   }
 }
 
@@ -216,7 +213,6 @@
   padding: 0px 4px 1px;
   font-size: 12px;
   height: 27px;
-
 }
 
 button[mat-button] {
@@ -252,9 +248,7 @@ button[mat-button]:hover {
   background-color: #aaaaaa;
 }
 
-
 ::ng-deep {
-
   /* Điều chỉnh header */
   .dx-datagrid-headers .dx-header-row .dx-cell {
     padding: 1px 2px;
@@ -267,23 +261,22 @@ button[mat-button]:hover {
   }
 
   /* Điều chỉnh hàng dữ liệu */
-  .dx-datagrid-rowsview .dx-row>td {
+  .dx-datagrid-rowsview .dx-row > td {
     padding: 1px 2px;
     font-size: 12px;
     height: 4px;
     border: 1px solid #ccc;
   }
 
- .dx-datagrid .dx-datagrid-table .dx-header-row > td {
-  padding-top: 4px;
-  padding-bottom: 4px;
-  background-color: #f5f5f5; /* xám nhạt */         /* chữ đậm */
-  color: #333;                /* màu chữ đậm rõ */
-}
+  .dx-datagrid .dx-datagrid-table .dx-header-row > td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background-color: #f5f5f5; /* xám nhạt */ /* chữ đậm */
+    color: #333; /* màu chữ đậm rõ */
+  }
 
-
-  .dx-datagrid .dx-row>td,
-  .dx-datagrid .dx-row>tr>td {
+  .dx-datagrid .dx-row > td,
+  .dx-datagrid .dx-row > tr > td {
     padding: 6px;
   }
 
@@ -295,7 +288,6 @@ button[mat-button]:hover {
     /* Thu nhỏ font chữ */
     border-right: 1px solid #9a9595;
   }
-
 
   /* Màu nền cho hàng được chọn */
   .dx-datagrid .dx-row.dx-selection {
@@ -312,8 +304,8 @@ button[mat-button]:hover {
     padding: 10px 5px;
   }
 
-  .dx-datagrid-content .dx-datagrid-table .dx-row>td,
-  .dx-datagrid-content .dx-datagrid-table .dx-row>tr>td {
+  .dx-datagrid-content .dx-datagrid-table .dx-row > td,
+  .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
     vertical-align: middle;
   }
 
@@ -322,12 +314,10 @@ button[mat-button]:hover {
     background-color: transparent !important;
   }
 
-
   .dx-overlay-content {
     background-color: white; // Giữ nền trắng cho popup
     z-index: 1050; // Đảm bảo popup hiển thị trên cùng
   }
-
 
   .dx-tab-panel {
     .dx-item {
@@ -371,11 +361,11 @@ button[mat-button]:hover {
     }
   }
 
-  .dx-tabpanel>.dx-tabpanel-tabs .dx-tab {
+  .dx-tabpanel > .dx-tabpanel-tabs .dx-tab {
     padding: 3px 10px 3px 10px;
   }
 
-  .dx-tabpanel>.dx-tabpanel-tabs .dx-tab.dx-tab-selected {
+  .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-selected {
     border-radius: 4px;
   }
 
@@ -464,7 +454,6 @@ button[mat-button]:hover {
       }
     }
   }
-
 }
 
 ::ng-deep .highlight-current-room {
@@ -511,7 +500,7 @@ button[mat-button]:hover {
   /* biểu tượng "x" */
 }
 
-::ng-deep .swal2-icon.swal2-error [class^=swal2-x-mark-line] {
+::ng-deep .swal2-icon.swal2-error [class^="swal2-x-mark-line"] {
   background-color: #3498db !important;
   /* màu xanh */
 }

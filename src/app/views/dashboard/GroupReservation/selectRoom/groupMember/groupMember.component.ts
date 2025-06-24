@@ -21,8 +21,12 @@ export class GroupMemberComponent implements OnInit {
   @Input() arrivalDate!: Date | null;
   @Input() departureDate!: Date | null;
   @Input() selectedRooms: any[] = [];
+  @Input() totalSelectedRooms: number; // Thêm biến để xác định chế độ chỉnh sửa
+  @Input() formControl: any;
   @Output() close = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<any[]>();
+  totalAdults!: number;
+  totalChildren!: number;
   rooms: any[] = [];
   dataSource: any[] = [];
   guestTypes: any[] = [
@@ -59,13 +63,14 @@ export class GroupMemberComponent implements OnInit {
       this.dataSource = this.selectedRooms.map((r) => ({
         manager: r.manager,
         guestType: r.guestType ?? 'Người lớn',
-        roomNo: r.roomNo,
+        roomCode: r.roomCode,
         arrivalDate: r.arrivalDate,
         departureDate: r.departureDate,
         roomTypeCode: r.roomTypeCode,
-        guestName: r.guestName ?? '',
+        roomTypeId: r.roomTypeId,
+        firstName: r.firstName ?? '',
         dob: r.dob ?? null,
-        nationality: r.nationality ?? null,
+        nationalityId: r.nationalityId ?? null,
         noAdults: r.noAdults ?? 1,
         noChildren: r.noChildren ?? 0,
         isBreakfast: r.isBreakfast ?? 1,
@@ -75,6 +80,12 @@ export class GroupMemberComponent implements OnInit {
         note: r.note ?? '',
         id: r.id,
         nights: r.nights,
+        roomId: r.roomId,
+        nightRate: r.nightRate,
+        totalRate: r.totalRate,
+        credit: r.credit,
+        blankDue: r.blankDue,
+        birthday: r.birthday,
       }));
     }
   }
@@ -100,6 +111,29 @@ export class GroupMemberComponent implements OnInit {
     invalidDateMessage: 'Vui lòng nhập đúng định dạng dd/MM/yyyy',
     showDropDownButton: false, // ẩn nút lịch nếu muốn gọn
   };
+  getBoolValue = (rowData: any) => {
+    return rowData.manager === 1;
+  };
+
+  setBoolValue = (rowData: any, value: boolean) => {
+    rowData.manager = value ? 1 : 0;
+  };
+  validateDate = (e: any) => {
+    const value = e.value;
+    if (!value) {
+      return true;
+    }
+    const parts = value.split('/');
+    if (parts.length !== 3) return false;
+    const [day, month, year] = parts.map(Number);
+    const date = new Date(year, month - 1, day);
+    return (
+      date &&
+      date.getFullYear() === year &&
+      date.getMonth() === month - 1 &&
+      date.getDate() === day
+    );
+  };
 
   cancel() {
     this.close.emit();
@@ -112,22 +146,29 @@ export class GroupMemberComponent implements OnInit {
 
     const newRow = {
       guestType: rowData.guestType,
-      roomNo: rowData.roomNo,
+      roomCode: rowData.roomCode,
       roomTypeCode: rowData.roomTypeCode,
-      guestName: '',
+      firstName: '',
       dob: null,
-      nationality: rowData.nationality,
+      nationalityId: rowData.nationalityId,
       noAdults: null,
       noChildren: null,
       noBreakfast: rowData.noBreakfast,
       price: rowData.price,
       currency: rowData.currency,
-      note: '',
-      manager: false,
+      note: rowData.note,
+      manager: 0,
       arrivalDate: rowData.arrivalDate,
       departureDate: rowData.departureDate,
-      id: rowData.roomNo + Date.now(),
+      id: rowData.roomCode + Date.now(),
       nights: rowData.nights,
+      roomId: rowData.roomId,
+      roomTypeId: rowData.roomTypeId,
+      nightRate: rowData.nightRate,
+      totalRate: rowData.totalRate,
+      credit: rowData.credit,
+      blankDue: rowData.blankDue,
+      birthday: null,
     };
 
     const newData = [...this.dataSource];
@@ -142,28 +183,38 @@ export class GroupMemberComponent implements OnInit {
       { adults: number; children: number }
     >();
 
+    // Bước 2: Gán tổng vào từng dòng theo roomCode
+    this.totalAdults = 0;
+    this.totalChildren = 0;
+
     // Tính tổng số adults và children cho từng roomCode
     this.dataSource.forEach((row) => {
-      const key = row.roomNo;
+      const key = row.roomCode;
       if (!groupedRooms.has(key)) {
         groupedRooms.set(key, { adults: 0, children: 0 });
       }
       const current = groupedRooms.get(key)!;
       current.adults += row.guestType == 'Người lớn' ? 1 : 0;
       current.children += row.guestType == 'Trẻ em' ? 1 : 0;
+      this.totalAdults += row.guestType == 'Người lớn' ? 1 : 0;
+      this.totalChildren += row.guestType == 'Trẻ em' ? 1 : 0;
+    });
+    this.formControl.patchValue({
+      adults: this.totalAdults,
+      children: this.totalChildren,
+      rooms: this.totalSelectedRooms,
     });
     // console.log('dataSource', this.dataSource);
 
-    // Bước 2: Gán tổng vào từng dòng theo roomCode
     this.dataSource.forEach((row) => {
-      const total = groupedRooms.get(row.roomNo);
+      const total = groupedRooms.get(row.roomCode);
       if (total) {
         row.noAdults = total.adults;
         row.noChildren = total.children;
+
         row.noBreakfast = total.adults + total.children;
       }
     });
-
     // Cập nhật lại để Grid hiển thị đúng
     this.dataSource = [...this.dataSource];
   }
@@ -183,8 +234,8 @@ export class GroupMemberComponent implements OnInit {
     this.dataSource = this.dataSource.filter((item) => item !== row);
     if (row.manager) {
       for (let i = 0; i < this.dataSource.length; i++) {
-        if (this.dataSource[i].roomNo === row.roomNo) {
-          this.dataSource[i].manager = true;
+        if (this.dataSource[i].roomCode === row.roomCode) {
+          this.dataSource[i].manager = 1;
           break;
         }
       }
@@ -230,30 +281,37 @@ export class GroupMemberComponent implements OnInit {
     }
   }
   handleConfirm() {
+    this.formControl.patchValue({
+      adults: this.totalAdults,
+      children: this.totalChildren,
+      rooms: this.totalSelectedRooms,
+    });
     this.confirm.emit(this.dataSource);
     this.close.emit();
   }
 
   handleRowUpdated(e: any) {
     const updatedRow = e.data;
-    const roomNo = updatedRow.roomNo;
-    const sameRoomRows = this.dataSource.filter((row) => row.roomNo == roomNo);
+    const roomCode = updatedRow.roomCode;
+    const sameRoomRows = this.dataSource.filter(
+      (row) => row.roomCode == roomCode
+    );
     //console.log("same room:", sameRoomRows);
 
     if (updatedRow.manager) {
       sameRoomRows.forEach((row) => {
-        if (row != updatedRow) row.manager = false;
+        if (row != updatedRow) row.manager = 0;
       });
     } else {
       if (sameRoomRows.length == 1) {
-        updatedRow.manager = true;
+        updatedRow.manager = 1;
       } else {
         const newRep = sameRoomRows.find(
           (row) => row != updatedRow && row.manager
         );
         if (!newRep) {
           const fallbackRow = sameRoomRows.find((row) => row != updatedRow);
-          if (fallbackRow) fallbackRow.manager = true;
+          if (fallbackRow) fallbackRow.manager = 1;
         }
       }
     }

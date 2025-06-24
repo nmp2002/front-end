@@ -4,7 +4,7 @@
   height: 92vh;
   background-color: #fff;
   font-family: "Segoe UI", sans-serif;
-
+  overflow: hidden;
   .main-filter {
     .form-group {
       display: flex;
@@ -143,11 +143,11 @@
 }
 
 ::ng-deep {
-   .dx-widget {
+  .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
 
-    #readonly .dx-texteditor-input {
+  #readonly .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
 
     color: #000;

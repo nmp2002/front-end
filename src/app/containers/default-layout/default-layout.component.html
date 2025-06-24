@@ -26,11 +26,14 @@
 </c-sidebar>
 -->
 <!--main-->
-<div class="d-flex flex-column min-vh-100 bg-light dark:bg-transparent">
-  <app-default-header  *ngIf="isShowHeader" sidebarId="sidebar"></app-default-header>
+<div class="bg-light dark:bg-transparent">
+  <app-default-header
+    *ngIf="isShowHeader"
+    sidebarId="sidebar"
+  ></app-default-header>
 
-  <div class="d-flex flex-column h-100 w-100 overflow-hidden">
-    <c-container fluid class="flex-fill h-100 w-100 p-0 overflow-hidden">
+  <div class="">
+    <c-container fluid class="p-0">
       <router-outlet></router-outlet>
     </c-container>
   </div>

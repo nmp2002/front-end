@@ -65,6 +65,9 @@ export class GroupReservationsService {
   getMaxResCode(): Observable<any> {
     return this.http.get<any>(this.baseURL + 'max-rescode', httpOptions);
   }
+  getAllRoomCost(): Observable<any> {
+    return this.http.get<any>(this.baseURL + 'cost', httpOptions);
+  }
 
   saveRackRates(rackRates: TblRackRate[]): Observable<TblRackRate[]> {
     return this.http.put<TblRackRate[]>(
@@ -84,5 +87,4 @@ export class GroupReservationsService {
     const url = this.baseURL + (isUpdate ? 'updateGroupRes' : 'addGroupRes');
     return this.http.put(url, addGroupResRequest, httpOptions);
   }
-  
 }
