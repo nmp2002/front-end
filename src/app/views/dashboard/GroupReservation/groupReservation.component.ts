@@ -56,6 +56,7 @@ export class GroupReservationComponent implements OnInit {
     { id: 0, name: 'VNĐ' },
     { id: 1, name: 'Dollar' },
   ];
+  updateBtn = 'Cập nhật';
   selectedPaymentType: any;
   selectedCreditCard: any;
   previousDepartureDate: Date | null = null; // Lưu ngày đi trước đó
@@ -95,8 +96,10 @@ export class GroupReservationComponent implements OnInit {
   ) {
     this.form = this.fb.group({
       groupResRequest: this.fb.group({
+        id: [null],
         resCode: [null],
         groupCode: [null],
+        groupId: [null],
         linkPayment: this.fb.group({
           id: [null],
           datePayment: [null],
@@ -487,7 +490,28 @@ export class GroupReservationComponent implements OnInit {
       }
     );
   }
+  editLinkGuest(linkGuest: any): void {
+    if(this.isUpdate){
+      this.router.navigate(['/dashboard/reservation'], { queryParams: { resCode: linkGuest.resId } });
+    }
+  }
+  deleteLinkGuest(linkGuest: any): void {
+    console.log('linkguest:', linkGuest);
 
+    Swal.fire({
+      title: 'Xác nhận xoá',
+      text: `Bạn có chắc muốn xoá khách "${linkGuest.firstName}" khỏi phòng ${linkGuest.roomCode} không?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xoá',
+      cancelButtonText: 'Huỷ',
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+    }).then((result) => {
+      if (result.isConfirmed) {
+      }
+    });
+  }
   loadDiscount(): void {
     this.reservationsService.getDiscount().subscribe(
       (data: TblDiscounts[]) => {
@@ -634,19 +658,48 @@ export class GroupReservationComponent implements OnInit {
       departureDate?.setValue(this.formatDateToCustom(departureDate?.value));
       this.groupResService
         .createOrUpdateGroupReservation(this.form.value, this.isUpdate)
-        .subscribe((response) => {
-          Swal.fire({
-            icon: 'success',
-            title: 'Thêm đặt phòng khách đoàn!',
-            text: 'Thêm thành công.',
-            timer: 1500,
-            showConfirmButton: false,
-          });
-          this.location.go(
-            '/dashboard/groupReservation?resCode=' +
-              this.form.get('groupResRequest.resCode')?.value
-          );
-        });
+        .subscribe(
+          (response) => {
+            Swal.fire({
+              icon: 'success',
+              title: 'Quản lý khách đoàn!',
+              text: response.message,
+              timer: 2000,
+              showConfirmButton: false,
+            });
+            this.location.go(
+              '/dashboard/groupReservation?resCode=' +
+                this.form.get('groupResRequest.resCode')?.value
+            );
+            this.isUpdate = true;
+          },
+          (error) => {
+            if (error.status === 400 && error.error && error.error.id == 0) {
+              Swal.fire({
+                icon: 'warning',
+                title: 'Thông báo từ hệ thống',
+                text: error.error.message,
+                confirmButtonText: 'OK',
+              });
+
+              this.groupResService.getMaxResCode().subscribe((res) => {
+                res += 1;
+                let padded = res.toString().padStart(5, '0');
+                this.form.patchValue({
+                  groupResRequest: {
+                    resCode: padded,
+                  },
+                });
+              });
+            } else {
+              Swal.fire({
+                icon: 'error',
+                title: 'Lỗi',
+                text: error.error.message,
+              });
+            }
+          }
+        );
     }
   }
 

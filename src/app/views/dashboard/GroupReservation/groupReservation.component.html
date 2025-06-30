@@ -1040,6 +1040,7 @@
                   type="danger"
                   width="40"
                   height="20"
+                  (onClick)="deleteLinkGuest(data.data)"
                 ></dx-button>
                 <!-- Nút Sửa -->
                 <dx-button
@@ -1049,6 +1050,7 @@
                   width="40"
                   height="20"
                   class="ms-2"
+                  (onClick)="editLinkGuest(data.data)"
                 ></dx-button>
               </div>
             </dx-data-grid>
@@ -1205,9 +1207,10 @@
 </dx-tab-panel>
 <div class="action-button">
   <dx-button
+    id="update"
     (onClick)="onSubmit(formGroup)"
     class="ms-2 btn-sm"
-    text="Cập nhật"
+    [text]="updateBtn"
   ></dx-button>
   <dx-button class="ms-2 btn-sm" text="Cập nhật và thoát"></dx-button>
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
@@ -1221,9 +1224,10 @@
   [arrivalDate]="this.form.get('groupResRequest.arrivalDate')?.value"
   [departureDate]="this.form.get('groupResRequest.departureDate')?.value"
   [rateTypeId]="rateTypeId"
-  [(groupGuestList)]="groupGuestList"
+  [groupGuestList]="groupGuestList"
   [(roomDataValue)]="roomData"
   (groupGuestListChange)="handleGroupDataConfirmed($event)"
   [resCode]="this.form.get('groupResRequest.resCode')?.value"
   [formControl]="someGroupResControl"
+  [isUpdate]="isUpdate"
 ></app-select-room>

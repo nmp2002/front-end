@@ -17,6 +17,7 @@ export class SelectRoomComponent implements OnInit {
   @Input() groupGuestList: any[] = [];
   @Input() resCode: number;
   @Input() formControl: any;
+  @Input() isUpdate: boolean;
   @Output() close = new EventEmitter<void>();
   @Output() groupGuestListChange = new EventEmitter<any[]>();
   @Output() roomDataValueChange = new EventEmitter<any[]>();
@@ -216,9 +217,10 @@ export class SelectRoomComponent implements OnInit {
         }
       }
     });
-    console.log('nights:', this.formControl.get('nights')?.valueRate);
+    // console.log('nights:', this.formControl.get('nights')?.valueRate);
     this.formControl.patchValue({
-      nightRate:totalRate,
+      nightRate: totalRate,
+      balancedue: totalRate * this.formControl.get('nights')?.value,
       totalRate: totalRate * this.formControl.get('nights')?.value,
     });
   }
@@ -230,10 +232,14 @@ export class SelectRoomComponent implements OnInit {
         roomStatus.set(room.roomCode, room.selected);
       });
     });
-
+    // console.log('roomStatus:', roomStatus);
+    
     updatedObject2 = updatedObject2.filter((item) => {
       const isSelected = roomStatus.get(item.roomCode);
-      return isSelected === undefined || isSelected === true;
+      if (isSelected === false) {
+        return false; // Loại bỏ item này
+      }
+      return true; // Giữ lại
     });
 
     object1.forEach((roomType: any) => {
@@ -276,7 +282,7 @@ export class SelectRoomComponent implements OnInit {
               nightRate: cost?.cost ?? 0,
               totalRate: cost?.cost ?? 0,
               credit: 0,
-              blankDue: cost?.cost ?? 0
+              blankDue: cost?.cost ?? 0,
             };
             updatedObject2.push(newEntry);
           }
