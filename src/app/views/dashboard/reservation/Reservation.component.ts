@@ -38,6 +38,7 @@ import { TblDepositPayment } from 'src/app/model/TblDepositPayment';
 import { TblVisaType } from 'src/app/model/TblVisaType';
 import { TblVisaOffice } from 'src/app/model/TblVisaOffice';
 import { TblGuests } from 'src/app/model/tblGuests';
+import { TblCurrency } from 'src/app/model/TblCurrency';
 
 @Component({
   selector: 'app-reservation',
@@ -50,7 +51,7 @@ export class ReservationComponent implements OnInit {
   form: FormGroup;
   rooms: TblRooms[] = [];
   allRooms: TblRooms[] = [];
-
+  isCheckInTicked = false;
   isEditGuestModalOpen: boolean = false; // Trạng thái mở modal
   editGuestForm: FormGroup
   @ViewChild('grid', { static: false }) grid!: DxDataGridComponent;
@@ -126,6 +127,7 @@ export class ReservationComponent implements OnInit {
   dataBookingSource: { id: number | undefined; name: string | undefined }[] = [];
   dataVisaOffice: { id: number | undefined; name: string | undefined }[] = [];
   dataVisaType: { id: number | undefined; name: string | undefined }[] = [];
+  dataCurrency: { id: number | undefined; code: string | undefined }[] = [];
   isTodayArrival = false;
   totalDepositPaid: number = 0;
   depositPayments: TblDepositPayment[] = [];
@@ -145,7 +147,7 @@ export class ReservationComponent implements OnInit {
       firstName: [''],
       guestId: [''],
       roomNo: ['1'],
-      status: ['1'],
+      status: [1],
       gender: [''],
       tenVN: [false],
       identifyNo: [''],
@@ -292,6 +294,7 @@ export class ReservationComponent implements OnInit {
     this.loadCompanies();
     this.loadVisaOffice();
     this.loadVisaType();
+    this.loadCurrency();
   }
 
   handleQueryParams() {
@@ -313,7 +316,7 @@ export class ReservationComponent implements OnInit {
         nights: isNaN(nights) ? 0 : nights,
 
       });
-            console.log('nights', nights);
+      console.log('nights', nights);
       // Cập nhật arrivalDate và departureDate cho guest đầu tiên
       const guestsArray = this.form.get('guests') as FormArray;
       if (guestsArray && guestsArray.length > 0) {
@@ -597,6 +600,7 @@ export class ReservationComponent implements OnInit {
             isBreakfast: reservation.isBreakfast,
             noBreakfast: reservation.noBreakfast,
             nightRate: reservation.nightRate,
+            currencyId:reservation.currencyId,
             arrivalDate: new Date(reservation.arrivalDate),
             nights: reservation.nights || 0,
             departureDate: new Date(reservation.departureDate),
@@ -605,7 +609,7 @@ export class ReservationComponent implements OnInit {
             earlyCheckIn: reservation.earlyCheckIn,
             hiddenRate: reservation.hiddenRate,
             lateCheckOut: reservation.lateCheckOut,
-            note:reservation.note,
+            note: reservation.note,
             isConfirmed: reservation.isConfirmed,
           }, { emitEvent: false });
 
@@ -967,6 +971,7 @@ export class ReservationComponent implements OnInit {
           dob: selectedGuest.dob ? new Date(selectedGuest.dob) : null,
         });
         this.selectedRowKeys = [selectedGuest.guestId];
+        console.log('selectedRowKeys:', this.selectedRowKeys);
       }
     }
   }
@@ -1012,7 +1017,7 @@ export class ReservationComponent implements OnInit {
 
     } else {
       // Nếu không có khách nào được chọn, xóa danh sách lựa chọn
-      this.selectedRowKeys = [];
+      //  this.selectedRowKeys = [];
     }
 
     console.log("selectedRowKeys:", this.selectedRowKeys);
@@ -1493,50 +1498,50 @@ export class ReservationComponent implements OnInit {
   }
 
   loadMarketSources(): void {
-  this.reservationsService.getMarketSource().subscribe(
-    (data: TblMarketSource[]) => {
-      // Sắp xếp theo pos tăng dần trước khi map
-      const sortedData = data.slice().sort((a, b) => (Number(a.pos) ?? 0) - (Number(b.pos) ?? 0));
-      this.dataMarketSource = sortedData.map((source) => ({
-        id: source.id ? Number(source.id) : undefined,
-        name: source.name,
-      }));
-      if (!this.isUpdate) {
-        // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
-        const defaultSource = this.dataMarketSource.find(ms => ms.id === 1);
-        if (defaultSource) {
-          this.form.get('marketSourceId')?.setValue(1);
+    this.reservationsService.getMarketSource().subscribe(
+      (data: TblMarketSource[]) => {
+        // Sắp xếp theo pos tăng dần trước khi map
+        const sortedData = data.slice().sort((a, b) => (Number(a.pos) ?? 0) - (Number(b.pos) ?? 0));
+        this.dataMarketSource = sortedData.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        if (!this.isUpdate) {
+          // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
+          const defaultSource = this.dataMarketSource.find(ms => ms.id === 1);
+          if (defaultSource) {
+            this.form.get('marketSourceId')?.setValue(1);
+          }
         }
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu market source:', error);
       }
-    },
-    (error) => {
-      console.error('Lỗi khi lấy dữ liệu market source:', error);
-    }
-  );
-}
+    );
+  }
 
   loadGuestType(): void {
-  this.reservationsService.getGuestType().subscribe(
-    (data: TblGuestType[]) => {
-      // Sắp xếp theo pos tăng dần trước khi map
-      const sortedData = data.slice().sort((a, b) => (Number(a.pos) ?? 0) - (Number(b.pos) ?? 0));
-      this.dataGuestType = sortedData.map((source) => ({
-        id: source.id ? Number(source.id) : undefined,
-        name: source.name,
-      }));
-      if (!this.isUpdate) {
-        // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
-        const defaultGuestType = this.dataGuestType.find(ms => ms.id === 4);
-        if (defaultGuestType) {
-          this.form.get('guestTypeId')?.setValue(4);
+    this.reservationsService.getGuestType().subscribe(
+      (data: TblGuestType[]) => {
+        // Sắp xếp theo pos tăng dần trước khi map
+        const sortedData = data.slice().sort((a, b) => (Number(a.pos) ?? 0) - (Number(b.pos) ?? 0));
+        this.dataGuestType = sortedData.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        if (!this.isUpdate) {
+          // ✅ Gán giá trị mặc định là 1 nếu tồn tại trong danh sách
+          const defaultGuestType = this.dataGuestType.find(ms => ms.id === 4);
+          if (defaultGuestType) {
+            this.form.get('guestTypeId')?.setValue(4);
+          }
         }
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
-    },
-    (error) => {
-      console.error('Lỗi khi lấy dữ liệu guest type:', error);
-    }
-  );
-}
+    );
+  }
   loadNationality(): void {
     this.reservationsService.getNationality().subscribe(
       (data: TblNationality[]) => {
@@ -1723,6 +1728,26 @@ export class ReservationComponent implements OnInit {
       }
     );
   }
+    loadCurrency(): void {
+  this.reservationsService.getCurrency().subscribe(
+    (data: TblCurrency[]) => {
+      // 1. Map dữ liệu để hiển thị
+      this.dataCurrency = data.map((source) => ({
+        id: source.id ? Number(source.id) : undefined,
+        code: source.code ?? undefined,
+      }));
+
+      // 2. Tìm dòng có id === isDefault (so sánh dưới dạng string để chắc ăn)
+      const defaultItem = data.find(item => String(item.id) === String(item.isDefault));
+      if (defaultItem) {
+        this.form.get('currencyId')?.setValue(Number(defaultItem.id));
+      }
+    },
+    (error) => {
+      console.error('Lỗi khi lấy danh sách tiền tệ:', error);
+    }
+  );
+}
 
 
   loadDiscount(): void {
@@ -1966,7 +1991,7 @@ export class ReservationComponent implements OnInit {
             id: null,
             nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
             nightRate: this.cost,
-             extraBedQty: this.form.get('extraBedQty')?.value ?? 0
+            extraBedQty: this.form.get('extraBedQty')?.value ?? 0
           });
         }
       }
@@ -1978,7 +2003,7 @@ export class ReservationComponent implements OnInit {
             ...sortedDbRates[i],
             id: null,
             nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
-             extraBedQty: this.form.get('extraBedQty')?.value ?? 0
+            extraBedQty: this.form.get('extraBedQty')?.value ?? 0
           });
         } else {
           const lastRate = sortedDbRates[sortedDbRates.length - 1];
@@ -1986,7 +2011,7 @@ export class ReservationComponent implements OnInit {
             ...lastRate,
             id: null,
             nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
-             extraBedQty: this.form.get('extraBedQty')?.value ?? 0
+            extraBedQty: this.form.get('extraBedQty')?.value ?? 0
           });
         }
       }
@@ -1997,40 +2022,40 @@ export class ReservationComponent implements OnInit {
           ...sortedDbRates[i],
           id: null,
           nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
-           extraBedQty: this.form.get('extraBedQty')?.value ?? 0
+          extraBedQty: this.form.get('extraBedQty')?.value ?? 0
         });
       }
-    }  else if (newDates.length >= 1) {
-  // Trường hợp: không có dữ liệu cũ hoặc là arrival = departure
-  for (let i = 0; i < newDates.length; i++) {
-    updatedRackRates.push({
-      id: null,
-      resid: this.form.get('resCode')?.value || null,
-      roomId: this.form.get('roomId')?.value || null,
-      roomNo: this.form.get('roomNo')?.value || null,
-      status: 1,
-      nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
-      nightRate: this.cost,
-      arrivalTime: null,
-      extraPersonQty: null,
-      extraPersonPrice: null,
-      extrasPerson: null,
-       extraBedQty: this.form.get('extraBedQty')?.value ?? 0,
-      extraBedPrice: null,
-      extras: null,
-      currencyId: null,
-      paid: null,
-      discount: null,
-      blankDue: null,
-      description: null,
-      vat: null,
-      service: null,
-      tranToId: null,
-      invoiceId: null,
-      rateTypeId: this.form.get('rateTypeId')?.value || null,
-    });
-  }
- } else {
+    } else if (newDates.length >= 1) {
+      // Trường hợp: không có dữ liệu cũ hoặc là arrival = departure
+      for (let i = 0; i < newDates.length; i++) {
+        updatedRackRates.push({
+          id: null,
+          resid: this.form.get('resCode')?.value || null,
+          roomId: this.form.get('roomId')?.value || null,
+          roomNo: this.form.get('roomNo')?.value || null,
+          status: 1,
+          nightDate: moment(newDates[i]).format('DD/MM/YYYY'),
+          nightRate: this.cost,
+          arrivalTime: null,
+          extraPersonQty: null,
+          extraPersonPrice: null,
+          extrasPerson: null,
+          extraBedQty: this.form.get('extraBedQty')?.value ?? 0,
+          extraBedPrice: null,
+          extras: null,
+          currencyId: null,
+          paid: null,
+          discount: null,
+          blankDue: null,
+          description: null,
+          vat: null,
+          service: null,
+          tranToId: null,
+          invoiceId: null,
+          rateTypeId: this.form.get('rateTypeId')?.value || null,
+        });
+      }
+    } else {
       console.warn("❗ Không hỗ trợ trường hợp không có dữ liệu từ DB.");
       return;
     }
@@ -2314,7 +2339,7 @@ export class ReservationComponent implements OnInit {
       }
       console.log("✅ rackRateData sau khi cập nhật:", this.rackRateData);
     }
-}
+  }
 
   formatDateToSlash(date: Date): string {
     const day = date.getDate().toString().padStart(2, '0');
@@ -2412,12 +2437,12 @@ export class ReservationComponent implements OnInit {
     //  this.showRackRateDialog = true;
     this.popupVisible = true;
   }
- get customerName(): string {
-  const guestsArray = this.form.get('guests') as FormArray;
-  if (!guestsArray || guestsArray.length === 0) return '';
-  const guest = guestsArray.value.find((g: any) => g.daiDien === true);
-  return guest ? guest.firstName || '' : '';
-}
+  get customerName(): string {
+    const guestsArray = this.form.get('guests') as FormArray;
+    if (!guestsArray || guestsArray.length === 0) return '';
+    const guest = guestsArray.value.find((g: any) => g.daiDien === true);
+    return guest ? guest.firstName || '' : '';
+  }
 
   // Hàm mở modal
   openFindCustomerModal(): void {
@@ -2486,7 +2511,10 @@ export class ReservationComponent implements OnInit {
 
     this.form.setControl('linkGuests', linkGuestsFormArray);
   }
-
+  onCheckInTick(e: any) {
+    this.isCheckInTicked = e.value;
+    // Không set status ở đây!
+  }
   // Thêm các phương thức xử lý nút
   onCapNhat(redirect: boolean = false): void {
     if (!this.form.valid) {
@@ -2501,6 +2529,9 @@ export class ReservationComponent implements OnInit {
 
       return;
     }
+     if (this.isCheckInTicked) {
+    this.form.get('status')?.setValue(3);
+  }
     function formatBirthday(birthday: string | Date): string | null {
       if (!birthday) return null;
       if (birthday instanceof Date) {
