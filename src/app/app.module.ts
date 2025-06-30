@@ -12,7 +12,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { DatePipe, DecimalPipe} from '@angular/common';
-import { DxScrollViewModule } from 'devextreme-angular';
+import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
 import { DxButtonModule } from 'devextreme-angular'; // nếu có dùng button
 import { CommonModule } from '@angular/common'; // Cho *ngIf, *ngFor, ngClass
 
@@ -78,7 +78,9 @@ import { NumberUtils } from './common/NumberUtils';
 import { DOMAIN_PATH } from './_services/hvnhconst';
 import { LoadingService } from './_services/loading.service';
 import { AuthInterceptor } from './_helpers/auth.interceptor';
-
+import { TranslateModule, TranslateLoader } from '@ngx-translate/core';
+import { TranslateHttpLoader } from '@ngx-translate/http-loader';
+import { HttpClient } from '@angular/common/http';
 //import { UserIdleModule } from 'angular-user-idle';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
 import {DayPilotModule} from "daypilot-pro-angular";
@@ -102,7 +104,9 @@ export function jwtOptionsFactory(tokenService: TokenStorageService) {
     allowedDomains: [DOMAIN_URL]
   }
 }
-
+export function HttpLoaderFactory(http: HttpClient) {
+  return new TranslateHttpLoader(http, './assets/i18n/', '.json');
+}
 @NgModule({
   declarations: [AppComponent, ...APP_CONTAINERS,HomepageComponent],
   imports: [
@@ -114,9 +118,17 @@ export function jwtOptionsFactory(tokenService: TokenStorageService) {
         deps: [TokenStorageService]
       }
     }),
+     TranslateModule.forRoot({
+      loader: {
+        provide: TranslateLoader,
+        useFactory: HttpLoaderFactory,
+        deps: [HttpClient]
+      }
+    }),
     // `timeout` is 900 (15 minutes)
     //UserIdleModule.forRoot({ idle: 1, timeout: 3600, ping: 0 }),
     BrowserModule,
+    TranslateModule,
     CKEditorModule,
     BrowserAnimationsModule,
     AppRoutingModule,
@@ -166,7 +178,9 @@ export function jwtOptionsFactory(tokenService: TokenStorageService) {
     DayPilotModule,
     DxScrollViewModule,
     DxButtonModule,
-    CommonModule
+    CommonModule,
+      DxButtonModule,
+    DxTextBoxModule
   ],
   exports: [MatIconModule, MatButtonModule],
   providers: [

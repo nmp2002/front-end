@@ -1,10 +1,25 @@
-<div class="container-fluid p-3 packages-history-compact">
-  <form class="row gx-3">
-    <!-- 🔹 Cột trái: Thông tin tìm kiếm -->
-    <div class="col-md-9">
-      <fieldset class="border p-3 bg-light">
-        <legend class="w-auto px-2">Thông tin tìm kiếm</legend>
-
+<app-menu-bar
+  [disabledMenuItems]="{
+    menuItems1: [1, 2, 3, 4],
+    menuItems2: [1, 2],
+    menuItems3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    menuItems4: [1, 2, 3, 4],
+    menuItems5: [1, 2, 3, 4, 5, 6, 7],
+    menuItems6: [1, 2, 3],
+    menuItems7: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    menuItems8: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25
+    ],
+    menuItems9: [1, 2, 3, 4, 5, 6]
+  }"
+></app-menu-bar>
+<div class="row">
+  <!-- Cột trái: Thông tin tìm kiếm -->
+  <div class="col-md-9" style="margin-top: 15px">
+    <div class="custom-fieldset bg-light">
+      <div class="custom-legend">Thông tin tìm kiếm</div>
+      <form #formSearch="ngForm" (ngSubmit)="loadData()">
         <!-- Dòng 1: Checkbox + Mã đặt phòng -->
         <div class="row mb-2">
           <div class="col-md-2 d-flex align-items-center">
@@ -18,15 +33,73 @@
           </div>
           <div class="col-md-3 d-flex align-items-center">
             <label class="me-2 mb-0" style="width: 240px">Mã đặt phòng</label>
-            <dx-text-box [height]="25" width="100%"></dx-text-box>
+            <dx-number-box
+              name="reservationId"
+              [height]="25"
+              width="100%"
+              [(ngModel)]="searchData.reservationId"
+            ></dx-number-box>
             <dx-text-box [height]="25" width="100%"></dx-text-box>
           </div>
           <div class="col-md-2 d-flex align-items-center">
-            <dx-check-box text="Khách chưa nhận phòng"></dx-check-box>
+            <dx-check-box
+              text="Khách chưa nhận phòng"
+              [height]="25"
+            ></dx-check-box>
           </div>
         </div>
 
         <!-- Dòng 3: Từ ngày - Đến ngày - Dịch vụ - NCC - Công ty - Tên khách -->
+        <div class="row mb-2">
+          <div class="col-md-2 d-flex align-items-center">
+            <label class="me-2 mb-0" style="width: 100px">Từ ngày</label>
+            <dx-date-box
+              [height]="25"
+
+              (onValueChanged)="searchData.fromArrivalDate = $event.value"
+              displayFormat="dd/MM/yyyy"
+              width="100%"
+            ></dx-date-box>
+          </div>
+          <div class="col-md-2 d-flex align-items-center">
+            <label class="me-2 mb-0" style="width: 50px">Từ</label>
+            <dx-date-box
+              [height]="25"
+
+              (onValueChanged)="searchData.toArrivalDate = $event.value"
+              displayFormat="dd/MM/yyyy"
+              width="100%"
+            ></dx-date-box>
+          </div>
+          <div class="col-md-3 d-flex align-items-center">
+            <label class="me-2 mb-0" style="width: 100px">Nhà CC</label>
+            <dx-select-box
+              [height]="25"
+              placeholder="ALL"
+              [searchMode]="'startswith'"
+              [searchEnabled]="true"
+              [placeholder]="''"
+              width="100%"
+            ></dx-select-box>
+          </div>
+          <div class="col-md-3 d-flex align-items-center">
+            <label class="me-2 mb-0" style="width: 120px">Tên khách</label>
+            <dx-text-box
+              [height]="25"
+              placeholder="ALL"
+              width="100%"
+              [(ngModel)]="searchData.guestName"
+              name="guestName"
+            ></dx-text-box>
+          </div>
+          <div class="col-md-2 d-flex align-items-center">
+            <dx-check-box
+              [height]="25"
+              text="Khách đã nhận phòng"
+            ></dx-check-box>
+          </div>
+        </div>
+        <!-- Dòng 2: Từ ngày - Đến ngày - Dịch vụ - NCC - Công ty - Tên khách -->
         <div class="row mb-2">
           <div class="col-md-2 d-flex align-items-center">
             <label class="me-2 mb-0" style="width: 100px">Đến ngày</label>
@@ -45,64 +118,33 @@
             ></dx-date-box>
           </div>
           <div class="col-md-3 d-flex align-items-center">
-            <label class="me-2 mb-0" style="width: 100px">Nhà CC</label>
-            <dx-select-box
-              [height]="25"
-              placeholder="ALL"
-              width="100%"
-            ></dx-select-box>
-          </div>
-          <div class="col-md-3 d-flex align-items-center">
-            <label class="me-2 mb-0" style="width: 120px">Tên khách</label>
-            <dx-text-box
-              [height]="25"
-              placeholder="ALL"
-              width="100%"
-            ></dx-text-box>
-          </div>
-          <div class="col-md-2 d-flex align-items-center">
-            <dx-check-box
-              [height]="25"
-              text="Khách đã nhận phòng"
-            ></dx-check-box>
-          </div>
-        </div>
-        <!-- Dòng 2: Từ ngày - Đến ngày - Dịch vụ - NCC - Công ty - Tên khách -->
-        <div class="row mb-2">
-          <div class="col-md-2 d-flex align-items-center">
-            <label class="me-2 mb-0" style="width: 100px">Từ ngày</label>
-            <dx-date-box
-              [height]="25"
-              displayFormat="dd/MM/yyyy"
-              width="100%"
-            ></dx-date-box>
-          </div>
-          <div class="col-md-2 d-flex align-items-center">
-            <label class="me-2 mb-0" style="width: 50px">Từ</label>
-            <dx-date-box
-              [height]="25"
-              displayFormat="dd/MM/yyyy"
-              width="100%"
-            ></dx-date-box>
-          </div>
-          <div class="col-md-3 d-flex align-items-center">
             <label class="me-2 mb-0" style="width: 100px">Dịch vụ</label>
             <dx-select-box
+              name="packageId"
+              [(ngModel)]="searchData.packageId"
+              [dataSource]="dataPackages"
+              [valueExpr]="'id'"
+              displayExpr="name"
+              [searchEnabled]="true"
+              [searchMode]="'startswith'"
+              [placeholder]="''"
               [height]="25"
-              placeholder="ALL"
               width="100%"
-            ></dx-select-box>
+            >
+            </dx-select-box>
           </div>
           <div class="col-md-3 d-flex align-items-center">
             <label class="me-2 mb-0" style="width: 120px">Công ty</label>
             <dx-select-box
               [height]="25"
-              placeholder="ALL"
+              [searchMode]="'startswith'"
+              [searchEnabled]="true"
+              [placeholder]="''"
               width="100%"
             ></dx-select-box>
           </div>
           <div class="col-md-2 d-flex align-items-center">
-            <dx-check-box text="Danh sách hủy"></dx-check-box>
+            <dx-check-box [height]="25" text="Danh sách hủy"></dx-check-box>
           </div>
         </div>
         <!-- Dòng 2: Từ ngày - Đến ngày - Dịch vụ - NCC - Công ty - Tên khách -->
@@ -112,110 +154,228 @@
           <div class="col-md-3 d-flex align-items-center">
             <label class="me-2 mb-0" style="width: 100px">Phòng</label>
             <dx-text-box
+              [(ngModel)]="searchData.roomNo"
+              name="roomNo"
               [height]="25"
               placeholder="ALL"
               width="100%"
             ></dx-text-box>
           </div>
-          <div class="col-md-3 d-flex align-items-center">
-            <dx-check-box text="Cả hai"></dx-check-box>
-            <dx-check-box text="Bán tại lễ tân"></dx-check-box>
-            <dx-check-box text="Bán tại kinh doanh"></dx-check-box>
+          <div class="col-md-5 d-flex align-items-center">
+            <dx-check-box
+              [height]="25"
+              text="Cả hai"
+              class="me-3"
+            ></dx-check-box>
+            <dx-check-box
+              [height]="25"
+              text="Bán tại lễ tân"
+              class="me-3"
+            ></dx-check-box>
+            <dx-check-box
+              [height]="25"
+              text="Bán tại kinh doanh"
+            ></dx-check-box>
           </div>
         </div>
         <!-- Dòng 4: Các nút -->
-        <div class="row mt-2">
+        <div class="row mt-2 gx-1">
+          <!-- gx-1 giảm khoảng cách ngang -->
           <div class="col-auto">
-            <dx-button text="Tìm" type="normal"></dx-button>
+            <dx-button
+              text="Tìm"
+              type="normal"
+              [height]="25"
+              width="80"
+              (onClick)="loadData()"
+            ></dx-button>
           </div>
           <div class="col-auto">
-            <dx-button text="Sửa" type="normal"></dx-button>
+            <dx-button
+              text="Sửa"
+              type="normal"
+              [height]="25"
+              width="80"
+            ></dx-button>
           </div>
           <div class="col-auto">
-            <dx-button text="In danh sách" type="normal"></dx-button>
+            <dx-button
+              text="In danh sách"
+              type="normal"
+              [height]="25"
+              width="80"
+            ></dx-button>
           </div>
           <div class="col-auto">
-            <dx-button text="Excel File..." type="normal"></dx-button>
+            <dx-button
+              text="Excel File..."
+              type="normal"
+              [height]="25"
+              width="80"
+            ></dx-button>
           </div>
           <div class="col-auto">
-            <dx-button text="Hủy" type="normal"></dx-button>
+            <dx-button
+              text="Hủy"
+              type="normal"
+              [height]="25"
+              width="80"
+            ></dx-button>
           </div>
           <div class="col-auto">
-            <dx-button text="Khôi phục" type="normal"></dx-button>
+            <dx-button
+              text="Khôi phục"
+              type="normal"
+              [height]="25"
+              width="80"
+            ></dx-button>
           </div>
           <div class="col-auto">
-            <dx-button text="Thoát" type="normal"></dx-button>
+            <dx-button
+              text="Thoát"
+              type="normal"
+              [height]="25"
+              width="80"
+            ></dx-button>
           </div>
         </div>
-      </fieldset>
+      </form>
     </div>
-
-    <!-- 🔸 Cột phải: Thống kê & In -->
-    <div class="col-md-3">
-      <fieldset class="border p-3">
-        <legend class="w-auto px-2">Thống kê & In</legend>
-
-        <!-- Radio Group -->
-        <div class="mb-3">
-          <dx-radio-group
-            [items]="[
-              'Nhằm theo tạo',
-              'Nhằm theo khách',
-              'Nhằm theo dịch vụ',
-              'Nhằm theo ngày khách đến',
-              'Nhằm theo ngày khách đi',
-              'Nhằm theo ngày thanh toán'
-            ]"
-            layout="vertical"
-          >
-          </dx-radio-group>
-        </div>
-      </fieldset>
-    </div>
-  </form>
-
-  <!-- 🔽 Bảng kết quả -->
-  <div class="mt-3">
-    <dx-data-grid [dataSource]="dataSource"
-  [showBorders]="true"
-  [columnAutoWidth]="true"
-  [allowColumnResizing]="true">
-      <!-- Dịch vụ -->
-      <dxi-column dataField="serviceName" caption="User"></dxi-column>
-      <dxi-column dataField="reservationId" caption="Rescode"></dxi-column>
-      <dxi-column  caption="Số phòng"></dxi-column>
-      <!-- Tên khách -->
-      <dxi-column dataField="guestName" caption="Tên khách"></dxi-column>
-      <!-- Công ty -->
-      <dxi-column dataField="companyName" caption="Công ty"></dxi-column>
-      <dxi-column
-        dataField="fromDate"
-        caption="Từ ngày"
-        dataType="date"
-        format="dd/MM/yyyy"
-        caption="Ngày đến"
-      ></dxi-column>
-      <dxi-column
-        dataField="toDate"
-        caption="Đến ngày"
-        dataType="date"
-        format="dd/MM/yyyy"
-        caption="Ngày đi"
-      ></dxi-column>
-      <dxi-column dataField="vDate"  dataType="date"
-        format="dd/MM/yyyy" caption="Ngày"></dxi-column>
-      <dxi-column  caption="Giờ"></dxi-column>
-      <dxi-column  caption="Tên dịch vụ"></dxi-column>
-      <dxi-column dataField="amount"  caption="Thành tiền"></dxi-column>
-      <dxi-column  caption="%"></dxi-column>
-      <dxi-column  caption="Giảm giá"></dxi-column>
-      <dxi-column  caption="Tổng tiền"></dxi-column>
-      <dxi-column  caption="Đã trả"></dxi-column>
-      <dxi-column  caption="Còn lại"></dxi-column>
-      <dxi-column  caption="Tiền tệ"></dxi-column>
-      <dxi-column dataField="refNumber" caption="Số phiếu"></dxi-column>
-      <dxi-column  caption="Nhà CC"></dxi-column>
-      <dxi-column  caption="CO Bill"></dxi-column>
-    </dx-data-grid>
   </div>
+  <!-- Cột phải: Thống kê & In -->
+  <div class="col-md-3" style="margin-top: 15px">
+    <div class="custom-fieldset bg-light">
+      <div class="custom-legend">Thống kê & In</div>
+      <div class="custom-content">
+        <dx-radio-group
+          [items]="[
+            'Nhóm theo ngày tạo',
+            'Nhóm theo khách',
+            'Nhóm theo dịch vụ',
+            'Nhóm theo ngày khách đến',
+            'Nhóm theo ngày khách đi',
+            'Nhóm theo ngày thanh toán',
+            'Nhóm theo nhà cung cấp'
+          ]"
+          layout="vertical"
+        >
+        </dx-radio-group>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 🔽 Bảng kết quả -->
+<div class="mt-3">
+  <dx-data-grid
+    [dataSource]="dataSource"
+    [showBorders]="true"
+    [columnAutoWidth]="true"
+    [allowColumnResizing]="true"
+    [columnResizingMode]="'widget'"
+    [allowColumnReordering]="true"
+    [height]="460"
+  >
+    <!-- Dịch vụ -->
+    <dxi-column dataField="serviceName" caption="User"></dxi-column>
+    <dxi-column dataField="reservationId" caption="Rescode"></dxi-column>
+    <dxi-column caption="Số phòng" dataField="roomNo"></dxi-column>
+    <!-- Tên khách -->
+    <dxi-column dataField="guestName" caption="Tên khách"></dxi-column>
+    <!-- Công ty -->
+    <dxi-column dataField="company" caption="Công ty"></dxi-column>
+    <dxi-column
+      dataField="arrivalDate"
+      caption="Từ ngày"
+      dataType="date"
+      format="dd/MM/yyyy"
+      caption="Ngày đến"
+    ></dxi-column>
+    <dxi-column
+      dataField="departureDate"
+      caption="Đến ngày"
+      dataType="date"
+      format="dd/MM/yyyy"
+      caption="Ngày đi"
+    ></dxi-column>
+    <dxi-column
+      dataField="vDate"
+      dataType="date"
+      format="dd/MM/yyyy"
+      caption="Ngày"
+    ></dxi-column>
+    <dxi-column
+      caption="Giờ"
+      dataField="timeCreate"
+      dataType="date"
+      format="HH:mm:ss"
+    ></dxi-column>
+    <dxi-column
+      caption="Tên dịch vụ"
+      [calculateCellValue]="getServiceName"
+    ></dxi-column>
+    <dxi-column
+      dataField="amount"
+      caption="Thành tiền"
+      [format]="'#,##0'"
+    ></dxi-column>
+    <dxi-column caption="%" dataField="discountPercent"></dxi-column>
+    <dxi-column
+      dataField="discount"
+      caption="Giảm giá"
+      [format]="'#,##0'"
+    ></dxi-column>
+    <dxi-column
+      dataField="totalAmount"
+      caption="Tổng tiền"
+      [format]="'#,##0'"
+      [calculateCellValue]="calcTotalAmount"
+    ></dxi-column>
+    <dxi-column
+      dataField="paidAmount"
+      caption="Đã trả"
+      [format]="'#,##0'"
+    ></dxi-column>
+    <dxi-column
+      dataField="remainAmount"
+      caption="Còn lại"
+      [format]="'#,##0'"
+      [calculateCellValue]="calcRemainAmount"
+    ></dxi-column>
+    <dxi-column
+      caption="Tiền tệ"
+      [calculateCellValue]="getCurrencyCode"
+    ></dxi-column>
+    <dxi-column dataField="refNumber" caption="Số phiếu"></dxi-column>
+    <dxi-column caption="Nhà CC"></dxi-column>
+    <dxi-column caption="CO Bill"></dxi-column>
+    <dxi-column caption="Ngày"></dxi-column>
+    <dxi-column caption="PTTT"></dxi-column>
+    <dxi-column caption="Ghi chú" dataField="note"></dxi-column>
+    <dxo-summary>
+      <dxi-total-item
+        column="amount"
+        summaryType="sum"
+        displayFormat="{0}"
+        valueFormat="#,##0"
+      ></dxi-total-item>
+      <dxi-total-item
+        column="Tổng tiền"
+        summaryType="sum"
+        displayFormat="{0}"
+        valueFormat="#,##0"
+      ></dxi-total-item>
+      <dxi-total-item
+        column="Đã trả"
+        summaryType="sum"
+        displayFormat="{0}"
+        valueFormat="#,##0"
+      ></dxi-total-item>
+      <dxi-total-item
+        column="Còn lại"
+        summaryType="sum"
+        displayFormat="{0}"
+        valueFormat="#,##0"
+      ></dxi-total-item>
+    </dxo-summary>
+  </dx-data-grid>
 </div>

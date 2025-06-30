@@ -1,0 +1,11 @@
+{
+  "LOGIN": {
+    "TITLE": "Đăng nhập",
+    "USERNAME": "Tên đăng nhập",
+    "PASSWORD": "Mật khẩu",
+    "SUBMIT": "Đăng nhập",
+    "FAILED": "Đăng nhập thất bại",
+    "REQUIRED_USERNAME": "Vui lòng nhập tên đăng nhập",
+    "REQUIRED_PASSWORD": "Vui lòng nhập mật khẩu"
+  }
+}

@@ -3,6 +3,15 @@
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
 
+  .dx-datagrid-headers .dx-row>td,
+  .dx-datagrid-headers .dx-row>th {
+    text-align: left !important;
+  }
+
+  .number-cell {
+    text-align: right !important;
+  }
+
   .folio-history-container {
     display: flex;
     flex-direction: column;
@@ -22,22 +31,20 @@
       overflow: auto;
 
       .tree-container {
-         padding-right: 3px;
+        padding-right: 3px;
         border: 1px solid #ccc;
         border-radius: 4px;
         background-color: white;
-        width: 180px;
-        /* hoặc tự điều chỉnh */
+        width: 240px;
         height: 100%;
-        /* hoặc set chiều cao mong muốn */
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
       }
 
       dx-tree-view {
-        width: 180px !important;
-        min-width: 180px;
+        width: 300px !important;
+        min-width: 300px;
         max-width: none;
-        flex-shrink: 0; // đảm bảo không bị ép nhỏ khi container co lại
+        flex-shrink: 0;
       }
 
       .dx-treeview-item {
@@ -58,7 +65,33 @@
     }
   }
 }
+::ng-deep tr.footer-summary-row,
+::ng-deep tr.footer-summary-row.dx-selection,
+::ng-deep tr.footer-summary-row.selected,
+::ng-deep tr.footer-summary-row[aria-selected="true"] {
+  background: #fff !important;
+  color: #222 !important;
+  pointer-events: none !important;
+  user-select: none !important;
+  outline: none !important;
+}
 
+::ng-deep tr.footer-summary-row td {
+  background: #fff!important;
+  color: #222 !important;
+  border: none !important;
+}
+
+::ng-deep tbody.dx-selection tr.footer-summary-row,
+::ng-deep tbody[aria-selected="true"] tr.footer-summary-row {
+  background: #fff !important;
+}
+
+::ng-deep .dx-data-grid .footer-summary-row,
+::ng-deep .dx-data-grid .footer-summary-row.dx-selection,
+::ng-deep .dx-data-grid .footer-summary-row.selected {
+  background: #fff !important;
+}
 ::ng-deep {
 
   /* Điều chỉnh header */
@@ -85,12 +118,15 @@
     padding: 6px;
   }
 
-  .dx-datagrid .dx-datagrid-table .dx-header-row > td {
-  padding-top: 4px;
-  padding-bottom: 4px;
-  background-color: #f5f5f5; /* xám nhạt */         /* chữ đậm */
-  color: #333;                /* màu chữ đậm rõ */
-}
+  .dx-datagrid .dx-datagrid-table .dx-header-row>td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background-color: #f5f5f5;
+    /* xám nhạt */
+    /* chữ đậm */
+    color: #333;
+    /* màu chữ đậm rõ */
+  }
 
   /* Điều chỉnh phần nội dung dữ liệu */
   .dx-datagrid .dx-datagrid-content .dx-cell {
@@ -162,4 +198,14 @@
     min-width: 100px;
   }
 
+}
+::ng-deep .footer-summary-row {
+  pointer-events: none;
+  user-select: none;
+  background-color: white; /* hoặc màu nền tương đồng với DataGrid */
+}
+
+::ng-deep .footer-summary-row td {
+  border: none !important;
+  padding: 4px 8px;
 }

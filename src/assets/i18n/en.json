@@ -1,0 +1,11 @@
+{
+  "LOGIN": {
+    "TITLE": "Login",
+    "USERNAME": "Username",
+    "PASSWORD": "Password",
+    "SUBMIT": "Login",
+    "FAILED": "Login failed",
+    "REQUIRED_USERNAME": "Username is required",
+    "REQUIRED_PASSWORD": "Password is required"
+  }
+}

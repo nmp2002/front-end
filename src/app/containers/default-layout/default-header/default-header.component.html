@@ -1,11 +1,15 @@
 <!--<c-header class="mb-4 d-print-none" position="sticky">-->
 <ng-container>
   <c-container [fluid]="true">
-    <button toggle="visible" cHeaderToggler [cSidebarToggle]="sidebarId" class="ps-1">
+    <button
+      toggle="visible"
+      cHeaderToggler
+      [cSidebarToggle]="sidebarId"
+      class="ps-1"
+    >
       <svg cIcon name="cilMenu" size="lg"></svg>
     </button>
-    <c-header-nav class="d-none d-lg-flex me-auto">
-    </c-header-nav>
+    <c-header-nav class="d-none d-lg-flex me-auto"> </c-header-nav>
 
     <c-header-nav class="d-none d-lg-flex">
       <c-nav-item>
@@ -24,21 +28,62 @@
         </a>
       </c-nav-item>
     </c-header-nav>
+    <c-header-nav class="d-none d-lg-flex">
+      <!-- Nút VIE -->
+      <c-nav-item>
+        <button
+          class="btn btn-sm btn-outline-primary me-2"
+          (click)="switchLanguage('vi')"
+        >
+          VIE
+        </button>
+      </c-nav-item>
+
+      <!-- Nút ENG -->
+      <c-nav-item>
+        <button
+          class="btn btn-sm btn-outline-secondary me-2"
+          (click)="switchLanguage('en')"
+        >
+          ENG
+        </button>
+      </c-nav-item>
+    </c-header-nav>
+
+    <!-- Avatar, dropdown -->
     <c-header-nav class="ms-3">
       <ng-container *ngTemplateOutlet="userDropdown"></ng-container>
     </c-header-nav>
-
   </c-container>
 </ng-container>
 <!--</c-header>-->
 
 <ng-template #userDropdown>
   <c-dropdown alignment="end" variant="nav-item">
-    <button cButton color="" [caret]="false" cDropdownToggle class="py-0 btn-avatar">
-      <c-avatar *ngIf="isAvatar" cTextColor="primary" shape="rounded-1" size="md" src="{{urlAvatar}}" status="success">
+    <button
+      cButton
+      color=""
+      [caret]="false"
+      cDropdownToggle
+      class="py-0 btn-avatar"
+    >
+      <c-avatar
+        *ngIf="isAvatar"
+        cTextColor="primary"
+        shape="rounded-1"
+        size="md"
+        src="{{ urlAvatar }}"
+        status="success"
+      >
       </c-avatar>
-      <c-avatar *ngIf="isAvatarDefault" cTextColor="primary" shape="rounded-1" size="md"
-        src="./assets/img/avatars/default.jpg" status="success">
+      <c-avatar
+        *ngIf="isAvatarDefault"
+        cTextColor="primary"
+        shape="rounded-1"
+        size="md"
+        src="./assets/img/avatars/default.jpg"
+        status="success"
+      >
       </c-avatar>
     </button>
     <ul cDropdownMenu class="pt-0 pr-5 w-auto">
@@ -49,26 +94,24 @@
         <a routerLink="./" cDropdownItem>
           <svg cIcon class="me-2" name="cilBell"></svg>
           Thông báo
-          <c-badge class="ms-2 float-end" color="info">
-            42
-          </c-badge>
+          <c-badge class="ms-2 float-end" color="info"> 42 </c-badge>
         </a>
       </li>
       <li>
         <a routerLink="./" cDropdownItem>
-          <svg cIcon class="me-2" name='cilFile'></svg>
+          <svg cIcon class="me-2" name="cilFile"></svg>
           Hướng dẫn sử dụng
         </a>
       </li>
       <li>
         <a cDropdownItem (click)="changePassword()">
-          <svg cIcon class="me-2" name='cilReload'></svg>
+          <svg cIcon class="me-2" name="cilReload"></svg>
           Đổi mật khẩu
         </a>
       </li>
       <li>
         <a routerLink="./user/user-info" cDropdownItem>
-          <svg cIcon class="me-2" name='cilUser'></svg>
+          <svg cIcon class="me-2" name="cilUser"></svg>
           Tài khoản
         </a>
       </li>

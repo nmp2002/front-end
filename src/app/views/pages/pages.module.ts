@@ -8,7 +8,8 @@ import { Page500Component } from './page500/page500.component';
 import { ButtonModule, CardModule, FormModule, GridModule } from '@coreui/angular';
 import { IconModule } from '@coreui/icons-angular';
 import {FormsModule } from '@angular/forms';
-
+import { TranslateModule } from '@ngx-translate/core';
+import { DxButtonModule, DxTextBoxModule } from 'devextreme-angular';
 @NgModule({
   declarations: [
     LoginComponent,
@@ -23,8 +24,13 @@ import {FormsModule } from '@angular/forms';
     GridModule,
     IconModule,
     FormModule,
-    FormsModule
+    FormsModule,
+      DxButtonModule,
+    DxTextBoxModule,
+    TranslateModule,
+
   ]
 })
 export class PagesModule {
 }
+

@@ -30,12 +30,14 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
-  login(username: string, password: string): Observable<any> {
-    return this.http.post(AUTH_API + 'signin', {
-      username,
-      password
-    }, httpOptions);
-  }
+ login(username: string, password: string, lang: string): Observable<any> {
+  return this.http.post(AUTH_API + 'signin', {
+    username,
+    password,
+    lang // thêm ngôn ngữ vào body
+  }, httpOptions);
+}
+
    getUserAllowedModules(): string[] {
     const user = this.tokenStorage.getUser();
 
