@@ -1,14 +1,17 @@
- <app-menu-bar
+<app-menu-bar
   [disabledMenuItems]="{
     menuItems1: [1, 2, 3, 4],
     menuItems2: [1, 2],
-    menuItems3: [1,2,3,4,5,6,7,8,9,10],
-    menuItems4: [1,2,3,4],
-    menuItems5: [1,2,3,4,5,6,7],
-    menuItems6: [1,2,3],
-    menuItems7: [1,2,3,4,5,6,7,8,9,10,11,12],
-    menuItems8: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25],
-    menuItems9: [1,2,3,4,5,6]
+    menuItems3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    menuItems4: [1, 2, 3, 4],
+    menuItems5: [1, 2, 3, 4, 5, 6, 7],
+    menuItems6: [1, 2, 3],
+    menuItems7: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    menuItems8: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25
+    ],
+    menuItems9: [1, 2, 3, 4, 5, 6]
   }"
 ></app-menu-bar>
 <dx-tab-panel tabsPosition="left">
@@ -632,9 +635,7 @@
                 </dx-text-area>
               </div>
               <!-- Ghi chú -->
-              <div
-                class="form-group d-flex align-items-center"
-              >
+              <div class="form-group d-flex align-items-center">
                 <label
                   for="issuingAuthority"
                   class="form-label me-2"
@@ -1142,9 +1143,7 @@
                   text="Khách check in?"
                   [value]="form.get('status')?.value === 3"
                   [disabled]="!isTodayArrival"
-                  (onValueChanged)="
-                    form.get('status')?.setValue($event.value ? 3 : 1)
-                  "
+                  (onValueChanged)="onCheckInTick($event)"
                 ></dx-check-box>
 
                 <dx-check-box
@@ -1199,7 +1198,10 @@
               ></dx-number-box>
 
               <dx-select-box
-                [value]="code"
+                [dataSource]="dataCurrency"
+                formControlName="currencyId"
+                displayExpr="code"
+                valueExpr="id"
                 [width]="90"
                 [height]="25"
                 [acceptCustomValue]="true"
@@ -1499,31 +1501,31 @@
   <dx-button
     class="ms-2 btn-sm"
     text="Dịch vụ"
-    [disabled]="!isCheckedIn()"
+    [disabled]="form.get('status')?.value !== 3"
   ></dx-button>
 
   <dx-button
     class="ms-2 btn-sm"
     text="Minibar"
-    [disabled]="!isCheckedIn()"
+    [disabled]="form.get('status')?.value !== 3"
   ></dx-button>
 
   <dx-button
     class="ms-2 btn-sm"
     text="Giặt là"
-    [disabled]="!isCheckedIn()"
+    [disabled]="form.get('status')?.value !== 3"
   ></dx-button>
 
   <dx-button
     class="ms-2 btn-sm"
     text="Hỏng đồ"
-    [disabled]="!isCheckedIn()"
+    [disabled]="form.get('status')?.value !== 3"
   ></dx-button>
 
   <dx-button
     class="ms-2 btn-sm"
     text="Thanh toán"
-    [disabled]="!isCheckedIn()"
+    [disabled]="form.get('status')?.value !== 3"
   ></dx-button>
 </div>
 
@@ -1545,7 +1547,6 @@
   [code]="code"
   [customerName]="customerName"
   [extraBedQty]="form.get('extraBedQty')?.value"
-
 >
 </app-rackrate>
 <app-deposit-modal
@@ -1567,5 +1568,3 @@
   [isFindCustomerModalOpen]="isFindCustomerModalOpen"
   (close)="closeFindCustomerModal()"
 ></app-find-customer-modal>
-
-

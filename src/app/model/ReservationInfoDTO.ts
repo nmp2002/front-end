@@ -1,3 +1,4 @@
+import { TblGuestPackage } from "./TblGuestPackage";
 import { TblGuests } from "./tblGuests";
 import { TblLinkGuests } from "./tblLinkGuests";
 import { TblReservations } from "./TblReservations";
@@ -8,4 +9,5 @@ export interface ReservationInfoDTO {
   linkGuests: TblLinkGuests[];
   guests: TblGuests[];
   room: TblRooms;
+  packages:TblGuestPackage[];
 }

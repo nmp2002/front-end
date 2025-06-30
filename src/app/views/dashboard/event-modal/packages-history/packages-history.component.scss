@@ -1,8 +1,124 @@
+::ng-deep {
+  .dx-widget {
+    font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
+  }
 
+  .dx-datagrid-headers .dx-row>td,
+  .dx-datagrid-headers .dx-row>th {
+    text-align: left !important;
+  }
+
+  /* Điều chỉnh header */
+  .dx-datagrid-headers .dx-header-row .dx-cell {
+    padding: 1px 2px;
+    /* Giảm padding tối đa */
+    font-size: 12px;
+    /* Thu nhỏ font chữ */
+    height: 4px;
+    /* Giảm chiều cao */
+    border: 1px solid #a29a9a;
+  }
+
+  // Nền đậm cho summary
+  .dx-datagrid-total-footer {
+    background: #b7c9e9 !important;
+    font-weight: bold;
+  }
+
+  .dx-datagrid-total-footer td {
+    border: 1px solid #a29a9a;
+    background: inherit !important;
+  }
+
+  /* Điều chỉnh hàng dữ liệu */
+  .dx-datagrid-rowsview .dx-row>td {
+    padding: 1px 2px;
+    font-size: 12px;
+    height: 4px;
+    border: 1px solid #ccc;
+  }
+
+  .dx-datagrid-total-footer>.dx-datagrid-content {
+    padding-top: 0px;
+    padding-bottom: 0px;
+  }
+
+  .dx-datagrid .dx-row>td,
+  .dx-datagrid .dx-row>tr>td {
+    padding: 6px;
+  }
+
+  .dx-datagrid .dx-datagrid-table .dx-header-row>td {
+    padding-top: 4px;
+    padding-bottom: 4px;
+    background-color: #f5f5f5;
+    /* xám nhạt */
+    /* chữ đậm */
+    color: #333;
+    /* màu chữ đậm rõ */
+  }
+
+  /* Điều chỉnh phần nội dung dữ liệu */
+  .dx-datagrid .dx-datagrid-content .dx-cell {
+    padding: 1px 2px;
+    /* Giảm padding nội dung */
+    font-size: 12px;
+    /* Thu nhỏ font chữ */
+    border-right: 1px solid #9a9595;
+  }
+
+
+  /* Màu nền cho hàng được chọn */
+  .dx-datagrid .dx-row.dx-selection {
+    background-color: #19a1eb;
+  }
+
+  /* Điều chỉnh nút "Delete" */
+  .dx-datagrid .dx-command-edit .dx-button {
+    padding: 1px 3px;
+    font-size: 12px;
+  }
+
+  .dx-button-has-text .dx-button-content {
+    padding: 10px 5px;
+  }
+
+  .dx-datagrid-content .dx-datagrid-table .dx-row>td,
+  .dx-datagrid-content .dx-datagrid-table .dx-row>tr>td {
+    vertical-align: middle;
+  }
+}
+
+::ng-deep .custom-fieldset {
+  position: relative;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  padding: 15px 0px 0px 15px;
+    height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+::ng-deep .custom-legend {
+  position: absolute;
+  top: -0.9rem;
+  left: 1.2rem;
+  background-color: #ccc;
+  padding: 0 10px;
+  font-weight: bold;
+  font-size: 16px;
+  color: #333;
+  z-index: 1001;
+}
+
+::ng-deep .custom-content {
+  position: relative;
+  z-index: 0;
+}
 
 /* Nhỏ font label */
 label {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 }
 
@@ -14,7 +130,8 @@ label {
     font-size: 0.7rem;
     margin-bottom: 0.2rem;
   }
-    dx-check-box {
+
+  dx-check-box {
     font-size: 0.7rem !important;
     height: 22px !important;
     line-height: 22px !important;
@@ -29,6 +146,7 @@ label {
       padding-left: 4px !important;
     }
   }
+
   dx-text-box,
   dx-select-box,
   dx-date-box,

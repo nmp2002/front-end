@@ -57,6 +57,7 @@ import { MenuBarComponent } from './homepage/menu-bar/menu-bar.component';
 import { ServiceComponent } from './event-modal/packages/packages.component';
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
 import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
+import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -101,7 +102,7 @@ import { FolioHistoryComponent } from './event-modal/folio-history/folio-history
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [HomepageComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent,ServiceComponent,PackagesHistoryComponent,FolioHistoryComponent],
+  declarations: [HomepageComponent,AccountPaymentComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent,ServiceComponent,PackagesHistoryComponent,FolioHistoryComponent],
 })
 export class DashboardModule {
 }

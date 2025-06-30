@@ -1,53 +1,82 @@
-<div class="bg-light min-vh-100 d-flex flex-row align-items-center div_login">
+<div class="bg-light min-vh-100 d-flex flex-row align-items-center justify-content-center">
   <c-container>
     <c-row class="justify-content-center">
-      <c-col md="5">
-        <c-card-group>
-          <c-card class="p-4">
-            <c-card-body>
-              <form *ngIf="!isLoggedIn" name="form" (ngSubmit)="f.form.valid && onSubmit()" #f="ngForm" novalidate>
-                <h1 style="text-align:center;padding-bottom: 10px;">Đăng nhập</h1>
-                <c-input-group class="mb-3">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilUser"></svg>
-                  </span>
-                  <input placeholder="Tài khoản" type="text" class="form-control" name="username"
-                    [(ngModel)]="form.username" required #username="ngModel" required/>
-                </c-input-group>
-                <c-input-group class="mb-3">
-                  <div class="alert alert-danger" role="alert" *ngIf="username.errors && f.submitted">
-                    <div *ngIf="username.errors['required']">Tài khoản không được để trống !</div>
-                  </div>
-                </c-input-group>
-                <c-input-group class="mb-4">
-                  <span cInputGroupText>
-                    <svg cIcon name="cilLockLocked"></svg>
-                  </span>
-                  <input autoComplete="current-password" cFormControl name="password" placeholder="Mật khẩu"
-                    type="password" [(ngModel)]="form.password" required #password="ngModel" />
-                </c-input-group>
-                <c-input-group class="mb-3">
-                  <div class="alert alert-danger" role="alert" *ngIf="password.errors && f.submitted">
-                    <div *ngIf="password.errors['required']">Mật khẩu không được để trống !</div>
-                  </div>
-                </c-input-group>
-                <c-row>
-                  <c-col class="d-grid gap-2 col-6 mx-auto">
-                    <button cButton color="primary" type="submit">
-                      Đăng nhập
-                    </button>
-                  </c-col>
-                </c-row>
-                <div class="form-group">
-                  <div class="alert alert-danger mt-3" role="alert" *ngIf="f.submitted && isLoginFailed">
-                    Đăng nhập thất bại {{ errorMessage != null && errorMessage != undefined && errorMessage != '' ? (':
-                    ' + errorMessage) : '' }} !
-                  </div>
+      <c-col md="6" lg="5">
+        <c-card class="shadow-lg border-0 rounded-4">
+          <c-card-body class="p-5">
+
+            <!-- Chọn ngôn ngữ -->
+            <div class="d-flex justify-content-end mb-3">
+               <button class="btn btn-sm btn-outline-primary me-2" (click)="switchLanguage('vi')">
+                VIE
+              </button>
+              <button class="btn btn-sm btn-outline-secondary" (click)="switchLanguage('en')">
+                ENG
+              </button>
+
+            </div>
+
+            <!-- Form -->
+            <form *ngIf="!isLoggedIn" name="form" (ngSubmit)="f.form.valid && onSubmit()" #f="ngForm" novalidate>
+
+              <!-- Tiêu đề -->
+              <h2 class="text-center mb-4 fw-bold">
+                {{ "LOGIN.TITLE" | translate }}
+              </h2>
+
+              <!-- Username -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  {{ "LOGIN.USERNAME" | translate }}
+                </label>
+                <input
+                  type="text"
+                  class="form-control rounded-pill px-4"
+                  name="username"
+                  [(ngModel)]="form.username"
+                  required
+                  #username="ngModel"
+                  placeholder="{{ 'LOGIN.USERNAME' | translate }}"
+                />
+                <div *ngIf="username.errors?.['required'] && f.submitted" class="text-danger small mt-1">
+                  {{ "LOGIN.REQUIRED_USERNAME" | translate }}
                 </div>
-              </form>
-            </c-card-body>
-          </c-card>
-        </c-card-group>
+              </div>
+
+              <!-- Password -->
+              <div class="mb-3">
+                <label class="form-label fw-semibold">
+                  {{ "LOGIN.PASSWORD" | translate }}
+                </label>
+                <input
+                  type="password"
+                  class="form-control rounded-pill px-4"
+                  name="password"
+                  [(ngModel)]="form.password"
+                  required
+                  #password="ngModel"
+                  placeholder="{{ 'LOGIN.PASSWORD' | translate }}"
+                />
+                <div *ngIf="password.errors?.['required'] && f.submitted" class="text-danger small mt-1">
+                  {{ "LOGIN.REQUIRED_PASSWORD" | translate }}
+                </div>
+              </div>
+
+              <!-- Submit -->
+              <div class="d-grid mt-4">
+                <button type="submit" class="btn btn-primary btn-lg rounded-pill">
+                  {{ "LOGIN.SUBMIT" | translate }}
+                </button>
+              </div>
+
+              <!-- Thất bại -->
+              <div *ngIf="f.submitted && isLoginFailed" class="alert alert-danger mt-3 text-center">
+                {{ "LOGIN.FAILED" | translate }} {{ errorMessage ? ': ' + errorMessage : '' }}
+              </div>
+            </form>
+
+          </c-card-body>
+        </c-card>
       </c-col>
     </c-row>
   </c-container>

@@ -25,23 +25,42 @@
       <dx-drop-down-box
         [width]="200"
         [height]="25"
+        [value]="selectedRoomNo"
         displayExpr="roomNo"
         valueExpr="roomNo"
+        [dataSource]="roomGuestList"
         [deferRendering]="false"
         [acceptCustomValue]="true"
-        [dropDownOptions]="{ width: 400, height: 250 }"
+        [dropDownOptions]="{ width: 300, height: 250 }"
       >
-        <!-- Template danh sách phòng -->
         <div *dxTemplate="let data of 'content'">
           <dx-data-grid
+            [dataSource]="roomGuestList"
             keyExpr="id"
             [hoverStateEnabled]="true"
             height="100%"
+            (onSelectionChanged)="onGridRoomSelected($event)"
           >
             <dxo-selection mode="single"></dxo-selection>
             <dxo-filter-row [visible]="true"></dxo-filter-row>
             <dxo-scrolling mode="virtual"></dxo-scrolling>
             <dxo-paging [enabled]="true" [pageSize]="5"></dxo-paging>
+
+            <dxi-column
+              dataField="roomNo"
+              caption="Phòng số"
+              [width]="70"
+            ></dxi-column>
+            <dxi-column
+              dataField="guestName"
+              caption="Tên khách"
+              [width]="100"
+            ></dxi-column>
+            <dxi-column
+              dataField="status"
+              [width]="90"
+              caption="Trạng thái"
+            ></dxi-column>
           </dx-data-grid>
         </div>
       </dx-drop-down-box>
@@ -49,18 +68,8 @@
 
     <div class="form-group">
       <label>Tên khách</label>
-      <dx-select-box
-        [focusStateEnabled]="false"
-        [height]="25"
-        valueExpr="id"
-        displayExpr="name"
-        [focusStateEnabled]="true"
-        [searchMode]="'startswith'"
-        [searchEnabled]="true"
-        [stylingMode]="'outlined'"
-        [width]="150"
-      >
-      </dx-select-box>
+      <dx-text-box [height]="25" [width]="150" [value]="selectedGuestName">
+      </dx-text-box>
     </div>
 
     <div class="form-group">
@@ -72,18 +81,14 @@
     <div class="form-group">
       <label>Tiền tệ</label>
       <dx-select-box
-        [focusStateEnabled]="false"
-        [tabIndex]="6"
-        [height]="25"
+        [dataSource]="dataCurrency"
         valueExpr="id"
-        displayExpr="name"
-        [focusStateEnabled]="true"
+        displayExpr="code"
         [searchMode]="'startswith'"
         [searchEnabled]="true"
-        [stylingMode]="'outlined'"
-        [width]="100"
-      >
-      </dx-select-box>
+        [placeholder]="''"
+        [height]="25"
+      ></dx-select-box>
     </div>
 
     <div class="form-group" style="margin-top: 20px">
@@ -103,8 +108,9 @@
     <div class="tree-container">
       <dx-tree-view
         [items]="serviceCategories"
-        [itemsExpr]="'items'"
         displayExpr="name"
+        width="550"
+        keyExpr="id"
         selectionMode="single"
         (onItemClick)="onCategorySelect($event)"
       >
@@ -123,47 +129,67 @@
     <dx-data-grid
       [dataSource]="folioData"
       [showBorders]="true"
+      [selectedRowKeys]="selectedRowKeys"
+      (onSelectionChanged)="onSelectionChanged($event)"
+      [selection]="{ mode: 'single' }"
       [columnAutoWidth]="true"
       dataRowTemplate="dataRowTemplate"
+      [allowColumnResizing]="true"
+      [columnResizingMode]="'widget'"
+      [allowColumnReordering]="true"
     >
       <!-- Header -->
-      <dxi-column caption="#" [width]="60"></dxi-column>
-      <dxi-column dataField="date" caption="Ngày" [width]="100"></dxi-column>
-      <dxi-column dataField="service" caption="Dịch vụ"></dxi-column>
+      <dxi-column caption="#" dataField="refNumber" [width]="60"></dxi-column>
+      <dxi-column dataField="fromDate" caption="Ngày" [width]="80"></dxi-column>
+      <dxi-column
+        dataField="serviceName"
+        caption="Dịch vụ"
+        [width]="120"
+      ></dxi-column>
       <dxi-column
         dataField="amount"
         caption="Thành tiền"
         [width]="100"
+        cssClass="number-cell"
       ></dxi-column>
-      <dxi-column caption="%" [width]="60"></dxi-column>
-      <dxi-column caption="Giảm giá" [width]="100"></dxi-column>
-      <dxi-column caption="Thanh toán" [width]="100"></dxi-column>
+      <dxi-column dataField="discountPercent" caption="%" [width]="60"></dxi-column>
+      <dxi-column dataField="discount" caption="Giảm giá" [width]="60"></dxi-column>
+      <dxi-column
+        caption="Thanh toán"
+        [width]="100"
+        [calculateCellValue]="getThanhToan"
+      ></dxi-column>
       <dxi-column dataField="paid" caption="Đã trả" [width]="100"></dxi-column>
       <dxi-column
         dataField="remain"
         caption="Còn lại"
         [width]="100"
+        [calculateCellValue]="getConLai"
       ></dxi-column>
-      <dxi-column caption="Tiền tệ" [width]="80"></dxi-column>
-      <dxi-column caption="CO Bill" [width]="100"></dxi-column>
+      <dxi-column
+        caption="Tiền tệ"
+        [width]="60"
+        [calculateCellValue]="getCurrencyCode"
+      ></dxi-column>
+      <dxi-column caption="CO Bill" [width]="80"></dxi-column>
       <dxi-column caption="Ngày" [width]="100"></dxi-column>
-      <dxi-column dataField="note" caption="Ghi chú" [width]="200"></dxi-column>
+      <dxi-column dataField="note" caption="Ghi chú" [width]="150"></dxi-column>
 
       <!-- Template cho từng dòng -->
       <ng-container *dxTemplate="let row of 'dataRowTemplate'">
         <tr class="dx-row main-row" role="row">
-          <td>{{ row.rowIndex + 1 }}</td>
-          <td>{{ row.data.date | date : "dd/MM/yyyy" }}</td>
-          <td>{{ row.data.service }}</td>
-          <td>{{ row.data.amount | number }}</td>
-          <td>-</td>
-          <td>-</td>
-          <td>-</td>
+          <td>{{ row.data.refNumber }}</td>
+          <td>{{ row.data.fromDate | date : "dd/MM/yyyy" }}</td>
+          <td>{{ row.data.serviceName }}</td>
+          <td class="number-cell">{{ row.data.amount | number }}</td>
+           <td class="number-cell">{{ row.data.discountPercent | number }}</td>
+           <td class="number-cell">{{ row.data.discount | number }}</td>
+          <td class="number-cell">{{ getThanhToan(row.data) | number }}</td>
           <td>{{ row.data.paid | number }}</td>
-          <td>{{ row.data.remain | number }}</td>
-          <td>{{ row.data.currency }}</td>
+          <td class="number-cell">{{ getConLai(row.data) | number }}</td>
+          <td>{{ getCurrencyCode(row.data.currencyId) }}</td>
           <td>-</td>
-          <td>-</td>
+          <td></td>
           <td>{{ row.data.note }}</td>
         </tr>
 
@@ -171,6 +197,7 @@
         <tr
           class="footer-summary-row"
           role="row"
+          id="footer-summary-row"
           *ngIf="row.rowIndex === folioData.length - 1"
         >
           <td colspan="9" role="gridcell" style="text-align: right">
@@ -182,6 +209,7 @@
         <tr
           class="footer-summary-row"
           role="row"
+           id="footer-summary-row"
           *ngIf="row.rowIndex === folioData.length - 1"
         >
           <td colspan="9" role="gridcell" style="text-align: right">
@@ -193,6 +221,7 @@
         <tr
           class="footer-summary-row"
           role="row"
+           id="footer-summary-row"
           *ngIf="row.rowIndex === folioData.length - 1"
         >
           <td colspan="9" role="gridcell" style="text-align: right">
@@ -204,6 +233,7 @@
         <tr
           class="footer-summary-row"
           role="row"
+           id="footer-summary-row"
           *ngIf="row.rowIndex === folioData.length - 1"
         >
           <td colspan="9" role="gridcell" style="text-align: right">
@@ -215,6 +245,7 @@
         <tr
           class="footer-summary-row"
           role="row"
+           id="footer-summary-row"
           *ngIf="row.rowIndex === folioData.length - 1"
         >
           <td colspan="9" role="gridcell" style="text-align: right">
@@ -225,16 +256,18 @@
         </tr>
       </ng-container>
     </dx-data-grid>
+
   </div>
   <!-- Các nút thao tác nằm dưới -->
   <div class="action-buttons">
     <dx-button
-      text="Dịch vụ"
+      text="Thanh toán"
       icon="contentlayout"
       [height]="25"
       [width]="100"
       (onClick)="onEdit()"
       class="button-space"
+      [disabled]="!selectedRow"
     ></dx-button>
     <dx-button
       text="Sửa"
@@ -243,6 +276,7 @@
       [width]="100"
       (onClick)="onEdit()"
       class="button-space"
+      [disabled]="!selectedRow"
     ></dx-button>
     <dx-button
       text="Xoá"
@@ -251,6 +285,7 @@
       [width]="100"
       (onClick)="onDelete()"
       class="button-space"
+      [disabled]="!selectedRow"
     ></dx-button>
     <dx-button
       text="In"
@@ -259,6 +294,14 @@
       [width]="100"
       (onClick)="onPrint()"
       class="button-space"
+      [disabled]="!selectedRow"
     ></dx-button>
   </div>
 </div>
+<app-packages
+  *ngIf="isServicePopupVisible"
+  [isServicePopupVisible]="isServicePopupVisible"
+  [eventData]="selectedPackageData"
+  (isServicePopupVisibleChange)="isServicePopupVisible = $event"
+  (updated)="loadReservations()"
+></app-packages>

@@ -22,6 +22,7 @@ import { TblGuests } from '../model/tblGuests';
 import { ReservationInfoDTO } from '../model/ReservationInfoDTO';
 import { TblRoomArea } from '../model/TblRoomArea';
 import { TblRoomTypes } from '../model/TblRoomTypes';
+import { TblCurrency } from '../model/TblCurrency';
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -418,13 +419,18 @@ export class ReservationsService {
   getDiscount(): Observable<TblDiscounts[]> {
     return this.http.get<TblDiscounts[]>(this.baseURL + 'getDiscount', httpOptions);
   }
+   getCurrency(): Observable<TblCurrency[]> {
+    return this.http.get<TblCurrency[]>(this.baseURL + 'getCurrency', httpOptions);
+  }
    getCompanies(): Observable<TblCompanies[]> {
     return this.http.get<TblCompanies[]>(this.baseURL + 'getCompanies', httpOptions);
   }
   getAllReservation(): Observable<ReservationInfoDTO[]> {
   return this.http.get<ReservationInfoDTO[]>(this.baseURL + 'getAll', httpOptions);
 }
-
+    getAllReservationWithPackage(): Observable<ReservationInfoDTO[]> {
+  return this.http.get<ReservationInfoDTO[]>(this.baseURL + 'getAllResPackage', httpOptions);
+}
   getRegion(nationalityId: number): Observable<TblRegion[]> {
     return this.http.get<TblRegion[]>(`${this.baseURL}getRegion?nationalityId=${nationalityId}`, httpOptions);
   }

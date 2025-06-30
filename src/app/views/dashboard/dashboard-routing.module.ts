@@ -7,6 +7,7 @@ import { ReservationComponent } from './reservation/Reservation.component';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
 import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
+import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
 
 
 const routes: Routes = [
@@ -46,6 +47,13 @@ const routes: Routes = [
       {
         path: 'folio-history',
         component: FolioHistoryComponent,
+        data: {
+          title: 'Lịch sử dịch vụ',
+        },
+        },
+         {
+        path: 'account-payment',
+        component: AccountPaymentComponent,
         data: {
           title: 'Lịch sử dịch vụ',
         },
