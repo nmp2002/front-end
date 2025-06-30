@@ -76,9 +76,14 @@
       <dxi-column
         caption="Đại diện"
         [width]="70"
-        dataType="boolean"
         dataField="manager"
-      ></dxi-column>
+        dataType="boolean"
+        [allowEditing]="true"
+        [calculateCellValue]="getBoolValue"
+        [setCellValue]="setBoolValue"
+      >
+        ></dxi-column
+      >
       <dxi-column
         dataField="guestType"
         caption="Khách"
@@ -93,7 +98,7 @@
 
       <dxi-column
         [allowEditing]="false"
-        dataField="roomNo"
+        dataField="roomCode"
         caption="Phòng"
         width="80"
       ></dxi-column>
@@ -106,7 +111,7 @@
 
       <!-- Cột Tên khách với nút tìm -->
       <dxi-column
-        dataField="guestName"
+        dataField="firstName"
         caption="Tên khách"
         width="160"
         [cellTemplate]="'actionTemplate'"
@@ -122,7 +127,7 @@
             else editingTemplate
           "
         >
-          <div class="guest-name-text">{{ data.data.guestName }}</div>
+          <div class="guest-name-text">{{ data.data.firstName }}</div>
           <dx-button
             icon="find"
             stylingMode="text"
@@ -134,23 +139,29 @@
         </ng-container>
         <ng-template #editingTemplate>
           <dx-text-box
-            [(value)]="data.data.guestName"
+            [(value)]="data.data.firstName"
             [width]="'100%'"
             (valueChange)="data.setValue($event)"
           ></dx-text-box>
         </ng-template>
       </div>
-
-      <!-- Các cột còn lại -->
       <dxi-column
-        dataField="dob"
+        dataField="birthday"
         caption="Ngày sinh"
-        width="80"
-        dataType="date"
-        format="dd/MM/yyyy"
-        [editorOptions]="dateEditorOptions"
-      ></dxi-column>
-      <dxi-column dataField="nationality" caption="Quốc tịch" width="130">
+        [width]="100"
+        [editorOptions]="{
+          mask: '00/00/0000',
+          placeholder: 'dd/MM/yyyy',
+          useMaskedValue: true
+        }"
+      >
+        <dxi-validation-rule
+          type="custom"
+          [validationCallback]="validateDate"
+          message="Ngày không hợp lệ"
+        ></dxi-validation-rule>
+      </dxi-column>
+      <dxi-column dataField="nationalityId" caption="Quốc tịch" width="130">
         <dxo-lookup
           [dataSource]="dataNationality"
           valueExpr="id"
@@ -175,7 +186,13 @@
         [allowEditing]="false"
         width="70"
       ></dxi-column>
-      <dxi-column dataField="price" caption="Giá phòng" width="90"></dxi-column>
+      <dxi-column
+        caption="Giá phòng"
+        dataField="nightRate"
+        [width]="130"
+        [allowEditing]="false"
+        [format]="'#,##0'"
+      ></dxi-column>
       <dxi-column
         dataField="currency"
         caption="Tiền tệ"

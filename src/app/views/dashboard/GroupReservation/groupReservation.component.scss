@@ -2,6 +2,12 @@
   .right-align .dx-texteditor-input {
     text-align: right;
   }
+  .dx-datagrid-headers {
+    color: #000000; /* chữ đen */
+  }
+  .dx-widget {
+    font-size: 12px; /* Giảm kích thước chữ */
+  }
   .dx-selectbox .dx-texteditor-input {
     background-color: white !important;
   }
@@ -13,7 +19,6 @@
   .form-container {
     display: flex;
   }
-
   .column {
     display: flex;
     flex-direction: column; /* Các phần tử trong cột sẽ xếp theo chiều dọc */
@@ -280,7 +285,7 @@ button[mat-button]:hover {
 
   .action-button {
     position: absolute;
-    top: 3px; /* Điều chỉnh vị trí từ trên */
+    top: 30px; /* Điều chỉnh vị trí từ trên */
     right: 20px; /* Điều chỉnh vị trí từ bên phải */
     display: flex;
     gap: 0.4px; /* Khoảng cách giữa các nút */
