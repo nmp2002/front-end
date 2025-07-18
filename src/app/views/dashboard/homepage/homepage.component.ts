@@ -107,6 +107,7 @@ export class HomepageComponent implements AfterViewInit {
         { groupBy: 'Cell', format: ' ' },
       ],
       cellDuration: 720,
+      height:500,
       treeEnabled: true,
       scrollDelayCells: 100,
       eventMovingStartEndEnabled: true,

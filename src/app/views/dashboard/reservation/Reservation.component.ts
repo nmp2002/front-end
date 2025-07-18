@@ -245,6 +245,7 @@ export class ReservationComponent implements OnInit {
       deleteNote: [''],
       checkInDate: [null],
       checkOutDate: [null],
+      groupResId: [null],
       payment: this.fb.group({
         datePayment: [''],
         timePayment: [''],
