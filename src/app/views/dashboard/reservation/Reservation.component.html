@@ -1196,7 +1196,6 @@
                 [min]="1"
                 (onValueChanged)="onNightRateChanged($event)"
               ></dx-number-box>
-
               <dx-select-box
                 [dataSource]="dataCurrency"
                 formControlName="currencyId"
@@ -1286,8 +1285,10 @@
                 class="right-align"
                 [width]="150"
                 id="depositPaid"
+                [format]="'#,##0'"
                 [readOnly]="true"
                 [stylingMode]="'filled'"
+                [value]="totalPaid"
                 [height]="25"
               ></dx-number-box>
             </div>
@@ -1302,6 +1303,8 @@
                 [stylingMode]="'filled'"
                 [width]="150"
                 [height]="25"
+                [format]="'#,##0'"
+                [value]="balance"
               ></dx-number-box>
             </div>
           </div>
@@ -1543,10 +1546,12 @@
   [roomId]="form.get('roomId')?.value"
   [rateTypeId]="form.get('rateTypeId')?.value"
   [cost]="cost"
+  [currencyId]="form.get('currencyId')?.value"
   [rackRateData]="rackRateData"
   [code]="code"
   [customerName]="customerName"
   [extraBedQty]="form.get('extraBedQty')?.value"
+  (totalPaidChange)="onTotalPaidChanged($event)"
 >
 </app-rackrate>
 <app-deposit-modal

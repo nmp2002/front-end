@@ -1,0 +1,178 @@
+<div class="invoice-wrapper" id="print-section">
+  <div class="header">
+    <div class="logo">
+      <img src="assets/logo.png" alt="Logo" />
+    </div>
+    <div class="hotel-info">
+      <strong>ORA HOTEL</strong><br />
+      Add: Số 5-22-23 - khu đô thị mới Văn Phú - phường Phú La, Hà Nội, Việt
+      Nam<br />
+      Tel: +84 936 286 686 Fax:<br />
+      Email: ______ Website: ______
+    </div>
+    <div class="date">
+      {{ today | date : "dd/MM/yyyy hh:mm:ss a" }}
+    </div>
+  </div>
+
+  <h3 class="title">HÓA ĐƠN THANH TOÁN</h3>
+  <div class="subtitle">CHECK OUT BILL</div>
+
+  <table class="info-table" style="width: 100%; margin-bottom: 10px">
+    <tr>
+      <td style="width: 60%">
+        Tên (<i>Name</i>): <b>{{ invoicePayment.guestFirstName }}</b>
+      </td>
+      <td style="width: 40%">
+        Rsv Code: <b>{{ invoicePayment.resCode }}</b>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Công ty (<i>Company</i>): <b>{{ invoicePayment.company }}</b>
+      </td>
+      <td>
+        Ngày đến (<i>Arrival</i>):
+        <b>{{ invoicePayment.arrivalDate | date : "dd/MM/yyyy" }}</b>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Địa chỉ (<i>Address</i>): <b>{{ invoicePayment.address }}</b>
+      </td>
+      <td>
+        Ngày đi (<i>Departure</i>):
+        <b>{{ invoicePayment.departureDate | date : "dd/MM/yyyy" }}</b>
+      </td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>
+        Giờ đi (<i>Time</i>): <b>{{ invoiceData.departureTime }}</b>
+      </td>
+    </tr>
+    <tr>
+      <td></td>
+      <td>
+        Số khách (<i>No. of pax</i>): <b>{{ invoicePayment.NoGuest }}</b>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Mã số thuế (<i>Taxcode</i>): <b>{{ invoiceData.taxCode }}</b>
+      </td>
+      <td>
+        Thu ngân (<i>Cashier</i>): <b>{{ invoiceData.cashier }}</b>
+      </td>
+    </tr>
+    <tr>
+      <td>
+        Số phòng (<i>Room No</i>): <b>{{ invoicePayment.roomNo }}</b>
+        <span style="display: inline-block; width: 100px"></span>
+        Hóa đơn số (<i>Invoice</i>): <b>{{ invoiceData.invoiceNo }}</b>
+      </td>
+      <td>
+        Thanh toán/<i>Method of payment</i>:
+        <b>{{ invoicePayment.paymentMethod }}</b>
+      </td>
+    </tr>
+  </table>
+
+  <table class="detail-table" style="width: 100%; border-collapse: collapse">
+  <thead>
+    <tr>
+      <th style="width: 3%">STT<br /><span class="sub"><i>#</i></span></th>
+      <th style="width: 10%">Ngày<br /><span class="sub"><i>Date</i></span></th>
+      <th style="width: 6%">Số<br /><span class="sub"><i>RefNo</i></span></th>
+      <th style="width: 20%">Chi tiết<br /><span class="sub"><i>Description</i></span></th>
+      <th style="width: 10%">Số tiền<br /><span class="sub"><i>Amount</i></span></th>
+      <th style="width: 7%">Giảm giá<br /><span class="sub"><i>Discount</i></span></th>
+      <th style="width: 10%">Sau giảm giá<br /><span class="sub"><i>After discount</i></span></th>
+      <th style="width: 6%">Phí dịch vụ<br /><span class="sub"><i>Service charge</i></span></th>
+      <th style="width: 8%">Thuế VAT<br /><span class="sub"><i>VAT Tax</i></span></th>
+      <th style="width: 10%">Thanh toán<br /><span class="sub"><i>Payment</i></span></th>
+      <th style="width: 10%">Còn lại<br /><span class="sub"><i>Balance due</i></span></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let item of invoiceData.items; let i = index">
+      <td style="text-align: center">{{ i + 1 }}</td>
+      <td style="text-align: left">{{ item.date | date : "dd/MM/yyyy" }}</td>
+      <td style="text-align: left">{{ item.refNo }}</td>
+      <td style="text-align: left">{{ item.service }}</td>
+      <td style="text-align: right">{{ item.amount | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ item.discount | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ (item.amount - item.discount) | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ item.nights }}</td>
+      <td style="text-align: right">{{ item.nightRate | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ item.paid | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ item.balance | number : "1.0-0" }}</td>
+    </tr>
+    <tr class="summary-row" style="background: #eee">
+      <td colspan="4" class="text-right" style="text-align: right">
+        <strong>Cộng tiền vnd (Balance due in vnd)</strong>
+      </td>
+      <td style="text-align: right">{{ totalAmount | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ totalDiscount | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ totalAfterDiscount | number : "1.0-0" }}</td>
+       <td style="text-align: right"></td>
+        <td style="text-align: right"></td>
+      <td style="text-align: right">{{ totalPaid | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ totalItemBalance | number : "1.0-0" }}</td>
+    </tr>
+    <tr class="summary-row">
+      <td colspan="9" class="text-right" style="text-align: right">
+        <strong>Đặt cọc vnd (Deposit in vnd)</strong>
+      </td>
+      <td style="text-align: right">{{ deposit | number : "1.0-0" }}</td>
+      <td></td>
+    </tr>
+    <tr class="summary-row">
+      <td colspan="9" class="text-right" style="text-align: right">
+        <strong>Tổng tiền vnd (Balance due in vnd)</strong>
+      </td>
+      <td style="text-align: right">{{ totalPaid | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ totalBalance | number : "1.0-0" }}</td>
+    </tr>
+    <!-- <tr class="summary-row" style="background: #eee">
+      <td colspan="4" class="text-right" style="text-align: right">
+        <strong>Cộng tiền usd (Balance due in usd)</strong>
+      </td>
+      <td style="text-align: right">{{ totalAmount | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ totalDiscount | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ totalAfterDiscount | number : "1.0-0" }}</td>
+       <td style="text-align: right"></td>
+        <td style="text-align: right"></td>
+      <td style="text-align: right">{{ totalPaid | number : "1.0-0" }}</td>
+      <td style="text-align: right"></td>
+    </tr>
+    <tr class="summary-row">
+      <td colspan="9" class="text-right" style="text-align: right">
+        <strong>Đặt cọc vnd (Deposit in usd)</strong>
+      </td>
+      <td style="text-align: right">{{ deposit | number : "1.0-0" }}</td>
+      <td></td>
+    </tr>
+    <tr class="summary-row">
+      <td colspan="9" class="text-right" style="text-align: right">
+        <strong>Tổng tiền usd (Balance due in usd)</strong>
+      </td>
+      <td style="text-align: right">{{ totalBalance | number : "1.0-0" }}</td>
+      <td style="text-align: right"></td>
+    </tr> -->
+  </tbody>
+</table>
+
+  <div class="amount-in-words" style="margin-top: 10px">
+    <div><strong>Số tiền bằng chữ (In words):</strong></div>
+    <div>{{ amountInWords }}</div>
+  </div>
+
+  <div
+    class="signatures"
+    style="margin-top: 40px; display: flex; justify-content: space-between"
+  >
+    <div>Khách hàng (Customer)</div>
+    <div>Thu ngân (Cashier)</div>
+  </div>
+</div>

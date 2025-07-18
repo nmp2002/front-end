@@ -42,8 +42,10 @@ export class FolioHistoryComponent implements OnInit {
   serviceCategories: any[] = [];
   rooms: TblRooms[] = [];
   folioData: TblGuestPackage[] = [];
-  roomGuestList: { roomNo: number, guestName: string, status: string, id: number }[] = [];
+  roomGuestList: { roomNo: number, guestName: string, status: string, id: number, resCode: string, key: string }[] = [];
   allPackages: TblPackages[] = [];
+  selectedResCode: string | null = null;
+  selectedRoomKey: string | null = null;
 
   constructor(private fb: FormBuilder, private route: ActivatedRoute, private packageService: PackagesService, private roomsService: RoomsService, private reservationsService: ReservationsService) { }
 
@@ -108,17 +110,39 @@ export class FolioHistoryComponent implements OnInit {
       }
     );
   }
+  get Total() {
+  return this.folioData?.reduce((sum, x) => sum + (x.amount || 0), 0);
+}
+get Paid() {
+  return this.folioData?.reduce((sum, x) => sum + (x.totalDue || 0), 0);
+}
+get Balance() {
+  return this.Total - this.Paid;
+}
   getThanhToan = (row: any): number => {
     return (row.amount ?? 0) - (row.discount ?? 0);
   };
 
   getConLai = (row: any): number => {
-    return this.getThanhToan(row) - (row.paid ?? 0);
+    return this.getThanhToan(row) - (row.totalDue ?? 0);
   };
+  get mainCurrencyId(): number {
+  return this.folioData[0]?.currencyId ?? 0;
+}
   getCurrencyCode = (currencyId: number): string => {
     const currency = this.dataCurrency.find(c => c.id === currencyId);
     return currency?.code || '';
   };
+  onCellPrepared(e: any) {
+  if (e.rowType === 'data') {
+    const conLai = this.getConLai(e.data); // Gọi hàm của bạn
+    if (conLai === 0) {
+      e.cellElement.style.backgroundColor = '#ffffff'; // Nền trắng
+      e.cellElement.style.color = 'red';               // Chữ đỏ
+    }
+  }
+}
+
   loadReservations(): void {
     this.reservationsService.getAllReservationWithPackage().subscribe(
       (data: ReservationInfoDTO[]) => {
@@ -134,11 +158,15 @@ export class FolioHistoryComponent implements OnInit {
             : r.guests[0];
           guestName = mainGuest?.firstName || '';
 
+          const roomNo = r.room.roomNo;
+          const resCode = String(r.reservation?.resCode || '');
           return {
-            roomNo: r.room.roomNo,
+            roomNo: roomNo,
             guestName: guestName,
             status: 'Checked In',
-            id: r.room.id
+            id: r.room.id,
+            resCode: resCode,
+            key: roomNo + '-' + resCode // Thêm key duy nhất
           };
         });
 
@@ -175,11 +203,14 @@ export class FolioHistoryComponent implements OnInit {
   onGridRoomSelected(event: any) {
     if (event.selectedRowsData.length > 0) {
       const selectedRoom = event.selectedRowsData[0];
-      this.selectedRoomNo = selectedRoom.roomNo;
-      const found = this.roomGuestList.find(r => r.roomNo === this.selectedRoomNo);
+      this.selectedRoomKey = selectedRoom.key;
+      const [roomNo, resCode] = selectedRoom.key.split('-');
+      this.selectedRoomNo = Number(roomNo);
+      this.selectedResCode = resCode;
+      const found = this.roomGuestList.find(r => r.key === this.selectedRoomKey);
       this.selectedGuestName = found ? found.guestName : '';
-      // Lọc reservation theo roomNo
-      const reservation = this.reservations.find(r => r.room.roomNo === this.selectedRoomNo);
+      // Lọc reservation theo cả roomNo và resCode
+      const reservation = this.reservations.find(r => r.room.roomNo === this.selectedRoomNo && String(r.reservation?.resCode) === this.selectedResCode);
       console.log('allPackages', this.allPackages);
       if (reservation) {
         const mainLink = reservation.linkGuests.find((lg: any) => lg.mainGuest);

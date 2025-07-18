@@ -1,0 +1,46 @@
+.payment-extension-popup {
+  padding: 16px;
+}
+.payment-extension-popup .table {
+  margin-bottom: 0;
+  font-size: 0.95rem;
+}
+.payment-extension-popup .row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.payment-extension-popup label {
+  min-width: 90px;
+  margin-bottom: 0;
+  display: inline-block;
+  text-align: right;
+  margin-right: 8px;
+}
+.payment-extension-popup .col-3, .payment-extension-popup .col-4, .payment-extension-popup .col-6 {
+  display: flex;
+  align-items: center;
+  margin-bottom: 0;
+}
+.payment-extension-popup dx-text-box,
+.payment-extension-popup dx-date-box,
+.payment-extension-popup dx-number-box,
+.payment-extension-popup dx-select-box {
+  flex: 1 1 auto;
+}
+.payment-extension-popup .text-end {
+  margin-top: 16px;
+}
+
+::ng-deep {
+#readonly .dx-texteditor-input {
+    background-color: rgba(255, 255, 255, 0.141);
+    /* Giữ màu nền của input */
+    color: #000;
+    /* Giữ màu chữ của input */
+    border-radius: 0.5px solid #ccc;
+    /* Giữ viền của input */
+    border: 0.5px solid #ccc;
+    /* Giữ viền của input */
+  }
+}

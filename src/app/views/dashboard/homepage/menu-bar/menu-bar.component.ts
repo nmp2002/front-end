@@ -163,6 +163,17 @@ export class MenuBarComponent {
         break;
     }
   }
+   onMenu9ItemClick(event: any) {
+    const selectedItemId = event.itemData?.id;
+    switch (selectedItemId) {
+      case 1: // Thu ngân
+        this.router.navigate(['/dashboard/cashier-management'], {
+        });
+        break;
+      default:
+        break;
+    }
+  }
 
 
 }

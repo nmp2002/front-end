@@ -58,6 +58,10 @@ import { ServiceComponent } from './event-modal/packages/packages.component';
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
 import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
 import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
+import { InvoicePrintComponent } from './event-modal/account-payment/invoice-print/invoice-print.component';
+import { CashierManagementComponent } from './cashier-management/cashier-management.component';
+import { PaymentExtensionComponent } from './event-modal/account-payment/payment-extension/payment-extension.component';
+import { InvoicePrintGroupedComponent } from './event-modal/account-payment/invoice-print/invoice-print-grouped.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -102,7 +106,7 @@ import { AccountPaymentComponent } from './event-modal/account-payment/acount-pa
     DxTextBoxModule, DxSelectBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxListModule, DxRadioGroupModule, DxTextAreaModule, DxFormModule
 
   ],
-  declarations: [HomepageComponent,AccountPaymentComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent,ServiceComponent,PackagesHistoryComponent,FolioHistoryComponent],
+  declarations: [HomepageComponent,InvoicePrintComponent,CashierManagementComponent,AccountPaymentComponent,MenuBarComponent,HourlySchedulerComponent,GroupMemberComponent,SelectRoomComponent, RackRateComponent, ReservationComponent, EventModalComponent, FindCustomerModalComponent, DepositModalComponent, GroupReservationComponent,ServiceComponent,PackagesHistoryComponent,FolioHistoryComponent, PaymentExtensionComponent, InvoicePrintGroupedComponent],
 })
 export class DashboardModule {
 }

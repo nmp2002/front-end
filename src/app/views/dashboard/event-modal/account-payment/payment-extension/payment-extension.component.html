@@ -1,0 +1,264 @@
+<dx-popup
+  [visible]="true"
+  [showTitle]="true"
+  title="Thanh toán mở rộng"
+  [width]="900"
+  [height]="550"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  (onHiding)="onClose()"
+>
+  <div *dxTemplate="let data of 'content'">
+    <div class="payment-extension-popup">
+      <div class="row mb-2">
+        <div class="col-3">
+          <label>Ngày:</label>
+          <dx-date-box
+            [value]="currentDate"
+            [readOnly]="true"
+            id="readonly"
+              [height]="'25px'"
+            width="100%"
+          ></dx-date-box>
+        </div>
+        <div class="col-3">
+          <dx-text-box
+            [value]="currentTime"
+            [readOnly]="true"
+            id="readonly"
+            width="100%"
+              [height]="'25px'"
+          ></dx-text-box>
+        </div>
+      </div>
+      <div class="row mb-2">
+        <div class="col-6">
+          <label>Tên khách:</label>
+          <dx-text-box
+            [value]="customerName"
+            [readOnly]="true"
+            id="readonly"
+            width="100%"
+              [height]="'25px'"
+          ></dx-text-box>
+        </div>
+        <div class="col-3">
+          <label>Phòng số:</label>
+          <dx-text-box
+            [value]="roomNo"
+            [readOnly]="true"
+            id="readonly"
+            width="100%"
+              [height]="'25px'"
+          ></dx-text-box>
+        </div>
+      </div>
+      <div class="row mb-2">
+        <div class="col-6">
+          <label>Tỷ giá:</label>
+          <dx-number-box
+            [value]="safeUsdToVndRate"
+            [readOnly]="true"
+            id="readonly"
+            width="100%"
+              [height]="'25px'"
+          ></dx-number-box>
+        </div>
+      </div>
+      <div class="row mb-1">
+        <div class="col-md-6">
+          <!-- Bố cục tổng cộng, đã thanh toán, còn lại, thanh toán -->
+          <div class="row mb-2 align-items-center">
+            <div class="col-3"><label></label></div>
+            <div class="col-4"><label>USD</label></div>
+            <div class="col-4"><label>VND</label></div>
+          </div>
+          <div class="row mb-2 align-items-center">
+            <div class="col-3"><label>Tổng cộng</label></div>
+            <div class="col-4">
+              <dx-number-box
+                [value]="totalUsd"
+                [readOnly]="true"
+                id="readonly"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+            <div class="col-4">
+              <dx-number-box
+                [value]="totalVnd"
+                [readOnly]="true"
+                id="readonly"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+          </div>
+          <div class="row mb-2 align-items-center">
+            <div class="col-3"><label>Đã thanh toán</label></div>
+            <div class="col-4">
+              <dx-number-box
+                [value]="payUsd"
+                [readOnly]="true"
+                id="readonly"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+            <div class="col-4">
+              <dx-number-box
+                [value]="payVnd"
+                [readOnly]="true"
+                id="readonly"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+          </div>
+          <div class="row mb-2 align-items-center">
+            <div class="col-3"><label>Còn lại</label></div>
+            <div class="col-4">
+              <dx-number-box
+                [value]="totalUsd - payUsd"
+                id="readonly"
+                [readOnly]="true"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+            <div class="col-4">
+              <dx-number-box
+                [value]="totalVnd - payVnd"
+                id="readonly"
+                [readOnly]="true"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+          </div>
+          <div class="row mb-2 align-items-center">
+            <div class="col-3"><label>Thanh toán</label></div>
+            <div class="col-4">
+              <dx-number-box
+                [(value)]="payUsd"
+                id="readonly"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+            <div class="col-4">
+              <dx-number-box
+                [(value)]="payVnd"
+                id="readonly"
+                width="100%"
+                  [height]="'25px'"
+              ></dx-number-box>
+            </div>
+          </div>
+          <div class="row mb-2 align-items-center">
+            <div class="col-3"></div>
+            <div class="col-4">
+              <dx-button text="USD" width="100%"   [height]="'25px'"></dx-button>
+            </div>
+            <div class="col-4">
+              <dx-button text="VND" width="100%"   [height]="'25px'"></dx-button>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6" [formGroup]="paymentForm">
+          <div class="row">
+            <div class="col-4"><label>Loại thanh toán</label></div>
+            <div class="col-8">
+              <dx-select-box
+                formControlName="paymentId"
+                displayExpr="name"
+                valueExpr="id"
+                [dataSource]="dataPayment"
+                [width]="'100%'"
+                [height]="'25px'"
+                [focusStateEnabled]="true"
+                [acceptCustomValue]="true"
+              ></dx-select-box>
+            </div>
+          </div>
+          <!-- Chỉ hiển thị khi chọn thẻ (ID = 9) -->
+          <ng-container
+            *ngIf="selectedPaymentType === 9"
+            [formGroup]="paymentForm"
+          >
+            <!-- Loại thẻ -->
+            <div class="row mb-2 align-items-center">
+              <div class="col-4"><label>Loại thẻ</label></div>
+              <div class="col-8">
+                <dx-select-box
+                  *ngIf="selectedPaymentType === 9"
+                  formControlName="creditCardId"
+                  displayExpr="name"
+                  valueExpr="id"
+                  [dataSource]="dataCredit"
+                  [searchMode]="'startswith'"
+                  [height]="'25px'"
+                  [width]="'100%'"
+                  [focusStateEnabled]="true"
+                  [acceptCustomValue]="true"
+                  (onValueChanged)="onCreditCardSelected($event)"
+                ></dx-select-box>
+              </div>
+            </div>
+            <!-- Số thẻ -->
+            <div class="row mb-2 align-items-center">
+              <div class="col-4"><label>Số thẻ</label></div>
+              <div class="col-8">
+                <dx-text-box
+                  formControlName="cardNumber"
+                  [width]="'100%'"
+                  [height]="'25px'"
+                  maskRules="{ '0': /[0-9]/ }"
+                  placeholder="Nhập số thẻ"
+                ></dx-text-box>
+              </div>
+            </div>
+            <!-- Hết hạn -->
+            <div class="row mb-2 align-items-center">
+              <div class="col-4"><label>Hết hạn</label></div>
+              <div class="col-8">
+                <dx-date-box
+                  formControlName="expireDate"
+                  [displayFormat]="'dd/MM/yyyy'"
+                  [pickerType]="'calendar'"
+                  [width]="'100%'"
+                  [height]="'25px'"
+                ></dx-date-box>
+              </div>
+              <div class="col-4">
+                <dx-text-box
+                  formControlName="cvv"
+                  [width]="'100%'"
+                  placeholder="CVV"
+                  [height]="'25px'"
+                ></dx-text-box>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </div>
+      <dx-data-grid
+        [dataSource]="paymentRows"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [height]="150"
+      >
+        <dxi-column dataField="date" caption="Ngày"></dxi-column>
+        <dxi-column
+          dataField="amountUsd"
+          caption="Thanh toán (USD)"
+        ></dxi-column>
+        <dxi-column
+          dataField="amountVnd"
+          caption="Thanh toán (VND)"
+        ></dxi-column>
+        <dxi-column dataField="method" caption="Phương thức"></dxi-column>
+      </dx-data-grid>
+    </div>
+  </div>
+</dx-popup>

@@ -1,0 +1,122 @@
+<div class="cashier-container h-100">
+  <div class="row h-100 g-0">
+    <!-- Cột trái: filter và nút -->
+    <div class="col-2 cashier-sidebar pe-1 h-100">
+      <div class="filter-panel">
+        <div class="row gx-1 gy-1">
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0">Từ ngày</label>
+            <dx-date-box displayFormat="dd/MM/yyyy" [width]="'100%'" [height]="25"></dx-date-box>
+          </div>
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0">Đến ngày</label>
+            <dx-date-box displayFormat="dd/MM/yyyy" [width]="'100%'" [height]="25"></dx-date-box>
+          </div>
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0">Từ giờ</label>
+            <dx-text-box [width]="'100%'" [height]="25" placeholder="hh:mm"></dx-text-box>
+          </div>
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0">Đến giờ</label>
+            <dx-text-box [width]="'100%'" [height]="25" placeholder="hh:mm"></dx-text-box>
+          </div>
+          <div class="col-12 filter-field">
+            <label class="form-label mb-0">Thu ngân</label>
+            <dx-select-box [width]="'100%'" [height]="25"></dx-select-box>
+          </div>
+          <div class="col-12 filter-field">
+            <label class="form-label mb-0">Phương thức thanh toán</label>
+            <dx-select-box [width]="'100%'" [height]="25"></dx-select-box>
+          </div>
+          <div class="col-12 filter-field">
+            <label class="form-label mb-0">Tìm theo tên khách</label>
+            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+          </div>
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0">Tìm theo phòng</label>
+            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+          </div>
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0">Số hóa đơn</label>
+            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+          </div>
+          <div class="col-12 filter-field">
+            <label class="form-label mb-0">Tìm theo mã đặt phòng</label>
+            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+          </div>
+          <div class="col-12 filter-field">
+            <label class="form-label mb-0">Tìm theo ngày đi</label>
+            <dx-date-box displayFormat="dd/MM/yyyy" [width]="'100%'" [height]="25"></dx-date-box>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-check-box text="Hóa đơn thanh toán ?" class="mb-1"></dx-check-box>
+            <dx-check-box text="Hóa đơn nợ ?" class="mb-1"></dx-check-box>
+            <dx-check-box text="Khách chưa hóa đơn ?" class="mb-1"></dx-check-box>
+            <dx-check-box text="Tất cả hóa đơn ?" class="mb-1"></dx-check-box>
+          </div>
+          <div class="col-12 filter-field ">
+            <dx-button text="Tìm kiếm"  [height]="25" ></dx-button>
+            <dx-button text="Xóa trắng"   [height]="25"></dx-button>
+          </div>
+          <div class="col-12 filter-field ">
+            <dx-button text="Báo cáo giao ca lễ tân"  [height]="25" width="100%"></dx-button>
+          </div>
+             <div class="col-12 filter-field ">
+            <dx-button text="Báo cáo thu ngân"  [height]="25" width="100%" ></dx-button>
+          </div>
+          <div class="col-12 filter-field ">
+            <dx-button text="Kết chuyển số liệu" [height]="25"  width="100%"></dx-button>
+          </div>
+            <div class="col-12 filter-field ">
+            <dx-button text="Breakfast"  [height]="25" width="100%"></dx-button>
+          </div>
+          <div class="col-12 filter-field ">
+            <dx-button text="Xuất Excel chi tiết" [height]="25" width="100%"></dx-button>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-button text="Danh sách phiếu đặt cọc" [height]="25" width="100%"></dx-button>
+          </div>
+          <div class="col-12 filter-field d-flex flex-wrap gap-1">
+            <dx-button text="Tỷ giá ngoại tệ"  [height]="25" width="100%"></dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Cột phải: bảng hóa đơn -->
+    <div class="col-10 cashier-main ps-1 h-100">
+      <dx-data-grid
+        [dataSource]="invoiceList"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        height="650px"
+        keyExpr="resCode"
+        [selection]="{ mode: 'single' }"
+        class="cashier-table"
+      >
+        <dxi-column dataField="date" caption="Ngày TT" dataType="date" format="dd/MM/yyyy"></dxi-column>
+        <dxi-column dataField="time" caption="Giờ TT"></dxi-column>
+        <dxi-column dataField="resCode" caption="Rsv Code"></dxi-column>
+        <dxi-column dataField="roomNo" caption="Phòng"></dxi-column>
+        <dxi-column dataField="guestName" caption="Tên khách"></dxi-column>
+        <dxi-column dataField="company" caption="Công ty"></dxi-column>
+        <dxi-column dataField="stayTime" caption="Thời gian ở"></dxi-column>
+        <dxi-column dataField="totalAmount" caption="Tổng tiền" dataType="number" format="#,#"></dxi-column>
+        <dxi-column dataField="discount" caption="Giảm giá" dataType="number" format="#,#"></dxi-column>
+        <dxi-column dataField="finalAmount" caption="Thành tiền" dataType="number" format="#,#"></dxi-column>
+        <dxi-column dataField="deposit" caption="Đặt trước" dataType="number" format="#,#"></dxi-column>
+        <dxi-column dataField="soldVND" caption="Hành bán VND" dataType="number" format="#,#"></dxi-column>
+        <dxi-column dataField="paid" caption="Thanh toán" dataType="number" format="#,#"></dxi-column>
+        <dxi-column dataField="paymentMethod" caption="Hình thức TT"></dxi-column>
+        <dxi-column dataField="currency" caption="CurrencyID"></dxi-column>
+      </dx-data-grid>
+      <div class="cashier-actions mt-1 d-flex flex-row align-items-center" style="gap: 6px;">
+        <dx-button text="Sửa" height="25"></dx-button>
+        <dx-button text="Xem chi tiết" (onClick)="onViewDetail()" height="25"></dx-button>
+        <dx-button text="Excel"  (onClick)="onExportExcel()" height="25"></dx-button>
+        <dx-button text="In chi tiết" (onClick)="onPrintDetail()" height="25"></dx-button>
+        <dx-button text="In danh sách" (onClick)="onPrintList()" height="25"></dx-button>
+        <dx-button text="Thoát" (onClick)="onExit()" height="28"></dx-button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -25,9 +25,9 @@
       <dx-drop-down-box
         [width]="200"
         [height]="25"
-        [value]="selectedRoomNo"
+        [value]="selectedRoomKey"
         displayExpr="roomNo"
-        valueExpr="roomNo"
+        valueExpr="key"
         [dataSource]="roomGuestList"
         [deferRendering]="false"
         [acceptCustomValue]="true"
@@ -36,7 +36,7 @@
         <div *dxTemplate="let data of 'content'">
           <dx-data-grid
             [dataSource]="roomGuestList"
-            keyExpr="id"
+            keyExpr="key"
             [hoverStateEnabled]="true"
             height="100%"
             (onSelectionChanged)="onGridRoomSelected($event)"
@@ -130,6 +130,7 @@
       [dataSource]="folioData"
       [showBorders]="true"
       [selectedRowKeys]="selectedRowKeys"
+      (onCellPrepared)="onCellPrepared($event)"
       (onSelectionChanged)="onSelectionChanged($event)"
       [selection]="{ mode: 'single' }"
       [columnAutoWidth]="true"
@@ -159,7 +160,7 @@
         [width]="100"
         [calculateCellValue]="getThanhToan"
       ></dxi-column>
-      <dxi-column dataField="paid" caption="Đã trả" [width]="100"></dxi-column>
+      <dxi-column dataField="totalDue" caption="Đã trả" [width]="100"  cssClass="number-cell"></dxi-column>
       <dxi-column
         dataField="remain"
         caption="Còn lại"
@@ -185,7 +186,7 @@
            <td class="number-cell">{{ row.data.discountPercent | number }}</td>
            <td class="number-cell">{{ row.data.discount | number }}</td>
           <td class="number-cell">{{ getThanhToan(row.data) | number }}</td>
-          <td>{{ row.data.paid | number }}</td>
+          <td class="number-cell">{{ row.data.totalDue | number }}</td>
           <td class="number-cell">{{ getConLai(row.data) | number }}</td>
           <td>{{ getCurrencyCode(row.data.currencyId) }}</td>
           <td>-</td>
@@ -214,7 +215,7 @@
         >
           <td colspan="9" role="gridcell" style="text-align: right">
             <div>
-              <strong>Tổng tiền:</strong>
+              <strong>Tổng tiền: {{ Total | number }} ({{ getCurrencyCode(mainCurrencyId) }})</strong>
             </div>
           </td>
         </tr>
@@ -226,7 +227,7 @@
         >
           <td colspan="9" role="gridcell" style="text-align: right">
             <div>
-              <strong>Đã trả:</strong>
+              <strong>Đã trả: {{ Paid | number }} ({{ getCurrencyCode(mainCurrencyId) }})</strong>
             </div>
           </td>
         </tr>
@@ -250,7 +251,7 @@
         >
           <td colspan="9" role="gridcell" style="text-align: right">
             <div>
-              <strong>Còn lại:</strong>
+              <strong> Còn lại: {{ Balance | number }} ({{ getCurrencyCode(mainCurrencyId) }})</strong>
             </div>
           </td>
         </tr>

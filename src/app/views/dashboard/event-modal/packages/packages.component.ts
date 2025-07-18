@@ -429,8 +429,19 @@ export class ServiceComponent implements OnInit {
           showConfirmButton: false,
         });
         this.updated.emit();
-        this.isServicePopupVisible = false;
-        this.isServicePopupVisibleChange.emit(false);
+        // Reset lại form về trạng thái ban đầu để nhập tiếp
+        this.packagesForm.reset();
+        this.discountPercent = 0;
+        this.isManualDiscount = false;
+        this.isEditMode = false;
+        // Nếu cần, patch lại các giá trị mặc định như ngày giờ, currency...
+        this.packagesForm.patchValue({
+          vDate: this.now,
+          createTime: this.now
+        });
+        // Không đóng popup nữa
+        // this.isServicePopupVisible = false;
+        // this.isServicePopupVisibleChange.emit(false);
       },
       error: (err) => {
         Swal.fire({
