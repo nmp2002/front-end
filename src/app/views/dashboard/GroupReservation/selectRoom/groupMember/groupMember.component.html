@@ -66,7 +66,7 @@
       [width]="1340"
       [allowColumnResizing]="true"
       [columnResizingMode]="'widget'"
-      [allowColumnReordering]="true"
+      [allowColumnReordering]="false"
       (onKeyDown)="handleGridKeyDown($event)"
       keyExpr="id"
     >
@@ -85,11 +85,11 @@
         ></dxi-column
       >
       <dxi-column
-        dataField="guestType"
+        dataField="personType"
         caption="Khách"
         width="85"
         [lookup]="{
-          dataSource: guestTypes,
+          dataSource: personTypes,
           valueExpr: 'id',
           displayExpr: 'name'
         }"

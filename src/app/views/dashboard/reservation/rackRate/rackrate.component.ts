@@ -15,7 +15,7 @@ export class RackRateComponent implements OnInit {
   @Input() isUpdate: boolean = false;
   @Input() departureDate!: Date;
   @Input() rackRateData: any[] = []
-  @Input() roomId!: number;
+  @Input() roomId!: any;
   @Input() cost!: number;
   @Input() code!: string;
   @Input() extraBedQty!: number;
@@ -32,7 +32,7 @@ export class RackRateComponent implements OnInit {
   rackRateForm: FormGroup;
   rackRateDetails: any[] = [];
   selectedRows: any[] = []; // Dòng đang được chọn trong DataGrid
-
+  @Input() isGroup = false;
   constructor(private fb: FormBuilder, private reservationsService: ReservationsService) {
     this.rackRateForm = this.fb.group({
       id: [''],
@@ -177,7 +177,14 @@ export class RackRateComponent implements OnInit {
       });
 
       console.log("Dữ liệu trước khi emit:", this.rackRateDetails); // Kiểm tra dữ liệu
-      this.dataUpdated.emit(this.rackRateDetails);
+      if(this.isGroup) {
+        this.reservationsService.updateRackRates(this.rackRateDetails).subscribe(() => {
+          
+
+        })
+      } else {
+        this.dataUpdated.emit(this.rackRateDetails);
+      }
     }
   }
 

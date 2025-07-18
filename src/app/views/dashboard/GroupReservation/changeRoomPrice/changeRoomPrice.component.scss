@@ -1,0 +1,17 @@
+::ng-deep {
+  .dx-popup-content {
+    padding: 0px 15px 0px 15px;
+  }
+  .dx-datagrid .dx-command-select {
+    width: 40px !important; /* Hoặc 50px, tùy bạn */
+    max-width: 40px !important;
+    min-width: 40px !important;
+  }
+
+  .compact-grid .dx-data-row {
+    height: 30px !important;
+  }
+  .dx-datagrid-rowsview .dx-row {
+    height: 30px !important; /* hoặc giá trị bạn muốn */
+  }
+}

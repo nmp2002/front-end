@@ -31,7 +31,24 @@ export class GroupReservationsService {
       })
     );
   }
-
+  availableDate(
+    arrivalDate: Date,
+    departureDate: Date,
+    roomNew: any,
+    roomOld: any
+  ): Observable<any> {
+    const request = {
+      arrivalDate: this.formatDateToDDMMMYY(arrivalDate),
+      departureDate: this.formatDateToDDMMMYY(departureDate),
+      roomNew: roomNew,
+      roomOld: roomOld,
+    };
+    return this.http.put<any>(
+      `${this.baseURL}availableDate`,
+      request,
+      httpOptions
+    );
+  }
   getAvailableRooms(
     arrivalDate: Date,
     departureDate: Date,
@@ -68,7 +85,14 @@ export class GroupReservationsService {
   getAllRoomCost(): Observable<any> {
     return this.http.get<any>(this.baseURL + 'cost', httpOptions);
   }
-
+  getAllRoomOfGroupReservation(
+    resCode: number
+  ): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseURL}rackRate?id=${resCode}`,
+      httpOptions
+    );
+  }
   saveRackRates(rackRates: TblRackRate[]): Observable<TblRackRate[]> {
     return this.http.put<TblRackRate[]>(
       `${this.baseURL}save`,
