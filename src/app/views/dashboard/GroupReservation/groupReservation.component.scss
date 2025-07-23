@@ -2,11 +2,12 @@
   .right-align .dx-texteditor-input {
     text-align: right;
   }
+
   .dx-datagrid-headers {
     color: #000000; /* chữ đen */
   }
   .dx-widget {
-    font-size: 12px; /* Giảm kích thước chữ */
+    font-size: 12px;
   }
   .dx-selectbox .dx-texteditor-input {
     background-color: white !important;
@@ -15,6 +16,9 @@
     color: #000;
     border-radius: 1px solid #ccc;
     border: 1px solid #ccc;
+  }
+  .dx-scrollable-scrollbar {
+    display: none !important;
   }
   .form-container {
     display: flex;
@@ -121,7 +125,7 @@
 :host {
   display: block;
   width: 100%;
-  height: 93vh;
+  height: 100vh;
 }
 
 button[mat-button] {

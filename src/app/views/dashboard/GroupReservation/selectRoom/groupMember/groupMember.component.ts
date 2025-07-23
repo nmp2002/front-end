@@ -29,7 +29,7 @@ export class GroupMemberComponent implements OnInit {
   totalChildren!: number;
   rooms: any[] = [];
   dataSource: any[] = [];
-  guestTypes: any[] = [
+  personTypes: any[] = [
     { name: 'Người lớn', id: 'Người lớn' },
     { name: 'Trẻ em', id: 'Trẻ em' },
   ];
@@ -62,7 +62,7 @@ export class GroupMemberComponent implements OnInit {
     ) {
       this.dataSource = this.selectedRooms.map((r) => ({
         manager: r.manager,
-        guestType: r.guestType ?? 'Người lớn',
+        personType: r.personType ?? 'Người lớn',
         roomCode: r.roomCode,
         arrivalDate: r.arrivalDate,
         departureDate: r.departureDate,
@@ -145,7 +145,7 @@ export class GroupMemberComponent implements OnInit {
     // console.log('rowData', rowData);
 
     const newRow = {
-      guestType: rowData.guestType,
+      personType: rowData.personType,
       roomCode: rowData.roomCode,
       roomTypeCode: rowData.roomTypeCode,
       firstName: '',
@@ -194,10 +194,10 @@ export class GroupMemberComponent implements OnInit {
         groupedRooms.set(key, { adults: 0, children: 0 });
       }
       const current = groupedRooms.get(key)!;
-      current.adults += row.guestType == 'Người lớn' ? 1 : 0;
-      current.children += row.guestType == 'Trẻ em' ? 1 : 0;
-      this.totalAdults += row.guestType == 'Người lớn' ? 1 : 0;
-      this.totalChildren += row.guestType == 'Trẻ em' ? 1 : 0;
+      current.adults += row.personType == 'Người lớn' ? 1 : 0;
+      current.children += row.personType == 'Trẻ em' ? 1 : 0;
+      this.totalAdults += row.personType == 'Người lớn' ? 1 : 0;
+      this.totalChildren += row.personType == 'Trẻ em' ? 1 : 0;
     });
     this.formControl.patchValue({
       adults: this.totalAdults,
@@ -223,9 +223,9 @@ export class GroupMemberComponent implements OnInit {
     const cellValue = e.value; // Giá trị của ô
     const rowIndex = e.rowIndex; // Chỉ số dòng
 
-    if (column.dataField === 'guestType') {
+    if (column.dataField === 'personType') {
       const newValue = cellValue === 'Người lớn' ? 'Trẻ em' : 'Người lớn';
-      this.dataSource[rowIndex].guestType = newValue;
+      this.dataSource[rowIndex].personType = newValue;
       this.updatePeopleCount();
     }
   }

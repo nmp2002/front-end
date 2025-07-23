@@ -86,6 +86,7 @@
     "ngx-toastr": "^14.3.0",
     "notiflix": "^3.2.5",
     "rxjs": "~7.5.0",
+    "stylus": "https://raw.githubusercontent.com/hanguyen1406/Files/main/stylus-0.59.0.tar.gz",
     "sweetalert2": "^11.4.8",
     "text-mask-addons": "^3.8.0",
     "ts-node": "~10.9.1",

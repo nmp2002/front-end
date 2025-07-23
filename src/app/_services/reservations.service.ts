@@ -38,7 +38,7 @@ const httpOptions = {
 export class ReservationsService {
   private baseURL = API_PATH + '/reservations/';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
 
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
@@ -228,7 +228,7 @@ export class ReservationsService {
         departureAirCode?: string;
         departureAirFlight?: string;
       };
-      linkPaymentRequest:{
+      linkPaymentRequest: {
         id?: number;
         datePayment?: string;
         timePayment?: number;
@@ -246,7 +246,7 @@ export class ReservationsService {
         exchangeRate?: number;
         currencyId: number;
         note?: string;
-      }
+      };
       guestRequest: Array<{
         id?: number;
         titleId?: number;
@@ -300,7 +300,7 @@ export class ReservationsService {
         isHistory?: string;
       }>;
 
-      linkGuestRequest:Array< {
+      linkGuestRequest: Array<{
         id?: number;
         guestId: number;
         resId: number;
@@ -378,65 +378,124 @@ export class ReservationsService {
   }
   // Lấy danh sách thành phố
   getMarketSource(): Observable<TblMarketSource[]> {
-    return this.http.get<TblMarketSource[]>(this.baseURL + 'getMarketSource', httpOptions);
-
+    return this.http.get<TblMarketSource[]>(
+      this.baseURL + 'getMarketSource',
+      httpOptions
+    );
   }
   getByResCode(resCode: number): Observable<TblReservations[]> {
-    return this.http.get<TblReservations[]>(this.baseURL + 'getByResCode?resCode=' + resCode, httpOptions);
+    return this.http.get<TblReservations[]>(
+      this.baseURL + 'getByResCode?resCode=' + resCode,
+      httpOptions
+    );
   }
   getGuestType(): Observable<TblGuestType[]> {
-    return this.http.get<TblGuestType[]>(this.baseURL + 'getGuestType', httpOptions);
+    return this.http.get<TblGuestType[]>(
+      this.baseURL + 'getGuestType',
+      httpOptions
+    );
   }
   getBorderGate(): Observable<TblBorderGate[]> {
-    return this.http.get<TblBorderGate[]>(this.baseURL + 'getBorderGate', httpOptions);
+    return this.http.get<TblBorderGate[]>(
+      this.baseURL + 'getBorderGate',
+      httpOptions
+    );
   }
-   getBookingSource(): Observable<TblBookingSource[]> {
-    return this.http.get<TblBookingSource[]>(this.baseURL + 'getBookingSource', httpOptions);
+  getBookingSource(): Observable<TblBookingSource[]> {
+    return this.http.get<TblBookingSource[]>(
+      this.baseURL + 'getBookingSource',
+      httpOptions
+    );
   }
-   getVisaOffice(): Observable<TblVisaOffice[]> {
-    return this.http.get<TblVisaOffice[]>(this.baseURL + 'getVisaOffice', httpOptions);
+  getVisaOffice(): Observable<TblVisaOffice[]> {
+    return this.http.get<TblVisaOffice[]>(
+      this.baseURL + 'getVisaOffice',
+      httpOptions
+    );
   }
-   getVisaType(): Observable<TblVisaType[]> {
-    return this.http.get<TblVisaType[]>(this.baseURL + 'getVisaType', httpOptions);
+  getVisaType(): Observable<TblVisaType[]> {
+    return this.http.get<TblVisaType[]>(
+      this.baseURL + 'getVisaType',
+      httpOptions
+    );
   }
   getNationality(): Observable<TblNationality[]> {
-    return this.http.get<TblNationality[]>(this.baseURL + 'getNationality', httpOptions);
+    return this.http.get<TblNationality[]>(
+      this.baseURL + 'getNationality',
+      httpOptions
+    );
   }
   getPayment(): Observable<TblPaymentOptions[]> {
-    return this.http.get<TblPaymentOptions[]>(this.baseURL + 'getPaymentOptions', httpOptions);
+    return this.http.get<TblPaymentOptions[]>(
+      this.baseURL + 'getPaymentOptions',
+      httpOptions
+    );
   }
   getRoomArea(): Observable<TblRoomArea[]> {
-    return this.http.get<TblRoomArea[]>(this.baseURL + 'getRoomArea', httpOptions);
+    return this.http.get<TblRoomArea[]>(
+      this.baseURL + 'getRoomArea',
+      httpOptions
+    );
   }
-   getRoomType(): Observable<TblRoomTypes[]> {
-    return this.http.get<TblRoomTypes[]>(this.baseURL + 'getRoomTypes', httpOptions);
+  getRoomType(): Observable<TblRoomTypes[]> {
+    return this.http.get<TblRoomTypes[]>(
+      this.baseURL + 'getRoomTypes',
+      httpOptions
+    );
   }
   getCredit(): Observable<TblCreditCard[]> {
-    return this.http.get<TblCreditCard[]>(this.baseURL + 'getCreditCard', httpOptions);
+    return this.http.get<TblCreditCard[]>(
+      this.baseURL + 'getCreditCard',
+      httpOptions
+    );
   }
   getRateType(): Observable<TblRateType[]> {
-    return this.http.get<TblRateType[]>(this.baseURL + 'getRateType', httpOptions);
+    return this.http.get<TblRateType[]>(
+      this.baseURL + 'getRateType',
+      httpOptions
+    );
   }
   getDiscount(): Observable<TblDiscounts[]> {
-    return this.http.get<TblDiscounts[]>(this.baseURL + 'getDiscount', httpOptions);
+    return this.http.get<TblDiscounts[]>(
+      this.baseURL + 'getDiscount',
+      httpOptions
+    );
   }
-   getCurrency(): Observable<TblCurrency[]> {
-    return this.http.get<TblCurrency[]>(this.baseURL + 'getCurrency', httpOptions);
+  getCurrency(): Observable<TblCurrency[]> {
+    return this.http.get<TblCurrency[]>(
+      this.baseURL + 'getCurrency',
+      httpOptions
+    );
   }
-   getCompanies(): Observable<TblCompanies[]> {
-    return this.http.get<TblCompanies[]>(this.baseURL + 'getCompanies', httpOptions);
+  getCompanies(): Observable<TblCompanies[]> {
+    return this.http.get<TblCompanies[]>(
+      this.baseURL + 'getCompanies',
+      httpOptions
+    );
   }
   getAllReservation(): Observable<ReservationInfoDTO[]> {
-  return this.http.get<ReservationInfoDTO[]>(this.baseURL + 'getAll', httpOptions);
-}
-    getAllReservationWithPackage(): Observable<ReservationInfoDTO[]> {
-  return this.http.get<ReservationInfoDTO[]>(this.baseURL + 'getAllResPackage', httpOptions);
-}
+    return this.http.get<ReservationInfoDTO[]>(
+      this.baseURL + 'getAll',
+      httpOptions
+    );
+  }
+  getAllReservationWithPackage(): Observable<ReservationInfoDTO[]> {
+    return this.http.get<ReservationInfoDTO[]>(
+      this.baseURL + 'getAllResPackage',
+      httpOptions
+    );
+  }
   getRegion(nationalityId: number): Observable<TblRegion[]> {
-    return this.http.get<TblRegion[]>(`${this.baseURL}getRegion?nationalityId=${nationalityId}`, httpOptions);
+    return this.http.get<TblRegion[]>(
+      `${this.baseURL}getRegion?nationalityId=${nationalityId}`,
+      httpOptions
+    );
   }
   getByIdentifyNo(identifyNo: string): Observable<TblGuests[]> {
-    return this.http.get<TblGuests[]>(`${this.baseURL}getByIdentifyNo?identifyNo=${identifyNo}`, httpOptions);
+    return this.http.get<TblGuests[]>(
+      `${this.baseURL}getByIdentifyNo?identifyNo=${identifyNo}`,
+      httpOptions
+    );
   }
   private newEventCreatedSubject = new Subject<any>();
   newEventCreated$ = this.newEventCreatedSubject.asObservable();
@@ -444,40 +503,47 @@ export class ReservationsService {
   emitNewEventCreated(event: any): void {
     this.newEventCreatedSubject.next(event);
   }
-  getRoomsAvailable(arrivalDate: Date, departureDate: Date): Observable<TblRooms[]> {
+  getRoomsAvailable(
+    arrivalDate: Date,
+    departureDate: Date
+  ): Observable<TblRooms[]> {
     // Chuyển đổi ngày về định dạng DD-MMM-YY
     const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
     const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
     return this.http.get<TblRooms[]>(`${this.baseURL}available`, {
       params: {
         arrivalDate: formattedArrivalDate,
-        departureDate: formattedDepartureDate
+        departureDate: formattedDepartureDate,
       },
-      ...httpOptions
+      ...httpOptions,
     });
   }
   checkRoomAvailableForUpdate(
-  roomId: number,
-  arrivalDate: Date,
-  departureDate: Date,
-  resCode: number
-): Observable<boolean> {
-  const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
-  const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
+    roomId: number,
+    arrivalDate: Date,
+    departureDate: Date,
+    resCode: number
+  ): Observable<boolean> {
+    const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
+    const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
 
-  return this.http.get<boolean>(`${this.baseURL}check-room-available`, {
-    params: {
-      roomId: roomId.toString(),
-      arrivalDate: formattedArrivalDate,
-      departureDate: formattedDepartureDate,
-      resCode: resCode.toString()
-    },
-    ...httpOptions
-  });
-}
+    return this.http.get<boolean>(`${this.baseURL}check-room-available`, {
+      params: {
+        roomId: roomId.toString(),
+        arrivalDate: formattedArrivalDate,
+        departureDate: formattedDepartureDate,
+        resCode: resCode.toString(),
+      },
+      ...httpOptions,
+    });
+  }
 
   // 🔹 API lấy thông tin giá phòng theo roomId, arrivalDate, rateTypeId
-  getRoomDetails(roomId: number, arrivalDate: string, rateTypeId?: number): Observable<any> {
+  getRoomDetails(
+    roomId: number,
+    arrivalDate: string,
+    rateTypeId?: number
+  ): Observable<any> {
     let url = `${this.baseURL}cost?roomId=${roomId}&arrivalDate=${arrivalDate}`;
 
     if (rateTypeId) {
@@ -488,9 +554,17 @@ export class ReservationsService {
   }
 
   getReservationWithGuests(resCode: number): Observable<any> {
-    return this.http.get<any>(`${this.baseURL}getrescode?resCode=${resCode}`, httpOptions);
+    return this.http.get<any>(
+      `${this.baseURL}getrescode?resCode=${resCode}`,
+      httpOptions
+    );
   }
-
+  getRackRateOfReservation(resCode: number): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseURL}rackRateReservation?resCode=${resCode}`,
+      httpOptions
+    );
+  }
   updateRackRates(requestList: TblRackRate[]): Observable<TblRackRate[]> {
     return this.http.put<TblRackRate[]>(
       `${this.baseURL}update`,
@@ -499,28 +573,30 @@ export class ReservationsService {
     );
   }
   updateReservationDates(
-  resCode: number,
-  arrivalDate: Date,
-  departureDate: Date
-): Observable<any> {
-  const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
-  const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
+    resCode: number,
+    arrivalDate: Date,
+    departureDate: Date
+  ): Observable<any> {
+    const formattedArrivalDate = this.formatDateToDDMMMYY(arrivalDate);
+    const formattedDepartureDate = this.formatDateToDDMMMYY(departureDate);
 
-  return this.http.put<any>(`${this.baseURL}update-dates`, {}, {
-    params: {
-      resCode: resCode.toString(),
-      arrivalDate: formattedArrivalDate,
-      departureDate: formattedDepartureDate
-    },
-    ...httpOptions
-  });
-}
-getAccountPayment(resCode: number): Observable<AccountPaymentInfo> {
-  return this.http.get<AccountPaymentInfo>(
-    `${this.baseURL}getAccountPayment?resCode=${resCode}`,
-    httpOptions
-  );
-}
-
-
+    return this.http.put<any>(
+      `${this.baseURL}update-dates`,
+      {},
+      {
+        params: {
+          resCode: resCode.toString(),
+          arrivalDate: formattedArrivalDate,
+          departureDate: formattedDepartureDate,
+        },
+        ...httpOptions,
+      }
+    );
+  }
+  getAccountPayment(resCode: number): Observable<AccountPaymentInfo> {
+    return this.http.get<AccountPaymentInfo>(
+      `${this.baseURL}getAccountPayment?resCode=${resCode}`,
+      httpOptions
+    );
+  }
 }

@@ -19,10 +19,7 @@
   <dxi-item title="1 - Thông tin nhóm đặt phòng">
     <form [formGroup]="form">
       <dx-validation-group #formGroup>
-        <div
-          formGroupName="groupResRequest"
-          class=""
-        >
+        <div formGroupName="groupResRequest" class="d-flex flex-column">
           <!-- Row 1 -->
           <div class="container">
             <div class="row">
@@ -765,7 +762,11 @@
                       [readOnly]="!isAll"
                       formControlName="nightRate"
                       [format]="'#,##0'"
+                      [min]="1"
                       [inputAttr]="{ style: 'text-align: right;' }"
+                      (onValueChanged)="!isAll ? null : saveNumberBox($event)"
+                      (onBlur)="handleTrigger()"
+                      (onEnterKey)="handleTrigger()"
                     ></dx-number-box>
                   </div>
                   <dx-select-box
@@ -780,8 +781,9 @@
                     formControlName="currencyId"
                   ></dx-select-box>
                   <dx-check-box
-                    (onValueChanged)="isAll = !isAll"
                     text="All?"
+                    [value]="isAll"
+                    (onValueChanged)="isAll = $event.value"
                   ></dx-check-box>
                 </div>
                 <div class="form-container">
@@ -789,11 +791,19 @@
                   <div class="column checkboxes">
                     <dx-check-box
                       formControlName="isConfirmed"
+                      text="Khách Check in?"
+                    ></dx-check-box>
+                    <dx-check-box
+                      formControlName="isConfirmed"
                       text="Confirmed?"
                     ></dx-check-box>
                     <dx-check-box
                       formControlName="earlyCheckin"
                       text="Early Check in"
+                    ></dx-check-box>
+                    <dx-check-box
+                      formControlName="lateCheckout"
+                      text="Late Check out"
                     ></dx-check-box>
                     <dx-check-box
                       formControlName="hiddenRate"
@@ -812,6 +822,7 @@
                         [width]="150"
                         class="ms-2 btn-sm"
                         text="Sửa giá phòng"
+                        (onClick)="openChangeRoomPrice()"
                       ></dx-button>
                     </div>
                     <div class="action-buttons mt-3">
@@ -824,6 +835,13 @@
                         [width]="150"
                         class="ms-2 btn-sm"
                         text="Đặt tiền trước"
+                      ></dx-button>
+                    </div>
+                    <div class="mt-3 ms-2">
+                      <dx-button
+                        [width]="150"
+                        class="btn-sm"
+                        text="Gán phòng đã đặt"
                       ></dx-button>
                     </div>
                   </div>
@@ -911,7 +929,6 @@
                 </div>
               </div>
             </div>
-
           </div>
           <!-- Row 5 -->
           <!-- Danh sách khách -->
@@ -933,7 +950,7 @@
                 caption=""
                 dataType="boolean"
                 [calculateCellValue]="getBoolValue"
-                [setCellValue]="setBoolValue">
+                [setCellValue]="setBoolValue"
               >
               </dxi-column>
               <dxi-column
@@ -988,12 +1005,6 @@
                 caption="Ăn sáng"
                 dataField="noBreakfast"
                 [width]="70"
-                [allowEditing]="false"
-              ></dxi-column>
-              <dxi-column
-                caption="Trạng thái"
-                dataField=""
-                [width]="0"
                 [allowEditing]="false"
               ></dxi-column>
               <dxi-column
@@ -1212,7 +1223,11 @@
     class="ms-2 btn-sm"
     [text]="updateBtn"
   ></dx-button>
-  <dx-button class="ms-2 btn-sm" text="Cập nhật và thoát"></dx-button>
+  <dx-button
+    (onClick)="onSubmitAndExit(formGroup)"
+    class="ms-2 btn-sm"
+    text="Cập nhật và thoát"
+  ></dx-button>
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
   <dx-button (onClick)="exit()" class="ms-2 btn-sm" text="Thoát"></dx-button>
 </div>
@@ -1224,10 +1239,16 @@
   [arrivalDate]="this.form.get('groupResRequest.arrivalDate')?.value"
   [departureDate]="this.form.get('groupResRequest.departureDate')?.value"
   [rateTypeId]="rateTypeId"
-  [groupGuestList]="groupGuestList"
+  [groupGuestList]="isUpdate ? groupGuestListUpdate : groupGuestList"
   [(roomDataValue)]="roomData"
   (groupGuestListChange)="handleGroupDataConfirmed($event)"
   [resCode]="this.form.get('groupResRequest.resCode')?.value"
   [formControl]="someGroupResControl"
   [isUpdate]="isUpdate"
+  (roomCostChange)="loadRoomCostTwo($event)"
 ></app-select-room>
+<change-room-price
+  [(isOpenChangePrice)]="isOpenChangePrice"
+  [roomPriceData]="roomPriceData"
+>
+</change-room-price>
