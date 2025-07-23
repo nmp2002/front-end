@@ -10,6 +10,7 @@ export class InvoicePrintGroupedComponent {
   @Input() invoiceData: any;
   @Input() invoicePayment: any;
   @Input() invoiceDeposit: any;
+  @Input() showMultiCurrency: boolean = false;
 
   today: Date = new Date();
 
@@ -76,4 +77,10 @@ export class InvoicePrintGroupedComponent {
     return this.totalGroupedAmount;
   }
 
+  get totalAmountUSD() { return this.exchangeRate ? this.totalAmount / this.exchangeRate : 0; }
+  get totalItemBalanceUSD() { return this.exchangeRate ? this.totalItemBalance / this.exchangeRate : 0; }
+  get totalPaidUSD() { return this.exchangeRate ? this.totalPaid / this.exchangeRate : 0; }
+  get depositUSD() { return this.exchangeRate ? this.deposit / this.exchangeRate : 0; }
+  get totalBalanceUSD() { return this.exchangeRate ? this.totalBalance / this.exchangeRate : 0; }
 }
+ 

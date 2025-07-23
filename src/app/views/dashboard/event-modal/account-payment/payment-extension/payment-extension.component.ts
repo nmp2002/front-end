@@ -1,6 +1,23 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
-
+import { Router } from '@angular/router';
+import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
+import { PackagesService } from 'src/app/_services/packages.service';
+import { ReservationsService } from 'src/app/_services/reservations.service';
+import { TblCreditCard } from 'src/app/model/TblCreditCard';
+import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
+import Swal from 'sweetalert2';
+interface PaymentRow {
+  date: string;
+  amountUsd: number;
+  amountVnd: number;
+  method: string;
+  cardType: string;
+  cardNumber: string;
+  invoiceNumber: string;
+  expireDate: string | Date;
+  note: string;
+}
 @Component({
   selector: 'app-payment-extension',
   templateUrl: './payment-extension.component.html',
@@ -8,53 +25,99 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 })
 export class PaymentExtensionComponent {
   @Input() usdToVndRate: number | null = null;
+  @Input() isPaymentExtensionVisible: boolean = false;
+  @Input() remainAmount: number;
+  @Input() customerName: string;
+  @Input() roomNo: string;
+  @Input() currentDate: Date;
+  @Input() currentTime: string;
   @Output() close = new EventEmitter<void>();
-
+  @Output() paymentRowsChange = new EventEmitter<any[]>();
   paymentForm: FormGroup;
-
-  // Dữ liệu mẫu, có thể truyền động từ cha
-  currentDateTime = '17/07/2025 11:13:14';
-  currentDate = new Date(2025, 6, 17); // 17/07/2025
-  currentTime = '11:13:14';
-  customerName = 'M. TRAN VAN ANH';
-  roomNo = '204';
-  totalUsd = 87.5;
-  totalVnd = 2100000;
   selectedPaymentType: number = 1;
-  payUsd = 83.33;
-  payVnd = 100000;
+  payUsd: number = 0;
+  payVnd: number = 0;
+  selectedCreditCard: boolean = false;
+  paymentRows: PaymentRow[] = [];
 
-  paymentRows = [
-    { date: '17/07/2025', amountUsd: 83.33, amountVnd: 100000, method: 'Cash' }
-  ];
-
-  // Dữ liệu mẫu cho loại thanh toán và thẻ
-  dataPayment = [
-    { id: 1, name: 'Cash' },
-    { id: 9, name: 'Credit Card' }
-  ];
-  dataCredit = [
-    { id: 1, name: 'Visa' },
-    { id: 2, name: 'MasterCard' }
-  ];
   selectedCreditCardId = 1;
   cardNumber = '';
   expireDate: string | Date = '';
   cvv = '';
+  dataCredit: { id: number | undefined; name: string | undefined }[] = [];
+  dataPayment: { id: number | undefined; name: string | undefined }[] = [];
+  constructor(private fb: FormBuilder, private router: Router, private reservationService: ReservationsService, private packageService: PackagesService, private guestInvoiceService: GuestInvoiceService, private reservationsService: ReservationsService) {
 
-  constructor(private fb: FormBuilder) {
     this.paymentForm = this.fb.group({
-      paymentId: [1],
-      creditCardId: [1],
+      datePayment: [''],
+      timePayment: [''],
+      paymentId: [null],
+      cashierId: [null],
+      guestId: [null],
+      companyId: [null],
+      creditCardId: [null],
+      deptorId: [null],
       cardNumber: [''],
-      expireDate: [''],
-      cvv: ['']
+      expireDate: [null],
+      cvv: [''],
+      amount: [null],
+      exchangeRate: [null],
+      currencyId: [null],
+      note: ['']
     });
   }
+  ngOnInit(): void {
+    this.loadCredit();
+    this.loadPaymentOption();
+  }
+  loadCredit(): void {
+    this.reservationService.getCredit().subscribe(
+      (data: TblCreditCard[]) => {
+        this.dataCredit = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        console.log("Danh sách thẻ tín dụng:", this.dataCredit);
 
-  onPaymentTypeChanged(e: any) {
+        // ✅ Gán selectedCreditCard sau khi load xong danh sách thẻ
+        const creditCardId = this.paymentForm.get('creditCardId')?.value;
+        if (creditCardId) {
+          this.selectedCreditCard = creditCardId;
+        }
+      },
+      (error) => {
+        console.error('Lỗi khi lấy danh sách thẻ tín dụng:', error);
+      }
+    );
+  }
+  loadPaymentOption(): void {
+    this.reservationService.getPayment().subscribe(
+      (data: TblPaymentOptions[]) => {
+        this.dataPayment = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        console.log("Phương thức thanh toán:", this.dataPayment);
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
+      }
+    );
+  }
+  onPaymentTypeChanged(e: any): void {
     this.selectedPaymentType = e.value;
-    this.paymentForm.get('paymentId')?.setValue(e.value);
+
+    // Nếu chọn loại thẻ (id === 9), bật flag để hiển thị ô nhập thêm
+    this.selectedCreditCard = this.selectedPaymentType === 9;
+
+    if (!this.selectedCreditCard) {
+      this.paymentForm.patchValue({
+        creditCardId: null,
+        cardNumber: '',
+        expireDate: null,
+        cvv: ''
+      });
+    }
   }
   onCreditCardSelected(e: any) {
     this.selectedCreditCardId = e.value;
@@ -65,7 +128,98 @@ export class PaymentExtensionComponent {
     return this.usdToVndRate ?? 0;
   }
 
-  onClose() {
+ get totalUsd(): number {
+  // Số dư còn lại quy đổi về USD sau khi đã trừ cả VND và USD đã thanh toán
+  const vndLeft = this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
+  return this.usdToVndRate && vndLeft > 0 ? +(vndLeft / this.usdToVndRate).toFixed(2) : 0;
+}
+
+get totalVnd(): number {
+  // Số dư còn lại quy đổi về VND sau khi đã trừ cả USD và VND đã thanh toán
+  const vndLeft = this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
+  return vndLeft > 0 ? Math.round(vndLeft) : 0;
+}
+
+  get totalAmountUSD(): number {
+    return this.usdToVndRate ? +(this.remainAmount / this.usdToVndRate).toFixed(2) : 0;
+  }
+
+  convertVndToUsd() {
+    const vndLeft = this.remainAmount - (this.payVnd || 0);
+    this.payUsd = this.usdToVndRate && vndLeft > 0 ? +(vndLeft / this.usdToVndRate).toFixed(2) : 0;
+  }
+
+  onAgree() {
+    const total = this.paymentRows.reduce((sum, row) => sum + (row.amountUsd * this.safeUsdToVndRate + row.amountVnd), 0);
+    if (total !== this.remainAmount) {
+      alert('Tổng các khoản phải đúng bằng số tiền cần thanh toán!');
+      return;
+    }
+    this.paymentRowsChange.emit(this.paymentRows);
     this.close.emit();
   }
+
+  get paidVnd() {
+    return this.paymentRows.reduce((sum, row) => sum + (row.amountVnd || 0), 0);
+  }
+  get paidUsd() {
+  return this.paymentRows.reduce((sum, row) => sum + (row.amountUsd || 0), 0);
+}
+  get remainVnd() {
+    return this.remainAmount - this.paidVnd;
+  }
+
+  addVndPayment() {
+    const paymentId = this.paymentForm.get('paymentId')?.value;
+    if (!paymentId || this.payVnd <= 0) return;
+    const method = this.dataPayment ? (this.dataPayment.find(p => p.id === paymentId)?.name || '') : '';
+    this.paymentRows.push({
+      date: new Date().toISOString(),
+      amountUsd: 0,
+      amountVnd: this.payVnd,
+      method: method,
+      cardType: this.selectedCreditCard ? (this.dataCredit.find(c => c.id === this.selectedCreditCardId)?.name || '') : '',
+      cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
+      expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
+      invoiceNumber: '',
+      note: ''
+    });
+    this.payVnd = 0; // Reset lại sau khi thêm
+    this.paymentForm.get('paymentId')?.setValue(null);
+  }
+  addUsdPayment() {
+  const paymentId = this.paymentForm.get('paymentId')?.value;
+  if (!paymentId || this.payUsd <= 0) return;
+  const method = this.dataPayment ? (this.dataPayment.find(p => p.id === paymentId)?.name || '') : '';
+  this.paymentRows.push({
+    date: new Date().toISOString(),
+    amountUsd: this.payUsd,
+    amountVnd: 0,
+    method: method,
+    cardType: this.selectedCreditCard ? (this.dataCredit.find(c => c.id === this.selectedCreditCardId)?.name || '') : '',
+    cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
+    expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
+    invoiceNumber: '',
+    note: this.paymentForm.get('note')?.value || ''
+  });
+  this.payUsd = 0;
+  this.paymentForm.get('paymentId')?.setValue(null);
+}
+  onClose() {
+  const totalPaid = this.paymentRows.reduce(
+    (sum, row) => sum + (row.amountUsd * this.safeUsdToVndRate + row.amountVnd),
+    0
+  );
+  if (totalPaid !== this.remainAmount) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Thiếu tiền!',
+      text: 'Bạn phải nhập đủ số tiền, số tiền còn lại phải bằng 0!',
+      confirmButtonText: 'OK'
+    });
+    return; // Không đóng popup
+  }
+  this.paymentRowsChange.emit(this.paymentRows);
+  this.close.emit();
+}
 }

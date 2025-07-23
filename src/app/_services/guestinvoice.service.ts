@@ -4,6 +4,7 @@ import { API_PATH } from "./hvnhconst";
 import { TblGuestInvoice } from "../model/TblGuestInvoice";
 import { Observable } from "rxjs";
 import { TblGuestInvoiceDetail } from "../model/TblGuestInvoiceDetail";
+import { TblPaymentDetail } from "../model/tblPaymentDetail";
 
 const httpOptions = {
   headers: new HttpHeaders({
@@ -15,6 +16,7 @@ const httpOptions = {
 export interface GuestInvoiceSaveRequest {
   guestInvoiceRequest: TblGuestInvoice[];
   guestInvoiceDetailRequest: TblGuestInvoiceDetail[];
+  paymentDetailRequest: TblPaymentDetail[];
 }
 
 @Injectable({

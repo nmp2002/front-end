@@ -108,7 +108,7 @@
       <td colspan="6" class="text-right" style="text-align: right">
         <strong>Cộng tiền vnd (Balance due in vnd)</strong>
       </td>
-        <td style="text-align: right"></td>
+      <td style="text-align: right">{{ totalAmount | number : "1.0-0" }}</td>
       <td style="text-align: right">{{ totalPaid | number : "1.0-0" }}</td>
       <td style="text-align: right">{{ totalItemBalance | number : "1.0-0" }}</td>
     </tr>
@@ -126,45 +126,35 @@
       <td style="text-align: right">{{ totalPaid | number : "1.0-0" }}</td>
       <td style="text-align: right">{{ totalBalance | number : "1.0-0" }}</td>
     </tr>
-    <!-- <tr class="summary-row" style="background: #eee">
-      <td colspan="4" class="text-right" style="text-align: right">
+     <tr class="summary-row" style="background: #eee" *ngIf="showMultiCurrency">
+      <td colspan="6" class="text-right" style="text-align: right">
         <strong>Cộng tiền usd (Balance due in usd)</strong>
       </td>
-      <td style="text-align: right">{{ totalAmount | number : "1.0-0" }}</td>
-      <td style="text-align: right">{{ totalDiscount | number : "1.0-0" }}</td>
-      <td style="text-align: right">{{ totalAfterDiscount | number : "1.0-0" }}</td>
-       <td style="text-align: right"></td>
-        <td style="text-align: right"></td>
-      <td style="text-align: right">{{ totalPaid | number : "1.0-0" }}</td>
-      <td style="text-align: right"></td>
+      <td style="text-align: right">{{ totalAmountUSD | number : "1.2-2" }}</td>
+         <td style="text-align: right">{{ totalPaidUSD | number : "1.2-2" }}</td>
+      <td style="text-align: right">{{ totalItemBalanceUSD | number : "1.2-2" }}</td>
     </tr>
-    <tr class="summary-row">
-      <td colspan="9" class="text-right" style="text-align: right">
-        <strong>Đặt cọc vnd (Deposit in usd)</strong>
+    <tr class="summary-row" *ngIf="showMultiCurrency">
+      <td colspan="7" class="text-right" style="text-align: right">
+        <strong>Đặt cọc usd (Deposit in usd)</strong>
       </td>
-      <td style="text-align: right">{{ deposit | number : "1.0-0" }}</td>
+      <td style="text-align: right">{{ depositUSD | number : "1.2-2" }}</td>
       <td></td>
     </tr>
-    <tr class="summary-row">
-      <td colspan="9" class="text-right" style="text-align: right">
+    <tr class="summary-row" *ngIf="showMultiCurrency">
+      <td colspan="7" class="text-right" style="text-align: right">
         <strong>Tổng tiền usd (Balance due in usd)</strong>
       </td>
-      <td style="text-align: right">{{ totalBalance | number : "1.0-0" }}</td>
-      <td style="text-align: right"></td>
-    </tr> -->
+      <td style="text-align: right">{{ totalPaidUSD | number : "1.2-2" }}</td>
+      <td style="text-align: right">{{ totalBalanceUSD| number : "1.2-2" }}</td>
+    </tr>
   </tbody>
 </table>
-
-  <div class="amount-in-words" style="margin-top: 10px">
-    <div><strong>Số tiền bằng chữ (In words):</strong></div>
-    <div>{{ amountInWords }}</div>
-  </div>
-
-  <div style="margin-top: 20px;">
+ <div style="margin-top: 20px;">
     <table style="width: 100%;">
       <tr>
         <td style="width: 50%;">
-          <strong>Tỷ giá ngoại tệ (Currency exchange):</strong>
+          <strong>Tỷ giá ngoại tệ (Currency exchange): </strong>
           <span>{{ exchangeRate | number: '1.0-0' }}</span>
         </td>
         <td style="width: 50%;">
@@ -172,14 +162,14 @@
           <span>{{ paymentDetail }}</span>
         </td>
       </tr>
-      <tr>
-        <td colspan="2">
-          <strong>Cash:</strong>
-          <span>{{ cashAmount | number: '1.0-0' }} VND</span>
-        </td>
-      </tr>
     </table>
   </div>
+  <div class="amount-in-words" style="margin-top: 10px">
+    <div><strong>Số tiền bằng chữ (In words):</strong></div>
+    <div>{{ amountInWords }}</div>
+  </div>
+
+
 
   <div
     class="signatures"

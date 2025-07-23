@@ -476,7 +476,24 @@
             <dxi-column caption="Ghi chú"></dxi-column>
           </dx-data-grid>
         </dxi-item>
-        <dxi-item title="Thanh toán mở rộng"></dxi-item>
+        <dxi-item title="Thanh toán mở rộng">
+          <dx-data-grid
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            [height]="300"
+            [dataSource]="paymentRows"
+          >
+            <dxi-column dataField="date" [format]="'dd/MM/yyyy'" caption="Ngày"></dxi-column>
+            <dxi-column dataField="amountUsd" caption="Thanh toán (USD)"></dxi-column>
+            <dxi-column dataField="amountVnd" caption="Tiền VND"></dxi-column>
+            <dxi-column dataField="method" caption="Phương thức"></dxi-column>
+            <dxi-column dataField="cardType" caption="Loại thẻ"></dxi-column>
+            <dxi-column dataField="cardNumber" caption="Số thẻ"></dxi-column>
+            <dxi-column dataField="invoiceNumber" caption="Số hóa đơn"></dxi-column>
+            <dxi-column dataField="expireDate" [format]="'dd/MM/yyyy'" caption="Ngày hết hạn"></dxi-column>
+            <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+          </dx-data-grid>
+        </dxi-item>
       </dx-tab-panel>
       <dx-data-grid
         [dataSource]="invoiceListByNumber"
@@ -647,7 +664,8 @@
           <div class="row mb-1">
             <div class="col-12 d-flex align-items-center">
               <label class="form-label me-2 mb-0" style="width: 150px"
-                >Thanh toán</label>
+                >Thanh toán</label
+              >
               <dx-number-box [width]="'100%'" [height]="'25px'" [value]="paymentAmount" [format]="'#,##0'" [readOnly]="true" id="readonly"></dx-number-box>
             </div>
           </div>
@@ -688,11 +706,11 @@
               (onHiding)="isPrintOptionsVisible = false"
             >
               <div class="px-3 py-2">
-                <dx-check-box text="In hóa đơn khách sạn"></dx-check-box>
-                <dx-check-box text="In chi tiết dịch vụ"></dx-check-box>
-                <dx-check-box text="In gộp loại tiền phòng" [value]="isRoomChargeGrouped" (onValueChanged)="onGroupRoomChargeCheckboxChanged(!!$event.value)"></dx-check-box>
-                <dx-check-box text="In gộp loại dịch vụ"></dx-check-box>
-                <dx-check-box text="In nhiều đơn vị tiền tệ"></dx-check-box>
+                <dx-check-box text="In tách thuế ?               "></dx-check-box>
+                <dx-check-box text="In chi tiết dịch vụ?"></dx-check-box>
+                <dx-check-box text="In gộp loại tiền phòng?" [value]="isRoomChargeGrouped" (onValueChanged)="onGroupRoomChargeCheckboxChanged(!!$event.value)"></dx-check-box>
+                <dx-check-box text="In gộp loại dịch vụ?"></dx-check-box>
+                <dx-check-box text="In nhiều đơn vị tiền tệ?" [value]="isMultiCurrencyChecked" (onValueChanged)="isMultiCurrencyChecked = $event.value"></dx-check-box>
 
                 <div class="mt-3 text-end">
                   <dx-button
@@ -755,6 +773,7 @@
     [invoiceData]="invoiceDataGrouped"
     [invoicePayment]="invoicePayment"
     [invoiceDeposit]="invoiceDeposit"
+    [showMultiCurrency]="isMultiCurrencyChecked"
   ></app-invoice-print-grouped>
   <app-invoice-print
     *ngIf="!isRoomChargeGrouped"
@@ -788,18 +807,15 @@
 ></app-packages>
 
 <!-- Popup Thanh toán mở rộng -->
-<dx-popup
-  [visible]="isPaymentExtensionVisible"
-  [showTitle]="true"
-  title="Thanh toán mở rộng"
-  [width]="600"
-  [height]="400"
-  [dragEnabled]="true"
-  [closeOnOutsideClick]="true"
-  (onHiding)="isPaymentExtensionVisible = false"
->
   <app-payment-extension
+  *ngIf="isPaymentExtensionVisible"
+    [isPaymentExtensionVisible]="isPaymentExtensionVisible"
     [usdToVndRate]="getUsdToVndRate()"
+  [remainAmount]="totalBalance"
+  [customerName]="selectedReservation?.guestFirstName"
+  [roomNo]="selectedReservation?.roomNo"
+  [currentDate]="currentDate"
+  (paymentRowsChange)="onPaymentRowsChange($event)"
+  [currentTime]="currentTime"
     (close)="isPaymentExtensionVisible = false"
   ></app-payment-extension>
-</dx-popup>

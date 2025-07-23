@@ -9,6 +9,7 @@ import { TblCreditCard } from 'src/app/model/TblCreditCard';
 import { TblCurrency } from 'src/app/model/TblCurrency';
 import { TblGuestInvoice } from 'src/app/model/TblGuestInvoice';
 import { TblGuestInvoiceDetail } from 'src/app/model/TblGuestInvoiceDetail';
+import { TblPaymentDetail } from 'src/app/model/tblPaymentDetail';
 import { TblPackages } from 'src/app/model/tblPackages';
 import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
 import Swal from 'sweetalert2';
@@ -65,6 +66,8 @@ export class AccountPaymentComponent implements OnInit {
   invoiceListByNumber: any[] = [];
   selectedInvoiceRowKeys: any[] = [];
   invoiceDataGrouped: any;
+  isMultiCurrencyChecked: boolean = false;
+  paymentRows: any[] = [];
 
   constructor(private fb: FormBuilder, private router: Router, private reservationService: ReservationsService, private packageService: PackagesService, private guestInvoiceService: GuestInvoiceService, private dialog: MatDialog, private reservationsService: ReservationsService) {
 
@@ -465,8 +468,8 @@ export class AccountPaymentComponent implements OnInit {
     const itemIds: number[] = [];
     const tableNames: string[] = [];
 
-    const timePayment = new Date().getTime(); // Shared time
-    const datePayment = new Date();           // Shared date
+    const timePayment = new Date().getTime();
+    const datePayment = new Date();
 
     this.dataGridSource.forEach((item) => {
       const isSelected = this.selectedRowKeys.includes(item.id) && item.balance > 0;
@@ -537,9 +540,37 @@ export class AccountPaymentComponent implements OnInit {
       invoiceDetails.push(detail);
     });
 
+    // Construct paymentDetailRequest array from paymentForm data
+    const paymentDetails: TblPaymentDetail[] = [{
+      amount: this.paymentForm.get('amount')?.value,
+      cardNumber: this.paymentForm.get('cardNumber')?.value,
+      cashierId: this.paymentForm.get('cashierId')?.value,
+      companyId: this.paymentForm.get('companyId')?.value,
+      creditCardId: this.paymentForm.get('creditCardId')?.value,
+      currencyId: this.paymentForm.get('currencyId')?.value,
+      cvv: this.paymentForm.get('cvv')?.value,
+      datePayment: this.paymentForm.get('datePayment')?.value,
+      debtDate: undefined,
+      debtPayment: undefined,
+      debtTime: undefined,
+      exchangeRate: this.paymentForm.get('exchangeRate')?.value,
+      expireDate: this.paymentForm.get('expireDate')?.value,
+      guestId: this.paymentForm.get('guestId')?.value,
+      id: 0,
+      invoiceId: 0,
+      invoiceType: this.selectedInvoiceType,
+      note: this.paymentForm.get('note')?.value,
+      outlet: '',
+      paymentId: this.paymentForm.get('paymentId')?.value,
+      paymentNo: 0,
+      resId: this.selectedReservation?.resCode,
+      timePayment: this.paymentForm.get('timePayment')?.value,
+    }];
+
     const requestData = {
       guestInvoiceRequest: invoices,
       guestInvoiceDetailRequest: invoiceDetails,
+      paymentDetailRequest: paymentDetails,
     };
 
     this.guestInvoiceService.saveMultipleInvoices(requestData).subscribe({
@@ -743,32 +774,39 @@ export class AccountPaymentComponent implements OnInit {
   }
   groupRoomCharge() {
     if (!this.isRoomChargeGrouped) {
-      // Gộp tiền phòng
       const roomRows = this.dataGridSource.filter(
         item => item.service && item.service.toLowerCase().includes('room charge')
       );
       if (roomRows.length < 2) return;
 
-      // Lưu lại các dòng tiền phòng gốc để có thể tách lại
       this.originalRoomChargeRows = [...roomRows];
 
-      // Tính tổng các trường
       const totalAmount = roomRows.reduce((sum, r) => sum + (r.amount || 0), 0);
       const totalPaid = roomRows.reduce((sum, r) => sum + (r.paid || 0), 0);
       const totalDiscount = roomRows.reduce((sum, r) => sum + (r.discount || 0), 0);
       const totalBalance = roomRows.reduce((sum, r) => sum + (r.balance || 0), 0);
-      const totalNights = roomRows.reduce((sum, r) => sum + (r.nights || 0), 0);
+      const totalNights = roomRows.length;
 
-      // Lấy ngày đầu và cuối để hiển thị
-      const dates = roomRows.map(r => new Date(r.date)).sort((a, b) => a.getTime() - b.getTime());
-      const dateRange = dates.length > 1
-        ? `${dates[0].toLocaleDateString('vi-VN')} - ${dates[dates.length - 1].toLocaleDateString('vi-VN')}`
-        : dates[0]?.toLocaleDateString('vi-VN') || '';
+      // Lấy ngày nhỏ nhất và lớn nhất (hỗ trợ cả string 'dd/MM/yyyy' và timestamp)
+      const dates = roomRows.map(r => {
+        if (typeof r.date === 'string' && r.date.includes('/')) {
+          const [day, month, year] = r.date.split('/');
+          return new Date(+year, +month - 1, +day);
+        }
+        return new Date(r.date);
+      });
+      dates.sort((a, b) => a.getTime() - b.getTime());
+      const minDate = dates[0];
+      const maxDate = dates[dates.length - 1];
+      const dateValue = maxDate ? maxDate.getTime() : null; // timestamp ngày lớn nhất
+      const dateRange = minDate && maxDate && minDate.getTime() !== maxDate.getTime()
+        ? `${minDate.toLocaleDateString('vi-VN')} - ${maxDate.toLocaleDateString('vi-VN')}`
+        : (maxDate ? maxDate.toLocaleDateString('vi-VN') : '');
 
-      // Tạo dòng gộp
       const groupedRow = {
         ...roomRows[0],
-        date: dateRange,
+        date: dateValue, // timestamp ngày lớn nhất
+        dateRange: dateRange, // khoảng ngày nếu cần
         service: roomRows[0].service,
         amount: totalAmount,
         paid: totalPaid,
@@ -777,14 +815,12 @@ export class AccountPaymentComponent implements OnInit {
         nights: totalNights,
       };
 
-      // Loại bỏ các dòng tiền phòng cũ và thêm dòng gộp vào
       this.dataGridSource = [
         ...this.dataGridSource.filter(item => !(item.service && item.service.toLowerCase().includes('room charge'))),
         groupedRow
       ];
       this.isRoomChargeGrouped = true;
     } else {
-      // Tách tiền phòng: thay dòng gộp bằng các dòng gốc
       this.dataGridSource = [
         ...this.dataGridSource.filter(item => !(item.service && item.service.toLowerCase().includes('room charge'))),
         ...this.originalRoomChargeRows
@@ -902,30 +938,18 @@ export class AccountPaymentComponent implements OnInit {
             refNo: item.refNo || '',
             service: item.service,
             nights: 0,
-            nightRate: 0,
+            nightRate: this.selectedReservation?.nightRate || 0,
             amount: 0,
             paid: 0,
-            balance: 0,
-            _nightRateSum: 0,
-            _nightRateCount: 0
+            balance: 0
           };
         }
-        groups[type].nights += item.nights || 0;
+        groups[type].nights += 1; // Mỗi dòng là 1 đêm
         groups[type].amount += item.amount || 0;
         groups[type].paid += item.paid || 0;
         groups[type].balance += item.balance || 0;
-        if (item.nightRate) {
-          groups[type]._nightRateSum += item.nightRate;
-          groups[type]._nightRateCount += 1;
-        }
       }
     }
-    // Tính nightRate trung bình
-    Object.values(groups).forEach((g: any) => {
-      g.nightRate = g._nightRateCount ? Math.round(g._nightRateSum / g._nightRateCount) : 0;
-      delete g._nightRateSum;
-      delete g._nightRateCount;
-    });
     return Object.values(groups);
   }
 
@@ -938,5 +962,9 @@ export class AccountPaymentComponent implements OnInit {
       };
       console.log('Dữ liệu in gộp loại tiền phòng:', this.invoiceDataGrouped);
     }
+  }
+
+  onPaymentRowsChange(rows: any[]) {
+    this.paymentRows = rows;
   }
 }
