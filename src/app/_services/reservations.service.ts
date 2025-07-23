@@ -23,6 +23,7 @@ import { ReservationInfoDTO } from '../model/ReservationInfoDTO';
 import { TblRoomArea } from '../model/TblRoomArea';
 import { TblRoomTypes } from '../model/TblRoomTypes';
 import { TblCurrency } from '../model/TblCurrency';
+import { AccountPaymentInfo } from '../model/AccountPaymentInfo';
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -590,6 +591,12 @@ export class ReservationsService {
         },
         ...httpOptions,
       }
+    );
+  }
+  getAccountPayment(resCode: number): Observable<AccountPaymentInfo> {
+    return this.http.get<AccountPaymentInfo>(
+      `${this.baseURL}getAccountPayment?resCode=${resCode}`,
+      httpOptions
     );
   }
 }

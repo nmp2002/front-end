@@ -1,4 +1,20 @@
-<div class="container-fluid  packages-payment-form">
+<app-menu-bar
+  [disabledMenuItems]="{
+    menuItems1: [1, 2, 3, 4],
+    menuItems2: [1, 2],
+    menuItems3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    menuItems4: [1, 2, 3, 4],
+    menuItems5: [1, 2, 3, 4, 5, 6, 7],
+    menuItems6: [1, 2, 3],
+    menuItems7: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    menuItems8: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25
+    ],
+    menuItems9: [1, 2, 3, 4, 5, 6]
+  }"
+></app-menu-bar>
+<div class="container-fluid packages-payment-form">
   <!-- 🔹 Cột trái -->
   <div class="row">
     <div class="col-md-7">
@@ -8,12 +24,19 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Khách hàng</label
           >
-          <dx-select-box
-            [dataSource]="khachHangList"
-            placeholder="Chọn khách"
+          <dx-text-box
             [width]="'30%'"
             [height]="'25px'"
-          ></dx-select-box>
+            [value]="
+              selectedReservation.gender === 1
+                ? 'Mr. ' + selectedReservation.guestFirstName
+                : selectedReservation.gender === 2
+                ? 'Mrs. ' + selectedReservation.guestFirstName
+                : selectedReservation.guestFirstName
+            "
+            [readOnly]="true"
+            id="readonly"
+          ></dx-text-box>
         </div>
       </div>
 
@@ -23,7 +46,6 @@
             >Thu ngân</label
           >
           <dx-select-box
-            [dataSource]="khachHangList"
             placeholder="Chọn khách"
             [width]="'30%'"
             [height]="'25px'"
@@ -36,12 +58,11 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Tên khách hàng</label
           >
-          <dx-select-box
-            [dataSource]="khachHangList"
-            placeholder="Chọn khách"
+          <dx-text-box
             [width]="'30%'"
             [height]="'25px'"
-          ></dx-select-box>
+            [value]="selectedReservation.guestFirstName"
+          ></dx-text-box>
         </div>
       </div>
 
@@ -50,12 +71,13 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Tên công ty</label
           >
-          <dx-select-box
-            [dataSource]="khachHangList"
-            placeholder="Chọn khách"
+          <dx-text-box
             [width]="'30%'"
             [height]="'25px'"
-          ></dx-select-box>
+            [value]="getCompanyName(selectedReservation?.companyId)"
+            [readOnly]="true"
+            id="readonly"
+          ></dx-text-box>
         </div>
       </div>
 
@@ -64,12 +86,7 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Địa chỉ</label
           >
-          <dx-select-box
-            [dataSource]="khachHangList"
-            placeholder="Chọn khách"
-            [width]="'30%'"
-            [height]="'25px'"
-          ></dx-select-box>
+          <dx-text-box [width]="'30%'" [height]="'25px'"></dx-text-box>
         </div>
       </div>
 
@@ -78,12 +95,7 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Mã số thuế</label
           >
-          <dx-select-box
-            [dataSource]="khachHangList"
-            placeholder="Chọn khách"
-            [width]="'30%'"
-            [height]="'25px'"
-          ></dx-select-box>
+          <dx-text-box [width]="'30%'" [height]="'25px'"></dx-text-box>
         </div>
       </div>
       <div class="row mb-1">
@@ -101,11 +113,12 @@
       <!-- Nút -->
       <div class="mb-1">
         <dx-button
-          text="Gộp tiền phòng"
+          [text]="isRoomChargeGrouped ? 'Tách tiền phòng' : 'Gộp tiền phòng'"
           class="me-2"
-          stylingMode="outlined"
+          (onClick)="groupRoomCharge()"
         ></dx-button>
-        <dx-button text="Thanh toán trước" stylingMode="outlined"></dx-button>
+        <dx-button text="Thanh toán trước"   class="me-2"></dx-button>
+        <dx-button text="Thanh toán mở rộng" (onClick)="isPaymentExtensionVisible = true"></dx-button>
       </div>
     </div>
 
@@ -121,18 +134,24 @@
             displayFormat="dd/MM/yyyy"
             [width]="'80%'"
             [height]="'25px'"
+            [value]="selectedReservation.arrivalDate"
           ></dx-date-box>
           <dx-text-box
             [value]="'02:34:29'"
             [width]="'80%'"
             [height]="'25px'"
+            [value]="selectedReservation.arrivalTime"
           ></dx-text-box>
         </div>
         <div class="col-5 d-flex align-items-center">
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Phòng số</label
           >
-          <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+          <dx-text-box
+            [width]="'100%'"
+            [height]="'25px'"
+            [value]="selectedReservation.roomNo"
+          ></dx-text-box>
         </div>
       </div>
       <div class="row mb-1">
@@ -144,18 +163,24 @@
             displayFormat="dd/MM/yyyy"
             [width]="'80%'"
             [height]="'25px'"
+            [value]="selectedReservation.departureDate"
           ></dx-date-box>
           <dx-text-box
             [value]="'02:34:29'"
             [width]="'80%'"
             [height]="'25px'"
+            [value]="selectedReservation.departureTime"
           ></dx-text-box>
         </div>
         <div class="col-5 d-flex align-items-center">
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Số đêm</label
           >
-          <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+          <dx-text-box
+            [width]="'100%'"
+            [height]="'25px'"
+            [value]="selectedReservation.nights"
+          ></dx-text-box>
         </div>
       </div>
 
@@ -173,24 +198,33 @@
               [dataSource]="dataPayment"
               [width]="'100%'"
               [height]="'25px'"
+              [focusStateEnabled]="true"
+              [acceptCustomValue]="true"
               (onValueChanged)="onPaymentTypeChanged($event)"
             ></dx-select-box>
           </div>
 
           <!-- Chỉ hiển thị khi chọn thẻ (ID = 9) -->
-          <ng-container *ngIf="selectedPaymentType === 9">
+          <ng-container
+            *ngIf="selectedPaymentType === 9"
+            [formGroup]="paymentForm"
+          >
             <!-- Loại thẻ -->
             <div class="d-flex align-items-center mt-1">
               <label class="form-label mb-0 me-2" style="width: 110px"
                 >Loại thẻ</label
               >
               <dx-select-box
+                *ngIf="selectedPaymentType === 9"
                 formControlName="creditCardId"
                 displayExpr="name"
                 valueExpr="id"
-                [height]="'25px'"
                 [dataSource]="dataCredit"
+                [searchMode]="'startswith'"
+                [height]="'25px'"
                 [width]="'100%'"
+                [focusStateEnabled]="true"
+                [acceptCustomValue]="true"
                 (onValueChanged)="onCreditCardSelected($event)"
               ></dx-select-box>
             </div>
@@ -204,6 +238,7 @@
                 formControlName="cardNumber"
                 [width]="'100%'"
                 [height]="'25px'"
+                maskRules="{ '0': /[0-9]/ }"
                 placeholder="Nhập số thẻ"
               ></dx-text-box>
             </div>
@@ -215,7 +250,8 @@
               >
               <dx-date-box
                 formControlName="expireDate"
-                displayFormat="dd/MM/yyyy"
+                [displayFormat]="'dd/MM/yyyy'"
+                [pickerType]="'calendar'"
                 [width]="'50%'"
                 [height]="'25px'"
               ></dx-date-box>
@@ -236,10 +272,12 @@
               >Loại hóa đơn</label
             >
             <dx-select-box
-              formControlName="invoiceType"
+              [(value)]="selectedInvoiceType"
               [items]="['Normal', 'VAT']"
               [width]="'100%'"
               [height]="'25px'"
+              [searchMode]="'startswith'"
+              [searchEnabled]="true"
             ></dx-select-box>
           </div>
 
@@ -260,7 +298,7 @@
               >Ngày</label
             >
             <dx-date-box
-              formControlName="invoiceDate"
+              [value]="currentDate"
               displayFormat="dd/MM/yyyy"
               [width]="'100%'"
               [height]="'25px'"
@@ -268,7 +306,11 @@
           </div>
           <div class="d-flex align-items-center mt-1">
             <label class="form-label mb-0 me-2" style="width: 150px">Giờ</label>
-            <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+            <dx-text-box
+              [width]="'100%'"
+              [height]="'25px'"
+              [value]="currentTime"
+            ></dx-text-box>
           </div>
         </div>
       </div>
@@ -278,7 +320,7 @@
             >Mã đặt phòng</label
           >
           <dx-text-box
-            [value]="'02:34:29'"
+            [value]="selectedReservation.resCode"
             [width]="'100%'"
             [height]="'25px'"
           ></dx-text-box>
@@ -287,7 +329,7 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Tỷ giá usd ->vnd</label
           >
-          <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+          <dx-number-box [width]="'100%'" [height]="'25px'" [value]="getUsdToVndRate() ?? 0" [readOnly]="true" [format]="'fixedPoint'" [min]="0" id="readonly"></dx-number-box>
         </div>
       </div>
       <div class="row mb-1">
@@ -295,7 +337,11 @@
           <label class="form-label me-2 mb-0" style="width: 95px"
             >Ghi chú</label
           >
-          <dx-text-area [width]="'100%'" [height]="'45px'"></dx-text-area>
+          <dx-text-area
+            [width]="'100%'"
+            [height]="'45px'"
+            [value]="selectedReservation.note"
+          ></dx-text-area>
         </div>
       </div>
     </div>
@@ -305,53 +351,32 @@
       <dx-tab-panel>
         <dxi-item title="Thanh toán">
           <dx-data-grid
+            [dataSource]="dataGridSource"
             [showBorders]="true"
+            keyExpr="id"
             [columnAutoWidth]="true"
             [allowColumnResizing]="true"
             [columnResizingMode]="'widget'"
             [allowColumnReordering]="true"
-            [height]="250"
+            [height]="300"
+            [selection]="{ mode: 'multiple', showCheckBoxesMode: 'always' }"
+            [(selectedRowKeys)]="selectedRowKeys"
+            (onContextMenuPreparing)="onContextMenuPreparing($event)"
+            (onSelectionChanged)="onSelectionChanged($event)"
+            (onCellPrepared)="onCellPrepared($event)"
           >
-            <dxi-column dataType="boolean" [allowSorting]="false" [width]="60">
-            </dxi-column>
-            <dxi-column caption="User"></dxi-column>
-            <dxi-column caption="Số"></dxi-column>
-            <dxi-column dataField="Ngày"></dxi-column>
             <dxi-column
-              dataField="Tổng tiền"
-              caption="Tổng tiền"
-              format="#,##0"
+              caption="Ngày?"
+              dataField="date"
+              dataType="date"
+              [format]="'dd/MM/yyyy'"
             ></dxi-column>
-            <dxi-column caption="Đối trừ" format="#,##0"></dxi-column>
-            <dxi-column caption="Tiền tệ"></dxi-column>
-            <dxi-column caption="Ghi chú"></dxi-column>
-          </dx-data-grid>
-        </dxi-item>
-        <dxi-item title="Đặt cọc">
-          <dx-data-grid
-            [dataSource]="danhSachThanhToan"
-            [showBorders]="true"
-            [columnAutoWidth]="true"
-            [allowColumnResizing]="true"
-            [columnResizingMode]="'widget'"
-            [allowColumnReordering]="true"
-            [height]="250"
-          >
-            <dxi-column
-              caption="In?"
-              dataType="boolean"
-              [allowSorting]="false"
-              [width]="60"
-            >
-            </dxi-column>
-
-            <dxi-column caption="Ngày?"></dxi-column>
             <dxi-column
               caption="Khoản thanh toán?"
               dataField="service"
             ></dxi-column>
             <dxi-column
-              dataField="tongTien"
+              dataField="amount"
               caption="Tổng tiền"
               format="#,##0"
             ></dxi-column>
@@ -359,19 +384,20 @@
             <dxi-column
               dataField="giamGia"
               caption="Giảm giá"
+              dataField="discount"
               format="#,##0"
             ></dxi-column>
             <dxi-column
-              dataField="daTra"
+              dataField="paid"
               caption="Đã trả"
               format="#,##0"
             ></dxi-column>
             <dxi-column
-              dataField="conNo"
+              dataField="balance"
               caption="Còn nợ"
               format="#,##0"
             ></dxi-column>
-            <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
+            <dxi-column dataField="currency" caption="Tiền tệ"></dxi-column>
             <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
             <dxo-summary>
               <!-- Tổng cộng -->
@@ -388,7 +414,7 @@
 
               <!-- Tổng số -->
               <dxi-total-item
-                column="tongTien"
+                column="amount"
                 summaryType="sum"
                 valueFormat="#,##0"
                 displayFormat="{0}"
@@ -396,7 +422,7 @@
               </dxi-total-item>
 
               <dxi-total-item
-                column="giamGia"
+                column="discount"
                 summaryType="sum"
                 valueFormat="#,##0"
                 displayFormat="{0}"
@@ -404,7 +430,7 @@
               </dxi-total-item>
 
               <dxi-total-item
-                column="daTra"
+                column="paid"
                 summaryType="sum"
                 valueFormat="#,##0"
                 displayFormat="{0}"
@@ -412,7 +438,7 @@
               </dxi-total-item>
 
               <dxi-total-item
-                column="conNo"
+                column="balance"
                 summaryType="sum"
                 valueFormat="#,##0"
                 displayFormat="{0}"
@@ -421,19 +447,64 @@
             </dxo-summary>
           </dx-data-grid>
         </dxi-item>
+        <dxi-item title="Đặt cọc">
+          <dx-data-grid
+            [showBorders]="true"
+            [columnAutoWidth]="true"
+            [allowColumnResizing]="true"
+            [columnResizingMode]="'widget'"
+            [allowColumnReordering]="true"
+            [height]="300"
+            [dataSource]="dataDeposit"
+          >
+            <dxi-column dataType="boolean" [allowSorting]="false" [width]="60">
+            </dxi-column>
+            <dxi-column caption="User"></dxi-column>
+            <dxi-column caption="Số" dataField="depositNumber"></dxi-column>
+            <dxi-column
+              dataField="date"
+              dataType="date"
+              [format]="'dd/MM/yyyy'"
+            ></dxi-column>
+            <dxi-column
+              dataField="amount"
+              caption="Tổng tiền"
+              format="#,##0"
+            ></dxi-column>
+            <dxi-column caption="Đối trừ" format="#,##0"></dxi-column>
+            <dxi-column caption="Tiền tệ"></dxi-column>
+            <dxi-column caption="Ghi chú"></dxi-column>
+          </dx-data-grid>
+        </dxi-item>
+        <dxi-item title="Thanh toán mở rộng"></dxi-item>
       </dx-tab-panel>
       <dx-data-grid
-      [showBorders]="true"
-      [columnAutoWidth]="true"
-      [height]="100"
-    >
-      <dxi-column dataField="stt" caption="STT"></dxi-column>
-      <dxi-column dataField="ngay" caption="Ngày"></dxi-column>
-      <dxi-column dataField="soHoaDon" caption="Số hóa đơn"></dxi-column>
-      <dxi-column dataField="tongTien" caption="Tổng tiền"></dxi-column>
-      <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
-      <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
-    </dx-data-grid>
+        [dataSource]="invoiceListByNumber"
+        keyExpr="soHoaDon"
+        [selection]="{ mode: 'single' }"
+        [(selectedRowKeys)]="selectedInvoiceRowKeys"
+        (onSelectionChanged)="onInvoiceSelectionChanged($event)"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [height]="100"
+      >
+        <dxi-column dataField="stt" caption="STT"></dxi-column>
+        <dxi-column
+          dataField="ngay"
+          caption="Ngày"
+          dataType="date"
+          format="dd/MM/yyyy"
+        ></dxi-column>
+        <dxi-column dataField="soHoaDon" caption="Số hóa đơn"></dxi-column>
+        <dxi-column
+          dataField="tongTien"
+          caption="Tổng tiền"
+          dataType="number"
+          format="#,##0"
+        ></dxi-column>
+        <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
+        <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
+      </dx-data-grid>
     </div>
     <div class="col-md-2">
       <!-- Loại hóa đơn + loại thanh toán -->
@@ -446,9 +517,15 @@
                 >Tiền tệ</label
               >
               <dx-select-box
-                [items]="['Normal', 'VAT']"
+                [dataSource]="dataCurrency"
+                valueExpr="id"
+                displayExpr="code"
+                [searchMode]="'startswith'"
+                [searchEnabled]="true"
+                [placeholder]="''"
                 [width]="'100%'"
                 [height]="'25px'"
+                [value]="selectedReservation.currencyId"
               ></dx-select-box>
             </div>
           </div>
@@ -457,7 +534,14 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Tổng tiền</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box
+                [value]="totalAmount"
+                [format]="'#,##0'"
+                [width]="'100%'"
+                [height]="'25px'"
+                 [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
 
@@ -466,7 +550,8 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Service</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box [width]="'100%'" [height]="'25px'"  [readOnly]="true"
+                id="readonly"></dx-number-box>
             </div>
           </div>
           <div class="row mb-1">
@@ -474,7 +559,8 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >VAT</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box [width]="'100%'" [height]="'25px'"  [readOnly]="true"
+                id="readonly"></dx-number-box>
             </div>
           </div>
         </div>
@@ -486,7 +572,14 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Tổng cộng</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box
+                [value]="totalAmount"
+                [format]="'#,##0'"
+                [width]="'100%'"
+                [height]="'25px'"
+                 [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
           <div class="row mb-1">
@@ -494,25 +587,46 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Giảm giá</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box
+                [width]="'100%'"
+                [height]="'25px'"
+                [value]="totalDiscount"
+                [format]="'#,##0'"
+                 [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
           <div class="col-12 d-flex align-items-center">
             <label class="form-label me-2 mb-0" style="width: 150px"
               >Đã thanh toán</label
             >
-            <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+            <dx-number-box
+              [width]="'100%'"
+              [height]="'25px'"
+              [value]="TotalPaid"
+              [format]="'#,##0'"
+              [readOnly]="true"
+                id="readonly"
+            ></dx-number-box>
           </div>
         </div>
 
         <!-- 🔹 Nhóm 3 -->
-        <div class="payment-section ">
+        <div class="payment-section">
           <div class="row mb-1">
             <div class="col-12 d-flex align-items-center">
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Còn lại</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box
+                [width]="'100%'"
+                [height]="'25px'"
+                [value]="totalBalance"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
           <div class="row mb-1">
@@ -520,65 +634,172 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Tiền đặt trước</label
               >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+              <dx-number-box
+                [width]="'100%'"
+                [height]="'25px'"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                id="readonly"
+                [value]="TotalDeposit"
+              ></dx-number-box>
             </div>
           </div>
           <div class="row mb-1">
             <div class="col-12 d-flex align-items-center">
               <label class="form-label me-2 mb-0" style="width: 150px"
-                >Thanh toán</label
-              >
-              <dx-text-box [width]="'100%'" [height]="'25px'"></dx-text-box>
+                >Thanh toán</label>
+              <dx-number-box [width]="'100%'" [height]="'25px'" [value]="paymentAmount" [format]="'#,##0'" [readOnly]="true" id="readonly"></dx-number-box>
             </div>
           </div>
         </div>
-
         <div class="row">
-          <div class="col-6">
-            <dx-check-box
-              text="In gộp tiền phòng?"
-              [width]="'100%'"
-            ></dx-check-box>
-          </div>
-          <div class="col-6">
-            <dx-check-box
-              text="In gộp loại dịch vụ?"
-              [width]="'100%'"
-            ></dx-check-box>
-          </div>
-          <div class="col-6">
-            <dx-check-box
-              text="In chi tiết dịch vụ?"
-              [width]="'100%'"
-            ></dx-check-box>
-          </div>
-          <div class="col-6">
-            <dx-check-box
-              text="In nhiều đơn vị tiền?"
-              [width]="'100%'"
-            ></dx-check-box>
-          </div>
-          <div class="col-6">
+          <div class="col-8">
             <dx-check-box
               text="Thanh toán USD?"
               [width]="'100%'"
             ></dx-check-box>
           </div>
-        </div>
+          <div class="col-4"></div>
+          <div class="col-6">
+            <dx-button
+              text="Đồng ý"
+              class="me-2"
+              (onClick)="onSaveClick()"
+            ></dx-button>
+          </div>
+          <div class="col-6">
+            <!-- Nút In -->
+            <dx-button
+              text="In"
+              (onClick)="isPrintOptionsVisible = true"
+              class="me-2"
+            ></dx-button>
 
-        <!-- Nút -->
-        <div class="mt-3 text-end">
-          <dx-button text="In hóa đơn" class="me-2"></dx-button>
-          <dx-button text="Xuất file Excel" class="me-2"></dx-button>
-          <dx-button
-            text="Trả phòng"
-            stylingMode="contained"
-            type="default"
-            class="me-2"
-          ></dx-button>
-          <dx-button text="Thoát" type="danger"></dx-button>
+            <!-- Popup thay vì Popover -->
+            <dx-popup
+              [visible]="isPrintOptionsVisible"
+              [showTitle]="true"
+              title="Tùy chọn in"
+              [width]="300"
+              [height]="'auto'"
+              [dragEnabled]="true"
+              [closeOnOutsideClick]="false"
+              [shading]="false"
+              (onHiding)="isPrintOptionsVisible = false"
+            >
+              <div class="px-3 py-2">
+                <dx-check-box text="In hóa đơn khách sạn"></dx-check-box>
+                <dx-check-box text="In chi tiết dịch vụ"></dx-check-box>
+                <dx-check-box text="In gộp loại tiền phòng" [value]="isRoomChargeGrouped" (onValueChanged)="onGroupRoomChargeCheckboxChanged(!!$event.value)"></dx-check-box>
+                <dx-check-box text="In gộp loại dịch vụ"></dx-check-box>
+                <dx-check-box text="In nhiều đơn vị tiền tệ"></dx-check-box>
+
+                <div class="mt-3 text-end">
+                  <dx-button
+                    text="In hoá đơn"
+                    class="me-2"
+                    (onClick)="print()"
+                  ></dx-button>
+                  <!-- Hidden print area -->
+
+                  <dx-button
+                    text="Xuất Excel"
+                    stylingMode="contained"
+                    class="me-2"
+                    (onClick)="exportExcel()"
+                  ></dx-button>
+
+                  <dx-button
+                    text="Xuất PDF"
+                    stylingMode="contained"
+                    class="me-2"
+                    (onClick)="exportPDF()"
+                  ></dx-button>
+                </div>
+              </div>
+            </dx-popup>
+          </div>
+          <div class="col-6 mb-2">
+            <dx-button text="Trả phòng" class="me-2"></dx-button>
+          </div>
+          <div class="col-6 mb-2">
+            <dx-button
+              text="Thoát"
+              class="me-2"
+              (onClick)="goToDashboard()"
+            ></dx-button>
+          </div>
+          <div class="col-6 mb-2">
+            <dx-button text="Xoá hoá đơn" class="me-2"></dx-button>
+          </div>
+          <div class="col-6 mb-2">
+            <dx-button
+              text="Hiện chi tiết"
+              [disabled]="!selectedInvoiceNumber"
+              (onClick)="showInvoiceDetails()"
+            ></dx-button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </div>
+<app-packages
+  *ngIf="isServicePopupVisible"
+  [isServicePopupVisible]="isServicePopupVisible"
+  (isServicePopupVisibleChange)="isServicePopupVisible = $event"
+></app-packages>
+<div class="print-section" *ngIf="showInvoice">
+  <app-invoice-print-grouped
+    *ngIf="isRoomChargeGrouped"
+    [invoiceData]="invoiceDataGrouped"
+    [invoicePayment]="invoicePayment"
+    [invoiceDeposit]="invoiceDeposit"
+  ></app-invoice-print-grouped>
+  <app-invoice-print
+    *ngIf="!isRoomChargeGrouped"
+    [invoiceData]="invoiceData"
+    [invoicePayment]="invoicePayment"
+    [invoiceDeposit]="invoiceDeposit"
+  ></app-invoice-print>
+</div>
+<app-rackrate
+  *ngIf="isRackRatePopupVisible"
+  [popupVisible]="isRackRatePopupVisible"
+  [rackRateData]="rackRateDialogData.rackRateData"
+  [arrivalDate]="rackRateDialogData.arrivalDate"
+  [departureDate]="rackRateDialogData.departureDate"
+  [roomId]="rackRateDialogData.roomId"
+  [currencyId]="rackRateDialogData.currencyId"
+  [cost]="rackRateDialogData.cost"
+  [code]="rackRateDialogData.code"
+  [customerName]="rackRateDialogData.customerName"
+  [adults]="rackRateDialogData.adults"
+  [children]="rackRateDialogData.children"
+  [rateTypeId]="rackRateDialogData.rateTypeId"
+  (close)="isRackRatePopupVisible = false"
+></app-rackrate>
+
+<app-packages
+  *ngIf="isServicePopupVisible"
+  [isServicePopupVisible]="isServicePopupVisible"
+  [eventData]="selectedPackageData"
+  (isServicePopupVisibleChange)="isServicePopupVisible = $event"
+></app-packages>
+
+<!-- Popup Thanh toán mở rộng -->
+<dx-popup
+  [visible]="isPaymentExtensionVisible"
+  [showTitle]="true"
+  title="Thanh toán mở rộng"
+  [width]="600"
+  [height]="400"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  (onHiding)="isPaymentExtensionVisible = false"
+>
+  <app-payment-extension
+    [usdToVndRate]="getUsdToVndRate()"
+    (close)="isPaymentExtensionVisible = false"
+  ></app-payment-extension>
+</dx-popup>

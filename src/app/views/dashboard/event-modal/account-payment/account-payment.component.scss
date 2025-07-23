@@ -2,9 +2,30 @@
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
-  .dx-datagrid-headers .dx-row>td,
-  .dx-datagrid-headers .dx-row>th {
+  @media print {
+  body * {
+    visibility: hidden; /* Ẩn toàn bộ */
+  }
+
+  .print-section, .print-section * {
+    visibility: visible; /* Chỉ hiển thị phần cần in */
+  }
+
+  .print-section {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+  }
+}
+  .dx-datagrid-headers .dx-row>td:not(.dx-command-select),
+  .dx-datagrid-headers .dx-row>th:not(.dx-command-select) {
     text-align: left !important;
+  }
+
+  .dx-datagrid .dx-row.dx-selection {
+    background-color: rgb(204, 204, 204) !important;
   }
 
   /* Điều chỉnh header */
@@ -16,6 +37,10 @@
     height: 4px;
     /* Giảm chiều cao */
     border: 1px solid #a29a9a;
+  }
+
+  .dx-datagrid .dx-command-select {
+    text-align: center;
   }
 
   // Nền đậm cho summary
@@ -87,6 +112,7 @@
     vertical-align: middle;
   }
 }
+
 .payment-section .row {
   margin-bottom: 4px;
 }
@@ -96,7 +122,7 @@
   padding-left: 2px;
 }
 
-.payment-section .row.gx-2 > .col-6 {
+.payment-section .row.gx-2>.col-6 {
   padding-right: 6px;
   padding-left: 6px;
 }
@@ -114,11 +140,12 @@
   ::ng-deep .dx-datagrid {
     width: 100% !important; // 🔥 quan trọng để khớp chiều ngang
   }
+
   .payment-section {
-  border-bottom: 1px dashed #ccc;
-  padding-bottom: 2px !important;
-  margin-bottom: 2px !important;
-}
+    border-bottom: 1px dashed #ccc;
+    padding-bottom: 2px !important;
+    margin-bottom: 2px !important;
+  }
 
   .border {
     border: 1px solid #ccc;
@@ -134,10 +161,12 @@
     height: 30px;
     min-width: 100px;
   }
+
   .mt-3 {
     margin-top: 1rem !important;
   }
 }
+
 ::ng-deep .dx-tabpanel {
   font-size: 13px;
   border: 1px solid #dcdcdc;
@@ -170,5 +199,18 @@
   .dx-multiview {
     padding: 8px 10px;
     background-color: #ffffff;
+  }
+}
+
+::ng-deep {
+#readonly .dx-texteditor-input {
+    background-color: rgba(255, 255, 255, 0.141);
+    /* Giữ màu nền của input */
+    color: #000;
+    /* Giữ màu chữ của input */
+    border-radius: 0.5px solid #ccc;
+    /* Giữ viền của input */
+    border: 0.5px solid #ccc;
+    /* Giữ viền của input */
   }
 }

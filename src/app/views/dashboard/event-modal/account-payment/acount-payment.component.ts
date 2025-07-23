@@ -1,5 +1,24 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
+import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
+import { PackagesService } from 'src/app/_services/packages.service';
+import { ReservationsService } from 'src/app/_services/reservations.service';
+import { AccountPaymentInfo } from 'src/app/model/AccountPaymentInfo';
+import { TblCreditCard } from 'src/app/model/TblCreditCard';
+import { TblCurrency } from 'src/app/model/TblCurrency';
+import { TblGuestInvoice } from 'src/app/model/TblGuestInvoice';
+import { TblGuestInvoiceDetail } from 'src/app/model/TblGuestInvoiceDetail';
+import { TblPackages } from 'src/app/model/tblPackages';
+import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
+import Swal from 'sweetalert2';
+import { InvoicePrintComponent } from './invoice-print/invoice-print.component';
+import { MatDialog } from '@angular/material/dialog';
+import { TblCompanies } from 'src/app/model/TblCompanies';
+import * as XLSX from 'xlsx';
+import { saveAs } from 'file-saver';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 @Component({
   selector: 'app-account-payment',
   templateUrl: './account-payment.component.html',
@@ -7,100 +26,917 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 })
 export class AccountPaymentComponent implements OnInit {
   // Danh sách khách hàng và nhân viên thu ngân
+  isRackRatePopupVisible = false;
+  isRoomChargeGrouped: boolean = false;
+  selectedInvoiceNumber: string | null = null;
+  originalDataGridSource: any[] = [];
+  originalRoomChargeRows: any[] = [];
+  rackRateDialogData: any = {};
+  selectedPackageData: any = {};
+  selectedReservation: any;
+  showInvoice = false;
+  currentDate: Date = new Date();
+  currentTime: string = '';
+  selectedRowKeys: any[] = [];
+  isServicePopupVisible = false;
+  isPaymentExtensionVisible = false;
+  dataCurrency: TblCurrency[] = [];
+  dataPackages: { id: number | undefined; name: string | undefined }[] = [];
+  isPrintOptionsVisible = false;
+  dataGridSource: any[] = [];
+  dataDeposit: any[] = [];
+  printOptions = {
+    invoice: false,
+    details: false,
+    roomGroup: false,
+    groupByService: false,
+    multiCurrency: false
+  };
   paymentForm: FormGroup;
-  khachHangList = [
-    { id: 1, name: 'Mr. A' },
-    { id: 2, name: 'Ms. B' }
-  ];
-  nhanVienList = [
-    { id: 1, name: 'Quản Trị' },
-    { id: 2, name: 'Nhân viên 1' }
-  ];
-  dataPayment: any[] = [];
-  dataCredit: any[] = [];
+  selectedInvoiceType: string = 'Normal'; // hoặc 'VAT' nếu muốn mặc định
+  dataPayment: { id: number | undefined; name: string | undefined }[] = [];
+  dataCredit: { id: number | undefined; name: string | undefined }[] = [];
+  dataCompanies: { id: number | undefined; name: string | undefined }[] = [];
   selectedPaymentType: number | null = null;
   selectedCreditCard: boolean = false;
+  invoiceData: any;
+  invoicePayment: any;
+  invoiceDeposit: any;
+  invoiceListByNumber: any[] = [];
+  selectedInvoiceRowKeys: any[] = [];
+  invoiceDataGrouped: any;
 
+  constructor(private fb: FormBuilder, private router: Router, private reservationService: ReservationsService, private packageService: PackagesService, private guestInvoiceService: GuestInvoiceService, private dialog: MatDialog, private reservationsService: ReservationsService) {
 
-  // Ngày đến và đi
-  ngayDen: Date = new Date('2025-06-25');
-  ngayDi: Date = new Date('2025-07-01');
-
-  // Dữ liệu thống kê bên phải
-  thongTinTien = [
-    { label: 'Tổng tiền', value: '6,493,374' },
-    { label: 'Service', value: '0%' },
-    { label: 'VAT', value: '0%' },
-    { label: 'Tổng cộng', value: '6,493,374' },
-    { label: 'Giảm giá', value: '0' },
-    { label: 'Đã thanh toán', value: '0' },
-    { label: 'Còn lại', value: '6,493,374' },
-    { label: 'Tiền đặt trước', value: '0' },
-    { label: 'Thanh toán', value: '6,493,374' }
-  ];
-
-  // Dữ liệu danh sách thanh toán (data grid)
-  danhSachThanhToan = [
-    {
-      ngay: '25/06/2025',
-      service: 'Tiền phòng/ Room charge',
-      soTien: 1002729,
-      giamGia: 0,
-      daTra: 0,
-      conNo: 1002729,
-      tienTe: 'VND'
-    },
-    {
-      ngay: '26/06/2025',
-      service: '303: PICK UP CAR',
-      soTien: 477000,
-      giamGia: 0,
-      daTra: 0,
-      conNo: 477000,
-      tienTe: 'VND'
-    }
-  ];
-  constructor(private fb: FormBuilder) { }
-  ngOnInit(): void {
     this.paymentForm = this.fb.group({
+      datePayment: [''],
+      timePayment: [''],
       paymentId: [null],
+      cashierId: [null],
+      guestId: [null],
+      companyId: [null],
       creditCardId: [null],
+      deptorId: [null],
       cardNumber: [''],
       expireDate: [null],
-      cvv: ['']
+      cvv: [''],
+      amount: [null],
+      exchangeRate: [null],
+      currencyId: [null],
+      note: ['']
     });
-
-    // Dữ liệu mẫu
-    this.dataPayment = [
-      { id: 1, name: 'Cash' },
-      { id: 9, name: 'Credit Card' },
-      { id: 2, name: 'Bank Transfer' }
-    ];
-
-    this.dataCredit = [
-      { id: 1, name: 'Visa' },
-      { id: 2, name: 'MasterCard' },
-      { id: 3, name: 'Amex' }
-    ];
   }
+  ngOnInit(): void {
+    this.loadCredit();
+    this.loadCompanies();
+    this.loadPaymentOption();
+    this.loadCurrency();
+    const navigation = this.router.getCurrentNavigation();
+    this.selectedReservation = navigation?.extras?.state?.['selectedReservation'];
+    this.currentDate = new Date();
+    this.currentTime = this.getCurrentTime();
+    if (!this.selectedReservation) {
+      const stored = localStorage.getItem('reservationData');
+      this.selectedReservation = stored ? JSON.parse(stored) : null;
+    }
+    if (this.selectedReservation?.resCode) {
+      this.loadInvoicesByNumber(this.selectedReservation.resCode); // đây là guestResId
+    }
+    // Gọi loadPackages trước để chuẩn bị dữ liệu tên dịch vụ
+    this.loadPackages();
+
+  }
+
+  loadInvoicesByNumber(guestResId: number): void {
+    this.guestInvoiceService.getInvoicesByResId(guestResId).subscribe({
+      next: (data) => {
+        console.log("guestResId", guestResId);
+        console.log('Danh sách hóa đơn:', data);
+
+        if (data && data.length > 0) {
+          // ✅ Nhóm theo invoiceNumber
+          const grouped = data.reduce((acc: any, invoice) => {
+            const key = invoice.invoiceNumber;
+            if (!acc[key]) {
+              acc[key] = [];
+            }
+            acc[key].push(invoice);
+            return acc;
+          }, {});
+
+          // ✅ Tạo danh sách hiển thị
+          this.invoiceListByNumber = Object.keys(grouped).map(invoiceNumber => {
+            const invoices = grouped[invoiceNumber];
+            const totalAmount = invoices.reduce((sum: number, inv: any) => sum + (inv.amount - inv.discount || 0), 0);
+
+            return {
+              soHoaDon: invoiceNumber,
+              ngay: invoices[0].datePayment,
+              tongTien: totalAmount,
+              tienTe: invoices[0].currencyId === 1 ? 'USD' : 'VND',
+              ghiChu: invoices[0].note || ''
+            };
+          });
+        } else {
+          this.invoiceListByNumber = [];
+        }
+      },
+      error: (err) => {
+        console.error('Lỗi khi load danh sách hóa đơn theo guestResId:', err);
+      }
+    });
+  }
+
+
+
+
   onPaymentTypeChanged(e: any): void {
-  this.selectedPaymentType = e.value;
+    this.selectedPaymentType = e.value;
 
-  // Nếu chọn loại thẻ (id === 9), bật flag để hiển thị ô nhập thêm
-  this.selectedCreditCard = this.selectedPaymentType === 9;
+    // Nếu chọn loại thẻ (id === 9), bật flag để hiển thị ô nhập thêm
+    this.selectedCreditCard = this.selectedPaymentType === 9;
 
-  if (!this.selectedCreditCard) {
-    this.paymentForm.patchValue({
-      creditCardId: null,
-      cardNumber: '',
-      expireDate: null,
-      cvv: ''
+    if (!this.selectedCreditCard) {
+      this.paymentForm.patchValue({
+        creditCardId: null,
+        cardNumber: '',
+        expireDate: null,
+        cvv: ''
+      });
+    }
+  }
+
+  onCreditCardSelected(e: any): void {
+    // Bạn có thể xử lý thêm ở đây nếu cần
+  }
+  submitPrint() {
+    console.log('Lựa chọn in:', this.printOptions);
+    this.isPrintOptionsVisible = false;
+
+    // Gọi hàm xử lý in thật sự tại đây
+  }
+  loadCurrency(): void {
+    this.reservationService.getCurrency().subscribe(
+      (data: TblCurrency[]) => {
+        this.dataCurrency = data;
+      },
+      (error: any) => {
+        console.error('Lỗi khi lấy danh sách tiền tệ:', error);
+      }
+    );
+  }
+
+  /**
+   * Lấy tỉ giá USD -> VND (giả sử code USD là 'USD', VND là 'VND')
+   */
+  getUsdToVndRate(): number | null {
+    const usd = this.dataCurrency.find(c => c.code === 'USD');
+    const vnd = this.dataCurrency.find(c => c.code === 'VND');
+    if (usd && vnd && usd.exchangeRate && vnd.exchangeRate) {
+      // Nếu USD là 1, VND là 24000 => 1 USD = 24000 VND
+      // Nếu exchangeRate là số tiền quy đổi ra VND
+      return vnd.exchangeRate / usd.exchangeRate;
+    }
+    return null;
+  }
+  loadPackages(): void {
+    this.packageService.getPackages().subscribe(
+      (data: TblPackages[]) => {
+        this.dataPackages = data.map((source) => ({
+          id: Number(source.id),
+          name: source.name,
+        }));
+
+        // Sau khi có danh sách tên dịch vụ, xử lý lại dataGridSource
+        this.processDataGridSource();
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu dịch vụ:', error);
+      }
+    );
+  }
+  loadCredit(): void {
+    this.reservationService.getCredit().subscribe(
+      (data: TblCreditCard[]) => {
+        this.dataCredit = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        console.log("Danh sách thẻ tín dụng:", this.dataCredit);
+
+        // ✅ Gán selectedCreditCard sau khi load xong danh sách thẻ
+        const creditCardId = this.paymentForm.get('creditCardId')?.value;
+        if (creditCardId) {
+          this.selectedCreditCard = creditCardId;
+        }
+      },
+      (error) => {
+        console.error('Lỗi khi lấy danh sách thẻ tín dụng:', error);
+      }
+    );
+  }
+  loadCompanies(): void {
+    this.reservationsService.getCompanies().subscribe(
+      (data: TblCompanies[]) => {
+        this.dataCompanies = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
+      }
+    );
+  }
+  loadPaymentOption(): void {
+    this.reservationService.getPayment().subscribe(
+      (data: TblPaymentOptions[]) => {
+        this.dataPayment = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        console.log("Phương thức thanh toán:", this.dataPayment);
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
+      }
+    );
+  }
+  getCurrentTime(): string {
+    const now = new Date();
+    const hours = now.getHours().toString().padStart(2, '0');
+    const minutes = now.getMinutes().toString().padStart(2, '0');
+    const seconds = now.getSeconds().toString().padStart(2, '0');
+    return `${hours}:${minutes}:${seconds}`;
+  }
+  getCompanyName(companyId: number): string {
+    const found = this.dataCompanies.find(c => c.id === companyId);
+    return found && found.name ? found.name : '';
+  }
+  processDataGridSource(): void {
+    const resCode = this.selectedReservation?.resCode;
+    const roomNo = this.selectedReservation?.roomNo ?? '---';
+
+    if (!resCode || !this.dataPackages.length) return;
+
+    this.reservationService.getAccountPayment(resCode).subscribe(
+      (data: AccountPaymentInfo) => {
+        const rackrates = data.rackrate.map((r, index) => ({
+          stt: index + 1,
+          id: r.id,
+          date: r.nightDate,
+          paid: (r.paid && r.paid > 0) ? (r.paid - (r.discount || 0)) : (r.paid || 0),
+          discount: r.discount,
+          soHoaDon: r.invoiceId || '',
+          amount: r.nightRate || 0,
+          currency: this.getCurrencyCodeById(r.currencyId),
+          ghiChu: '',
+          service: `${roomNo}: Tiền phòng / Room charge`,
+          balance: this.calculateBalance({
+            amount: r.nightRate,
+            discount: r.discount,
+            paid: (r.paid && r.paid > 0) ? (r.paid - (r.discount || 0)) : (r.paid || 0)
+          }),
+          sourceType: 'TblRackRate',
+          guestInvoiceId: null
+        }));
+
+        const deposits = data.deposit.map((d, index) => ({
+          stt: rackrates.length + index + 1,
+          id: d.id,
+          date: d.depositDate,
+          depositNumber: d.depositNumber,
+          amount: d.amount || 0,
+          currency: this.getCurrencyCodeById(d.currencyId),
+          ghiChu: 'Tiền đặt cọc',
+          service: `${roomNo}: Đặt cọc`,
+          sourceType: 'TblDepositPayment'
+        }));
+
+        const packages = data.packages.map((p, index) => {
+          const packageName = this.dataPackages.find(dp => dp.id === p.packageId)?.name || 'Dịch vụ khác';
+          return {
+            stt: rackrates.length + deposits.length + index + 1,
+            id: p.id,
+            date: p.fromDate,
+            soHoaDon: '',
+            paid: (p.totalDue && p.totalDue > 0) ? (p.totalDue - (p.discount || 0)) : (p.totalDue || 0),
+            amount: p.amount || 0,
+            discount: p.discount || 0,
+            currency: this.getCurrencyCodeById(p.currencyId),
+            ghiChu: p.note || '',
+            service: `${roomNo}: ${packageName}`,
+            balance: this.calculateBalance({
+              amount: p.amount,
+              discount: p.discount,
+              paid: p.totalDue
+            }),
+            sourceType: 'TblGuestPackage',
+            guestInvoiceId: null
+          };
+        });
+        if (data.link) {
+          this.paymentForm.patchValue({
+            datePayment: data.link.datePayment || '',
+            timePayment: data.link.timePayment || '',
+            paymentId: data.link.paymentId || null,
+            cashierId: data.link.cashierId || null,
+            guestId: data.link.guestId || null,
+            companyId: data.link.companyId || null,
+            creditCardId: data.link.creditCardId || null,
+            deptorId: data.link.deptorId || null,
+            cardNumber: data.link.cardNumber || '',
+            expireDate: data.link.expiredDate || null,
+            cvv: data.link.cvv || '',
+            amount: data.link.amount || null,
+            exchangeRate: data.link.exchangeRate || null,
+            currencyId: data.link.currencyId || null,
+            note: data.link.note || '',
+          });
+        }
+        this.dataDeposit = deposits;
+        this.dataGridSource = [...rackrates, ...packages];
+        this.originalDataGridSource = [...this.dataGridSource];
+        const itemIds = this.dataGridSource.map(item => item.id);
+        const tableNames = this.dataGridSource.map(item => item.sourceType);
+
+        this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe((details) => {
+          this.dataGridSource.forEach(item => {
+            const found = details.find(d => d.itemId === item.id && d.tableName === item.sourceType);
+            if (found) {
+              item.invoiceDetailId = found.id;
+              item.guestInvoiceId = found.guestInvoiceId;
+              item.completed = found.completed || 0;
+            }
+          });
+          this.selectedRowKeys = this.dataGridSource.map(item => item.id);
+          console.log('✅ DataGridSource sau khi gán guestInvoiceId:', this.dataGridSource);
+        });
+        // ✅ Auto select các dòng có balance = 0
+        this.selectedRowKeys = this.dataGridSource
+          .filter(item => item.balance === 0)
+          .map(item => item.id);
+
+        console.log("data", this.dataGridSource);
+      },
+      (error) => {
+        console.error('Lỗi khi load account payment:', error);
+      }
+    );
+
+  }
+  onSelectionChanged(e: any) {
+    // Dòng có balance = 0 thì luôn giữ selected
+    const alwaysSelectedIds = this.dataGridSource
+      .filter(row => row.balance === 0)
+      .map(row => row.id);
+
+    // Gộp lại các id được chọn mới + id phải giữ
+    this.selectedRowKeys = Array.from(new Set([
+      ...e.selectedRowKeys,
+      ...alwaysSelectedIds
+    ]));
+  }
+  onCellPrepared(e: any) {
+    if (e.rowType === 'data' && e.data.balance === 0) {
+      // Áp dụng cho từng cell trong row
+      e.cellElement.style.backgroundColor = '#ffffff'; // nền trắng
+      e.cellElement.style.color = 'red';               // chữ đỏ
+    }
+  }
+  showInvoiceDetails() {
+    if (this.selectedReservation?.resCode && this.selectedInvoiceNumber) {
+      this.guestInvoiceService.getItemIdsByGuestResIdAndInvoiceNumber(
+        this.selectedReservation.resCode,
+        this.selectedInvoiceNumber
+      ).subscribe({
+        next: (itemIds: number[]) => {
+          this.dataGridSource = this.originalDataGridSource.filter(item => itemIds.includes(item.id));
+        },
+        error: (err) => {
+          console.error('Lỗi khi lấy itemIds:', err);
+        }
+      });
+    }
+  }
+  onInvoiceSelectionChanged(e: any) {
+    const selectedRow = e.selectedRowsData[0];
+    this.selectedInvoiceNumber = selectedRow ? selectedRow.soHoaDon : null;
+  }
+
+  calculateRemain = (rowData: any) => {
+    return (rowData.amount || 0) - (rowData.discount || 0) - (rowData.paid || 0);
+  };
+
+  calculateBalance = (rowData: any) => {
+    return (rowData.amount || 0) - (rowData.discount || 0) - (rowData.paid || 0);
+  };
+  getCurrencyCodeById(id: number | undefined): string {
+    return this.dataCurrency.find(c => c.id === id)?.code || '';
+  }
+  get totalAmount(): number {
+    return this.dataGridSource.reduce((sum, item) => sum + (item.amount || 0), 0);
+  }
+  get totalDiscount(): number {
+    return this.dataGridSource.reduce((sum, item) => sum + (item.discount || 0), 0);
+  }
+  get TotalPaid(): number {
+    return this.dataGridSource.reduce((sum, item) => sum + (item.paid || 0), 0);
+  }
+  get TotalBalance(): number{
+    return this.dataGridSource.reduce((sum, item) => sum + (item.paid || 0), 0);
+  }
+  get TotalDeposit(): number {
+    return this.dataDeposit.reduce((sum, item) => sum + (item.amount || 0), 0);
+  }
+  get totalBalance(): number {
+    return this.dataGridSource
+      .filter(item => this.selectedRowKeys.includes(item.id))  // chỉ tính các dòng đang tick
+      .reduce((sum, item) => {
+        const balance = (item.amount || 0) - (item.discount || 0) - (item.paid || 0);
+        return sum + balance;
+      }, 0);
+  }
+
+
+  onSaveClick() {
+    const invoices: TblGuestInvoice[] = [];
+    const invoiceDetails: TblGuestInvoiceDetail[] = [];
+    const itemIds: number[] = [];
+    const tableNames: string[] = [];
+
+    const timePayment = new Date().getTime(); // Shared time
+    const datePayment = new Date();           // Shared date
+
+    this.dataGridSource.forEach((item) => {
+      const isSelected = this.selectedRowKeys.includes(item.id) && item.balance > 0;
+      if (!isSelected) return; // ❌ Không gửi lên dòng không chọn
+
+      itemIds.push(item.id);
+      tableNames.push(item.sourceType);
+
+      const invoice: TblGuestInvoice = {
+        id: item.guestInvoiceId || 0,
+        invoiceNumber: '',
+        guestResId: this.selectedReservation?.resCode || 0,
+        datePayment: datePayment,
+        timePayment: timePayment,
+        amount: item.amount,
+        discount: item.discount,
+        bankFee: 0,
+        vat: 0,
+        service: 0,
+        currencyId: 2,
+        groupResId: 0,
+        staffId: 1,
+        note: item.note,
+        tableName: item.sourceType,
+        invoiceType: this.selectedInvoiceType,
+        customerName: '',
+        companyName: '',
+        address: '',
+        taxNo: '',
+        completed: 1, // Có thể bỏ nếu backend không dùng
+        invoiceStatus: 1,
+        debtDate: item.date,
+        debtTime: 0,
+        companyId: 1,
+        isUsd: 0,
+        roomCodeList: '',
+        rateExchange: 1,
+        confirmNum: '',
+        selected: true, // ✅ Thêm flag này cho backend nếu cần
+      };
+
+      invoices.push(invoice);
+
+      const detail: TblGuestInvoiceDetail = {
+        id: item.invoiceDetailId || 0,
+        guestInvoiceId: item.guestInvoiceId || 0,
+        itemId: item.id,
+        amount: item.amount,
+        discount: item.discount || 0,
+        itemDate: item.date ? item.date.toString() : '',
+        accountForPaid: '',
+        tableName: item.sourceType,
+        isVat: 0,
+        isService: 0,
+        nights: 0,
+        completed: 1,
+        datePayment: datePayment,
+        timePayment: timePayment,
+        currencyId: 2,
+        refNumber: '',
+        debtDate: item.date,
+        debtTime: 0,
+        packageId: item.packageId || null,
+        discountPercent: 0,
+        selected: true, // ✅ Thêm nếu bạn xử lý flag này trong detail
+      };
+
+      invoiceDetails.push(detail);
+    });
+
+    const requestData = {
+      guestInvoiceRequest: invoices,
+      guestInvoiceDetailRequest: invoiceDetails,
+    };
+
+    this.guestInvoiceService.saveMultipleInvoices(requestData).subscribe({
+      next: () => {
+        console.log('Lưu thành công');
+
+        this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe((details) => {
+          this.dataGridSource.forEach(item => {
+            const found = details.find(d => d.itemId === item.id && d.tableName === item.sourceType);
+            if (found) {
+              item.invoiceDetailId = found.id;
+              item.guestInvoiceId = found.guestInvoiceId;
+              item.completed = found.completed;
+              item.balance = found.completed ? 0 : this.calculateBalance(item);
+            }
+          });
+        });
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Thành công',
+          text: 'Đã lưu thanh toán thành công!',
+        });
+      },
+      error: (err) => {
+        console.error('Lỗi khi lưu:', err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Thất bại',
+          text: 'Có lỗi xảy ra khi lưu thanh toán!',
+        });
+      },
     });
   }
-}
 
-onCreditCardSelected(e: any): void {
-  // Bạn có thể xử lý thêm ở đây nếu cần
-}
 
+
+  onContextMenuPreparing(e: any) {
+    if (e.row && e.row.rowType === 'data') {
+      const isRackRate = e.row.data.sourceType === 'TblRackRate';
+      const isPackage = e.row.data.sourceType === 'TblGuestPackage';
+
+      e.items = [
+        {
+          text: 'Sửa đặt phòng',
+          onItemClick: () => this.viewDetails(e.row.data),
+          disabled: !isRackRate
+        },
+        {
+          text: 'Sửa đặt phòng khách đoàn',
+          onItemClick: () => this.editRow(e.row.data),
+          disabled: true
+        },
+        {
+          text: 'Sửa giá phòng',
+          onItemClick: () => this.deleteRow(e.row.data),
+          disabled: !isRackRate
+        },
+        {
+          text: 'Thêm dịch vụ',
+          onItemClick: () => this.addService(e.row.data),
+          disabled: !(isRackRate || isPackage)
+        },
+        {
+          text: 'Sửa dịch vụ',
+          onItemClick: () => this.editService(e.row.data),
+          disabled: !isPackage
+        },
+        {
+          text: 'Xoá dịch vụ',
+          onItemClick: () => this.deleteRow(e.row.data),
+          disabled: !isPackage
+        },
+        {
+          text: 'Chuyển thanh toán',
+          onItemClick: () => this.deleteRow(e.row.data),
+          disabled: true
+        }
+      ];
+    }
+  }
+
+  addService(rowData: any) {
+    // Mở popup thêm mới dịch vụ, truyền thông tin phòng, ngày, v.v. nếu cần
+    this.selectedPackageData = {
+      guestPackageId: null, // null để phân biệt là thêm mới
+      // Có thể truyền thêm thông tin phòng, ngày, v.v. nếu cần
+      roomNo: this.selectedReservation?.roomNo,
+      resCode: this.selectedReservation?.resCode,
+      arrivalDate: this.selectedReservation?.arrivalDate,
+      departureDate: this.selectedReservation?.departureDate
+    };
+    this.isServicePopupVisible = true;
+  }
+
+  viewDetails(rowData: any) {
+    if (rowData.sourceType === 'TblRackRate') {
+      // Lấy tất cả dòng rackrate và chuyển đổi trường ngày nếu cần
+      const allRackRates = this.dataGridSource
+        .filter(item => item.sourceType === 'TblRackRate')
+        .map(item => ({
+          ...item,
+          nightDate: item.date
+            ? (typeof item.date === 'string'
+              ? item.date
+              : this.formatDateToSlash(new Date(item.date)))
+            : '',
+          nightRate: item.amount || 0,
+          paid: (item.paid && item.paid > 0) ? (item.paid + item.discount) || 0 : (item.paid || 0),
+        }));
+
+      this.rackRateDialogData = {
+        rackRateData: allRackRates,
+        arrivalDate: this.selectedReservation.arrivalDate,
+        departureDate: this.selectedReservation.departureDate,
+        roomId: this.selectedReservation.roomNo,
+        currencyId: this.selectedReservation.currencyId,
+        cost: rowData.amount,
+        code: this.selectedReservation.resCode,
+        customerName: this.selectedReservation.guestFirstName,
+        adults: this.selectedReservation.noAdults,
+        children: this.selectedReservation.noChildren,
+        rateTypeId: this.selectedReservation.rateTypeId
+      };
+      this.isRackRatePopupVisible = true;
+    } else if (rowData.sourceType === 'TblGuestPackage') {
+      this.selectedPackageData = {
+        guestPackageId: rowData.id,
+      };
+      this.isServicePopupVisible = true;
+    }
+  }
+
+  editService(rowData: any) {
+    if (rowData.sourceType === 'TblGuestPackage') {
+      this.selectedPackageData = {
+        guestPackageId: rowData.id,
+      };
+      this.isServicePopupVisible = true;
+    }
+  }
+
+  // Hàm chuyển đổi ngày về dd/MM/yyyy
+  formatDateToSlash(date: Date): string {
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  editRow(rowData: any) {
+    console.log('Chỉnh sửa:', rowData);
+  }
+
+  deleteRow(rowData: any) {
+    console.log('Xóa:', rowData);
+  }
+  print() {
+    let companyName = '';
+    if (this.selectedReservation?.companyId) {
+      const found = this.dataCompanies.find(c => c.id === this.selectedReservation.companyId);
+      companyName = found?.name || '';
+    }
+    let paymentMethod = '';
+    const paymentId = this.paymentForm.get('paymentId')?.value;
+    if (paymentId) {
+      const foundPayment = this.dataPayment.find(p => p.id === paymentId);
+      paymentMethod = foundPayment?.name || '';
+    }
+    this.invoicePayment = {
+      guestFirstName: this.selectedReservation.guestFirstName,
+      resCode: this.selectedReservation.resCode,
+      NoGuest: this.selectedReservation.noAdults + this.selectedReservation.noChildren,
+      arrivalDate: this.selectedReservation.arrivalDate,
+      departureDate: this.selectedReservation.departureDate,
+      roomNo: this.selectedReservation.roomNo,
+      address: this.selectedReservation.address,
+      company: companyName,
+      paymentMethod: paymentMethod,
+    };
+    this.invoiceDeposit = {
+      totalDeposit: this.TotalDeposit,
+      deposit: this.dataDeposit,
+    };
+    this.invoiceData = {
+      ...this.invoiceData,
+      items: this.dataGridSource // hoặc field phù hợp với template của bạn
+    };
+    if (this.isRoomChargeGrouped) {
+      this.invoiceDataGrouped = {
+        ...this.invoiceData,
+        items: this.groupRoomChargesForPrint()
+      };
+      console.log('Dữ liệu in gộp loại tiền phòng (lúc in):', this.invoiceDataGrouped);
+    }
+    this.showInvoice = true;
+    setTimeout(() => {
+      window.print();
+      this.showInvoice = false;
+    }, 500);
+  }
+  groupRoomCharge() {
+    if (!this.isRoomChargeGrouped) {
+      // Gộp tiền phòng
+      const roomRows = this.dataGridSource.filter(
+        item => item.service && item.service.toLowerCase().includes('room charge')
+      );
+      if (roomRows.length < 2) return;
+
+      // Lưu lại các dòng tiền phòng gốc để có thể tách lại
+      this.originalRoomChargeRows = [...roomRows];
+
+      // Tính tổng các trường
+      const totalAmount = roomRows.reduce((sum, r) => sum + (r.amount || 0), 0);
+      const totalPaid = roomRows.reduce((sum, r) => sum + (r.paid || 0), 0);
+      const totalDiscount = roomRows.reduce((sum, r) => sum + (r.discount || 0), 0);
+      const totalBalance = roomRows.reduce((sum, r) => sum + (r.balance || 0), 0);
+      const totalNights = roomRows.reduce((sum, r) => sum + (r.nights || 0), 0);
+
+      // Lấy ngày đầu và cuối để hiển thị
+      const dates = roomRows.map(r => new Date(r.date)).sort((a, b) => a.getTime() - b.getTime());
+      const dateRange = dates.length > 1
+        ? `${dates[0].toLocaleDateString('vi-VN')} - ${dates[dates.length - 1].toLocaleDateString('vi-VN')}`
+        : dates[0]?.toLocaleDateString('vi-VN') || '';
+
+      // Tạo dòng gộp
+      const groupedRow = {
+        ...roomRows[0],
+        date: dateRange,
+        service: roomRows[0].service,
+        amount: totalAmount,
+        paid: totalPaid,
+        discount: totalDiscount,
+        balance: totalBalance,
+        nights: totalNights,
+      };
+
+      // Loại bỏ các dòng tiền phòng cũ và thêm dòng gộp vào
+      this.dataGridSource = [
+        ...this.dataGridSource.filter(item => !(item.service && item.service.toLowerCase().includes('room charge'))),
+        groupedRow
+      ];
+      this.isRoomChargeGrouped = true;
+    } else {
+      // Tách tiền phòng: thay dòng gộp bằng các dòng gốc
+      this.dataGridSource = [
+        ...this.dataGridSource.filter(item => !(item.service && item.service.toLowerCase().includes('room charge'))),
+        ...this.originalRoomChargeRows
+      ];
+      this.isRoomChargeGrouped = false;
+    }
+  }
+  exportExcel(): void {
+    this.showInvoice = true;
+    const info = this.invoicePayment;
+    const items: any[] = this.invoiceData?.items || this.dataGridSource;
+    const deposit = this.invoiceDeposit?.totalDeposit || 0;
+    const totalAmount = items.reduce((sum, i) => sum + (i.amount || 0), 0);
+    const totalDiscount = items.reduce((sum, i) => sum + (i.discount || 0), 0);
+    const totalAfterDiscount = items.reduce((sum, i) => sum + ((i.amount || 0) - (i.discount || 0)), 0);
+    const totalPaid = items.reduce((sum, i) => sum + (i.paid || 0), 0);
+    const totalBalance = items.reduce((sum, i) => sum + (i.balance || 0), 0);
+
+    const wsData: any[][] = [
+      ['ORA HOTEL'],
+      ['Add: Số 5-22-23 - khu đô thị mới Văn Phú - phường Phú La, Hà Nội, Việt Nam'],
+      ['Tel: +84 936 286 686 Fax:'],
+      ['Email: ______ Website: ______'],
+      [],
+      ['HÓA ĐƠN THANH TOÁN'],
+      ['CHECK OUT BILL'],
+      [],
+      ['Tên (Name):', info?.guestFirstName || '', '', 'Rsv Code:', info?.resCode || ''],
+      ['Công ty (Company):', info?.company || '', '', 'Ngày đến (Arrival):', info?.arrivalDate ? (new Date(info.arrivalDate)).toLocaleDateString('vi-VN') : ''],
+      ['Địa chỉ (Address):', info?.address || '', '', 'Ngày đi (Departure):', info?.departureDate ? (new Date(info.departureDate)).toLocaleDateString('vi-VN') : ''],
+      ['Số phòng (Room No):', info?.roomNo || '', '', 'Số khách (No. of pax):', info?.NoGuest || ''],
+      ['Thu ngân (Cashier):', '', '', 'Phương thức thanh toán:', info?.paymentMethod || ''],
+      [],
+      // Tiêu đề bảng
+      [
+        'STT', 'Ngày', 'Số', 'Chi tiết', 'Số tiền', 'Giảm giá', 'Sau giảm giá', 'Phí dịch vụ', 'Thuế VAT', 'Thanh toán', 'Còn lại'
+      ]
+    ];
+
+    // Thêm dữ liệu từng dòng
+    items.forEach((item: any, idx: number) => {
+      wsData.push([
+        idx + 1,
+        item.date ? (typeof item.date === 'string' ? item.date : (new Date(item.date)).toLocaleDateString('vi-VN')) : '',
+        item.refNo || '',
+        item.service || '',
+        item.amount || '',
+        item.discount || '',
+        (item.amount || 0) - (item.discount || 0),
+        item.serviceCharge || '', // nếu có
+        item.vat || '',           // nếu có
+        item.paid || '',
+        item.balance || ''
+      ]);
+    });
+
+    // Dòng tổng kết
+    wsData.push([
+      '', '', '', 'Cộng tiền vnd (Balance due in vnd)', totalAmount, totalDiscount, totalAfterDiscount, '', '', totalPaid, totalBalance
+    ]);
+    wsData.push([
+      '', '', '', 'Đặt cọc vnd (Deposit in vnd)', '', '', '', '', '', deposit, ''
+    ]);
+    wsData.push([
+      '', '', '', 'Tổng tiền vnd (Balance due in vnd)', '', '', '', '', '', '', totalBalance
+    ]);
+    wsData.push([]);
+    wsData.push(['Số tiền bằng chữ (In words):', '', '', '', '', '', '', '', '', '', 'Hai trăm năm mươi nghìn đồng chẵn']);
+    wsData.push([]);
+    wsData.push(['Khách hàng (Customer)', '', '', '', '', '', '', '', '', '', 'Thu ngân (Cashier)']);
+
+    // Xuất file
+    const ws = XLSX.utils.aoa_to_sheet(wsData);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Invoice');
+    XLSX.writeFile(wb, 'invoice.xlsx');
+    this.showInvoice = false;
+  }
+  exportPDF() {
+    this.showInvoice = true;
+    setTimeout(() => {
+      const printSection = document.getElementById('print-section');
+      if (!printSection) return;
+
+      html2canvas(printSection).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const imgProps = pdf.getImageProperties(imgData);
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
+        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+        pdf.save('invoice.pdf');
+        this.showInvoice = false;
+      });
+    }, 300);
+  }
+  goToDashboard() {
+    this.router.navigate(['/dashboard']);
+  }
+
+  get paymentAmount(): number {
+    return (this.TotalPaid ?? 0) - (this.TotalDeposit ?? 0);
+  }
+
+  groupRoomChargesForPrint() {
+    if (!this.invoiceData?.items) return [];
+    const groups: {[key: string]: any} = {};
+    for (const item of this.invoiceData.items) {
+      if (item.service && item.service.toLowerCase().includes('room charge')) {
+        const type = item.roomType || 'Room charge';
+        if (!groups[type]) {
+          groups[type] = {
+            roomType: type,
+            date: item.date,
+            refNo: item.refNo || '',
+            service: item.service,
+            nights: 0,
+            nightRate: 0,
+            amount: 0,
+            paid: 0,
+            balance: 0,
+            _nightRateSum: 0,
+            _nightRateCount: 0
+          };
+        }
+        groups[type].nights += item.nights || 0;
+        groups[type].amount += item.amount || 0;
+        groups[type].paid += item.paid || 0;
+        groups[type].balance += item.balance || 0;
+        if (item.nightRate) {
+          groups[type]._nightRateSum += item.nightRate;
+          groups[type]._nightRateCount += 1;
+        }
+      }
+    }
+    // Tính nightRate trung bình
+    Object.values(groups).forEach((g: any) => {
+      g.nightRate = g._nightRateCount ? Math.round(g._nightRateSum / g._nightRateCount) : 0;
+      delete g._nightRateSum;
+      delete g._nightRateCount;
+    });
+    return Object.values(groups);
+  }
+
+  onGroupRoomChargeCheckboxChanged(checked: boolean) {
+    this.isRoomChargeGrouped = checked;
+    if (checked) {
+      this.invoiceDataGrouped = {
+        ...this.invoiceData,
+        items: this.groupRoomChargesForPrint()
+      };
+      console.log('Dữ liệu in gộp loại tiền phòng:', this.invoiceDataGrouped);
+    }
+  }
 }

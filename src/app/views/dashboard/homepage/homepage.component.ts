@@ -674,16 +674,21 @@ export class HomepageComponent implements AfterViewInit {
 
       // Lấy tên khách từ guestData
       let guestFirstName = '';
+      let address = '';
+      let gender = 1;
       if (Array.isArray(event.guestData)) {
         const guestObj = event.guestData.find(
           (g: { id: any }) => g.id === this.selectedReservation.guestId
         );
         guestFirstName = guestObj ? guestObj.firstName : '';
+        address = guestObj ? guestObj.address : '';
+        gender = guestObj ? guestObj.gender: 1; // Mặc định là 1 nếu không tìm thấy
       }
       this.selectedReservation.guestFirstName = guestFirstName;
       this.selectedReservation.roomTypeName = event.roomData.roomTypeName;
       this.selectedReservation.floor = event.roomData.floor;
-
+      this.selectedReservation.address = address;
+      this.selectedReservation.gender = gender;
       // Ngăn onRoomSelected chạy
       this.suppressRoomSelect = true;
       this.selectedRoomId = event.roomId?.toString();
@@ -881,7 +886,7 @@ export class HomepageComponent implements AfterViewInit {
         },
         {
           text: 'Thanh toán',
-          onClick: () => this.loadSchedulerData(),
+            onClick: () => this.navigateToPaymentPage(),
         },
         {
           text: 'Check In',
@@ -904,6 +909,18 @@ export class HomepageComponent implements AfterViewInit {
 
     menu.show(args);
   }
+  navigateToPaymentPage(): void {
+  if (!this.selectedReservation) {
+    console.warn('Không có dữ liệu đặt phòng để thanh toán.');
+    return;
+  }
+  localStorage.setItem('reservationData', JSON.stringify(this.selectedReservation));
+  console.log("Dữ liệu truyền đi",this.selectedReservation);
+  this.router.navigate(['/dashboard/account-payment'], {
+    state: { selectedReservation: this.selectedReservation }
+  });
+}
+
   // Hàm mở modal
   openServicePopup(): void {
     this.isServicePopupVisible = true; // Mở modal

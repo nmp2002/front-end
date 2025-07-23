@@ -137,10 +137,10 @@
       <div class="col-md-6">
         <label>Loại tiền</label>
         <dx-select-box
-          formControlName="currencyType"
-          [dropDownOptions]="{
-            container: 'mat-dialog-container'
-          }"
+          [dataSource]="dataCurrency"
+          formControlName="currencyId"
+          displayExpr="code"
+          valueExpr="id"
           [focusStateEnabled]="false"
           labelMode="floating"
           [acceptCustomValue]="true"
@@ -162,6 +162,7 @@
           text="Cập nhật giá cho các ngày đã chọn"
           (onClick)="onUpdatePrice()"
           type="default"
+           [disabled]="!isUpdate"
         ></dx-button>
       </div>
     </div>
@@ -174,8 +175,13 @@
         [columnAutoWidth]="true"
         [selection]="{ mode: 'multiple' }"
         (onSelectionChanged)="onRowSelected($event)"
+        (onCellPrepared)="onCellPrepared($event)"
+        [rowAlternationEnabled]="true"
+        [(selectedRowKeys)]="selectedRowKeys"
         [editing]="{ mode: 'cell', allowUpdating: true }"
         [height]="205"
+        (onEditingStart)="onEditingStart($event)"
+         (onCellValueChanged)="onCellValueChanged($event)"
       >
         <dxi-column
           dataField="nightDate"
@@ -211,14 +217,16 @@
         <dxi-column
           dataField="paid"
           caption="Đã trả"
+          [format]="'#,##0'"
           dataType="number"
           [allowEditing]="false"
         ></dxi-column>
         <dxi-column
-          dataField="remaining"
           caption="Còn lại"
           dataType="number"
           [allowEditing]="false"
+          [format]="'#,##0'"
+          [calculateCellValue]="calculateBlankDue"
         ></dxi-column>
         <dxi-column
           dataField="notes"
@@ -234,6 +242,7 @@
       text="Cập nhật"
       type="success"
       (onClick)="onUpdate()"
+       [disabled]="!isUpdate"
     ></dx-button>
     <dx-button text="Thoát" type="danger" (onClick)="onClose()"></dx-button>
   </div>

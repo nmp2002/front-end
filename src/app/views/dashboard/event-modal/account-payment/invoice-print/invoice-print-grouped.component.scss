@@ -1,0 +1,142 @@
+.invoice-wrapper {
+  width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 100vw;
+  max-height: 297mm;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 12px;
+  color: #000;
+  background: #fff;
+  page-break-inside: avoid;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 5px;
+
+    .logo img {
+      width: 70px;
+    }
+
+    .hotel-info {
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .date {
+      text-align: right;
+      font-size: 12px;
+    }
+  }
+
+  .title {
+    text-align: center;
+    margin: 5px 0;
+    font-size: 16px;
+  }
+
+  .subtitle {
+    text-align: center;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .info-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+
+    td {
+      padding: 3px 0;
+      vertical-align: top;
+    }
+  }
+
+
+
+  .detail-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 10px;
+
+    th,
+    td {
+      border: 1px solid #000;
+      text-align: center;
+      padding: 4px;
+    }
+
+    th {
+      font-weight: bold;
+    }
+
+    .summary-row td {
+      font-weight: bold;
+      background-color: #eee;
+    }
+
+    th i,
+    .sub i {
+      font-style: italic;
+      font-weight: normal !important;
+    }
+  }
+
+  .deposit,
+  .total {
+    display: flex;
+    justify-content: space-between;
+    margin: 5px 0;
+    font-weight: bold;
+  }
+
+  .amount-in-words {
+    margin: 5px 0;
+  }
+
+  .signatures {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 50px;
+    font-weight: bold;
+  }
+
+
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .invoice-wrapper,
+  .invoice-wrapper * {
+    visibility: visible;
+  }
+
+  .invoice-wrapper {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    max-height: 297mm;
+    overflow: hidden;
+  }
+  body, .invoice-wrapper {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100vw !important;
+    max-width: 100vw !important;
+  }
+  @page {
+    margin: 8mm !important;
+  }
+  .invoice-wrapper table {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    width: 100% !important;
+  }
+}
+

@@ -8,6 +8,7 @@ import { GroupReservationComponent } from './GroupReservation/groupReservation.c
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
 import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
 import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
+import { CashierManagementComponent } from './cashier-management/cashier-management.component';
 
 
 const routes: Routes = [
@@ -57,6 +58,15 @@ const routes: Routes = [
         data: {
           title: 'Lịch sử dịch vụ',
         },
+
+      },
+        {
+        path: 'cashier-management',
+        component: CashierManagementComponent,
+        data: {
+          title: 'Lịch sử dịch vụ',
+        },
+
       },
     ],
   },
