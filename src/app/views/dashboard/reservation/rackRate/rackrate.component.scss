@@ -1,36 +1,26 @@
-/* Khoảng cách giữa các hàng */
 .modal-body .row {
   margin-bottom: 5px;
 }
 
-/* Căn chỉnh label */
 label {
   font-weight: 600;
   display: block;
   margin-bottom: 2px;
 }
 
-/* Nút trong hàng cuối */
-.dx-button {
-  margin-left: 10px;
-}
 ::ng-deep {
-  .modal-header{
+  .modal-header {
     height: 45px;
-}
-  .modal-footer{
-    height: 60px;
   }
 }
 ::ng-deep {
-#readonly .dx-texteditor-input {
+  #readonly .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
-    /* Giữ màu nền của input */
     color: #000;
-    /* Giữ màu chữ của input */
     border-radius: 0.5px solid #ccc;
-    /* Giữ viền của input */
     border: 0.5px solid #ccc;
-    /* Giữ viền của input */
   }
 }
+// ::ng-deep .dx-popup-content {
+//   padding-bottom: 0px !important;
+// }

@@ -6,13 +6,18 @@
     // padding: 10px 0;
     border-bottom: 1px solid #ddd;
   }
-  
 
   .selected-rooms {
     font-size: 14px;
     color: #333;
   }
   .dx-popup-content {
-    padding: 0px 15px 0px 15px;
+    padding-top: 0px;
+  }
+  .selectRoom .compact-grid .dx-data-row {
+    height: 20px !important;
+  }
+  .selectRoom .dx-datagrid-rowsview .dx-row {
+    height: 20px !important; /* hoặc giá trị bạn muốn */
   }
 }

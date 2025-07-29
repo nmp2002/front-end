@@ -71,6 +71,7 @@ export class GroupReservationComponent implements OnInit {
     [];
   roomPriceData: any;
   roomCost: any[] = [];
+  dataRoomArea: any[] = [];
   dataCompanies: { id: number | undefined; name: string | undefined }[] = [];
   dataDiscount: {
     id: number | undefined;
@@ -206,6 +207,7 @@ export class GroupReservationComponent implements OnInit {
     this.loadBookingSource();
     this.loadCompanies();
     this.loadRoomCost();
+    this.loadRoomTypes();
   }
   get someGroupResControl() {
     return this.form.get('groupResRequest') as FormControl;
@@ -271,7 +273,14 @@ export class GroupReservationComponent implements OnInit {
     // this.loadRoomData();
     this.listenToFormChanges();
   }
-
+  loadRoomTypes() {
+    this.reservationsService.getRoomType().subscribe((data) => {
+      this.dataRoomArea = data.map((source) => ({
+        id: source.id ? Number(source.id) : undefined,
+        name: source.code,
+      }));
+    });
+  }
   loadRoomCostTwo(data: any[]) {
     this.roomCost = data;
   }
@@ -403,7 +412,16 @@ export class GroupReservationComponent implements OnInit {
       currencyId: this.form.get('groupResRequest.currencyId')?.value,
       rooms: this.form.get('groupResRequest.rooms')?.value,
     };
-    if (this.changePrice) {
+    if(!this.isUpdate){
+      Swal.fire({
+        title: 'Thông báo',
+        text: 'Bạn cần tạo đặt phòng trước khi thay đổi giá phòng.',
+        icon: 'warning',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
+    else if (this.changePrice) {
       this.groupResService
         .getAllRoomOfGroupReservation(this.roomPriceData.resCode)
         .subscribe((rooms) => {

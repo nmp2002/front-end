@@ -3,17 +3,6 @@
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
 
-  .dx-radiobutton-icon-checked .dx-radiobutton-icon-dot {
-    display: block;
-    margin-top: -15px;
-    margin-left: 5px;
-    width: 10px;
-    height: 10px;
-    background: #337ab7;
-    content: "";
-    border-radius: 5px;
-  }
-
   #resCode .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
 

@@ -1,13 +1,15 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ReservationsService } from '../../../../_services/reservations.service';
 import { TblRateType } from 'src/app/model/TblRateType';
 import { TblCurrency } from 'src/app/model/TblCurrency';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-rackrate',
   templateUrl: './rackrate.component.html',
   styleUrls: ['./rackrate.component.scss'],
+  encapsulation: ViewEncapsulation.Emulated
 })
 export class RackRateComponent implements OnInit {
   @Input() popupVisible = false;
@@ -20,16 +22,18 @@ export class RackRateComponent implements OnInit {
   @Input() currencyId!: number;
   @Input() cost!: number;
   @Input() code!: string;
+  @Input() resCode!: number;
   @Input() extraBedQty!: number;
   @Input() customerName!: string;
   @Input() adults!: number;
   @Input() children!: number;
-  dataRateType: { id: number | undefined; name: string | undefined }[] = [];
   @Input() noAdults!: number;
   @Output() close = new EventEmitter<void>();
   @Output() costChange = new EventEmitter<number>(); // Sự kiện khi cost thay đổi
   @Output() dataUpdated = new EventEmitter<any[]>();
+  dataRateType: { id: number | undefined; name: string | undefined }[] = [];
   originalCost!: number; // Lưu giá gốc
+  newCost: number = 0; // Lưu giá mới
   originalRackRateDetails: any[] = []; // Lưu dữ liệu gốc
   rackRateForm: FormGroup;
   selectedRowKeys: any[] = [];
@@ -279,7 +283,7 @@ export class RackRateComponent implements OnInit {
 
   onRowSelected(event: any) {
     this.selectedRows = event.selectedRowsData || [];
-    console.log('🔎 Các dòng được chọn:', this.selectedRows);
+    // console.log('🔎 Các dòng được chọn:', this.selectedRows);
 
     // Tìm các dòng không hợp lệ (balance = 0)
     const invalidRows = this.selectedRows.filter(
@@ -324,9 +328,26 @@ export class RackRateComponent implements OnInit {
     }
   }
 
-  // 3. Sửa hàm onPricePerNightChanged để cập nhật nhiều dòng
-  onPricePerNightChanged(event: any) {
-    const updatedPrice = event.value;
+  // Hàm tính lại giá trung bình
+  updateAveragePrice() {
+    const totalPrice = this.rackRateDetails.reduce(
+      (sum, row) => sum + row.nightRate,
+      0
+    );
+    const numOfNights = this.rackRateDetails.length;
+
+    const newAveragePrice = numOfNights > 0 ? totalPrice / numOfNights : 0;
+
+    this.rackRateForm.patchValue({
+      averagePrice: newAveragePrice,
+    });
+
+    console.log('✅ Giá trung bình mới:', newAveragePrice);
+  }
+
+  // Khi nhấn "Cập nhật giá"
+  onUpdatePrice() {
+    const updatedPrice = this.newCost; // Lấy giá mới từ input
     if (!this.selectedRows || this.selectedRows.length === 0) {
       console.warn('⚠️ Chưa chọn dòng nào!');
       return;
@@ -364,68 +385,6 @@ export class RackRateComponent implements OnInit {
     this.dataUpdated.emit(this.rackRateDetails);
 
     console.log('✅ rackRateDetails sau cập nhật:', this.rackRateDetails);
-  }
-  // Hàm tính lại giá trung bình
-  updateAveragePrice() {
-    const totalPrice = this.rackRateDetails.reduce(
-      (sum, row) => sum + row.nightRate,
-      0
-    );
-    const numOfNights = this.rackRateDetails.length;
-
-    const newAveragePrice = numOfNights > 0 ? totalPrice / numOfNights : 0;
-
-    this.rackRateForm.patchValue({
-      averagePrice: newAveragePrice,
-    });
-
-    console.log('✅ Giá trung bình mới:', newAveragePrice);
-  }
-
-  // Khi nhấn "Cập nhật giá"
-  onUpdatePrice() {
-    const updatedPrice = this.rackRateForm.get('nightRate')?.value;
-
-    if (!this.selectedRows || this.selectedRows.length === 0) {
-      console.warn('⚠️ Chưa chọn dòng nào!');
-      return;
-    }
-
-    if (!updatedPrice || isNaN(updatedPrice)) {
-      console.warn('⚠️ Chưa nhập giá hợp lệ!');
-      return;
-    }
-
-    // Cập nhật nightRate cho các ngày được chọn
-    const selectedDates = this.selectedRows.map((row) => row.nightDate);
-    this.rackRateDetails = this.rackRateDetails.map((row) =>
-      selectedDates.includes(row.nightDate)
-        ? { ...row, nightRate: updatedPrice }
-        : row
-    );
-    this.rackRateDetails = [...this.rackRateDetails];
-
-    // Tính tổng nightRate và số ngày
-    const totalPrice = this.rackRateDetails.reduce(
-      (sum, row) => sum + row.nightRate,
-      0
-    );
-    const numOfNights = this.rackRateDetails.length;
-
-    // Tính lại giá trung bình
-    const newAveragePrice = numOfNights > 0 ? totalPrice / numOfNights : 0;
-
-    // Cập nhật vào FormControl
-    this.rackRateForm.patchValue({
-      averagePrice: newAveragePrice,
-    });
-
-    localStorage.setItem(
-      'rackRateDetails',
-      JSON.stringify(this.rackRateDetails)
-    );
-    console.log(' Cập nhật xong:', this.rackRateDetails);
-    console.log(' Giá trung bình mới:', newAveragePrice);
   }
   updateRowAfterPriceChange(row: any, updatedPrice: number) {
     row.nightRate = updatedPrice;
@@ -465,7 +424,7 @@ export class RackRateComponent implements OnInit {
           name: source.name,
         }));
       },
-      (error:any) => {
+      (error: any) => {
         console.error('Lỗi khi lấy mệnh giá:', error);
       }
     );
@@ -520,8 +479,16 @@ export class RackRateComponent implements OnInit {
     this.close.emit();
   }
 
+  onContentReady(e: any) {
+    const pagerElement = e.element.querySelector('.dx-pager');
+    const customFooter = document.querySelector('.pagination-container');
+    if (pagerElement && customFooter) {
+      customFooter.appendChild(pagerElement);
+    }
+  }
+
   onUpdate() {
-    console.log('🚀 Cập nhật dữ liệu RackRate:', this.rackRateDetails);
+    // console.log('🚀 Cập nhật dữ liệu RackRate:', this.rackRateDetails);
 
     // Tính tổng giá và số đêm
     const totalPrice = this.rackRateDetails.reduce(
@@ -533,12 +500,40 @@ export class RackRateComponent implements OnInit {
 
     // Cập nhật giá trung bình
     this.cost = newAveragePrice;
-    this.dataUpdated.emit(this.rackRateDetails);
-    this.costChange.emit(this.cost);
-    console.log(
-      '✅ Đã cập nhật dữ liệu lên component cha.',
-      this.rackRateDetails
-    );
+    if (this.isGroup) {
+      this.reservationsService
+        .updateRackRatesPrice(this.rackRateDetails, this.resCode, this.cost)
+        .subscribe(
+          (res) => {
+            const message = res?.message;
+            Swal.fire({
+              icon: 'success',
+              title: 'Quản lý khách đoàn!',
+              text: message,
+              timer: 2000,
+              showConfirmButton: false,
+            });
+          },
+          (err) => {
+            if (err.status === 400 && err.error?.message) {
+              Swal.fire({
+                icon: 'warning',
+                title: 'Quản lý khách đoàn!',
+                text: err.error?.message,
+                timer: 2000,
+                showConfirmButton: false,
+              });
+            }
+          }
+        );
+    } else {
+      this.dataUpdated.emit(this.rackRateDetails);
+      this.costChange.emit(this.cost);
+    }
+    // console.log(
+    //   '✅ Đã cập nhật dữ liệu lên component cha.',
+    //   this.rackRateDetails
+    // );
     this.close.emit();
   }
 }

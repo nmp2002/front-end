@@ -1,14 +1,23 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  ViewEncapsulation,
+} from '@angular/core';
 import { ReservationsService } from 'src/app/_services/reservations.service';
 @Component({
   selector: 'change-room-price',
   templateUrl: './changeRoomPrice.component.html',
   styleUrls: ['./changeRoomPrice.component.scss'],
+  encapsulation: ViewEncapsulation.Emulated,
 })
 export class ChangeRoomPriceComponent implements OnInit {
   @Input() isOpenChangePrice: boolean = false;
   @Input() dataSource: any[] = [];
   @Input() roomPriceData: any;
+  @Input() dataRoomArea: any[] = [];
   @Output() isOpenChangePriceChange = new EventEmitter<boolean>();
   roomTypes: any[] = [];
   popupRackRate: boolean = false;
@@ -22,9 +31,20 @@ export class ChangeRoomPriceComponent implements OnInit {
   noAdults: number = 0;
   noChildren: number = 0;
   rateTypeId: number = 0;
+  id: number = 0;
+  resCode: number = 0;
+  newNightRate: number = 0;
+  noti: string = '';
+  startDay: Date;
+  nightsOfApi: number = 0;
   constructor(private reservationsService: ReservationsService) {}
 
   ngOnInit(): void {}
+  ngOnChanges() {
+    this.startDay = this.roomPriceData.arrivalDate;
+    this.nightsOfApi = this.roomPriceData.nights;
+  }
+
   selectedRowKeys: string[] = []; // chứa các roomCode đã chọn
   selectedRooms: any[] = []; // chứa object đầy đủ đã chọn
 
@@ -32,7 +52,7 @@ export class ChangeRoomPriceComponent implements OnInit {
     const clickedColumn = e.column;
     if (clickedColumn && clickedColumn.dataField === 'view') {
       e.handled = true;
-      this.handleActionColumnClick(e.data);
+      // this.handleActionColumnClick(e.data);
       return;
     }
     const rowKey = e.key;
@@ -54,7 +74,7 @@ export class ChangeRoomPriceComponent implements OnInit {
   // Hàm xử lý khi click vào cột action
   handleActionColumnClick(rowData: any) {
     // console.log('Action column clicked for row:', rowData);
-    this.openDetailDialog(rowData);
+    this.openDetailDialog(rowData.data);
   }
 
   // Hàm mở dialog chi tiết (ví dụ)
@@ -72,6 +92,7 @@ export class ChangeRoomPriceComponent implements OnInit {
           this.rateTypeId = rowData.rateTypeId;
           this.nightRate = rowData.nightRate;
           this.firstName = rowData.firstName;
+          this.resCode = rowData.resCode;
           // console.log(rowData.arrivalDate, rowData.arrivalDate);
           this.popupRackRate = true;
         }
@@ -83,5 +104,24 @@ export class ChangeRoomPriceComponent implements OnInit {
   closePopup() {
     this.isOpenChangePrice = false;
     this.isOpenChangePriceChange.emit(this.isOpenChangePrice);
+  }
+  updateRoomPrice() {
+    if (this.newNightRate > 0 && this.selectedRooms.length > 0) {
+      this.reservationsService
+        .roomChargeRequest(
+          this.startDay,
+          this.nightsOfApi,
+          this.newNightRate,
+          this.selectedRooms
+        )
+        .subscribe(
+          (response) => {
+            this.noti = response.message;
+          },
+          (error) => {
+            // console.error('Error updating room charge:', error);
+          }
+        );
+    }
   }
 }

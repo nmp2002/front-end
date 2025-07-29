@@ -10,7 +10,7 @@
 >
   <form [formGroup]="rackRateForm">
     <!-- Hàng 1 -->
-    <div class="row mb-3">
+    <div class="row mb-1">
       <div class="col-md-6">
         <label>Loại giá</label>
         <dx-select-box
@@ -21,6 +21,7 @@
           [searchMode]="'startswith'"
           [focusStateEnabled]="false"
           [acceptCustomValue]="true"
+          [height]="25"
         ></dx-select-box>
       </div>
       <div class="col-md-3">
@@ -42,7 +43,7 @@
     </div>
 
     <!-- Hàng 2 -->
-    <div class="row mb-3">
+    <div class="row mb-1">
       <div class="col-md-3">
         <label>Ngày đến</label>
         <dx-date-box
@@ -54,6 +55,7 @@
           [dropDownOptions]="{
             container: 'mat-dialog-container'
           }"
+          [height]="30"
         ></dx-date-box>
       </div>
       <div class="col-md-3">
@@ -67,6 +69,7 @@
           [dropDownOptions]="{
             container: 'mat-dialog-container'
           }"
+          [height]="30"
         ></dx-date-box>
       </div>
       <div class="col-md-3">
@@ -76,6 +79,7 @@
           id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
+          [height]="30"
         ></dx-text-box>
       </div>
       <div class="col-md-3">
@@ -85,11 +89,12 @@
           id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
+          [height]="30"
         ></dx-text-box>
       </div>
     </div>
     <!-- Hàng 4 -->
-    <div class="row mb-3">
+    <div class="row mb-1">
       <div class="col-md-6">
         <label>Tên khách hàng</label>
         <dx-text-box
@@ -97,6 +102,7 @@
           id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
+          [height]="30"
         ></dx-text-box>
       </div>
       <div class="col-md-3">
@@ -106,6 +112,7 @@
           id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
+          [height]="30"
         ></dx-number-box>
       </div>
       <div class="col-md-3">
@@ -115,6 +122,7 @@
           id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
+          [height]="30"
         ></dx-number-box>
       </div>
     </div>
@@ -131,6 +139,7 @@
           [min]="1"
           [stylingMode]="'filled'"
           (onValueChanged)="onAveragePriceChanged($event.value)"
+          [height]="30"
         >
         </dx-number-box>
       </div>
@@ -144,6 +153,7 @@
           [focusStateEnabled]="false"
           labelMode="floating"
           [acceptCustomValue]="true"
+          [height]="30"
         ></dx-select-box>
       </div>
     </div>
@@ -153,8 +163,11 @@
         <dx-number-box
           [min]="1"
           [format]="'#,##0'"
-          (onValueChanged)="onPricePerNightChanged($event)"
+          (onValueChanged)="onUpdatePrice()"
           placeholder="Nhập giá mới"
+          [(value)]="newCost"
+          (keydown.enter)="onUpdatePrice()"
+          [height]="30"
         ></dx-number-box>
       </div>
       <div class="col-md-6">
@@ -162,7 +175,8 @@
           text="Cập nhật giá cho các ngày đã chọn"
           (onClick)="onUpdatePrice()"
           type="default"
-           [disabled]="!isUpdate"
+          [disabled]="!isUpdate"
+          [height]="30"
         ></dx-button>
       </div>
     </div>
@@ -176,13 +190,14 @@
         [selection]="{ mode: 'multiple' }"
         (onSelectionChanged)="onRowSelected($event)"
         (onCellPrepared)="onCellPrepared($event)"
-        [rowAlternationEnabled]="true"
+        [rowAlternationEnabled]="false"
         [(selectedRowKeys)]="selectedRowKeys"
         [editing]="{ mode: 'cell', allowUpdating: true }"
-        [height]="205"
+        [height]="300"
         (onEditingStart)="onEditingStart($event)"
-         (onCellValueChanged)="onCellValueChanged($event)"
+        (onCellValueChanged)="onCellValueChanged($event)"
       >
+        <dxo-paging [enabled]="false"></dxo-paging>
         <dxi-column
           dataField="nightDate"
           caption="Ngày"
@@ -237,13 +252,22 @@
     </div>
   </form>
 
-  <div class="modal-footer">
+  <div class="modal-footer mt-1">
     <dx-button
       text="Cập nhật"
       type="success"
       (onClick)="onUpdate()"
-       [disabled]="!isUpdate"
+      [disabled]="!isUpdate"
+      [height]="30"
+      [width]="80"
     ></dx-button>
-    <dx-button text="Thoát" type="danger" (onClick)="onClose()"></dx-button>
+    <dx-button
+      [height]="30"
+      [width]="50"
+      class="ms-1"
+      text="Thoát"
+      type="danger"
+      (onClick)="onClose()"
+    ></dx-button>
   </div>
 </dx-popup>
