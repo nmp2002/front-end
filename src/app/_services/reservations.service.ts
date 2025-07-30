@@ -573,6 +573,22 @@ export class ReservationsService {
       httpOptions
     );
   }
+  updateRackRatesPrice(
+    rackRates: TblRackRate[],
+    resCode: number,
+    nightRate: any
+  ): Observable<any> {
+    const rackRateRequest = {
+      rackRates: rackRates,
+      resCode: resCode,
+      nightRate: nightRate,
+    };
+    return this.http.put<TblRackRate[]>(
+      `${this.baseURL}updateRackRate`,
+      rackRateRequest,
+      httpOptions
+    );
+  }
   updateReservationDates(
     resCode: number,
     arrivalDate: Date,
@@ -605,4 +621,18 @@ export class ReservationsService {
       return this.http.post<TblGuestInvoice[]>(url, model, httpOptions);
     }
 
+  roomChargeRequest(
+    startDay: Date,
+    nights: number,
+    nightRate: number,
+    reserList: Array<any>
+  ): Observable<any> {
+    const request = {
+      startDay: startDay,
+      nights: nights,
+      nightRate: nightRate,
+      reserList: reserList,
+    };
+    return this.http.put<any>(`${this.baseURL}roomPrice`, request, httpOptions);
+  }
 }

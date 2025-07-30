@@ -1,7 +1,7 @@
 <dx-popup
   [(visible)]="isOpenSelectRoom"
   [width]="800"
-  [height]="autoHeight"
+  [height]="'auto'"
   [showTitle]="true"
   [title]="'Select Room'"
   [dragEnabled]="true"
@@ -22,28 +22,37 @@
         ></dx-number-box>
       </div>
     </div>
-
-    <dx-data-grid
-      [dataSource]="roomData"
-      [showBorders]="true"
-      [keyExpr]="'roomType'"
-      [columnAutoWidth]="true"
-      [allowColumnResizing]="true"
-      [height]="150"
-      [focusedRowEnabled]="true"
-      (onRowClick)="onRoomRowClick($event)"
-    >
-      <dxo-paging [enabled]="false"></dxo-paging>
-      <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
-      <dxi-column
-        dataField="roomTypeName"
-        caption="Tên loại phòng"
-      ></dxi-column>
-      <dxi-column dataField="available" caption="Số lượng có sẵn"></dxi-column>
-      <dxi-column dataField="selected" caption="Số lượng đã chọn"></dxi-column>
-      <dxi-column dataField="remaining" caption="Số lượng còn lại"></dxi-column>
-    </dx-data-grid>
-
+    <div class="selectRoom">
+      <dx-data-grid
+        [dataSource]="roomData"
+        [showBorders]="true"
+        [keyExpr]="'roomType'"
+        [columnAutoWidth]="true"
+        [allowColumnResizing]="true"
+        [height]="200"
+        [focusedRowEnabled]="true"
+        (onRowClick)="onRoomRowClick($event)"
+      >
+        <dxo-paging [enabled]="false"></dxo-paging>
+        <dxi-column dataField="roomType" caption="Loại phòng"></dxi-column>
+        <dxi-column
+          dataField="roomTypeName"
+          caption="Tên loại phòng"
+        ></dxi-column>
+        <dxi-column
+          dataField="available"
+          caption="Số lượng có sẵn"
+        ></dxi-column>
+        <dxi-column
+          dataField="selected"
+          caption="Số lượng đã chọn"
+        ></dxi-column>
+        <dxi-column
+          dataField="remaining"
+          caption="Số lượng còn lại"
+        ></dxi-column>
+      </dx-data-grid>
+    </div>
     <!-- Grid phụ hiển thị childRooms -->
     <div *ngIf="selectedChildRooms?.length" class="mt-3">
       <div class="mb-2 fw-semibold small">Danh sách phòng trống</div>
@@ -86,8 +95,7 @@
     </div>
 
     <div class="footer d-flex justify-content-between align-items-center mt-3">
-      <div class="left-controls">
-      </div>
+      <div class="left-controls"></div>
       <div class="right-controls d-flex align-items-center">
         <dx-select-box
           [dataSource]="areaOptions"
@@ -125,7 +133,6 @@
       </div>
     </div>
     <div class="text-danger">{{ errorMessage }}</div>
-    
   </div>
 </dx-popup>
 <app-group-member

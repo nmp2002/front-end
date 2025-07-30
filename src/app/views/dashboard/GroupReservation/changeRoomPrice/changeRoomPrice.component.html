@@ -1,277 +1,294 @@
-<dx-popup
-  [(visible)]="isOpenChangePrice"
-  [width]="950"
-  (onHiding)="closePopup()"
-  [title]="'Change Room Charge'"
->
-  <div style="font-size: 12px" class="row mt-2">
-    <div class="col-md-6">
-      <div class="form-group d-flex mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 3px"
-          >Mã đặt phòng</label
-        >
-        <dx-text-box
-          [width]="175"
-          [height]="25"
-          [readOnly]="true"
-          [value]="roomPriceData?.resCode"
-        ></dx-text-box>
-        <dx-button
-          class="ms-2"
-          [width]="130"
-          [height]="25"
-          text="Tìm theo mã"
-        ></dx-button>
+<div class="roomPrice">
+  <dx-popup
+    [(visible)]="isOpenChangePrice"
+    [width]="950"
+    [height]="'auto'"
+    (onHiding)="closePopup()"
+    [title]="'Change Room Charge'"
+  >
+    <div style="font-size: 12px" class="row mt-2">
+      <div class="col-md-6">
+        <div class="form-group d-flex mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 3px"
+            >Mã đặt phòng</label
+          >
+          <dx-text-box
+            [width]="185"
+            [height]="25"
+            [readOnly]="true"
+            [value]="roomPriceData?.resCode"
+          ></dx-text-box>
+          <dx-button
+            class="ms-2"
+            [width]="120"
+            [height]="25"
+            text="Tìm theo mã"
+          ></dx-button>
+        </div>
+        <div class="form-group d-flex mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 3px"
+            >Tên đoàn</label
+          >
+          <dx-text-box
+            [value]="roomPriceData?.groupName"
+            [readOnly]="true"
+            [width]="312"
+            [height]="25"
+          ></dx-text-box>
+        </div>
+        <div class="form-group d-flex mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 3px"
+            >Chọn loại phòng</label
+          >
+          <dx-select-box
+            [width]="312"
+            [placeholder]="''"
+            [height]="25"
+            [items]="dataRoomArea"
+            [displayExpr]="'name'"
+            [valueExpr]="'id'"
+          ></dx-select-box>
+        </div>
+        <div class="form-group d-flex mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 3px"
+            >Từ ngày</label
+          >
+          <dx-date-box
+            [width]="125"
+            displayFormat="dd/MM/yyyy"
+            [height]="25"
+            type="date"
+            [min]="roomPriceData?.arrivalDate"
+            [max]="roomPriceData?.departureDate"
+            [value]="startDay"
+            (onValueChanged)="startDay = $event.value"
+          ></dx-date-box>
+
+          <label
+            class="form-label text-end ms-2 me-2"
+            style="width: 50px; margin-top: 3px"
+            >Số đêm</label
+          >
+          <dx-number-box
+            [width]="122"
+            [height]="25"
+            [(value)]="nightsOfApi"
+          ></dx-number-box>
+        </div>
+
+        <!-- Dòng 5 -->
+        <div class="form-group d-flex align-items-center mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 3px"
+            >Giá tiền</label
+          >
+          <dx-number-box
+            [width]="125"
+            [height]="25"
+            [min]="0"
+            [format]="'#,##0'"
+            [(value)]="newNightRate"
+          ></dx-number-box>
+          <label
+            class="form-label text-end ms-2 me-2"
+            style="width: 50px; margin-top: 3px"
+            >Tiền tệ</label
+          >
+          <dx-select-box
+            [items]="['VND', 'USD']"
+            [width]="122"
+            [height]="25"
+            value="VND"
+          ></dx-select-box>
+        </div>
+        <div class="form-group d-flex">
+          <label class="me-2" style="width: 100px"></label>
+          <dx-button
+            class="me-3"
+            text="Cập nhật"
+            [width]="125"
+            [height]="25"
+            type="success"
+            (onClick)="updateRoomPrice()"
+          ></dx-button>
+          <dx-button
+            text="Thoát"
+            type="default"
+            [width]="125"
+            [height]="25"
+          ></dx-button>
+        </div>
       </div>
-      <div class="form-group d-flex mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 3px"
-          >Tên đoàn</label
-        >
-        <dx-text-box
-          [value]="roomPriceData?.groupName"
-          [readOnly]="true"
-          [width]="312"
-          [height]="25"
-        ></dx-text-box>
+
+      <!-- Bên phải -->
+      <div class="col-md-6">
+        <!-- Checkbox và ngày đến/đi -->
+        <div class="form-group mb-2">
+          <label class="form-label me-2" style="width: 100px"></label>
+          <dx-check-box text="Tất cả phòng?" [value]="true"></dx-check-box>
+        </div>
+        <div class="form-group d-flex align-items-center mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 5px"
+            >Ngày đến đầu tiên</label
+          >
+          <dx-date-box
+            [width]="125"
+            [height]="25"
+            type="date"
+            [value]="roomPriceData?.arrivalDate"
+            displayFormat="dd/MM/yyyy"
+            [readOnly]="true"
+          ></dx-date-box>
+          <label
+            class="form-label text-end me-2"
+            style="width: 90px; margin-top: 5px"
+            >Tổng số phòng</label
+          >
+          <dx-number-box
+            [readOnly]="true"
+            [width]="60"
+            [height]="25"
+            [value]="roomPriceData?.rooms"
+          ></dx-number-box>
+        </div>
+        <div class="form-group d-flex align-items-center mb-2">
+          <label
+            class="form-label text-end me-2"
+            style="width: 100px; margin-top: 5px"
+            >Ngày đi cuối cùng</label
+          >
+          <dx-date-box
+            [width]="125"
+            [height]="25"
+            type="date"
+            [value]="roomPriceData?.departureDate"
+            displayFormat="dd/MM/yyyy"
+            [readOnly]="true"
+          ></dx-date-box>
+        </div>
+        <div class="form-group d-flex">
+          <label style="width: 100px" class="me-2 text-end">Thông báo</label>
+          <dx-text-area
+            [value]="noti"
+            [height]="100"
+            [width]="300"
+            [readOnly]="true"
+          ></dx-text-area>
+        </div>
       </div>
-      <div class="form-group d-flex mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 3px"
-          >Chọn loại phòng</label
-        >
-        <dx-select-box
-          [width]="312"
-          [placeholder]="''"
-          [height]="25"
-          [items]="roomTypes"
-        ></dx-select-box>
-      </div>
-      <div class="form-group d-flex mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 3px"
-          >Từ ngày</label
-        >
-        <dx-date-box
-          [width]="125"
-          displayFormat="dd/MM/yyyy"
-          [height]="25"
+    </div>
+    <div>
+      <strong>Danh sách phòng</strong>
+      <dx-data-grid
+        [showBorders]="true"
+        [rowAlternationEnabled]="false"
+        [selection]="{ mode: 'multiple', showCheckBoxesMode: 'always' }"
+        [height]="300"
+        [scrolling]="{ mode: 'standard' }"
+        [dataSource]="roomPriceData?.roomsData"
+        class="compact-grid"
+        [keyExpr]="'resCode'"
+        (onCellClick)="onRowClick($event)"
+        [selectedRowKeys]="selectedRowKeys"
+        [filterRow]="{ visible: true, applyFilter: 'auto' }"
+      >
+        <dxo-paging [enabled]="false"></dxo-paging>
+        <dxi-column
+          dataField="firstName"
+          caption="Tên khách"
+          [width]="150"
+        ></dxi-column>
+        <dxi-column
+          dataField="roomCode"
+          caption="Phòng"
+          [width]="80"
+          alignment="center"
+        ></dxi-column>
+        <dxi-column
+          dataField="roomTypeCode"
+          caption="Loại phòng"
+          [width]="80"
+          alignment="center"
+        ></dxi-column>
+        <dxi-column
+          dataField="arrivalDate"
+          caption="Ngày đến"
+          [width]="100"
           type="date"
-          [min]="roomPriceData?.arrivalDate"
-          [max]="roomPriceData?.departureDate"
-          [value]="roomPriceData?.arrivalDate"
-        ></dx-date-box>
-
-        <label
-          class="form-label text-end ms-2 me-2"
-          style="width: 50px; margin-top: 3px"
-          >Số đêm</label
-        >
-        <dx-number-box
-          [width]="122"
-          [height]="25"
-          [value]="roomPriceData?.nights"
-        ></dx-number-box>
-      </div>
-
-      <!-- Dòng 5 -->
-      <div class="form-group d-flex align-items-center mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 3px"
-          >Giá tiền</label
-        >
-        <dx-number-box
-          [width]="125"
-          [height]="25"
-          [min]="0"
+          [format]="'dd/MM/yyyy'"
+        ></dxi-column>
+        <dxi-column
+          dataField="departureDate"
+          caption="Ngày đi"
+          [width]="100"
+          type="date"
+          [format]="'dd/MM/yyyy'"
+        ></dxi-column>
+        <dxi-column
+          dataField="nights"
+          caption="Số đêm"
+          [width]="70"
+          alignment="center"
+        ></dxi-column>
+        <dxi-column
+          dataField="nightRate"
+          caption="Giá phòng"
+          [width]="120"
+          alignment="right"
           [format]="'#,##0'"
-        ></dx-number-box>
-        <label
-          class="form-label text-end ms-2 me-2"
-          style="width: 50px; margin-top: 3px"
-          >Tiền tệ</label
-        >
-        <dx-select-box
-          [items]="['VND', 'USD']"
-          [width]="122"
-          [height]="25"
-          value="VND"
-        ></dx-select-box>
-      </div>
-      <div class="form-group d-flex">
-        <label class="me-2" style="width: 100px"></label>
-        <dx-button
-          class="me-3"
-          text="Cập nhật"
-          [width]="100"
-          [height]="25"
-          type="success"
-        ></dx-button>
-        <dx-button
-          text="Thoát"
-          type="default"
-          [width]="100"
-          [height]="25"
-        ></dx-button>
-      </div>
-    </div>
-
-    <!-- Bên phải -->
-    <div class="col-md-6">
-      <!-- Checkbox và ngày đến/đi -->
-      <div class="form-group mb-2">
-        <label class="form-label me-2" style="width: 100px"></label>
-        <dx-check-box text="Tất cả phòng?" [value]="true"></dx-check-box>
-      </div>
-      <div class="form-group d-flex align-items-center mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 5px"
-          >Ngày đến đầu tiên</label
-        >
-        <dx-date-box
+        ></dxi-column>
+        <dxi-column
+          dataField="totalRate"
+          caption="Tổng tiền"
           [width]="125"
-          [height]="25"
-          type="date"
-          [value]="roomPriceData?.arrivalDate"
-          displayFormat="dd/MM/yyyy"
-          [readOnly]="true"
-        ></dx-date-box>
-        <label
-          class="form-label text-end me-2"
-          style="width: 90px; margin-top: 5px"
-          >Tổng số phòng</label
-        >
-        <dx-number-box
-          [readOnly]="true"
-          [width]="60"
-          [height]="25"
-          [value]="roomPriceData?.rooms"
-        ></dx-number-box>
-      </div>
-      <div class="form-group d-flex align-items-center mb-2">
-        <label
-          class="form-label text-end me-2"
-          style="width: 100px; margin-top: 5px"
-          >Ngày đi cuối cùng</label
-        >
-        <dx-date-box
-          [width]="125"
-          [height]="25"
-          type="date"
-          [value]="roomPriceData?.departureDate"
-          displayFormat="dd/MM/yyyy"
-          [readOnly]="true"
-        ></dx-date-box>
-      </div>
-      <div class="form-group d-flex">
-        <label style="width: 100px" class="me-2 text-end">Thông báo</label>
-        <dx-text-area [height]="100" [width]="300"></dx-text-area>
-      </div>
+          alignment="right"
+          [format]="'#,##0'"
+        ></dxi-column>
+        <dxi-column
+          caption=""
+          dataField="view"
+          [width]="70"
+          [cellTemplate]="'actionTemplate'"
+        ></dxi-column>
+        <div *dxTemplate="let data of 'actionTemplate'">
+          <dx-button
+            icon="./assets/images/eye.png"
+            stylingMode="text"
+            width="40"
+            height="20"
+            (onClick)="handleActionColumnClick(data)"
+          ></dx-button>
+        </div>
+      </dx-data-grid>
     </div>
-  </div>
-  <div>
-    <strong>Danh sách phòng</strong>
-    <dx-data-grid
-      [showBorders]="true"
-      [rowAlternationEnabled]="false"
-      [selection]="{ mode: 'multiple', showCheckBoxesMode: 'always' }"
-      [height]="285"
-      [scrolling]="{ mode: 'standard' }"
-      [dataSource]="roomPriceData?.roomsData"
-      class="compact-grid"
-      [keyExpr]="'resCode'"
-      (onCellClick)="onRowClick($event)"
-      [selectedRowKeys]="selectedRowKeys"
-    >
-      <dxi-column
-        dataField="firstName"
-        caption="Tên khách"
-        [width]="150"
-      ></dxi-column>
-      <dxi-column
-        dataField="roomCode"
-        caption="Phòng"
-        [width]="80"
-        alignment="center"
-      ></dxi-column>
-      <dxi-column
-        dataField="roomTypeCode"
-        caption="Loại phòng"
-        [width]="80"
-        alignment="center"
-      ></dxi-column>
-      <dxi-column
-        dataField="arrivalDate"
-        caption="Ngày đến"
-        [width]="100"
-        type="date"
-        [format]="'dd/MM/yyyy'"
-      ></dxi-column>
-      <dxi-column
-        dataField="departureDate"
-        caption="Ngày đi"
-        [width]="100"
-        type="date"
-        [format]="'dd/MM/yyyy'"
-      ></dxi-column>
-      <dxi-column
-        dataField="nights"
-        caption="Số đêm"
-        [width]="70"
-        alignment="center"
-      ></dxi-column>
-      <dxi-column
-        dataField="nightRate"
-        caption="Giá phòng"
-        [width]="120"
-        alignment="right"
-        [format]="'#,##0'"
-      ></dxi-column>
-      <dxi-column
-        dataField="totalRate"
-        caption="Tổng tiền"
-        [width]="125"
-        alignment="right"
-        [format]="'#,##0'"
-      ></dxi-column>
-      <dxi-column
-        caption=""
-        dataField="view"
-        [width]="70"
-        [cellTemplate]="'actionTemplate'"
-      ></dxi-column>
-      <div *dxTemplate="let data of 'actionTemplate'">
-        <dx-button
-          icon="./assets/images/eye.png"
-          stylingMode="text"
-          width="40"
-          height="20"
-          class="ms-1"
-        ></dx-button>
-      </div>
-    </dx-data-grid>
-  </div>
-</dx-popup>
-<app-rackrate
-  *ngIf="popupRackRate"
-  [popupVisible]="popupRackRate"
-  (close)="closeRackRateDialog()"
-  [rackRateData]="rackRateData"
-  [arrivalDate]="arrivalDate"
-  [departureDate]="departureDate"
-  [adults]="noAdults"
-  [children]="noChildren"
-  [roomId]="roomCode"
-  [rateTypeId]="rateTypeId"
-  [customerName]="firstName"
-  [cost]="nightRate"
-  [isGroup]="true"
->
-</app-rackrate>
+  </dx-popup>
+  <app-rackrate
+    *ngIf="popupRackRate"
+    [popupVisible]="popupRackRate"
+    (close)="closeRackRateDialog()"
+    [rackRateData]="rackRateData"
+    [arrivalDate]="arrivalDate"
+    [departureDate]="departureDate"
+    [adults]="noAdults"
+    [children]="noChildren"
+    [roomId]="roomCode"
+    [rateTypeId]="rateTypeId"
+    [customerName]="firstName"
+    [cost]="nightRate"
+    [isGroup]="true"
+    [isUpdate]="true"
+    [resCode]="resCode"
+  >
+  </app-rackrate>
+</div>

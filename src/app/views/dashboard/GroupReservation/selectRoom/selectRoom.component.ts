@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, ViewEncapsulation } from '@angular/core';
 import { TblRooms } from '../../../../model/tblRooms';
 import { ChangeDetectorRef } from '@angular/core';
 import { GroupReservationsService } from 'src/app/_services/groupReservations.service';
@@ -6,7 +6,7 @@ import { GroupReservationsService } from 'src/app/_services/groupReservations.se
   selector: 'app-select-room',
   templateUrl: './selectRoom.component.html',
   styleUrls: ['./selectRoom.component.scss'],
-  
+  encapsulation: ViewEncapsulation.Emulated
 })
 export class SelectRoomComponent implements OnInit {
   @Input() isOpenSelectRoom = false;

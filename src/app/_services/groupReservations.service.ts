@@ -85,9 +85,7 @@ export class GroupReservationsService {
   getAllRoomCost(): Observable<any> {
     return this.http.get<any>(this.baseURL + 'cost', httpOptions);
   }
-  getAllRoomOfGroupReservation(
-    resCode: number
-  ): Observable<any> {
+  getAllRoomOfGroupReservation(resCode: number): Observable<any> {
     return this.http.get<any>(
       `${this.baseURL}rackRate?id=${resCode}`,
       httpOptions
@@ -100,6 +98,7 @@ export class GroupReservationsService {
       httpOptions
     );
   }
+
   createOrUpdateGroupReservation(
     addGroupResRequest: {
       groupResRequest: GroupResRequest;
