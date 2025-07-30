@@ -17,6 +17,15 @@ interface PaymentRow {
   invoiceNumber: string;
   expireDate: string | Date;
   note: string;
+  companyId?: number;
+  creditCardId?: number;
+  cvv?: string;
+  exchangeRate?: number;
+  guestId?: number;
+  paymentId?: number;
+  paymentNo?: number;
+  resId?: number;
+  timePayment?: number | string;
 }
 @Component({
   selector: 'app-payment-extension',
@@ -32,13 +41,13 @@ export class PaymentExtensionComponent {
   @Input() currentDate: Date;
   @Input() currentTime: string;
   @Output() close = new EventEmitter<void>();
+  @Input() paymentRows: any[] = [];
   @Output() paymentRowsChange = new EventEmitter<any[]>();
   paymentForm: FormGroup;
   selectedPaymentType: number = 1;
   payUsd: number = 0;
   payVnd: number = 0;
   selectedCreditCard: boolean = false;
-  paymentRows: PaymentRow[] = [];
 
   selectedCreditCardId = 1;
   cardNumber = '';
@@ -128,17 +137,17 @@ export class PaymentExtensionComponent {
     return this.usdToVndRate ?? 0;
   }
 
- get totalUsd(): number {
-  // Số dư còn lại quy đổi về USD sau khi đã trừ cả VND và USD đã thanh toán
-  const vndLeft = this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
-  return this.usdToVndRate && vndLeft > 0 ? +(vndLeft / this.usdToVndRate).toFixed(2) : 0;
-}
+  get totalUsd(): number {
+    // Số dư còn lại quy đổi về USD sau khi đã trừ cả VND và USD đã thanh toán
+    const vndLeft = this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
+    return this.usdToVndRate && vndLeft > 0 ? +(vndLeft / this.usdToVndRate).toFixed(2) : 0;
+  }
 
-get totalVnd(): number {
-  // Số dư còn lại quy đổi về VND sau khi đã trừ cả USD và VND đã thanh toán
-  const vndLeft = this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
-  return vndLeft > 0 ? Math.round(vndLeft) : 0;
-}
+  get totalVnd(): number {
+    // Số dư còn lại quy đổi về VND sau khi đã trừ cả USD và VND đã thanh toán
+    const vndLeft = this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
+    return vndLeft > 0 ? Math.round(vndLeft) : 0;
+  }
 
   get totalAmountUSD(): number {
     return this.usdToVndRate ? +(this.remainAmount / this.usdToVndRate).toFixed(2) : 0;
@@ -163,30 +172,46 @@ get totalVnd(): number {
     return this.paymentRows.reduce((sum, row) => sum + (row.amountVnd || 0), 0);
   }
   get paidUsd() {
-  return this.paymentRows.reduce((sum, row) => sum + (row.amountUsd || 0), 0);
-}
-  get remainVnd() {
-    return this.remainAmount - this.paidVnd;
+    return this.paymentRows.reduce((sum, row) => sum + (row.amountUsd || 0), 0);
   }
 
-  addVndPayment() {
-    const paymentId = this.paymentForm.get('paymentId')?.value;
-    if (!paymentId || this.payVnd <= 0) return;
-    const method = this.dataPayment ? (this.dataPayment.find(p => p.id === paymentId)?.name || '') : '';
-    this.paymentRows.push({
-      date: new Date().toISOString(),
-      amountUsd: 0,
-      amountVnd: this.payVnd,
-      method: method,
-      cardType: this.selectedCreditCard ? (this.dataCredit.find(c => c.id === this.selectedCreditCardId)?.name || '') : '',
-      cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
-      expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
-      invoiceNumber: '',
-      note: ''
-    });
-    this.payVnd = 0; // Reset lại sau khi thêm
-    this.paymentForm.get('paymentId')?.setValue(null);
+  get remainUsd(): number {
+    // Số USD còn lại quy đổi từ số dư VND
+    return this.usdToVndRate
+      ? +((this.remainAmount - this.paidVnd - (this.paidUsd * this.usdToVndRate)) / this.usdToVndRate).toFixed(2)
+      : 0;
   }
+  get remainVnd(): number {
+    return this.remainAmount - this.paidVnd - (this.paidUsd * (this.usdToVndRate || 0));
+  }
+  addVndPayment() {
+  const paymentId = this.paymentForm.get('paymentId')?.value;
+  if (!paymentId || this.payVnd <= 0) return;
+  const method = this.dataPayment ? (this.dataPayment.find(p => p.id === paymentId)?.name || '') : '';
+  this.paymentRows.push({
+    date: new Date().toISOString(),
+    amountUsd: 0,
+    amountVnd: this.payVnd,
+    method: method,
+    cardType: this.selectedCreditCard ? (this.dataCredit.find(c => c.id === this.selectedCreditCardId)?.name || '') : '',
+    cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
+    expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
+    invoiceNumber: '',
+    note: this.paymentForm.get('note')?.value || '',
+    // Thêm các trường mở rộng:
+    companyId: this.paymentForm.get('companyId')?.value,
+    creditCardId: this.paymentForm.get('creditCardId')?.value,
+    cvv: this.paymentForm.get('cvv')?.value,
+    exchangeRate: this.usdToVndRate || 1,
+    guestId: this.paymentForm.get('guestId')?.value,
+    paymentId: paymentId,
+    paymentNo: 0,
+    resId: this.roomNo ? Number(this.roomNo) : undefined,
+    timePayment: new Date().getTime(),
+  });
+  this.payVnd = 0;
+  this.paymentForm.get('paymentId')?.setValue(null);
+}
   addUsdPayment() {
   const paymentId = this.paymentForm.get('paymentId')?.value;
   if (!paymentId || this.payUsd <= 0) return;
@@ -200,26 +225,36 @@ get totalVnd(): number {
     cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
     expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
     invoiceNumber: '',
-    note: this.paymentForm.get('note')?.value || ''
+    note: this.paymentForm.get('note')?.value || '',
+    // Thêm các trường mở rộng:
+    companyId: this.paymentForm.get('companyId')?.value,
+    creditCardId: this.paymentForm.get('creditCardId')?.value,
+    cvv: this.paymentForm.get('cvv')?.value,
+    exchangeRate: this.usdToVndRate || 1,
+    guestId: this.paymentForm.get('guestId')?.value,
+    paymentId: paymentId,
+    paymentNo: 0,
+    resId: this.roomNo ? Number(this.roomNo) : undefined,
+    timePayment: new Date().getTime(),
   });
   this.payUsd = 0;
   this.paymentForm.get('paymentId')?.setValue(null);
 }
   onClose() {
-  const totalPaid = this.paymentRows.reduce(
-    (sum, row) => sum + (row.amountUsd * this.safeUsdToVndRate + row.amountVnd),
-    0
-  );
-  if (totalPaid !== this.remainAmount) {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Thiếu tiền!',
-      text: 'Bạn phải nhập đủ số tiền, số tiền còn lại phải bằng 0!',
-      confirmButtonText: 'OK'
-    });
-    return; // Không đóng popup
+    const totalPaid = this.paymentRows.reduce(
+      (sum, row) => sum + (row.amountUsd * this.safeUsdToVndRate + row.amountVnd),
+      0
+    );
+    if (totalPaid !== this.remainAmount) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Thiếu tiền!',
+        text: 'Bạn phải nhập đủ số tiền, số tiền còn lại phải bằng 0!',
+        confirmButtonText: 'OK'
+      });
+      return; // Không đóng popup
+    }
+    this.paymentRowsChange.emit(this.paymentRows);
+    this.close.emit();
   }
-  this.paymentRowsChange.emit(this.paymentRows);
-  this.close.emit();
-}
 }

@@ -1,8 +1,9 @@
 <div class="cashier-container h-100">
   <div class="row h-100 g-0">
+
     <!-- Cột trái: filter và nút -->
     <div class="col-2 cashier-sidebar pe-1 h-100">
-      <div class="filter-panel">
+      <form #formSearch="ngForm" (ngSubmit)="loadData()" class="filter-panel">
         <div class="row gx-1 gy-1">
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Từ ngày</label>
@@ -30,7 +31,7 @@
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo tên khách</label>
-            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+            <dx-text-box [width]="'100%'" [height]="25"   [(ngModel)]="invoiceList.guestName"  name="guestName"></dx-text-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Tìm theo phòng</label>
@@ -42,7 +43,7 @@
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo mã đặt phòng</label>
-            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+            <dx-text-box [width]="'100%'" [height]="25" [(ngModel)]="invoiceList.resCode"  name="resCode"></dx-text-box>
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo ngày đi</label>
@@ -51,7 +52,7 @@
           <div class="col-12 filter-field">
             <dx-check-box text="Hóa đơn thanh toán ?" class="mb-1"></dx-check-box>
             <dx-check-box text="Hóa đơn nợ ?" class="mb-1"></dx-check-box>
-            <dx-check-box text="Khách chưa hóa đơn ?" class="mb-1"></dx-check-box>
+            <dx-check-box text="Khách chưa lập hóa đơn ?" class="mb-1"></dx-check-box>
             <dx-check-box text="Tất cả hóa đơn ?" class="mb-1"></dx-check-box>
           </div>
           <div class="col-12 filter-field ">
@@ -80,12 +81,12 @@
             <dx-button text="Tỷ giá ngoại tệ"  [height]="25" width="100%"></dx-button>
           </div>
         </div>
-      </div>
+      </form>
     </div>
     <!-- Cột phải: bảng hóa đơn -->
     <div class="col-10 cashier-main ps-1 h-100">
       <dx-data-grid
-        [dataSource]="invoiceList"
+        [dataSource]="dataSource"
         [showBorders]="true"
         [columnAutoWidth]="true"
         height="650px"
@@ -93,21 +94,34 @@
         [selection]="{ mode: 'single' }"
         class="cashier-table"
       >
-        <dxi-column dataField="date" caption="Ngày TT" dataType="date" format="dd/MM/yyyy"></dxi-column>
-        <dxi-column dataField="time" caption="Giờ TT"></dxi-column>
-        <dxi-column dataField="resCode" caption="Rsv Code"></dxi-column>
+        <!-- Dòng tổng cố định dùng summary/footer mặc định -->
+        <dxo-summary [calculateCustomSummary]="calculateCustomSummary">
+          <dxi-total-item column="stayPeriod" summaryType="custom" name="totalVND" displayFormat="Tổng tiền VND" cssClass="summary-row-1"></dxi-total-item>
+          <dxi-total-item column="amount" summaryType="custom" name="amountVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="discount" summaryType="custom" name="discountVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="depositAmount" summaryType="custom" name="depositVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="Thanh toán" summaryType="custom" name="finalVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="stayPeriod" summaryType="custom" name="totalUSD" displayFormat="Tổng tiền USD" cssClass="summary-row-2"></dxi-total-item>
+          <dxi-total-item column="amount" summaryType="custom" name="amountUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="discount" summaryType="custom" name="discountUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="depositAmount" summaryType="custom" name="depositUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item column="Thanh toán" summaryType="custom" name="finalUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+        </dxo-summary>
+      <dxi-column caption="Số hoá đơn" dataField="invoiceNumber"></dxi-column>
+        <dxi-column dataField="datePayment" caption="Ngày TT" dataType="date" format="dd/MM/yyyy"></dxi-column>
+        <dxi-column dataField="timePayment" caption="Giờ TT"     dataType="date"format="HH:mm:ss"></dxi-column>
+        <dxi-column dataField="guestResId" caption="Rsv Code"></dxi-column>
         <dxi-column dataField="roomNo" caption="Phòng"></dxi-column>
-        <dxi-column dataField="guestName" caption="Tên khách"></dxi-column>
+        <dxi-column dataField="customerName" caption="Tên khách"></dxi-column>
         <dxi-column dataField="company" caption="Công ty"></dxi-column>
-        <dxi-column dataField="stayTime" caption="Thời gian ở"></dxi-column>
-        <dxi-column dataField="totalAmount" caption="Tổng tiền" dataType="number" format="#,#"></dxi-column>
-        <dxi-column dataField="discount" caption="Giảm giá" dataType="number" format="#,#"></dxi-column>
-        <dxi-column dataField="finalAmount" caption="Thành tiền" dataType="number" format="#,#"></dxi-column>
-        <dxi-column dataField="deposit" caption="Đặt trước" dataType="number" format="#,#"></dxi-column>
-        <dxi-column dataField="soldVND" caption="Hành bán VND" dataType="number" format="#,#"></dxi-column>
-        <dxi-column dataField="paid" caption="Thanh toán" dataType="number" format="#,#"></dxi-column>
-        <dxi-column dataField="paymentMethod" caption="Hình thức TT"></dxi-column>
-        <dxi-column dataField="currency" caption="CurrencyID"></dxi-column>
+        <dxi-column dataField="stayPeriod" caption="Thời gian ở"></dxi-column>
+        <dxi-column dataField="amount" caption="Tổng tiền" dataType="number"  format="#,##0"></dxi-column>
+        <dxi-column dataField="discount" caption="Giảm giá" dataType="number"  format="#,##0"></dxi-column>
+        <dxi-column [calculateCellValue]="calculateFinalAmount" caption="Thành tiền" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="depositAmount" caption="Đặt trước" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column [calculateCellValue]="calculateFinalAmount" caption="Thanh toán" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column [calculateCellValue]="getCurrencyCode" caption="Tiền tệ" ></dxi-column>
+        <dxi-column  [calculateCellValue]="getPaymentMethod" caption="Hình thức TT"></dxi-column>
       </dx-data-grid>
       <div class="cashier-actions mt-1 d-flex flex-row align-items-center" style="gap: 6px;">
         <dx-button text="Sửa" height="25"></dx-button>

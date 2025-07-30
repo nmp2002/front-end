@@ -1,3 +1,10 @@
+/* Đường kẻ phân cách dòng tổng DataGrid */
+.summary-separator td, .summary-separator .dx-datagrid-summary-item {
+  border-bottom: 2px solid #333 !important;
+  height: 2px !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
 // @import '~@syncfusion/ej2-material-theme/material.css';
 /* You can add global styles to this file, and also import other style files */
 // If you want to override variables do it here

@@ -24,6 +24,7 @@ import { TblRoomArea } from '../model/TblRoomArea';
 import { TblRoomTypes } from '../model/TblRoomTypes';
 import { TblCurrency } from '../model/TblCurrency';
 import { AccountPaymentInfo } from '../model/AccountPaymentInfo';
+import { TblGuestInvoice } from '../model/TblGuestInvoice';
 const httpOptions = {
   headers: new HttpHeaders({
     'Content-Type': 'application/json',
@@ -599,4 +600,9 @@ export class ReservationsService {
       httpOptions
     );
   }
+   searchGuestInvoice(model: any): Observable<TblGuestInvoice[]> {
+      const url = this.baseURL + 'searchCashier';
+      return this.http.post<TblGuestInvoice[]>(url, model, httpOptions);
+    }
+
 }

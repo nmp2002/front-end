@@ -94,7 +94,22 @@
     vertical-align: middle;
   }
 
+
 }
+::ng-deep .dx-datagrid-total-footer td {
+  border: 1px solid #a29a9a;
+  font-weight: bold;
+  background-color: #f9f9f9;
+  padding: 4px 8px;
+}
+
+/* Dòng tổng thứ 2: ta target bằng chỉ số dòng trong bảng */
+::ng-deep .dx-datagrid-total-footer tr:nth-child(2) td {
+  border-top: 2px solid #000 !important;
+  background-color: #f0f0f0 !important;
+}
+
+
 .cashier-container {
   min-height: 100vh;
   height: 100vh;

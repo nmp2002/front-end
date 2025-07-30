@@ -1,5 +1,6 @@
+
 <dx-popup
-  [visible]="true"
+  [visible]="isPaymentExtensionVisible"
 
   [showTitle]="true"
   title="Thanh toán mở rộng"
@@ -106,10 +107,10 @@
           <div class="row mb-2 align-items-center">
             <div class="col-3"><label>Thanh toán</label></div>
             <div class="col-4">
-              <dx-number-box [(value)]="payUsd" id="readonly" width="100%" [height]="'25px'" format="#,#00.00"></dx-number-box>
+              <dx-number-box [(value)]="payUsd" id="readonly" width="100%" [height]="'25px'" format="#,#00.00" [max]="remainUsd"></dx-number-box>
             </div>
             <div class="col-4">
-              <dx-number-box [(value)]="payVnd" id="readonly" width="100%" [height]="'25px'" format="#,##0"></dx-number-box>
+              <dx-number-box [(value)]="payVnd" id="readonly" width="100%" [height]="'25px'" format="#,##0" [max]="remainVnd"></dx-number-box>
             </div>
           </div>
           <div class="row mb-2 align-items-center">

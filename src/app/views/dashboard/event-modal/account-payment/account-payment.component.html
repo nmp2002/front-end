@@ -118,7 +118,7 @@
           (onClick)="groupRoomCharge()"
         ></dx-button>
         <dx-button text="Thanh toán trước"   class="me-2"></dx-button>
-        <dx-button text="Thanh toán mở rộng" (onClick)="isPaymentExtensionVisible = true"></dx-button>
+        <dx-button text="Thanh toán mở rộng" (onClick)="openPaymentExtension()"></dx-button>
       </div>
     </div>
 
@@ -286,7 +286,7 @@
               >Số hóa đơn</label
             >
             <dx-text-box
-              formControlName="invoiceNumber"
+                [value]="invoiceNumber"
               [width]="'100%'"
               placeholder="Nhập số hóa đơn"
               [height]="'25px'"
@@ -481,11 +481,11 @@
             [showBorders]="true"
             [columnAutoWidth]="true"
             [height]="300"
-            [dataSource]="paymentRows"
+             [dataSource]="paymentRows"
           >
-            <dxi-column dataField="date" [format]="'dd/MM/yyyy'" caption="Ngày"></dxi-column>
-            <dxi-column dataField="amountUsd" caption="Thanh toán (USD)"></dxi-column>
-            <dxi-column dataField="amountVnd" caption="Tiền VND"></dxi-column>
+            <dxi-column dataField="datePayment" [format]="'dd/MM/yyyy'" caption="Ngày"></dxi-column>
+            <dxi-column dataField="amount" caption="Thanh toán"></dxi-column>
+            <dxi-column dataField="currency" caption="Tiền tệ"></dxi-column>
             <dxi-column dataField="method" caption="Phương thức"></dxi-column>
             <dxi-column dataField="cardType" caption="Loại thẻ"></dxi-column>
             <dxi-column dataField="cardNumber" caption="Số thẻ"></dxi-column>
@@ -684,6 +684,24 @@
               class="me-2"
               (onClick)="onSaveClick()"
             ></dx-button>
+            <dx-popup
+              [visible]="confirmPaymentVisible"
+              [showTitle]="true"
+              title="Xác nhận thanh toán"
+              [width]="350"
+              [height]="180"
+              [dragEnabled]="true"
+              [closeOnOutsideClick]="false"
+              (onHiding)="confirmPaymentVisible = false"
+            >
+              <div class="px-3 py-2">
+                <p>Bạn có chắc chắn muốn xác nhận thanh toán không?</p>
+                <div class="text-end mt-3">
+                  <dx-button text="Đồng ý" type="success" class="me-2" (onClick)="onConfirmPayment(true)"></dx-button>
+                  <dx-button text="Hủy" type="normal" (onClick)="onConfirmPayment(false)"></dx-button>
+                </div>
+              </div>
+            </dx-popup>
           </div>
           <div class="col-6">
             <!-- Nút In -->
@@ -815,6 +833,7 @@
   [customerName]="selectedReservation?.guestFirstName"
   [roomNo]="selectedReservation?.roomNo"
   [currentDate]="currentDate"
+   [paymentRows]="paymentRows"
   (paymentRowsChange)="onPaymentRowsChange($event)"
   [currentTime]="currentTime"
     (close)="isPaymentExtensionVisible = false"

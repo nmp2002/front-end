@@ -14,7 +14,7 @@ const httpOptions = {
   }),
 };
 export interface GuestInvoiceSaveRequest {
-  guestInvoiceRequest: TblGuestInvoice[];
+  guestInvoiceRequest: TblGuestInvoice;
   guestInvoiceDetailRequest: TblGuestInvoiceDetail[];
   paymentDetailRequest: TblPaymentDetail[];
 }
@@ -26,26 +26,26 @@ export class GuestInvoiceService {
   private baseURL = API_PATH + '/guest-invoice/';
 
   constructor(private http: HttpClient) { }
- saveMultipleInvoices(data: GuestInvoiceSaveRequest): Observable<any> {
-  return this.http.post<any>(this.baseURL + 'save-multiple', data, httpOptions);
-}
-indByItemIdsAndTableNames(itemIds: number[], tableNames: string[]): Observable<TblGuestInvoiceDetail[]> {
+  saveMultipleInvoices(data: GuestInvoiceSaveRequest): Observable<any> {
+    return this.http.post<any>(this.baseURL + 'save-multiple', data, httpOptions);
+  }
+  indByItemIdsAndTableNames(itemIds: number[], tableNames: string[]): Observable<TblGuestInvoiceDetail[]> {
     const body = {
       itemIds,
       tableNames
     };
 
-    return this.http.post<TblGuestInvoiceDetail[]>(this.baseURL +'find-by-item-and-table', body,httpOptions);
+    return this.http.post<TblGuestInvoiceDetail[]>(this.baseURL + 'find-by-item-and-table', body, httpOptions);
   }
-getInvoicesByResId(guestResId: number): Observable<TblGuestInvoice[]> {
-  return this.http.get<TblGuestInvoice[]>(this.baseURL + `invoices?guestResId=${guestResId}`);
-}
-getItemIdsByGuestResId(guestResId: number): Observable<number[]> {
-  return this.http.get<number[]>(
-    `${this.baseURL}item-ids`,
-    { params: { guestResId: guestResId.toString() }, ...httpOptions }
-  );
-}
+  getInvoicesByResId(guestResId: number): Observable<TblGuestInvoice[]> {
+    return this.http.get<TblGuestInvoice[]>(this.baseURL + `invoices?guestResId=${guestResId}`);
+  }
+  getItemIdsByGuestResId(guestResId: number): Observable<number[]> {
+    return this.http.get<number[]>(
+      `${this.baseURL}item-ids`,
+      { params: { guestResId: guestResId.toString() }, ...httpOptions }
+    );
+  }
   getItemIdsByInvoiceNumber(invoiceNumber: string): Observable<number[]> {
     return this.http.get<number[]>(
       `${this.baseURL}item-ids`,
@@ -58,6 +58,15 @@ getItemIdsByGuestResId(guestResId: number): Observable<number[]> {
       { params: { guestResId: guestResId.toString(), invoiceNumber }, ...httpOptions }
     );
   }
-
+  getPaymentDetailByResId(resId: number): Observable<TblPaymentDetail[]> {
+    return this.http.get<TblPaymentDetail[]>(
+      this.baseURL + 'getPaymentDetail?resId=' + resId,
+      httpOptions
+    );
+  }
+  getMaxInvoice(): Observable<any> {
+    console.log("URL gọi đến:", this.baseURL + 'max-invoice');
+    return this.http.get<any>(this.baseURL + 'max-invoice', httpOptions);
+  }
 
 }
