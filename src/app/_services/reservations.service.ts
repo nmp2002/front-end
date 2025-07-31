@@ -37,6 +37,13 @@ const httpOptions = {
   providedIn: 'root',
 })
 export class ReservationsService {
+  // Lấy chi tiết reservation theo resCode
+  getReservationByResCode(resCode: number): Observable<ReservationInfoDTO> {
+    return this.http.get<ReservationInfoDTO>(
+      `${this.baseURL}by-rescode/${resCode}`,
+      httpOptions
+    );
+  }
   private baseURL = API_PATH + '/reservations/';
 
   constructor(private http: HttpClient) {}
@@ -635,4 +642,9 @@ export class ReservationsService {
     };
     return this.http.put<any>(`${this.baseURL}roomPrice`, request, httpOptions);
   }
+    getMaxInvoice(): Observable<any> {
+      console.log("URL gọi đến:", this.baseURL + 'max-invoice');
+      return this.http.get<any>(this.baseURL + 'max-invoice', httpOptions);
+    }
+
 }

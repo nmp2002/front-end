@@ -214,7 +214,7 @@
       </dx-data-grid>
     </div>
     <div style="position: absolute; right: 32px; bottom: 180px; display: flex; gap: 8px; z-index: 10;">
-      <dx-button text="Huỷ bỏ" [height]="'30px'" [width]="'100%'" ></dx-button>
+      <dx-button text="Huỷ bỏ" [height]="'30px'" [width]="'100%'" (onClick)="onCancel()"></dx-button>
       <dx-button text="Thoát" [height]="'30px'"  [width]="'100%'" (onClick)="onClose()"></dx-button>
     </div>
   </div>

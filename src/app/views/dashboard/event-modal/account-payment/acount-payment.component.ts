@@ -1,6 +1,8 @@
 
+
 // ...imports...
 import { Component, Input, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
@@ -29,8 +31,10 @@ import { forkJoin } from 'rxjs';
   styleUrls: ['./account-payment.component.scss']
 })
 export class AccountPaymentComponent implements OnInit {
+  resCode: string | null = null;
   confirmPaymentVisible = false;
     private lastPaymentRowsSelection: number[] = [];
+
   // Danh sách khách hàng và nhân viên thu ngân
   isRackRatePopupVisible = false;
   isRoomChargeGrouped: boolean = false;
@@ -76,7 +80,16 @@ export class AccountPaymentComponent implements OnInit {
   paymentRows: any[] = [];
   invoiceNumber: string = '';
 
-  constructor(private fb: FormBuilder, private router: Router, private reservationService: ReservationsService, private packageService: PackagesService, private guestInvoiceService: GuestInvoiceService, private dialog: MatDialog, private reservationsService: ReservationsService) {
+  constructor(
+    private fb: FormBuilder,
+    private router: Router,
+    private reservationService: ReservationsService,
+    private packageService: PackagesService,
+    private guestInvoiceService: GuestInvoiceService,
+    private dialog: MatDialog,
+    private reservationsService: ReservationsService,
+    private route: ActivatedRoute
+  ) {
 
     this.paymentForm = this.fb.group({
       datePayment: [''],
@@ -97,47 +110,46 @@ export class AccountPaymentComponent implements OnInit {
     });
   }
   ngOnInit(): void {
-      this.guestInvoiceService.getMaxInvoice().subscribe(
-    (max: string) => {
-      const maxNumber = Number(max) || 0;
-      this.invoiceNumber = String(maxNumber + 1).padStart(6, '0');
-    },
-    (err) => {
-      // In ra toàn bộ error object để kiểm tra chi tiết
-      console.error('Lỗi khi lấy max invoice:', err);
-      if (err.status) {
-        console.error('Status:', err.status);
-      }
-      if (err.error) {
-        console.error('Error body:', err.error);
-      }
-      if (err.message) {
-        console.error('Message:', err.message);
-      }
-      this.invoiceNumber = '000001';
-    }
-  );
-    const navigation = this.router.getCurrentNavigation();
-    this.selectedReservation = navigation?.extras?.state?.['selectedReservation'];
     this.currentDate = new Date();
     this.currentTime = this.getCurrentTime();
+    this.guestInvoiceService.getMaxInvoice().subscribe(
+      (max: string) => {
+        const maxNumber = Number(max) || 0;
+        this.invoiceNumber = String(maxNumber + 1).padStart(6, '0');
+      },
+      (err) => {
+        console.error('Lỗi khi lấy max invoice:', err);
+        this.invoiceNumber = '000001';
+      }
+    );
 
-    if (!this.selectedReservation) {
-      const stored = localStorage.getItem('reservationData');
-      this.selectedReservation = stored ? JSON.parse(stored) : null;
-    }
-
-
-    if (this.selectedReservation?.resCode) {
-      this.loadInvoicesByNumber(this.selectedReservation.resCode);
-      this.loadPaymentDetailByResId(this.selectedReservation.resCode);
-    }
-
-    this.loadPaymentOption();
-    this.loadCurrency();
-    this.loadCredit();
-    this.loadCompanies();
-    this.loadPackages();
+    // Lấy resCode từ route param
+    this.route.paramMap.subscribe(params => {
+      const resCodeParam = params.get('guestResId');
+      if (resCodeParam) {
+        const resCode = Number(resCodeParam);
+        this.reservationsService.getReservationByResCode(resCode).subscribe({
+          next: (reservation) => {
+            console.log('API trả về reservation:', reservation);
+            this.selectedReservation = reservation?.reservation;
+            console.log('selectedReservation sau khi gán:', this.selectedReservation);
+            // Sau khi có selectedReservation, load các dữ liệu liên quan
+            if (this.selectedReservation?.resCode) {
+              this.loadInvoicesByNumber(this.selectedReservation.resCode);
+              this.loadPaymentDetailByResId(this.selectedReservation.resCode);
+            }
+            this.loadPaymentOption();
+            this.loadCurrency();
+            this.loadCredit();
+            this.loadCompanies();
+            this.loadPackages();
+          },
+          error: (err) => {
+            console.error('Lỗi khi lấy reservation:', err);
+          }
+        });
+      }
+    });
   }
   loadPaymentDetailByResId(resCode: number) {
     this.guestInvoiceService.getPaymentDetailByResId(resCode).subscribe({
@@ -527,7 +539,7 @@ export class AccountPaymentComponent implements OnInit {
     setTimeout(() => this.isPaymentExtensionVisible = true, 0);
   }
 
-  // Kiểm tra khi ấn Đồng ý
+  // Kiểm tra khi ấn Đồng ý trong popup thanh toán mở rộng
   async onSaveClick() {
     // Nếu selectedRowKeys khác với lần mở popup gần nhất và popup đang đóng
     if (
@@ -575,19 +587,35 @@ export class AccountPaymentComponent implements OnInit {
         }
         // Cập nhật lại lastPaymentRowsSelection để không lặp lại cảnh báo
         this.lastPaymentRowsSelection = [...this.selectedRowKeys];
+        this.onConfirmPayment(true);
       } else {
         return;
       }
+      this.onConfirmPayment(true);
     }
-    // ...existing code...
-    // Gọi logic cũ của onSaveClick
-    // ...existing code...
   }
-
-  onConfirmPayment(result: boolean) {
+    // Hàm xử lý nút Đồng ý, phân biệt 2 trường hợp
+  onAgreeClick() {
+    if (!this.isPaymentExtensionVisible) {
+      this.onConfirmPayment(true);
+    } else {
+      this.onSaveClick();
+    }
+  }
+  async onConfirmPayment(result: boolean) {
     this.confirmPaymentVisible = false;
     if (result) {
-      this.doPayment();
+      const confirm = await Swal.fire({
+        icon: 'question',
+        title: 'Xác nhận thanh toán',
+        text: 'Bạn có chắc chắn muốn lưu thanh toán không?',
+        showCancelButton: true,
+        confirmButtonText: 'Đồng ý',
+        cancelButtonText: 'Huỷ'
+      });
+      if (confirm.isConfirmed) {
+        this.doPayment();
+      }
     }
   }
 
@@ -742,6 +770,21 @@ export class AccountPaymentComponent implements OnInit {
           icon: 'success',
           title: 'Thành công',
           text: 'Đã lưu thanh toán thành công!',
+        }).then(() => {
+          // Sau khi thông báo thành công, load lại danh sách hóa đơn mới nhất và cập nhật số hoá đơn mới
+          if (this.selectedReservation?.resCode) {
+            this.loadInvoicesByNumber(this.selectedReservation.resCode);
+          }
+          this.guestInvoiceService.getMaxInvoice().subscribe(
+            (max: string) => {
+              const maxNumber = Number(max) || 0;
+              this.invoiceNumber = String(maxNumber + 1).padStart(6, '0');
+            },
+            (err) => {
+              console.error('Lỗi khi lấy max invoice:', err);
+              this.invoiceNumber = '000001';
+            }
+          );
         });
       },
       error: (err) => {

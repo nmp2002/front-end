@@ -53,7 +53,7 @@ const routes: Routes = [
         },
         },
          {
-        path: 'account-payment',
+        path: 'account-payment/:guestResId',
         component: AccountPaymentComponent,
         data: {
           title: 'Lịch sử dịch vụ',

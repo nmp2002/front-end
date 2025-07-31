@@ -910,13 +910,13 @@ export class HomepageComponent implements AfterViewInit {
     menu.show(args);
   }
   navigateToPaymentPage(): void {
-  if (!this.selectedReservation) {
+  if (!this.selectedReservation || !this.selectedReservation.resCode) {
     console.warn('Không có dữ liệu đặt phòng để thanh toán.');
     return;
   }
   localStorage.setItem('reservationData', JSON.stringify(this.selectedReservation));
-  console.log("Dữ liệu truyền đi",this.selectedReservation);
-  this.router.navigate(['/dashboard/account-payment'], {
+  console.log("Dữ liệu truyền đi", this.selectedReservation);
+  this.router.navigate(['/dashboard/account-payment', this.selectedReservation.resCode], {
     state: { selectedReservation: this.selectedReservation }
   });
 }

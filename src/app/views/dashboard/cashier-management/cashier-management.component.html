@@ -1,25 +1,42 @@
 <div class="cashier-container h-100">
   <div class="row h-100 g-0">
-
     <!-- Cột trái: filter và nút -->
     <div class="col-2 cashier-sidebar pe-1 h-100">
       <form #formSearch="ngForm" (ngSubmit)="loadData()" class="filter-panel">
         <div class="row gx-1 gy-1">
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Từ ngày</label>
-            <dx-date-box displayFormat="dd/MM/yyyy" [width]="'100%'" [height]="25"></dx-date-box>
+            <dx-date-box
+              displayFormat="dd/MM/yyyy"
+              [width]="'100%'"
+              [height]="25"
+              [(value)]="fromDate"
+            ></dx-date-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Đến ngày</label>
-            <dx-date-box displayFormat="dd/MM/yyyy" [width]="'100%'" [height]="25"></dx-date-box>
+            <dx-date-box
+              displayFormat="dd/MM/yyyy"
+              [width]="'100%'"
+              [height]="25"
+              [(value)]="toDate"
+            ></dx-date-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Từ giờ</label>
-            <dx-text-box [width]="'100%'" [height]="25" placeholder="hh:mm"></dx-text-box>
+            <dx-text-box
+              [width]="'100%'"
+              [height]="25"
+              placeholder="hh:mm"
+            ></dx-text-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Đến giờ</label>
-            <dx-text-box [width]="'100%'" [height]="25" placeholder="hh:mm"></dx-text-box>
+            <dx-text-box
+              [width]="'100%'"
+              [height]="25"
+              placeholder="hh:mm"
+            ></dx-text-box>
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Thu ngân</label>
@@ -27,58 +44,112 @@
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Phương thức thanh toán</label>
-            <dx-select-box [width]="'100%'" [height]="25"></dx-select-box>
+            <dx-select-box
+              [width]="'100%'"
+              [height]="25"
+              displayExpr="name"
+              valueExpr="id"
+              [dataSource]="dataPayment"
+              [focusStateEnabled]="true"
+              [acceptCustomValue]="true"
+            ></dx-select-box>
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo tên khách</label>
-            <dx-text-box [width]="'100%'" [height]="25"   [(ngModel)]="invoiceList.guestName"  name="guestName"></dx-text-box>
+            <dx-text-box
+              [width]="'100%'"
+              [height]="25"
+              [(ngModel)]="invoiceList.customerName"
+              name="customerName"
+            ></dx-text-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Tìm theo phòng</label>
-            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+            <dx-number-box [width]="'100%'" [height]="25" [(ngModel)]="invoiceList.roomNo"
+              name="roomNo"></dx-number-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Số hóa đơn</label>
-            <dx-text-box [width]="'100%'" [height]="25"></dx-text-box>
+            <dx-text-box [width]="'100%'" [height]="25"   [(ngModel)]="invoiceList.invoiceNumber"
+              name="invoiceNumber"></dx-text-box>
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo mã đặt phòng</label>
-            <dx-text-box [width]="'100%'" [height]="25" [(ngModel)]="invoiceList.resCode"  name="resCode"></dx-text-box>
+            <dx-text-box
+              [width]="'100%'"
+              [height]="25"
+              [(ngModel)]="invoiceList.guestResId"
+              name="guestResId"
+            ></dx-text-box>
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo ngày đi</label>
-            <dx-date-box displayFormat="dd/MM/yyyy" [width]="'100%'" [height]="25"></dx-date-box>
+            <dx-date-box
+              displayFormat="dd/MM/yyyy"
+              [width]="'100%'"
+              [height]="25"
+            ></dx-date-box>
           </div>
           <div class="col-12 filter-field">
-            <dx-check-box text="Hóa đơn thanh toán ?" class="mb-1"></dx-check-box>
+            <dx-check-box
+              text="Hóa đơn thanh toán ?"
+              class="mb-1"
+            ></dx-check-box>
             <dx-check-box text="Hóa đơn nợ ?" class="mb-1"></dx-check-box>
-            <dx-check-box text="Khách chưa lập hóa đơn ?" class="mb-1"></dx-check-box>
+            <dx-check-box
+              text="Khách chưa lập hóa đơn ?"
+              class="mb-1"
+            ></dx-check-box>
             <dx-check-box text="Tất cả hóa đơn ?" class="mb-1"></dx-check-box>
           </div>
-          <div class="col-12 filter-field ">
-            <dx-button text="Tìm kiếm"  [height]="25" ></dx-button>
-            <dx-button text="Xóa trắng"   [height]="25"></dx-button>
-          </div>
-          <div class="col-12 filter-field ">
-            <dx-button text="Báo cáo giao ca lễ tân"  [height]="25" width="100%"></dx-button>
-          </div>
-             <div class="col-12 filter-field ">
-            <dx-button text="Báo cáo thu ngân"  [height]="25" width="100%" ></dx-button>
-          </div>
-          <div class="col-12 filter-field ">
-            <dx-button text="Kết chuyển số liệu" [height]="25"  width="100%"></dx-button>
-          </div>
-            <div class="col-12 filter-field ">
-            <dx-button text="Breakfast"  [height]="25" width="100%"></dx-button>
-          </div>
-          <div class="col-12 filter-field ">
-            <dx-button text="Xuất Excel chi tiết" [height]="25" width="100%"></dx-button>
+          <div class="col-12 filter-field">
+            <dx-button text="Tìm kiếm" [height]="25" (onClick)="loadData()"></dx-button>
+            <dx-button text="Xóa trắng" [height]="25" (onClick)="onClear()"></dx-button>
           </div>
           <div class="col-12 filter-field">
-            <dx-button text="Danh sách phiếu đặt cọc" [height]="25" width="100%"></dx-button>
+            <dx-button
+              text="Báo cáo giao ca lễ tân"
+              [height]="25"
+              width="100%"
+            ></dx-button>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-button
+              text="Báo cáo thu ngân"
+              [height]="25"
+              width="100%"
+            ></dx-button>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-button
+              text="Kết chuyển số liệu"
+              [height]="25"
+              width="100%"
+            ></dx-button>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-button text="Breakfast" [height]="25" width="100%"></dx-button>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-button
+              text="Xuất Excel chi tiết"
+              [height]="25"
+              width="100%"
+            ></dx-button>
+          </div>
+          <div class="col-12 filter-field">
+            <dx-button
+              text="Danh sách phiếu đặt cọc"
+              [height]="25"
+              width="100%"
+            ></dx-button>
           </div>
           <div class="col-12 filter-field d-flex flex-wrap gap-1">
-            <dx-button text="Tỷ giá ngoại tệ"  [height]="25" width="100%"></dx-button>
+            <dx-button
+              text="Tỷ giá ngoại tệ"
+              [height]="25"
+              width="100%"
+            ></dx-button>
           </div>
         </div>
       </form>
@@ -87,48 +158,166 @@
     <div class="col-10 cashier-main ps-1 h-100">
       <dx-data-grid
         [dataSource]="dataSource"
+        keyExpr="id"
         [showBorders]="true"
         [columnAutoWidth]="true"
         height="650px"
-        keyExpr="resCode"
+        [selectedRowKeys]="[selectedRowKey]"
+        (onSelectionChanged)="selectedRowKey = $event.selectedRowKeys[0]"
         [selection]="{ mode: 'single' }"
         class="cashier-table"
       >
         <!-- Dòng tổng cố định dùng summary/footer mặc định -->
         <dxo-summary [calculateCustomSummary]="calculateCustomSummary">
-          <dxi-total-item column="stayPeriod" summaryType="custom" name="totalVND" displayFormat="Tổng tiền VND" cssClass="summary-row-1"></dxi-total-item>
-          <dxi-total-item column="amount" summaryType="custom" name="amountVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="discount" summaryType="custom" name="discountVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="depositAmount" summaryType="custom" name="depositVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="Thanh toán" summaryType="custom" name="finalVND" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="stayPeriod" summaryType="custom" name="totalUSD" displayFormat="Tổng tiền USD" cssClass="summary-row-2"></dxi-total-item>
-          <dxi-total-item column="amount" summaryType="custom" name="amountUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="discount" summaryType="custom" name="discountUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="depositAmount" summaryType="custom" name="depositUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
-          <dxi-total-item column="Thanh toán" summaryType="custom" name="finalUSD" displayFormat="{0}" valueFormat="#,#0"></dxi-total-item>
+          <dxi-total-item
+            column="stayPeriod"
+            summaryType="custom"
+            displayFormat="Tổng tiền VND"
+            cssClass="summary-row-1"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="amount"
+            summaryType="custom"
+            name="amountVND"
+            displayFormat="{0}"
+            valueFormat="#,##0"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="discount"
+            summaryType="custom"
+            name="discountVND"
+            displayFormat="{0}"
+            valueFormat="#,##0"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="Thanh toán"
+            summaryType="custom"
+            name="finalVND"
+            displayFormat="{0}"
+            valueFormat="#,##0"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="Tiền tệ"
+            summaryType="custom"
+            displayFormat="VND"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="stayPeriod"
+            summaryType="custom"
+            name="totalUSD"
+            displayFormat="Tổng tiền USD"
+            cssClass="summary-row-2"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="amount"
+            summaryType="custom"
+            name="amountUSD"
+            displayFormat="{0}"
+            valueFormat="#,#0"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="discount"
+            summaryType="custom"
+            name="discountUSD"
+            displayFormat="{0}"
+            valueFormat="#,#0"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="Thanh toán"
+            summaryType="custom"
+            name="finalUSD"
+            displayFormat="{0}"
+            valueFormat="#,#0"
+          ></dxi-total-item>
+          <dxi-total-item
+            column="Tiền tệ"
+            summaryType="custom"
+            displayFormat="USD"
+          ></dxi-total-item>
         </dxo-summary>
-      <dxi-column caption="Số hoá đơn" dataField="invoiceNumber"></dxi-column>
-        <dxi-column dataField="datePayment" caption="Ngày TT" dataType="date" format="dd/MM/yyyy"></dxi-column>
-        <dxi-column dataField="timePayment" caption="Giờ TT"     dataType="date"format="HH:mm:ss"></dxi-column>
+        <dxi-column caption="Số hoá đơn" dataField="invoiceNumber"></dxi-column>
+        <dxi-column
+          dataField="datePayment"
+          caption="Ngày TT"
+          dataType="date"
+          format="dd/MM/yyyy"
+
+        ></dxi-column>
+        <dxi-column
+          dataField="timePayment"
+          caption="Giờ TT"
+          dataType="date"
+          format="HH:mm:ss"
+        ></dxi-column>
         <dxi-column dataField="guestResId" caption="Rsv Code"></dxi-column>
         <dxi-column dataField="roomNo" caption="Phòng"></dxi-column>
         <dxi-column dataField="customerName" caption="Tên khách"></dxi-column>
         <dxi-column dataField="company" caption="Công ty"></dxi-column>
         <dxi-column dataField="stayPeriod" caption="Thời gian ở"></dxi-column>
-        <dxi-column dataField="amount" caption="Tổng tiền" dataType="number"  format="#,##0"></dxi-column>
-        <dxi-column dataField="discount" caption="Giảm giá" dataType="number"  format="#,##0"></dxi-column>
-        <dxi-column [calculateCellValue]="calculateFinalAmount" caption="Thành tiền" dataType="number" format="#,##0"></dxi-column>
-        <dxi-column dataField="depositAmount" caption="Đặt trước" dataType="number" format="#,##0"></dxi-column>
-        <dxi-column [calculateCellValue]="calculateFinalAmount" caption="Thanh toán" dataType="number" format="#,##0"></dxi-column>
-        <dxi-column [calculateCellValue]="getCurrencyCode" caption="Tiền tệ" ></dxi-column>
-        <dxi-column  [calculateCellValue]="getPaymentMethod" caption="Hình thức TT"></dxi-column>
+        <dxi-column
+          dataField="amount"
+          caption="Tổng tiền"
+          dataType="number"
+          format="#,##0"
+        ></dxi-column>
+        <dxi-column
+          dataField="discount"
+          caption="Giảm giá"
+          dataType="number"
+          format="#,##0"
+        ></dxi-column>
+        <dxi-column
+          [calculateCellValue]="calculateFinalAmount"
+          caption="Thành tiền"
+          dataType="number"
+          format="#,##0"
+        ></dxi-column>
+        <dxi-column
+          dataField="depositAmount"
+          caption="Đặt trước"
+          dataType="number"
+          format="#,##0"
+        ></dxi-column>
+        <dxi-column
+          [calculateCellValue]="calculateFinalAmount"
+          caption="Thanh toán"
+          dataType="number"
+          format="#,##0"
+        ></dxi-column>
+        <dxi-column
+          [calculateCellValue]="getCurrencyCode"
+          caption="Tiền tệ"
+        ></dxi-column>
+        <dxi-column
+          [calculateCellValue]="getPaymentMethod"
+          caption="Hình thức TT"
+        ></dxi-column>
       </dx-data-grid>
-      <div class="cashier-actions mt-1 d-flex flex-row align-items-center" style="gap: 6px;">
-        <dx-button text="Sửa" height="25"></dx-button>
-        <dx-button text="Xem chi tiết" (onClick)="onViewDetail()" height="25"></dx-button>
-        <dx-button text="Excel"  (onClick)="onExportExcel()" height="25"></dx-button>
-        <dx-button text="In chi tiết" (onClick)="onPrintDetail()" height="25"></dx-button>
-        <dx-button text="In danh sách" (onClick)="onPrintList()" height="25"></dx-button>
+      <div
+        class="cashier-actions mt-1 d-flex flex-row align-items-center"
+        style="gap: 6px"
+      >
+        <dx-button text="Sửa" height="25" (onClick)="onEdit()"></dx-button>
+        <dx-button
+          text="Xem chi tiết"
+          (onClick)="onViewDetail()"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="Excel"
+          (onClick)="onExportExcel()"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="In chi tiết"
+          (onClick)="onPrintDetail()"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="In danh sách"
+          (onClick)="onPrintList()"
+          height="25"
+        ></dx-button>
         <dx-button text="Thoát" (onClick)="onExit()" height="28"></dx-button>
       </div>
     </div>

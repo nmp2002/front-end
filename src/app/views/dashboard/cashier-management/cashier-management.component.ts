@@ -1,9 +1,6 @@
 
-  // Luôn giữ 2 dòng tổng ở cuối bảng khi sort/filter
-
-
-
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
 import { TblCurrency } from 'src/app/model/TblCurrency';
@@ -15,9 +12,11 @@ import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
   templateUrl: './cashier-management.component.html',
   styleUrls: ['./cashier-management.component.scss']
 })
+
 export class CashierManagementComponent implements OnInit {
-  fromDate: Date | string = '';
-  toDate: Date | string = '';
+  selectedRowKey: any = null;
+  fromDate: string | number | Date = new Date();
+  toDate: string | number | Date = new Date();
   paymentMethod: string = 'ALL';
   paymentMethods: string[] = ['ALL', 'Bank', 'Cash', 'Card'];
   searchGuest: string = '';
@@ -85,20 +84,53 @@ export class CashierManagementComponent implements OnInit {
 
 
 
-  constructor(private guestInvoiceService: GuestInvoiceService, private reservationService: ReservationsService) { }
+  constructor(
+    private guestInvoiceService: GuestInvoiceService,
+    private reservationService: ReservationsService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
+    // Set default fromDate and toDate to today
+    const today = new Date();
+    this.fromDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    this.toDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
     this.loadPaymentOption();
     this.loadCurrency();
     this.loadData();
-      this.calculateCustomSummary = this.calculateCustomSummary.bind(this);
+    this.calculateCustomSummary = this.calculateCustomSummary.bind(this);
   }
 
   loadData() {
+    // Đảm bảo chỉ lấy các hóa đơn có datePayment nằm trong khoảng fromDate - toDate
     console.log('Dữ liệu gửi đi:', this.invoiceList);
     this.reservationService.searchGuestInvoice(this.invoiceList).subscribe({
       next: (res) => {
-        this.dataSource = res;
+
+
+        // Lọc dữ liệu theo datePayment nằm trong khoảng fromDate - toDate và theo mã đặt phòng nếu có
+        let filtered = res;
+        // // Lọc theo ngày
+        if (this.fromDate && this.toDate) {
+          const from = new Date(this.fromDate as any);
+          from.setHours(0, 0, 0, 0);
+          const to = new Date(this.toDate as any);
+          to.setHours(23, 59, 59, 999);
+          filtered = filtered.filter((item: any) => {
+            if (!item.datePayment) return false;
+            const date = new Date(item.datePayment).getTime();
+            return date >= from.getTime() && date <= to.getTime();
+          });
+        }
+
+        if (this.invoiceList.resCode) {
+          filtered = filtered.filter((item: any) => {
+            // Có thể là guestResId hoặc resCode tùy backend trả về
+            return item.guestResId == this.invoiceList.resCode || item.resCode == this.invoiceList.resCode;
+          });
+        }
+        this.dataSource = filtered;
         console.log('Dữ liệu nhận về:', this.dataSource);
       },
       error: (err) => {
@@ -140,8 +172,10 @@ export class CashierManagementComponent implements OnInit {
 
   onClear() {
     // Xóa trắng filter
-    this.fromDate = '';
-    this.toDate = '';
+    const today = new Date();
+    this.fromDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    this.toDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
     this.paymentMethod = 'ALL';
     this.searchGuest = '';
     this.searchCompany = '';
@@ -165,7 +199,28 @@ export class CashierManagementComponent implements OnInit {
   };
 
   onViewDetail() {
-    // Xem chi tiết hóa đơn
+    if (!this.selectedRowKey) {
+      alert('Vui lòng chọn một hóa đơn để xem chi tiết!');
+      return;
+    }
+    // Nếu selectedRowKey là object, lấy id, nếu là id thì dùng luôn
+    const guestResId = typeof this.selectedRowKey === 'object' ? this.selectedRowKey.guestResId : this.selectedRowKey;
+    if (!guestResId) {
+      alert('Không tìm thấy guestResId!');
+      return;
+    }
+    console.log('Xem chi tiết hóa đơn cho guestResId:', guestResId);
+    this.router.navigate(['/dashboard/account-payment', guestResId]);
+  }
+
+  onEdit() {
+    if (!this.selectedRowKey) {
+      alert('Vui lòng chọn một hóa đơn để sửa!');
+      return;
+    }
+    // Thực hiện logic sửa chi tiết với this.selectedRowKey
+    console.log('Sửa hóa đơn:', this.selectedRowKey);
+    // TODO: Hiển thị form sửa hoặc chuyển sang trang sửa
   }
 
   onExportExcel() {
@@ -183,46 +238,70 @@ export class CashierManagementComponent implements OnInit {
   onExit() {
     // Thoát
   }
- public calculateCustomSummary(options: any) {
-  if (options.summaryProcess !== 'finalize') return;
+  // Đảm bảo hàm calculateCustomSummary là property để binding template không lỗi
+  calculateCustomSummary = (options: any) => {
+    if (!options || options.summaryProcess !== 'finalize' || !options.name) return;
 
-  const rows = options.component.getVisibleRows();
-  let total = 0;
+    console.log('calculateCustomSummary called for:', options.name);
+    let total = 0;
+    const seen = new Set<string>();
+    for (const data of this.dataSource) {
+      if (!data) continue;
+      const currencyId = data.currencyId;
+      const currencyCode = data.currency || '';
+      const isClone = data.isClone;
+      const id = data.id;
+      const invoiceNumber = data.invoiceNumber;
+      const key = id + '-' + currencyId;
+      // Nếu id+currencyId xuất hiện nhiều lần:
+      const sameIdCurrencyRows = this.dataSource.filter(d => d.id === id && d.currencyId === currencyId);
+      if (sameIdCurrencyRows.length > 1) {
+        // Nếu tồn tại dòng cùng id+currencyId mà invoiceNumber khác null, chỉ cộng dòng invoiceNumber null
+        if (seen.has(key)) continue;
+        if (sameIdCurrencyRows.some(d => d.invoiceNumber !== null)) {
+          if (invoiceNumber !== null) continue;
+        }
+        seen.add(key);
+      }
+      // Nếu id+currencyId là duy nhất thì vẫn cộng bình thường
+      console.log('Row:', data, 'currencyId:', currencyId, 'currency:', currencyCode);
 
-  for (const row of rows) {
-    const data = row.data;
-    if (!data) continue;
-      console.log('Row data:', data);
-    const currencyId = data.currencyId;
-    const isClone = data.isClone;
-
-    if (options.name.endsWith('VND') && currencyId === 2) {
-      if (options.name === 'amountVND') total += Number(data.amount) || 0;
-      if (options.name === 'discountVND') total += Number(data.discount) || 0;
-      if (options.name === 'depositVND') total += Number(data.depositAmount) || 0;
-      if (options.name === 'finalVND') {
-        const finalAmount = isClone && data.cloneFinalAmount !== undefined
-          ? Number(data.cloneFinalAmount)
-          : (Number(data.amount) || 0) - (Number(data.discount) || 0);
-        total += finalAmount;
+      // Tổng tiền VND
+      if (options.name === 'totalVND' && (currencyId === 2 || currencyId === 'VND' || currencyCode === 'VND')) {
+        total += Number(data.amount) || 0;
+      }
+      // Tổng tiền USD
+      if (options.name === 'totalUSD' && (currencyId === 1 || currencyId === 'USD' || currencyCode === 'USD')) {
+        total += Number(data.amount) || 0;
+      }
+      // Các tổng khác giữ nguyên
+      if (typeof options.name === 'string' && options.name.endsWith('VND') && (currencyId === 2 || currencyId === 'VND' || currencyCode === 'VND')) {
+        if (options.name === 'amountVND') total += Number(data.amount) || 0;
+        if (options.name === 'discountVND') total += Number(data.discount) || 0;
+        if (options.name === 'depositVND') total += Number(data.depositAmount) || 0;
+        if (options.name === 'finalVND') {
+          const finalAmount = isClone && data.cloneFinalAmount !== undefined
+            ? Number(data.cloneFinalAmount)
+            : (Number(data.amount) || 0) - (Number(data.discount) || 0);
+          total += finalAmount;
+        }
+      }
+      if (typeof options.name === 'string' && options.name.endsWith('USD') && (currencyId === 1 || currencyId === 'USD' || currencyCode === 'USD')) {
+        if (options.name === 'amountUSD') total += Number(data.amount) || 0;
+        if (options.name === 'discountUSD') total += Number(data.discount) || 0;
+        if (options.name === 'depositUSD') total += Number(data.depositAmount) || 0;
+        if (options.name === 'finalUSD') {
+          const finalAmount = isClone && data.cloneFinalAmount !== undefined
+            ? Number(data.cloneFinalAmount)
+            : (Number(data.amount) || 0) - (Number(data.discount) || 0);
+          total += finalAmount;
+        }
       }
     }
 
-    if (options.name.endsWith('USD') && currencyId === 1) {
-      if (options.name === 'amountUSD') total += Number(data.amount) || 0;
-      if (options.name === 'discountUSD') total += Number(data.discount) || 0;
-      if (options.name === 'depositUSD') total += Number(data.depositAmount) || 0;
-      if (options.name === 'finalUSD') {
-        const finalAmount = isClone && data.cloneFinalAmount !== undefined
-          ? Number(data.cloneFinalAmount)
-          : (Number(data.amount) || 0) - (Number(data.discount) || 0);
-        total += finalAmount;
-      }
-    }
-  }
-
-  options.totalValue = total;
-}
+    console.log('Total for', options.name, '=', total);
+    options.totalValue = total;
+  };
 
 
 
