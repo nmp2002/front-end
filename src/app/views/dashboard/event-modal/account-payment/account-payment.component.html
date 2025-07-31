@@ -117,8 +117,11 @@
           class="me-2"
           (onClick)="groupRoomCharge()"
         ></dx-button>
-        <dx-button text="Thanh toán trước"   class="me-2"></dx-button>
-        <dx-button text="Thanh toán mở rộng" (onClick)="openPaymentExtension()"></dx-button>
+        <dx-button text="Thanh toán trước" class="me-2"></dx-button>
+        <dx-button
+          text="Thanh toán mở rộng"
+          (onClick)="openPaymentExtension()"
+        ></dx-button>
       </div>
     </div>
 
@@ -286,7 +289,7 @@
               >Số hóa đơn</label
             >
             <dx-text-box
-                [value]="invoiceNumber"
+              [value]="invoiceNumber"
               [width]="'100%'"
               placeholder="Nhập số hóa đơn"
               [height]="'25px'"
@@ -329,7 +332,15 @@
           <label class="form-label me-2 mb-0" style="width: 150px"
             >Tỷ giá usd ->vnd</label
           >
-          <dx-number-box [width]="'100%'" [height]="'25px'" [value]="getUsdToVndRate() ?? 0" [readOnly]="true" [format]="'fixedPoint'" [min]="0" id="readonly"></dx-number-box>
+          <dx-number-box
+            [width]="'100%'"
+            [height]="'25px'"
+            [value]="getUsdToVndRate() ?? 0"
+            [readOnly]="true"
+            [format]="'fixedPoint'"
+            [min]="0"
+            id="readonly"
+          ></dx-number-box>
         </div>
       </div>
       <div class="row mb-1">
@@ -364,7 +375,9 @@
             (onContextMenuPreparing)="onContextMenuPreparing($event)"
             (onSelectionChanged)="onSelectionChanged($event)"
             (onCellPrepared)="onCellPrepared($event)"
+             [scrolling]="{ mode: 'standard' }"
           >
+
             <dxi-column
               caption="Ngày?"
               dataField="date"
@@ -481,16 +494,34 @@
             [showBorders]="true"
             [columnAutoWidth]="true"
             [height]="300"
-             [dataSource]="paymentRows"
+            [dataSource]="paymentRows"
           >
-            <dxi-column dataField="datePayment" [format]="'dd/MM/yyyy'" caption="Ngày"></dxi-column>
-            <dxi-column dataField="amount" caption="Thanh toán"></dxi-column>
+            <dxi-column
+              dataField="date"
+              [format]="'dd/MM/yyyy'"
+              caption="Ngày"
+            ></dxi-column>
+            <dxi-column
+              dataField="amountVnd"
+              caption="Thanh toán VND"
+            ></dxi-column>
+            <dxi-column
+              dataField="amountUsd"
+              caption="Thanh toán USD"
+            ></dxi-column>
             <dxi-column dataField="currency" caption="Tiền tệ"></dxi-column>
             <dxi-column dataField="method" caption="Phương thức"></dxi-column>
             <dxi-column dataField="cardType" caption="Loại thẻ"></dxi-column>
             <dxi-column dataField="cardNumber" caption="Số thẻ"></dxi-column>
-            <dxi-column dataField="invoiceNumber" caption="Số hóa đơn"></dxi-column>
-            <dxi-column dataField="expireDate" [format]="'dd/MM/yyyy'" caption="Ngày hết hạn"></dxi-column>
+            <dxi-column
+              dataField="invoiceNumber"
+              caption="Số hóa đơn"
+            ></dxi-column>
+            <dxi-column
+              dataField="expireDate"
+              [format]="'dd/MM/yyyy'"
+              caption="Ngày hết hạn"
+            ></dxi-column>
             <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
           </dx-data-grid>
         </dxi-item>
@@ -556,7 +587,7 @@
                 [format]="'#,##0'"
                 [width]="'100%'"
                 [height]="'25px'"
-                 [readOnly]="true"
+                [readOnly]="true"
                 id="readonly"
               ></dx-number-box>
             </div>
@@ -567,8 +598,12 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Service</label
               >
-              <dx-number-box [width]="'100%'" [height]="'25px'"  [readOnly]="true"
-                id="readonly"></dx-number-box>
+              <dx-number-box
+                [width]="'100%'"
+                [height]="'25px'"
+                [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
           <div class="row mb-1">
@@ -576,8 +611,12 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >VAT</label
               >
-              <dx-number-box [width]="'100%'" [height]="'25px'"  [readOnly]="true"
-                id="readonly"></dx-number-box>
+              <dx-number-box
+                [width]="'100%'"
+                [height]="'25px'"
+                [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
         </div>
@@ -594,7 +633,7 @@
                 [format]="'#,##0'"
                 [width]="'100%'"
                 [height]="'25px'"
-                 [readOnly]="true"
+                [readOnly]="true"
                 id="readonly"
               ></dx-number-box>
             </div>
@@ -609,7 +648,7 @@
                 [height]="'25px'"
                 [value]="totalDiscount"
                 [format]="'#,##0'"
-                 [readOnly]="true"
+                [readOnly]="true"
                 id="readonly"
               ></dx-number-box>
             </div>
@@ -624,7 +663,7 @@
               [value]="TotalPaid"
               [format]="'#,##0'"
               [readOnly]="true"
-                id="readonly"
+              id="readonly"
             ></dx-number-box>
           </div>
         </div>
@@ -666,7 +705,14 @@
               <label class="form-label me-2 mb-0" style="width: 150px"
                 >Thanh toán</label
               >
-              <dx-number-box [width]="'100%'" [height]="'25px'" [value]="paymentAmount" [format]="'#,##0'" [readOnly]="true" id="readonly"></dx-number-box>
+              <dx-number-box
+                [width]="'100%'"
+                [height]="'25px'"
+                [value]="paymentAmount"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                id="readonly"
+              ></dx-number-box>
             </div>
           </div>
         </div>
@@ -682,7 +728,7 @@
             <dx-button
               text="Đồng ý"
               class="me-2"
-              (onClick)="onSaveClick()"
+              (onClick)="onAgreeClick()"
             ></dx-button>
             <dx-popup
               [visible]="confirmPaymentVisible"
@@ -697,8 +743,17 @@
               <div class="px-3 py-2">
                 <p>Bạn có chắc chắn muốn xác nhận thanh toán không?</p>
                 <div class="text-end mt-3">
-                  <dx-button text="Đồng ý" type="success" class="me-2" (onClick)="onConfirmPayment(true)"></dx-button>
-                  <dx-button text="Hủy" type="normal" (onClick)="onConfirmPayment(false)"></dx-button>
+                  <dx-button
+                    text="Đồng ý"
+                    type="success"
+                    class="me-2"
+                    (onClick)="onConfirmPayment(true)"
+                  ></dx-button>
+                  <dx-button
+                    text="Hủy"
+                    type="normal"
+                    (onClick)="onConfirmPayment(false)"
+                  ></dx-button>
                 </div>
               </div>
             </dx-popup>
@@ -724,11 +779,23 @@
               (onHiding)="isPrintOptionsVisible = false"
             >
               <div class="px-3 py-2">
-                <dx-check-box text="In tách thuế ?               "></dx-check-box>
+                <dx-check-box
+                  text="In tách thuế ?               "
+                ></dx-check-box>
                 <dx-check-box text="In chi tiết dịch vụ?"></dx-check-box>
-                <dx-check-box text="In gộp loại tiền phòng?" [value]="isRoomChargeGrouped" (onValueChanged)="onGroupRoomChargeCheckboxChanged(!!$event.value)"></dx-check-box>
+                <dx-check-box
+                  text="In gộp loại tiền phòng?"
+                  [value]="isRoomChargeGrouped"
+                  (onValueChanged)="
+                    onGroupRoomChargeCheckboxChanged(!!$event.value)
+                  "
+                ></dx-check-box>
                 <dx-check-box text="In gộp loại dịch vụ?"></dx-check-box>
-                <dx-check-box text="In nhiều đơn vị tiền tệ?" [value]="isMultiCurrencyChecked" (onValueChanged)="isMultiCurrencyChecked = $event.value"></dx-check-box>
+                <dx-check-box
+                  text="In nhiều đơn vị tiền tệ?"
+                  [value]="isMultiCurrencyChecked"
+                  (onValueChanged)="isMultiCurrencyChecked = $event.value"
+                ></dx-check-box>
 
                 <div class="mt-3 text-end">
                   <dx-button
@@ -825,16 +892,17 @@
 ></app-packages>
 
 <!-- Popup Thanh toán mở rộng -->
-  <app-payment-extension
+<app-payment-extension
   *ngIf="isPaymentExtensionVisible"
-    [isPaymentExtensionVisible]="isPaymentExtensionVisible"
-    [usdToVndRate]="getUsdToVndRate()"
+  [isPaymentExtensionVisible]="isPaymentExtensionVisible"
+  [usdToVndRate]="getUsdToVndRate()"
+  [invoiceNumberFromParent]="invoiceNumber"
   [remainAmount]="totalBalance"
   [customerName]="selectedReservation?.guestFirstName"
   [roomNo]="selectedReservation?.roomNo"
   [currentDate]="currentDate"
-   [paymentRows]="paymentRows"
+  [paymentRows]="paymentRows"
   (paymentRowsChange)="onPaymentRowsChange($event)"
   [currentTime]="currentTime"
-    (close)="isPaymentExtensionVisible = false"
-  ></app-payment-extension>
+  (close)="isPaymentExtensionVisible = false"
+></app-payment-extension>

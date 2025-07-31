@@ -1,10 +1,10 @@
-import { HttpClient, HttpHeaders } from "@angular/common/http";
-import { Injectable } from "@angular/core";
-import { API_PATH } from "./hvnhconst";
-import { TblGuestInvoice } from "../model/TblGuestInvoice";
-import { Observable } from "rxjs";
-import { TblGuestInvoiceDetail } from "../model/TblGuestInvoiceDetail";
-import { TblPaymentDetail } from "../model/tblPaymentDetail";
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { API_PATH } from './hvnhconst';
+import { TblGuestInvoice } from '../model/TblGuestInvoice';
+import { Observable } from 'rxjs';
+import { TblGuestInvoiceDetail } from '../model/TblGuestInvoiceDetail';
+import { TblPaymentDetail } from '../model/tblPaymentDetail';
 
 const httpOptions = {
   headers: new HttpHeaders({
@@ -25,38 +25,54 @@ export interface GuestInvoiceSaveRequest {
 export class GuestInvoiceService {
   private baseURL = API_PATH + '/guest-invoice/';
 
-  constructor(private http: HttpClient) { }
+  constructor(private http: HttpClient) {}
   saveMultipleInvoices(data: GuestInvoiceSaveRequest): Observable<any> {
-    return this.http.post<any>(this.baseURL + 'save-multiple', data, httpOptions);
+    return this.http.post<any>(
+      this.baseURL + 'save-multiple',
+      data,
+      httpOptions
+    );
   }
-  indByItemIdsAndTableNames(itemIds: number[], tableNames: string[]): Observable<TblGuestInvoiceDetail[]> {
+  indByItemIdsAndTableNames(
+    itemIds: number[],
+    tableNames: string[]
+  ): Observable<TblGuestInvoiceDetail[]> {
     const body = {
       itemIds,
-      tableNames
+      tableNames,
     };
 
-    return this.http.post<TblGuestInvoiceDetail[]>(this.baseURL + 'find-by-item-and-table', body, httpOptions);
+    return this.http.post<TblGuestInvoiceDetail[]>(
+      this.baseURL + 'find-by-item-and-table',
+      body,
+      httpOptions
+    );
   }
   getInvoicesByResId(guestResId: number): Observable<TblGuestInvoice[]> {
-    return this.http.get<TblGuestInvoice[]>(this.baseURL + `invoices?guestResId=${guestResId}`);
+    return this.http.get<TblGuestInvoice[]>(
+      this.baseURL + `invoices?guestResId=${guestResId}`
+    );
   }
   getItemIdsByGuestResId(guestResId: number): Observable<number[]> {
-    return this.http.get<number[]>(
-      `${this.baseURL}item-ids`,
-      { params: { guestResId: guestResId.toString() }, ...httpOptions }
-    );
+    return this.http.get<number[]>(`${this.baseURL}item-ids`, {
+      params: { guestResId: guestResId.toString() },
+      ...httpOptions,
+    });
   }
   getItemIdsByInvoiceNumber(invoiceNumber: string): Observable<number[]> {
-    return this.http.get<number[]>(
-      `${this.baseURL}item-ids`,
-      { params: { invoiceNumber }, ...httpOptions }
-    );
+    return this.http.get<number[]>(`${this.baseURL}item-ids`, {
+      params: { invoiceNumber },
+      ...httpOptions,
+    });
   }
-  getItemIdsByGuestResIdAndInvoiceNumber(guestResId: number, invoiceNumber: string): Observable<number[]> {
-    return this.http.get<number[]>(
-      `${this.baseURL}item-ids`,
-      { params: { guestResId: guestResId.toString(), invoiceNumber }, ...httpOptions }
-    );
+  getItemIdsByGuestResIdAndInvoiceNumber(
+    guestResId: number,
+    invoiceNumber: string
+  ): Observable<number[]> {
+    return this.http.get<number[]>(`${this.baseURL}item-ids`, {
+      params: { guestResId: guestResId.toString(), invoiceNumber },
+      ...httpOptions,
+    });
   }
   getPaymentDetailByResId(resId: number): Observable<TblPaymentDetail[]> {
     return this.http.get<TblPaymentDetail[]>(
@@ -64,9 +80,10 @@ export class GuestInvoiceService {
       httpOptions
     );
   }
-  getMaxInvoice(): Observable<any> {
-    // console.log("URL gọi đến:", this.baseURL + 'max-invoice');
-    return this.http.get<any>(this.baseURL + 'maxinvoice', httpOptions);
+  getMaxInvoice(): Observable<string> {
+    console.log('URL gọi đến:', this.baseURL + 'max-invoice');
+    return this.http.get(this.baseURL + 'max-invoice', {
+      responseType: 'text',
+    });
   }
-
 }

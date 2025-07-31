@@ -33,6 +33,7 @@ interface PaymentRow {
   styleUrls: ['./payment-extension.component.scss']
 })
 export class PaymentExtensionComponent {
+  @Input() invoiceNumberFromParent: string = '';
   @Input() usdToVndRate: number | null = null;
   @Input() isPaymentExtensionVisible: boolean = false;
   @Input() remainAmount: number;
@@ -48,7 +49,7 @@ export class PaymentExtensionComponent {
   payUsd: number = 0;
   payVnd: number = 0;
   selectedCreditCard: boolean = false;
-
+   invoiceNumber: string = ''
   selectedCreditCardId = 1;
   cardNumber = '';
   expireDate: string | Date = '';
@@ -193,10 +194,11 @@ export class PaymentExtensionComponent {
     amountUsd: 0,
     amountVnd: this.payVnd,
     method: method,
+    currencyId: 2,
     cardType: this.selectedCreditCard ? (this.dataCredit.find(c => c.id === this.selectedCreditCardId)?.name || '') : '',
     cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
     expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
-    invoiceNumber: '',
+    invoiceNumber: this.invoiceNumberFromParent || this.invoiceNumber,
     note: this.paymentForm.get('note')?.value || '',
     // Thêm các trường mở rộng:
     companyId: this.paymentForm.get('companyId')?.value,
@@ -221,10 +223,11 @@ export class PaymentExtensionComponent {
     amountUsd: this.payUsd,
     amountVnd: 0,
     method: method,
+    currencyId: 1, // Giả sử USD có id là 1
     cardType: this.selectedCreditCard ? (this.dataCredit.find(c => c.id === this.selectedCreditCardId)?.name || '') : '',
     cardNumber: this.selectedCreditCard ? this.paymentForm.get('cardNumber')?.value || '' : '',
     expireDate: this.selectedCreditCard ? this.paymentForm.get('expireDate')?.value || '' : '',
-    invoiceNumber: '',
+    invoiceNumber: this.invoiceNumberFromParent || this.invoiceNumber,
     note: this.paymentForm.get('note')?.value || '',
     // Thêm các trường mở rộng:
     companyId: this.paymentForm.get('companyId')?.value,
@@ -257,4 +260,17 @@ export class PaymentExtensionComponent {
     this.paymentRowsChange.emit(this.paymentRows);
     this.close.emit();
   }
+  onCancel() {
+  // Reset paymentRows về rỗng
+  this.paymentRows = [];
+
+  // Reset lại các trường số tiền nếu có biến lưu giá trị gốc
+  this.payUsd = 0;
+  this.payVnd = 0;
+
+  // Lấy lại số hoá đơn từ component cha (giả sử truyền qua @Input)
+  if (this.invoiceNumberFromParent) {
+    this.invoiceNumber = this.invoiceNumberFromParent;
+  }
+}
 }

@@ -19,6 +19,7 @@
     width: 100%;
   }
 }
+
   .dx-datagrid-headers .dx-row>td:not(.dx-command-select),
   .dx-datagrid-headers .dx-row>th:not(.dx-command-select) {
     text-align: left !important;
@@ -111,6 +112,9 @@
   .dx-datagrid-content .dx-datagrid-table .dx-row>tr>td {
     vertical-align: middle;
   }
+}
+::ng-deep .dx-data-row {
+  height: 30px !important;
 }
 
 .payment-section .row {
