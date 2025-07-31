@@ -107,7 +107,7 @@ export class HomepageComponent implements AfterViewInit {
         { groupBy: 'Cell', format: ' ' },
       ],
       cellDuration: 720,
-      height:500,
+      height: 500,
       treeEnabled: true,
       scrollDelayCells: 100,
       eventMovingStartEndEnabled: true,
@@ -592,7 +592,7 @@ export class HomepageComponent implements AfterViewInit {
 
           this.allEvents = allEvents;
           this.dp.update({ resources, events: allEvents });
-          console.log('All events:', allEvents);
+          // console.log('All events:', allEvents);
         });
     });
   }
@@ -682,7 +682,7 @@ export class HomepageComponent implements AfterViewInit {
         );
         guestFirstName = guestObj ? guestObj.firstName : '';
         address = guestObj ? guestObj.address : '';
-        gender = guestObj ? guestObj.gender: 1; // Mặc định là 1 nếu không tìm thấy
+        gender = guestObj ? guestObj.gender : 1; // Mặc định là 1 nếu không tìm thấy
       }
       this.selectedReservation.guestFirstName = guestFirstName;
       this.selectedReservation.roomTypeName = event.roomData.roomTypeName;
@@ -811,11 +811,19 @@ export class HomepageComponent implements AfterViewInit {
   goHome() {
     this.router.navigate(['/homepage']);
   }
-  deleteGroupReservation(event: DayPilot.Event): void {
-
-  }
+  deleteGroupReservation(event: DayPilot.Event): void {}
   editGroupReservation(event: DayPilot.Event): void {
-    
+    const data = event.data;
+    const resCode = data.reservationData?.groupResId;
+    // console.log('resCode', resCode);
+
+    if (resCode) {
+      this.router.navigate(['/dashboard/groupReservation'], {
+        queryParams: {
+          resCode: resCode,
+        },
+      });
+    }
   }
 
   onTimeRangeRightClick(args: any): void {
@@ -901,7 +909,7 @@ export class HomepageComponent implements AfterViewInit {
         },
         {
           text: 'Thanh toán',
-            onClick: () => this.navigateToPaymentPage(),
+          onClick: () => this.navigateToPaymentPage(),
         },
         {
           text: 'Check In',
@@ -925,16 +933,22 @@ export class HomepageComponent implements AfterViewInit {
     menu.show(args);
   }
   navigateToPaymentPage(): void {
-  if (!this.selectedReservation || !this.selectedReservation.resCode) {
-    console.warn('Không có dữ liệu đặt phòng để thanh toán.');
-    return;
+    if (!this.selectedReservation || !this.selectedReservation.resCode) {
+      console.warn('Không có dữ liệu đặt phòng để thanh toán.');
+      return;
+    }
+    localStorage.setItem(
+      'reservationData',
+      JSON.stringify(this.selectedReservation)
+    );
+    console.log('Dữ liệu truyền đi', this.selectedReservation);
+    this.router.navigate(
+      ['/dashboard/account-payment', this.selectedReservation.resCode],
+      {
+        state: { selectedReservation: this.selectedReservation },
+      }
+    );
   }
-  localStorage.setItem('reservationData', JSON.stringify(this.selectedReservation));
-  console.log("Dữ liệu truyền đi", this.selectedReservation);
-  this.router.navigate(['/dashboard/account-payment', this.selectedReservation.resCode], {
-    state: { selectedReservation: this.selectedReservation }
-  });
-}
 
   // Hàm mở modal
   openServicePopup(): void {
