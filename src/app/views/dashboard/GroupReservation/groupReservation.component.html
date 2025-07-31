@@ -790,9 +790,13 @@
                   <!-- Cột 2: Các checkbox -->
                   <div class="column checkboxes">
                     <dx-check-box
-                      formControlName="isConfirmed"
+                      [value]="this.form.get('groupResRequest.status')?.value == 3 
+                      || this.form.get('groupResRequest.status')?.value === 4"
+                      [disabled]="!isTodayArrival || this.form.get('groupResRequest.status')?.value === 4"
                       text="Khách Check in?"
+                      (onValueChanged)="onCheckInChange($event)"
                     ></dx-check-box>
+
                     <dx-check-box
                       formControlName="isConfirmed"
                       text="Confirmed?"
@@ -1221,7 +1225,7 @@
     id="update"
     (onClick)="onSubmit(formGroup)"
     class="ms-2 btn-sm"
-    [text]="updateBtn"
+    text="Cập nhật"
   ></dx-button>
   <dx-button
     (onClick)="onSubmitAndExit(formGroup)"
@@ -1246,10 +1250,12 @@
   [formControl]="someGroupResControl"
   [isUpdate]="isUpdate"
   (roomCostChange)="loadRoomCostTwo($event)"
+  [dataNationality]="dataNationality"
 ></app-select-room>
 <change-room-price
   [(isOpenChangePrice)]="isOpenChangePrice"
   [roomPriceData]="roomPriceData"
   [dataRoomArea]="dataRoomArea"
+  [getAllRoomOfGroup]="getAllRoomOfGroup"
 >
 </change-room-price>

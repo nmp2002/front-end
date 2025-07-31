@@ -18,6 +18,7 @@ export class SelectRoomComponent implements OnInit {
   @Input() resCode: number;
   @Input() formControl: any;
   @Input() isUpdate: boolean;
+  @Input() dataNationality: { id: number | undefined; name: string | undefined }[] = [];
   @Output() close = new EventEmitter<void>();
   @Output() groupGuestListChange = new EventEmitter<any[]>();
   @Output() roomDataValueChange = new EventEmitter<any[]>();
@@ -256,17 +257,17 @@ export class SelectRoomComponent implements OnInit {
             const cost = this.roomCost.find(
               (c) => c.roomCode == room.roomCode && c.personType == 'Adult'
             );
-
+            const nights = this.calculateNights(
+                this.arrivalDate,
+                this.departureDate
+              );
             const newEntry = {
               manager: 1,
               personType: 'Người lớn',
               roomCode: room.roomCode,
               arrivalDate: this.arrivalDate,
               departureDate: this.departureDate,
-              nights: this.calculateNights(
-                this.arrivalDate,
-                this.departureDate
-              ),
+              nights: nights,
               birthday: room.birthday,
               roomTypeCode: room.roomTypeCode,
               roomTypeId: room.roomTypeId,
@@ -283,7 +284,7 @@ export class SelectRoomComponent implements OnInit {
               id: room.roomId + Date.now(),
               roomId: room.id,
               nightRate: cost?.cost ?? 0,
-              totalRate: cost?.cost ?? 0,
+              totalRate: cost?.cost * nights,
               credit: 0,
               blankDue: cost?.cost ?? 0,
             };

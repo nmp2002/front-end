@@ -65,8 +65,8 @@ export class GuestInvoiceService {
     );
   }
   getMaxInvoice(): Observable<any> {
-    console.log("URL gọi đến:", this.baseURL + 'max-invoice');
-    return this.http.get<any>(this.baseURL + 'max-invoice', httpOptions);
+    // console.log("URL gọi đến:", this.baseURL + 'max-invoice');
+    return this.http.get<any>(this.baseURL + 'maxinvoice', httpOptions);
   }
 
 }

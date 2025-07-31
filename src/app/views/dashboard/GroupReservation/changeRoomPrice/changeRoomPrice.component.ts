@@ -15,9 +15,9 @@ import { ReservationsService } from 'src/app/_services/reservations.service';
 })
 export class ChangeRoomPriceComponent implements OnInit {
   @Input() isOpenChangePrice: boolean = false;
-  @Input() dataSource: any[] = [];
   @Input() roomPriceData: any;
   @Input() dataRoomArea: any[] = [];
+  @Input() getAllRoomOfGroup: () => void;
   @Output() isOpenChangePriceChange = new EventEmitter<boolean>();
   roomTypes: any[] = [];
   popupRackRate: boolean = false;
@@ -48,27 +48,8 @@ export class ChangeRoomPriceComponent implements OnInit {
   selectedRowKeys: string[] = []; // chứa các roomCode đã chọn
   selectedRooms: any[] = []; // chứa object đầy đủ đã chọn
 
-  onRowClick(e: any): void {
-    const clickedColumn = e.column;
-    if (clickedColumn && clickedColumn.dataField === 'view') {
-      e.handled = true;
-      // this.handleActionColumnClick(e.data);
-      return;
-    }
-    const rowKey = e.key;
-    const rowData = e.data;
-    const index = this.selectedRowKeys.indexOf(rowKey);
-    if (index === -1) {
-      this.selectedRowKeys.push(rowKey);
-      this.selectedRooms.push(rowData);
-    } else {
-      this.selectedRowKeys.splice(index, 1);
-      this.selectedRooms = this.selectedRooms.filter(
-        (room) => room.roomCode !== rowKey
-      );
-    }
-    this.selectedRowKeys = [...this.selectedRowKeys];
-    this.selectedRooms = [...this.selectedRooms];
+  onRowSelected(event: any) {
+    this.selectedRooms = event.selectedRowsData || [];
   }
 
   // Hàm xử lý khi click vào cột action
@@ -117,6 +98,9 @@ export class ChangeRoomPriceComponent implements OnInit {
         .subscribe(
           (response) => {
             this.noti = response.message;
+            this.selectedRowKeys = [];
+            this.selectedRooms = [];
+            this.getAllRoomOfGroup();
           },
           (error) => {
             // console.error('Error updating room charge:', error);

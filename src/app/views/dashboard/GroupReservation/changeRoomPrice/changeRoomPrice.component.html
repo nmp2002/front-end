@@ -199,9 +199,8 @@
         [dataSource]="roomPriceData?.roomsData"
         class="compact-grid"
         [keyExpr]="'resCode'"
-        (onCellClick)="onRowClick($event)"
+        (onSelectionChanged)="onRowSelected($event)"
         [selectedRowKeys]="selectedRowKeys"
-        [filterRow]="{ visible: true, applyFilter: 'auto' }"
       >
         <dxo-paging [enabled]="false"></dxo-paging>
         <dxi-column
@@ -289,6 +288,7 @@
     [isGroup]="true"
     [isUpdate]="true"
     [resCode]="resCode"
+    [getAllRoomOfGroup]="getAllRoomOfGroup"
   >
   </app-rackrate>
 </div>

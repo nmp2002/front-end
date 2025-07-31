@@ -6,9 +6,6 @@ import {
   OnInit,
   SimpleChanges,
 } from '@angular/core';
-import { TblNationality } from '../../../../../model/TblNationality';
-import { ReservationsService } from '../../../../../_services/reservations.service';
-import { HttpClient } from '@angular/common/http';
 import { ExcelImportService } from '../../../../../_services/excel.service';
 @Component({
   selector: 'app-group-member',
@@ -29,6 +26,7 @@ export class GroupMemberComponent implements OnInit {
   totalChildren!: number;
   rooms: any[] = [];
   dataSource: any[] = [];
+  newPrice: number = 0;
   personTypes: any[] = [
     { name: 'Người lớn', id: 'Người lớn' },
     { name: 'Trẻ em', id: 'Trẻ em' },
@@ -41,18 +39,13 @@ export class GroupMemberComponent implements OnInit {
   isFindCustomerModalVisible: boolean = false;
   selectedRowData: any = null; // Lưu lại dòng nào vừa bấm
   isFindCustomerModalOpen: boolean = false;
-  dataNationality: { id: number | undefined; name: string | undefined }[] = [];
-  constructor(
-    private reservationsService: ReservationsService,
-    private http: HttpClient,
-    private excelImportService: ExcelImportService
-  ) {}
+  @Input() dataNationality: {
+    id: number | undefined;
+    name: string | undefined;
+  }[] = [];
+  constructor(private excelImportService: ExcelImportService) {}
 
-  ngOnInit(): void {
-    this.loadNationality();
-    // console.log('selectedRooms:', this.selectedRooms);
-    //nếu chỉ có 1 người cho 1 phòng thì tự tích representative
-  }
+  ngOnInit(): void {}
 
   ngOnChanges(changes: SimpleChanges): void {
     if (
@@ -60,7 +53,7 @@ export class GroupMemberComponent implements OnInit {
       this.selectedRooms &&
       this.selectedRooms.length > 0
     ) {
-      this.dataSource = this.selectedRooms.map((r) => ({
+      this.dataSource = this.selectedRooms.map((r, index) => ({
         manager: r.manager,
         personType: r.personType ?? 'Người lớn',
         roomCode: r.roomCode,
@@ -74,11 +67,11 @@ export class GroupMemberComponent implements OnInit {
         noAdults: r.noAdults ?? 1,
         noChildren: r.noChildren ?? 0,
         isBreakfast: r.isBreakfast ?? 1,
-        noBreakfast: r.noBreakfast ?? 0,
+        noBreakfast: r.onSelectionChanged ?? 0,
         price: r.price ?? 0,
         currency: r.currency ?? 'VND',
         note: r.note ?? '',
-        id: r.id,
+        id: index + 1,
         nights: r.nights,
         roomId: r.roomId,
         nightRate: r.nightRate,
@@ -90,19 +83,6 @@ export class GroupMemberComponent implements OnInit {
     }
   }
 
-  loadNationality(): void {
-    this.reservationsService.getNationality().subscribe(
-      (data: TblNationality[]) => {
-        this.dataNationality = data.map((source) => ({
-          id: source.id ? Number(source.id) : undefined,
-          name: source.name,
-        }));
-      },
-      (error) => {
-        console.error('Lỗi khi lấy dữ liệu guest type:', error);
-      }
-    );
-  }
   dateEditorOptions = {
     displayFormat: 'dd/MM/yyyy',
     useMaskBehavior: false, // Cho phép mask định dạng
@@ -114,6 +94,25 @@ export class GroupMemberComponent implements OnInit {
   getBoolValue = (rowData: any) => {
     return rowData.manager === 1;
   };
+  selectedRowKeys: any[] = [];
+  selectedRows: any[] = [];
+  onRowClick(e: any) {
+    const clickedKey = e.key;
+    const index = this.selectedRowKeys.indexOf(clickedKey);
+
+    if (index > -1) {
+      this.selectedRowKeys.splice(index, 1);
+    } else {
+      this.selectedRowKeys.push(clickedKey);
+    }
+
+    this.selectedRowKeys = [...this.selectedRowKeys];
+
+    // Cập nhật lại selectedRows
+    this.selectedRows = this.dataSource.filter((row) =>
+      this.selectedRowKeys.includes(row.id)
+    );
+  }
 
   setBoolValue = (rowData: any, value: boolean) => {
     rowData.manager = value ? 1 : 0;
@@ -318,5 +317,23 @@ export class GroupMemberComponent implements OnInit {
 
     this.dataSource = [...this.dataSource];
     this.updatePeopleCount();
+  }
+
+  updateSelectedRoomsPrice() {
+    console.log(this.newPrice, this.selectedRows);
+
+    if (this.newPrice > 0 && this.selectedRows.length > 0) {
+      this.selectedRows.forEach((row) => {
+        row.nightRate = this.newPrice;
+        // row.price = row.nightRate * row.nights;
+        // row.totalRate = row.price + (row.credit || 0) + (row.blankDue || 0);
+      });
+
+      // Cập nhật lại dataSource để trigger UI update
+      this.dataSource = this.dataSource.map((item) => {
+        const selected = this.selectedRows.find((s) => s.id === item.id);
+        return selected ? { ...selected } : item;
+      });
+    }
   }
 }

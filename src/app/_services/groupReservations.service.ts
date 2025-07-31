@@ -98,7 +98,9 @@ export class GroupReservationsService {
       httpOptions
     );
   }
-
+  deleteLinkGuest(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseURL}deletelg?id=${id}`, httpOptions);
+  }
   createOrUpdateGroupReservation(
     addGroupResRequest: {
       groupResRequest: GroupResRequest;

@@ -811,6 +811,13 @@ export class HomepageComponent implements AfterViewInit {
   goHome() {
     this.router.navigate(['/homepage']);
   }
+  deleteGroupReservation(event: DayPilot.Event): void {
+
+  }
+  editGroupReservation(event: DayPilot.Event): void {
+    
+  }
+
   onTimeRangeRightClick(args: any): void {
     const menu = new DayPilot.Menu({
       items: [
@@ -837,6 +844,14 @@ export class HomepageComponent implements AfterViewInit {
             {
               text: 'Huỷ đặt phòng',
               onClick: () => this.openNewGroupReservation(args),
+            },
+            {
+              text: 'Sửa đặt phòng khách đoàn',
+              onClick: () => this.editGroupReservation(args.e),
+            },
+            {
+              text: 'Hủy đặt phòng khách đoàn',
+              onClick: () => this.deleteGroupReservation(args.e),
             },
             {
               text: 'Xoá',
