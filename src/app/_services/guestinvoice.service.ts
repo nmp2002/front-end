@@ -23,6 +23,7 @@ export interface GuestInvoiceSaveRequest {
   providedIn: 'root',
 })
 export class GuestInvoiceService {
+
   private baseURL = API_PATH + '/guest-invoice/';
 
   constructor(private http: HttpClient) { }
@@ -68,6 +69,10 @@ getMaxInvoice(): Observable<string> {
   console.log("URL gọi đến:", this.baseURL + 'max-invoice');
   return this.http.get(this.baseURL + 'max-invoice', { responseType: 'text' });
 }
-
+  // Thêm hàm cập nhật linkvoiceid cho DepositPayment
+  updateDepositLinkvoiceId(depositIds: number[], linkInvoiceId: number): Observable<any> {
+    const body = { depositIds, linkInvoiceId };
+    return this.http.post<any>(this.baseURL + 'deposit-payment/update-linkvoiceid', body, httpOptions);
+  }
 
 }

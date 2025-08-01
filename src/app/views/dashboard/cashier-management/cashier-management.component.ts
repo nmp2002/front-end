@@ -1,5 +1,7 @@
 
-import { Component, OnInit } from '@angular/core';
+
+
+import { Component, OnInit, Renderer2 } from '@angular/core';
 import { Router } from '@angular/router';
 import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
@@ -87,7 +89,8 @@ export class CashierManagementComponent implements OnInit {
   constructor(
     private guestInvoiceService: GuestInvoiceService,
     private reservationService: ReservationsService,
-    private router: Router
+    private router: Router,
+    private renderer: Renderer2
   ) { }
 
   ngOnInit(): void {
@@ -111,7 +114,7 @@ export class CashierManagementComponent implements OnInit {
 
         // Lọc dữ liệu theo datePayment nằm trong khoảng fromDate - toDate và theo mã đặt phòng nếu có
         let filtered = res;
-        // // Lọc theo ngày
+        // Lọc theo ngày
         if (this.fromDate && this.toDate) {
           const from = new Date(this.fromDate as any);
           from.setHours(0, 0, 0, 0);
@@ -121,6 +124,23 @@ export class CashierManagementComponent implements OnInit {
             if (!item.datePayment) return false;
             const date = new Date(item.datePayment).getTime();
             return date >= from.getTime() && date <= to.getTime();
+          });
+        }
+
+        // Lọc theo timePayment (fromTime/toTime)
+        if (this.fromTime && this.toTime) {
+          filtered = filtered.filter((item: any) => {
+            if (!item.timePayment) return false;
+            let time: Date;
+            if (typeof item.timePayment === 'string' || typeof item.timePayment === 'number') {
+              time = new Date(item.timePayment);
+            } else {
+              return false;
+            }
+            const h = time.getHours().toString().padStart(2, '0');
+            const m = time.getMinutes().toString().padStart(2, '0');
+            const t = `${h}:${m}`;
+            return t >= this.fromTime && t <= this.toTime;
           });
         }
 
@@ -203,16 +223,32 @@ export class CashierManagementComponent implements OnInit {
       alert('Vui lòng chọn một hóa đơn để xem chi tiết!');
       return;
     }
-    // Nếu selectedRowKey là object, lấy id, nếu là id thì dùng luôn
-    const guestResId = typeof this.selectedRowKey === 'object' ? this.selectedRowKey.guestResId : this.selectedRowKey;
+    // Debug: log toàn bộ dataSource và selectedRowKey
+    console.log('dataSource:', this.dataSource);
+    console.log('selectedRowKey:', this.selectedRowKey);
+    // Luôn lấy guestResId nếu có, nếu không thì lấy resCode, nếu không thì lấy chính giá trị đó
+    let guestResId = null;
+    if (typeof this.selectedRowKey === 'object' && this.selectedRowKey !== null) {
+      guestResId = this.selectedRowKey.guestResId || this.selectedRowKey.resCode || this.selectedRowKey.id;
+    } else {
+      guestResId = this.selectedRowKey;
+    }
+    console.log('Xem chi tiết hóa đơn với guestResId:', guestResId);
     if (!guestResId) {
       alert('Không tìm thấy guestResId!');
       return;
     }
-    console.log('Xem chi tiết hóa đơn cho guestResId:', guestResId);
+    sessionStorage.setItem('his', 'cashier');
     this.router.navigate(['/dashboard/account-payment', guestResId]);
   }
-
+   // Đảm bảo luôn set selectedRowKey là object, không phải id
+  onRowSelectionChanged(e: any) {
+    if (e && e.selectedRowsData && e.selectedRowsData.length > 0) {
+      this.selectedRowKey = e.selectedRowsData[0];
+    } else {
+      this.selectedRowKey = null;
+    }
+  }
   onEdit() {
     if (!this.selectedRowKey) {
       alert('Vui lòng chọn một hóa đơn để sửa!');
@@ -238,6 +274,35 @@ export class CashierManagementComponent implements OnInit {
   onExit() {
     // Thoát
   }
+    // Validate và tự động format giá trị giờ khi nhập vào fromTime/toTime
+  onTimeTextBoxChanged(e: any, control: 'fromTime' | 'toTime') {
+    let value = e && typeof e === 'object' && 'value' in e ? e.value : e;
+    // Nếu nhập đủ 6 số mà không có dấu :, tự động thêm vào
+    if (/^\d{6}$/.test(value)) {
+      value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
+    }
+    // Nếu đúng định dạng HH:mm:ss thì kiểm tra hợp lệ
+    let isValid = false;
+    if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
+      const [hh, mm, ss] = value.split(':').map(Number);
+      isValid = hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
+    }
+    if (isValid) {
+      this[control] = value;
+    } else {
+      this[control] = '';
+      setTimeout(() => {
+        this[control] = '';
+        const input: HTMLInputElement | null = document.querySelector(`input[name='${control}']`);
+        if (input) {
+          this.renderer.setProperty(input, 'value', '');
+          const event = new Event('input', { bubbles: true });
+          input.dispatchEvent(event);
+        }
+      });
+    }
+  }
+
   // Đảm bảo hàm calculateCustomSummary là property để binding template không lỗi
   calculateCustomSummary = (options: any) => {
     if (!options || options.summaryProcess !== 'finalize' || !options.name) return;

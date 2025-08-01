@@ -1,5 +1,4 @@
 
-
 // ...imports...
 import { Component, Input, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -31,10 +30,15 @@ import { forkJoin } from 'rxjs';
   styleUrls: ['./account-payment.component.scss']
 })
 export class AccountPaymentComponent implements OnInit {
-  resCode: string | null = null;
-  confirmPaymentVisible = false;
-    private lastPaymentRowsSelection: number[] = [];
 
+
+
+  resCode: string | null = null;
+  previousPage: string | null = null;
+  confirmPaymentVisible = false;
+  private lastPaymentRowsSelection: number[] = [];
+  selectedDepositRowKeys: any[] = [];
+  selectedDepositAmount = 0;
   // Danh sách khách hàng và nhân viên thu ngân
   isRackRatePopupVisible = false;
   isRoomChargeGrouped: boolean = false;
@@ -110,6 +114,8 @@ export class AccountPaymentComponent implements OnInit {
     });
   }
   ngOnInit(): void {
+    const his = sessionStorage.getItem('his');
+    this.previousPage = his;
     this.currentDate = new Date();
     this.currentTime = this.getCurrentTime();
     this.guestInvoiceService.getMaxInvoice().subscribe(
@@ -377,6 +383,7 @@ export class AccountPaymentComponent implements OnInit {
           stt: rackrates.length + index + 1,
           id: d.id,
           date: d.depositDate,
+          linkInvoiceId: d.linkInvoiceId || null,
           depositNumber: d.depositNumber,
           amount: d.amount || 0,
           currency: this.getCurrencyCodeById(d.currencyId),
@@ -431,7 +438,7 @@ export class AccountPaymentComponent implements OnInit {
         this.originalDataGridSource = [...this.dataGridSource];
         const itemIds = this.dataGridSource.map(item => item.id);
         const tableNames = this.dataGridSource.map(item => item.sourceType);
-
+        console.log("datadeposit", this.dataDeposit);
         this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe((details) => {
           this.dataGridSource.forEach(item => {
             const found = details.find(d => d.itemId === item.id && d.tableName === item.sourceType);
@@ -448,7 +455,9 @@ export class AccountPaymentComponent implements OnInit {
         this.selectedRowKeys = this.dataGridSource
           .filter(item => item.balance === 0)
           .map(item => item.id);
-
+        this.selectedDepositRowKeys = this.dataDeposit
+          .filter(row => row.linkInvoiceId != null)
+          .map(row => row.id);
         console.log("data", this.dataGridSource);
       },
       (error) => {
@@ -532,7 +541,7 @@ export class AccountPaymentComponent implements OnInit {
 
 
 
- // Gọi khi mở popup thanh toán mở rộng
+  // Gọi khi mở popup thanh toán mở rộng
   openPaymentExtension() {
     this.lastPaymentRowsSelection = [...this.selectedRowKeys];
     this.isPaymentExtensionVisible = false;
@@ -594,7 +603,7 @@ export class AccountPaymentComponent implements OnInit {
       this.onConfirmPayment(true);
     }
   }
-    // Hàm xử lý nút Đồng ý, phân biệt 2 trường hợp
+  // Hàm xử lý nút Đồng ý, phân biệt 2 trường hợp
   onAgreeClick() {
     if (!this.isPaymentExtensionVisible) {
       this.onConfirmPayment(true);
@@ -676,14 +685,15 @@ export class AccountPaymentComponent implements OnInit {
       });
       return;
     }
-    const totalAmounts = invoiceDetails.reduce((sum, detail) => sum + (detail.amount || 0), 0);
+    // Số tiền lưu vào amount là giá trị "Còn lại" trên UI (đã trừ tiền đặt trước được tick)
+    const invoiceAmount = this.totalBalance - this.selectedDepositAmount;
     const invoice: TblGuestInvoice = {
       id: 0,
       invoiceNumber: '',
       guestResId: this.selectedReservation?.resCode || 0,
       datePayment: datePayment,
       timePayment: timePayment,
-      amount: totalAmounts, // ✅ Tổng hợp từ các detail
+      amount: invoiceAmount,
       discount: 0,
       bankFee: 0,
       vat: 0,
@@ -746,8 +756,34 @@ export class AccountPaymentComponent implements OnInit {
     };
 
     this.guestInvoiceService.saveMultipleInvoices(requestData).subscribe({
-      next: () => {
+      next: (saveResult: any) => {
         console.log('Lưu thành công');
+
+        // Lấy id hóa đơn vừa lưu (nếu trả về, hoặc lấy từ danh sách mới)
+        let newInvoiceId = 0;
+        if (saveResult && saveResult.id) {
+          newInvoiceId = saveResult.id;
+        }
+
+        // Nếu không có id trả về, lấy id lớn nhất trong danh sách hóa đơn mới
+        const afterSave = () => {
+          let invoiceIdToLink = newInvoiceId;
+          if (!invoiceIdToLink && this.invoiceListByNumber.length > 0) {
+            invoiceIdToLink = Math.max(...this.invoiceListByNumber.map(inv => inv.id));
+          }
+          // Đảm bảo chỉ truyền mảng id (number) cho backend
+          if (invoiceIdToLink && this.selectedDepositRowKeys && this.selectedDepositRowKeys.length > 0) {
+            const depositIds = this.selectedDepositRowKeys.map((row: any) => typeof row === 'object' ? row.id : row);
+            this.guestInvoiceService.updateDepositLinkvoiceId(depositIds, invoiceIdToLink).subscribe({
+              next: () => {
+                console.log('Đã cập nhật linkvoiceid cho deposit:', depositIds, invoiceIdToLink);
+              },
+              error: (err) => {
+                console.error('Lỗi khi cập nhật linkvoiceid:', err);
+              }
+            });
+          }
+        };
 
         this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe((details) => {
           this.dataGridSource.forEach(item => {
@@ -764,6 +800,7 @@ export class AccountPaymentComponent implements OnInit {
               }
             }
           });
+          afterSave();
         });
 
         Swal.fire({
@@ -798,6 +835,19 @@ export class AccountPaymentComponent implements OnInit {
     });
   }
 
+  // Hàm hiển thị giá trị đối trừ cho cột Đối trừ
+  depositContraValue = (row: any) => {
+    return row.linkInvoiceId ? row.amount : 0;
+  };
+
+  // Hàm cellPrepared để disable checkbox chọn dòng đã đối trừ
+  onDepositCellPrepared = (e: any) => {
+    if (e.rowType === 'data' && e.data.linkInvoiceId != null) {
+      // Áp dụng cho từng cell trong row
+      e.cellElement.style.backgroundColor = '#ffffff'; // nền trắng
+      e.cellElement.style.color = 'red';               // chữ đỏ
+    }
+  }
 
 
 
@@ -903,6 +953,14 @@ export class AccountPaymentComponent implements OnInit {
         guestPackageId: rowData.id,
       };
       this.isServicePopupVisible = true;
+    }
+  }
+  onDepositSelectionChanged(event: any) {
+    // Multi-select: sum all selected deposit amounts
+    if (event && event.selectedRowsData && event.selectedRowsData.length > 0) {
+      this.selectedDepositAmount = event.selectedRowsData.reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
+    } else {
+      this.selectedDepositAmount = 0;
     }
   }
 
@@ -1111,7 +1169,12 @@ export class AccountPaymentComponent implements OnInit {
     }, 300);
   }
   goToDashboard() {
-    this.router.navigate(['/dashboard']);
+    // Điều hướng về trang trước đó nếu có, mặc định về homepage
+    if (this.previousPage === 'cashier') {
+      this.router.navigate(['/dashboard/cashier-management']);
+    } else {
+      this.router.navigate(['/dashboard']);
+    }
   }
 
   get paymentAmount(): number {

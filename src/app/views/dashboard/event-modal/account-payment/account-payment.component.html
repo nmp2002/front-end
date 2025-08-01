@@ -469,9 +469,12 @@
             [allowColumnReordering]="true"
             [height]="300"
             [dataSource]="dataDeposit"
+            [selection]="{ mode: 'multiple', showCheckBoxesMode: 'always' }"
+            [(selectedRowKeys)]="selectedDepositRowKeys"
+            (onSelectionChanged)="onDepositSelectionChanged($event)"
+            (onCellPrepared)="onDepositCellPrepared($event)"
+            [disabled]="false"
           >
-            <dxi-column dataType="boolean" [allowSorting]="false" [width]="60">
-            </dxi-column>
             <dxi-column caption="User"></dxi-column>
             <dxi-column caption="Số" dataField="depositNumber"></dxi-column>
             <dxi-column
@@ -484,7 +487,11 @@
               caption="Tổng tiền"
               format="#,##0"
             ></dxi-column>
-            <dxi-column caption="Đối trừ" format="#,##0"></dxi-column>
+            <dxi-column
+              caption="Đối trừ"
+              [calculateCellValue]="depositContraValue"
+              format="#,##0"
+            ></dxi-column>
             <dxi-column caption="Tiền tệ"></dxi-column>
             <dxi-column caption="Ghi chú"></dxi-column>
           </dx-data-grid>
@@ -678,7 +685,7 @@
               <dx-number-box
                 [width]="'100%'"
                 [height]="'25px'"
-                [value]="totalBalance"
+                [value]="totalBalance - selectedDepositAmount"
                 [format]="'#,##0'"
                 [readOnly]="true"
                 id="readonly"
@@ -696,7 +703,7 @@
                 [format]="'#,##0'"
                 [readOnly]="true"
                 id="readonly"
-                [value]="TotalDeposit"
+                [value]="TotalDeposit - selectedDepositAmount"
               ></dx-number-box>
             </div>
           </div>

@@ -27,7 +27,11 @@
             <dx-text-box
               [width]="'100%'"
               [height]="25"
-              placeholder="hh:mm"
+              [mask]="'00:00:00'"
+              placeholder="HH:mm:ss"
+              [(ngModel)]="fromTime"
+              name="fromTime"
+              (onValueChanged)="onTimeTextBoxChanged($event, 'fromTime')"
             ></dx-text-box>
           </div>
           <div class="col-6 filter-field">
@@ -35,7 +39,11 @@
             <dx-text-box
               [width]="'100%'"
               [height]="25"
-              placeholder="hh:mm"
+              [mask]="'00:00:00'"
+              placeholder="HH:mm:ss"
+              [(ngModel)]="toTime"
+              name="toTime"
+              (onValueChanged)="onTimeTextBoxChanged($event, 'toTime')"
             ></dx-text-box>
           </div>
           <div class="col-12 filter-field">
@@ -65,13 +73,21 @@
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Tìm theo phòng</label>
-            <dx-number-box [width]="'100%'" [height]="25" [(ngModel)]="invoiceList.roomNo"
-              name="roomNo"></dx-number-box>
+            <dx-number-box
+              [width]="'100%'"
+              [height]="25"
+              [(ngModel)]="invoiceList.roomNo"
+              name="roomNo"
+            ></dx-number-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Số hóa đơn</label>
-            <dx-text-box [width]="'100%'" [height]="25"   [(ngModel)]="invoiceList.invoiceNumber"
-              name="invoiceNumber"></dx-text-box>
+            <dx-text-box
+              [width]="'100%'"
+              [height]="25"
+              [(ngModel)]="invoiceList.invoiceNumber"
+              name="invoiceNumber"
+            ></dx-text-box>
           </div>
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Tìm theo mã đặt phòng</label>
@@ -82,8 +98,16 @@
               name="guestResId"
             ></dx-text-box>
           </div>
-          <div class="col-12 filter-field">
+          <div class="col-6 filter-field">
             <label class="form-label mb-0">Tìm theo ngày đi</label>
+            <dx-date-box
+              displayFormat="dd/MM/yyyy"
+              [width]="'100%'"
+              [height]="25"
+            ></dx-date-box>
+          </div>
+          <div class="col-6 filter-field">
+            <label class="form-label mb-0"></label>
             <dx-date-box
               displayFormat="dd/MM/yyyy"
               [width]="'100%'"
@@ -103,8 +127,16 @@
             <dx-check-box text="Tất cả hóa đơn ?" class="mb-1"></dx-check-box>
           </div>
           <div class="col-12 filter-field">
-            <dx-button text="Tìm kiếm" [height]="25" (onClick)="loadData()"></dx-button>
-            <dx-button text="Xóa trắng" [height]="25" (onClick)="onClear()"></dx-button>
+            <dx-button
+              text="Tìm kiếm"
+              [height]="25"
+              (onClick)="loadData()"
+            ></dx-button>
+            <dx-button
+              text="Xóa trắng"
+              [height]="25"
+              (onClick)="onClear()"
+            ></dx-button>
           </div>
           <div class="col-12 filter-field">
             <dx-button
@@ -162,8 +194,8 @@
         [showBorders]="true"
         [columnAutoWidth]="true"
         height="650px"
-        [selectedRowKeys]="[selectedRowKey]"
-        (onSelectionChanged)="selectedRowKey = $event.selectedRowKeys[0]"
+        [selectedRowKeys]="selectedRowKey ? [selectedRowKey.id] : []"
+        (onSelectionChanged)="onRowSelectionChanged($event)"
         [selection]="{ mode: 'single' }"
         class="cashier-table"
       >
@@ -241,7 +273,6 @@
           caption="Ngày TT"
           dataType="date"
           format="dd/MM/yyyy"
-
         ></dxi-column>
         <dxi-column
           dataField="timePayment"
