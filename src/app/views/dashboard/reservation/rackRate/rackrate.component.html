@@ -85,7 +85,7 @@
       <div class="col-md-3">
         <label>Phòng số</label>
         <dx-text-box
-          formControlName="roomNo"
+          formControlName="roomCode"
           id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
@@ -163,9 +163,9 @@
         <dx-number-box
           [min]="1"
           [format]="'#,##0'"
-          (onValueChanged)="onUpdatePrice()"
           placeholder="Nhập giá mới"
           [(value)]="newCost"
+          (onValueChanged)="onUpdatePrice()"
           (keydown.enter)="onUpdatePrice()"
           [height]="30"
         ></dx-number-box>

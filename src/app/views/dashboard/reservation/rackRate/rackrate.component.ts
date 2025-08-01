@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output, OnInit, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  ViewEncapsulation,
+} from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ReservationsService } from '../../../../_services/reservations.service';
 import { TblRateType } from 'src/app/model/TblRateType';
@@ -9,7 +16,7 @@ import Swal from 'sweetalert2';
   selector: 'app-rackrate',
   templateUrl: './rackrate.component.html',
   styleUrls: ['./rackrate.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated
+  encapsulation: ViewEncapsulation.Emulated,
 })
 export class RackRateComponent implements OnInit {
   @Input() popupVisible = false;
@@ -28,6 +35,8 @@ export class RackRateComponent implements OnInit {
   @Input() adults!: number;
   @Input() children!: number;
   @Input() noAdults!: number;
+  @Input() getAllRoomOfGroup!: () => void;
+  @Input() groupResId: number = -1;
   @Output() close = new EventEmitter<void>();
   @Output() costChange = new EventEmitter<number>(); // Sự kiện khi cost thay đổi
   @Output() dataUpdated = new EventEmitter<any[]>();
@@ -53,7 +62,7 @@ export class RackRateComponent implements OnInit {
       currencyId: [2],
       departureDate: [''],
       nightRate: [0],
-      roomNo: [''],
+      roomCode: [''],
       nightDate: [''],
       customerName: [''],
       numberOfNights: [''],
@@ -67,7 +76,7 @@ export class RackRateComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    console.log('rate:', this.rackRateData);
+    // console.log('rate:', this.roomId);
     this.loadRateType();
     this.loadCurrency();
     this.originalCost = this.cost;
@@ -76,7 +85,7 @@ export class RackRateComponent implements OnInit {
       arrivalDate: this.arrivalDate,
       rateTypeId: this.rateTypeId,
       departureDate: this.departureDate,
-      roomNo: this.roomId,
+      roomCode: this.roomId,
       averagePrice: this.cost,
       currencyId: this.currencyId,
       nightRate: [0],
@@ -109,7 +118,7 @@ export class RackRateComponent implements OnInit {
       // 🔁 Không phải update nhưng vẫn có dữ liệu từ ngoài (ví dụ được truyền vào)
       this.rackRateData = this.rackRateData.map((item) => ({
         ...item,
-        roomNo: this.roomId,
+        roomCode: this.roomId,
         numberOfNights: this.calculateNights(
           this.arrivalDate,
           this.departureDate
@@ -212,7 +221,7 @@ export class RackRateComponent implements OnInit {
           existingRow ?? {
             nightDate: dateString,
             roomId: this.roomId,
-            roomNo: this.roomId,
+            roomCode: this.roomId,
             nightRate: existingRow ? existingRow.nightRate : this.cost,
             extraBed: existingRow ? existingRow.extraBed : 0,
             extraBedQty: this.extraBedQty ?? 0,
@@ -304,27 +313,6 @@ export class RackRateComponent implements OnInit {
 
       // Cập nhật lại selectedRows theo dữ liệu hợp lệ
       this.selectedRows = event.component.getSelectedRowsData();
-    }
-
-    // Nếu có dòng được chọn hợp lệ, patch form theo dòng đầu tiên
-    if (this.selectedRows.length > 0) {
-      const firstRow = this.selectedRows[0];
-      this.rackRateForm.patchValue({
-        roomNo: firstRow.roomNo,
-        customerName: firstRow.customerName || '',
-        adults: firstRow.adults || 0,
-        children: firstRow.children || 0,
-        nightRate: firstRow.nightRate ?? 0,
-      });
-    } else {
-      // Nếu không còn dòng hợp lệ, có thể reset form (tuỳ ý)
-      this.rackRateForm.patchValue({
-        roomNo: '',
-        customerName: '',
-        adults: 0,
-        children: 0,
-        nightRate: 0,
-      });
     }
   }
 
@@ -502,7 +490,7 @@ export class RackRateComponent implements OnInit {
     this.cost = newAveragePrice;
     if (this.isGroup) {
       this.reservationsService
-        .updateRackRatesPrice(this.rackRateDetails, this.resCode, this.cost)
+        .updateRackRatesPrice(this.groupResId,this.rackRateDetails, this.resCode, this.cost)
         .subscribe(
           (res) => {
             const message = res?.message;
@@ -513,6 +501,7 @@ export class RackRateComponent implements OnInit {
               timer: 2000,
               showConfirmButton: false,
             });
+            this.getAllRoomOfGroup();
           },
           (err) => {
             if (err.status === 400 && err.error?.message) {
@@ -529,11 +518,7 @@ export class RackRateComponent implements OnInit {
     } else {
       this.dataUpdated.emit(this.rackRateDetails);
       this.costChange.emit(this.cost);
+      this.close.emit();
     }
-    // console.log(
-    //   '✅ Đã cập nhật dữ liệu lên component cha.',
-    //   this.rackRateDetails
-    // );
-    this.close.emit();
   }
 }

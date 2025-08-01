@@ -581,11 +581,13 @@ export class ReservationsService {
     );
   }
   updateRackRatesPrice(
+    groupResId: number,
     rackRates: TblRackRate[],
     resCode: number,
     nightRate: any
   ): Observable<any> {
     const rackRateRequest = {
+      groupResId: groupResId,
       rackRates: rackRates,
       resCode: resCode,
       nightRate: nightRate,
@@ -629,12 +631,14 @@ export class ReservationsService {
     }
 
   roomChargeRequest(
+    resCode: number,
     startDay: Date,
     nights: number,
     nightRate: number,
     reserList: Array<any>
   ): Observable<any> {
     const request = {
+      resCode: resCode,
       startDay: startDay,
       nights: nights,
       nightRate: nightRate,
