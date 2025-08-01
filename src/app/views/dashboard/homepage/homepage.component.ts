@@ -854,7 +854,12 @@ export class HomepageComponent implements AfterViewInit {
               onClick: () => this.openNewGroupReservation(args),
             },
             {
-              text: 'Sửa đặt phòng khách đoàn',
+              text: 'Xoá',
+              onClick: () => this.openNewGroupReservation(args),
+            },
+            { text: '-' },
+            {
+              text: 'Sửa nhóm',
               onClick: () => this.editGroupReservation(args.e),
             },
             {
@@ -862,11 +867,17 @@ export class HomepageComponent implements AfterViewInit {
               onClick: () => this.deleteGroupReservation(args.e),
             },
             {
-              text: 'Xoá',
-              onClick: () => this.openNewGroupReservation(args),
+              text: 'Xóa đặt phòng khách đoàn',
+              onClick: () => this.deleteGroupReservation(args.e),
+            },
+            { text: "-" },
+            {
+              text: 'Chuyển phòng',
+              onClick: () => this.deleteGroupReservation(args.e),
             },
           ],
         },
+        { text: "-" },
         {
           text: 'In phiếu khách lẻ',
           onClick: () => this.loadSchedulerData(),
@@ -879,6 +890,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Dùng dịch vụ',
           onClick: () => this.openServicePopup(),
         },
+        { text: "-" },
         {
           text: 'Minibar',
           onClick: () => this.loadSchedulerData(),
@@ -887,6 +899,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu Minibar',
           onClick: () => this.loadSchedulerData(),
         },
+        { text: "-" },
         {
           text: 'Tạo phiếu giặt là',
           onClick: () => this.loadSchedulerData(),
@@ -895,6 +908,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu giặt là',
           onClick: () => this.loadSchedulerData(),
         },
+        { text: "-" },
         {
           text: 'Tạo phiếu hỏng đồ',
           onClick: () => this.loadSchedulerData(),
@@ -903,6 +917,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu hỏng đồ',
           onClick: () => this.loadSchedulerData(),
         },
+        { text: "-" },
         {
           text: 'Chuyển thanh toán',
           onClick: () => this.loadSchedulerData(),
@@ -916,7 +931,11 @@ export class HomepageComponent implements AfterViewInit {
           onClick: () => this.loadSchedulerData(),
         },
         {
-          text: 'Check out',
+          text: 'Check Out',
+          onClick: () => this.loadSchedulerData(),
+        },
+        {
+          text: 'Khôi phục check in',
           onClick: () => this.loadSchedulerData(),
         },
         {

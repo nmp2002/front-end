@@ -18,6 +18,7 @@ export class ChangeRoomPriceComponent implements OnInit {
   @Input() roomPriceData: any;
   @Input() dataRoomArea: any[] = [];
   @Input() getAllRoomOfGroup: () => void;
+  @Input() khoiTao: () => void;
   @Output() isOpenChangePriceChange = new EventEmitter<boolean>();
   roomTypes: any[] = [];
   popupRackRate: boolean = false;
@@ -81,6 +82,7 @@ export class ChangeRoomPriceComponent implements OnInit {
   }
   closeRackRateDialog() {
     this.popupRackRate = false;
+    this.khoiTao();
   }
   closePopup() {
     this.isOpenChangePrice = false;
@@ -90,6 +92,7 @@ export class ChangeRoomPriceComponent implements OnInit {
     if (this.newNightRate > 0 && this.selectedRooms.length > 0) {
       this.reservationsService
         .roomChargeRequest(
+          this.roomPriceData.resCode,
           this.startDay,
           this.nightsOfApi,
           this.newNightRate,
@@ -101,6 +104,7 @@ export class ChangeRoomPriceComponent implements OnInit {
             this.selectedRowKeys = [];
             this.selectedRooms = [];
             this.getAllRoomOfGroup();
+            this.khoiTao();
           },
           (error) => {
             // console.error('Error updating room charge:', error);

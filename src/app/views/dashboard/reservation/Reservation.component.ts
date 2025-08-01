@@ -2636,7 +2636,7 @@ export class ReservationComponent implements OnInit {
       extrasPerson: formData.extrasPerson,
       rateTypeId: formData.rateTypeId,
       nightRate: formData.nightRate,
-      totalRate: formData.totalRate,
+      totalRate: formData.nightRate * formData.nights,
       currencyId: formData.currencyId,
       discountId: formData.discountId,
       discount: formData.discount,
@@ -2666,6 +2666,7 @@ export class ReservationComponent implements OnInit {
       checkInDate: formData.checkInDate,
       checkOutDate: formData.checkOutDate,
       isConfirmed: formData.isConfirmed,
+      credit: this.totalPaid || 0,
     };
     const linkPaymentRequest = {
       id: this.paymentForm.get('id')?.value || undefined,

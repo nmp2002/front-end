@@ -36,6 +36,7 @@ export class RackRateComponent implements OnInit {
   @Input() children!: number;
   @Input() noAdults!: number;
   @Input() getAllRoomOfGroup!: () => void;
+  @Input() groupResId: number = -1;
   @Output() close = new EventEmitter<void>();
   @Output() costChange = new EventEmitter<number>(); // Sự kiện khi cost thay đổi
   @Output() dataUpdated = new EventEmitter<any[]>();
@@ -489,7 +490,7 @@ export class RackRateComponent implements OnInit {
     this.cost = newAveragePrice;
     if (this.isGroup) {
       this.reservationsService
-        .updateRackRatesPrice(this.rackRateDetails, this.resCode, this.cost)
+        .updateRackRatesPrice(this.groupResId,this.rackRateDetails, this.resCode, this.cost)
         .subscribe(
           (res) => {
             const message = res?.message;
