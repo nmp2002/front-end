@@ -172,8 +172,9 @@
         [width]="60"
         [calculateCellValue]="getCurrencyCode"
       ></dxi-column>
-      <dxi-column caption="CO Bill" [width]="80"></dxi-column>
-      <dxi-column caption="Ngày" [width]="100"></dxi-column>
+      <dxi-column caption="CO Bill" [width]="80" dataField="invoiceNumber"></dxi-column>
+      <dxi-column caption="Ngày" [width]="100" dataField="datePayment"  dataType="date"
+      format="dd/MM/yyyy"></dxi-column>
       <dxi-column dataField="note" caption="Ghi chú" [width]="150"></dxi-column>
 
       <!-- Template cho từng dòng -->
@@ -189,8 +190,8 @@
           <td class="number-cell">{{ row.data.totalDue | number }}</td>
           <td class="number-cell">{{ getConLai(row.data) | number }}</td>
           <td>{{ getCurrencyCode(row.data.currencyId) }}</td>
-          <td>-</td>
-          <td></td>
+          <td>{{ row.data.invoiceNumber }}</td>
+          <td>{{ row.data.datePayment ? (row.data.datePayment | date : 'dd/MM/yyyy') : '' }}</td>
           <td>{{ row.data.note }}</td>
         </tr>
 

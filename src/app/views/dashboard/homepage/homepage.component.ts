@@ -19,6 +19,8 @@ interface Floor {
   styleUrls: ['./homepage.component.scss'],
 })
 export class HomepageComponent implements AfterViewInit {
+  isDetailPopupVisible = false;
+  detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();
   isServicePopupVisible = false;
@@ -119,7 +121,8 @@ export class HomepageComponent implements AfterViewInit {
         { title: 'Type', width: 30, display: 'type' },
         { title: 'Status', width: 40, display: 'status' },
       ],
-
+       eventDoubleClickHandling: "Enabled",
+      onEventDoubleClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
       onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
       onEventMoving: (args) => {
@@ -701,7 +704,25 @@ export class HomepageComponent implements AfterViewInit {
 
     console.log('Selected full reservation:', this.selectedReservation);
   }
+   // Xử lý double click event để mở popup chi tiết
+  onReservationDoubleClick(args: any): void {
+    const event = args.e.data;
+    console.log('Double click event:', event); // Thêm dòng này để kiểm tra
+    if (event && event.reservationData) {
+      this.detailReservation = {
+        ...event.reservationData,
+        guests: event.guestData || [],
+        linkGuests: event.linkGuestData || [],
+        roomData: event.roomData || {},
+      };
+      this.isDetailPopupVisible = true;
+    }
+  }
 
+  // Đóng popup chi tiết
+  closeDetailPopup() {
+    this.isDetailPopupVisible = false;
+  }
   onStatusClick(status: any) {
     console.log('Đã chọn trạng thái:', status.label);
     // Gọi API lọc, hoặc cập nhật dữ liệu trong DayPilot tương ứng

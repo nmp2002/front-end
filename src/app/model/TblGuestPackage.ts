@@ -40,4 +40,6 @@ export class TblGuestPackage {
   priceIn?: number;
   discountPercent?: number;
   linkId?: number;
+  invoiceNumber?:string;
+  datePayment?: Date;
 }

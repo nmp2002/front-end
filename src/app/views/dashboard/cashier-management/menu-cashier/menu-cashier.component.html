@@ -1,0 +1,53 @@
+<!-- Thanh menu -->
+<div class="menu-bar">
+  <div class="menu-items">
+    <dx-drop-down-button
+      icon="toolbox"
+      text="Danh mục"
+      [items]="menuItems1"
+      displayExpr="name"
+      valueExpr="id"
+      [dropDownOptions]="{ width: 150 }"
+      (onItemClick)="onMenu1ItemClick($event)"
+    >
+    </dx-drop-down-button>
+
+    <dx-drop-down-button
+      icon="home"
+      text="Chúc năng"
+      [items]="menuItems2"
+      displayExpr="name"
+      valueExpr="id"
+      (onItemClick)="onViewModeChange($event)"
+    >
+    </dx-drop-down-button>
+
+    <dx-drop-down-button
+      icon="event"
+      text="Chi"
+      [items]="menuItems3"
+      displayExpr="name"
+      valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
+    >
+    </dx-drop-down-button>
+
+    <dx-drop-down-button
+      icon="user"
+      text="In , Báo cáo"
+      [items]="menuItems4"
+      displayExpr="name"
+      valueExpr="id"
+      [dropDownOptions]="{ width: 250 }"
+    >
+    </dx-drop-down-button>
+  </div>
+  <dx-button
+    icon="close"
+    hint="Quay về trang chủ"
+    stylingMode="text"
+    class="close-btn"
+    (onClick)="goHome()"
+  >
+  </dx-button>
+</div>

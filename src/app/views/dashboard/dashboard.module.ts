@@ -76,10 +76,17 @@ import { InvoicePrintComponent } from './event-modal/account-payment/invoice-pri
 import { CashierManagementComponent } from './cashier-management/cashier-management.component';
 import { PaymentExtensionComponent } from './event-modal/account-payment/payment-extension/payment-extension.component';
 import { InvoicePrintGroupedComponent } from './event-modal/account-payment/invoice-print/invoice-print-grouped.component';
+import {ResDetailComponent} from './homepage/res-detail/res-detail.component';
+import { MenuCashierComponent } from './cashier-management/menu-cashier/menu-cashier.component';
+import { CashierReportViewerComponent } from './cashier-management/cashier-report-viewer/cashier-report-viewer.component';
+import { SafeUrlPipe } from './cashier-management/cashier-report-viewer/safe-url.pipe';
+import { BreakfastPopupComponent } from './cashier-management/breakfast-popup/breakfast-popup.component';
+import { DepositPaymentListPageComponent } from './cashier-management/deposit-payment-list/deposit-payment-list-page.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
     CardModule,
+
     NavModule,
     IconModule,
     TabsModule,
@@ -148,7 +155,13 @@ import { InvoicePrintGroupedComponent } from './event-modal/account-payment/invo
     FolioHistoryComponent,
     ChangeRoomPriceComponent,
     PaymentExtensionComponent,
-    InvoicePrintGroupedComponent
+    InvoicePrintGroupedComponent,
+    ResDetailComponent,
+    MenuCashierComponent,
+    CashierReportViewerComponent,
+    SafeUrlPipe,
+    BreakfastPopupComponent,
+    DepositPaymentListPageComponent
   ],
 })
 export class DashboardModule {}

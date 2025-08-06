@@ -1,0 +1,186 @@
+
+
+
+<dx-popup
+  [(visible)]="isDetailPopupVisible"
+  [showTitle]="true"
+  title="Thông tin chi tiết đặt phòng"
+  [width]="480"
+  [height]="'auto'"
+  [dragEnabled]="true"
+  [shading]="false"
+  [closeOnOutsideClick]="false"
+  (onHiding)="onClose()"
+  class="res-detail-popup"
+>
+  <div *dxTemplate="let data of 'content'">
+    <div class="res-detail-content" style="padding: 4px 8px; font-size: 12px; min-width: 400px; font-family: Tahoma, Arial, sans-serif;">
+
+      <!-- Guest detail: chỉ hiện nếu không có groupResId -->
+      <ng-container *ngIf="!detailReservation.groupResId">
+        <div style="display:flex; align-items:center; margin-bottom:2px;">
+          <span style="font-weight:bold;">Guest detail</span>
+          <span style="flex:1; border-bottom:1px solid #aaa; margin-left:6px;"></span>
+        </div>
+        <ng-container *ngIf="detailReservation.linkGuests && detailReservation.guests">
+          <ng-container *ngFor="let link of detailReservation.linkGuests">
+            <ng-container *ngIf="link.manager === 1">
+              <ng-container *ngFor="let guest of detailReservation.guests">
+                <ng-container *ngIf="guest.id === link.guestId">
+                  <div>Tên khách: {{ guest.firstName || '' }}</div>
+                  <div>Điện thoại: {{ guest.phone || '' }}</div>
+                  <div>Email: {{ guest.email || '' }}</div>
+                  <div>Address: {{ guest.address || '' }}</div>
+                  <div>Ngày sinh: {{ guest.birthDate ? (guest.birthDate | date:'dd/MM/yyyy') : '' }}</div>
+                </ng-container>
+              </ng-container>
+            </ng-container>
+          </ng-container>
+        </ng-container>
+      </ng-container>
+
+      <!-- Group detail: chỉ hiện nếu có groupResId -->
+      <ng-container *ngIf="detailReservation.groupResId">
+        <div style="display:flex; align-items:center; margin:6px 0 2px 0;">
+          <span style="font-weight:bold;">Group detail</span>
+          <span style="flex:1; border-bottom:1px solid #aaa; margin-left:6px;"></span>
+        </div>
+        <div style="display:flex; justify-content:space-between;">
+          <div>Mã nhóm: {{ detailReservation.groupCode || '' }}</div>
+          <div>Group Rsrv#: {{ detailReservation.groupResId || '' }}</div>
+        </div>
+        <div>Tên nhóm: {{ detailReservation.groupName || '' }}</div>
+        <div style="display:flex; justify-content:space-between;">
+          <div>Tổng số phòng: {{ detailReservation.numRooms || '' }}</div>
+          <div>Tổng số khách: {{ detailReservation.numGuests || detailReservation.numGuest || '' }}</div>
+        </div>
+        <div>Công ty: {{ detailReservation.company || '' }}</div>
+        <div>Người đặt: {{ detailReservation.booker || '' }}</div>
+        <div>Số điện thoại: {{ detailReservation.bookerPhone || '' }}</div>
+        <div>Email: {{ detailReservation.bookerEmail || '' }}</div>
+        <div style="margin:2px 0 2px 0;"><b>Ghi chú:</b></div>
+        <div style="white-space:pre-line; color:#b00;">{{ detailReservation.note || '' }}</div>
+        <div style="white-space:pre-line; color:#333;">{{ detailReservation.groupNote || '' }}</div>
+      </ng-container>
+
+      <!-- Links (bold, underline, black) -->
+      <div style="margin:2px 0 2px 0;">
+        <a  (click)="isGuestsPopupVisible = true" style="font-weight:bold; text-decoration:underline; color:#000">&gt;&gt; Xem chi tiết thành viên trong phòng.</a>
+      </div>
+
+      <!-- Popup danh sách thành viên trong phòng -->
+      <dx-popup
+        [(visible)]="isGuestsPopupVisible"
+        [showTitle]="true"
+        title="In house guest list {{ detailReservation.roomNo }}"
+        [width]="600"
+        [height]="350"
+        [dragEnabled]="true"
+        [shading]="false"
+        [closeOnOutsideClick]="true"
+        (onHiding)="isGuestsPopupVisible = false"
+      >
+        <div *dxTemplate="let data of 'content'">
+          <div style="padding: 8px; font-size: 13px; font-family: Tahoma, Arial, sans-serif;">
+            <dx-data-grid
+              [dataSource]="detailReservation.guests"
+              [showBorders]="true"
+              [columnAutoWidth]="true"
+              [rowAlternationEnabled]="true"
+              style="min-height: 200px;"
+            >
+              <dxi-column dataField="isManager" caption="Khách" [width]="70" [cellTemplate]="'managerCell'" ></dxi-column>
+              <dxi-column dataField="gender" caption="Giới tính" [width]="80" [cellTemplate]="'genderCell'"></dxi-column>
+              <dxi-column dataField="firstName" caption="Họ và tên" [width]="180"></dxi-column>
+              <dxi-column dataField="address" caption="Địa chỉ" [width]="180"></dxi-column>
+              <dxi-column dataField="phone" caption="Điện thoại" [width]="120"></dxi-column>
+              <dxi-column dataField="email" caption="Email" [width]="150"></dxi-column>
+              <div *dxTemplate="let cellData of 'managerCell'">
+                <span *ngIf="cellData.data.isManager === 1" style="font-weight:bold; color:#007bff;">Người lớn</span>
+                <span *ngIf="cellData.data.isManager !== 1">Khách</span>
+              </div>
+              <div *dxTemplate="let cellData of 'genderCell'">
+                <span *ngIf="cellData.data.gender === 1">Nam</span>
+                <span *ngIf="cellData.data.gender === 2">Nữ</span>
+                <span *ngIf="cellData.data.gender !== 1 && cellData.data.gender !== 2">-</span>
+              </div>
+            </dx-data-grid>
+            <div style="text-align:right; margin-top:12px;">
+              <button dx-button (click)="isGuestsPopupVisible = false" text="Thoát"></button>
+            </div>
+          </div>
+        </div>
+      </dx-popup>
+      <div style="margin:2px 0 2px 0;">
+        <a href="#" (click)="viewReservationHistory()" style="font-weight:bold; text-decoration:underline; color:#000">&gt;&gt; Lịch sử thao tác phòng</a>
+      </div>
+      <div style="margin:2px 0 2px 0;">
+        <a href="#" (click)="viewRoomChangeHistory()" style="font-weight:bold; text-decoration:underline; color:#000">&gt;&gt; Quá trình chuyển phòng</a>
+      </div>
+
+      <!-- Reservation detail -->
+      <div style="display:flex; align-items:center; margin:6px 0 2px 0;">
+        <span style="font-weight:bold;">Reservation detail</span>
+        <span style="flex:1; border-bottom:1px solid #aaa; margin-left:6px;"></span>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <div><b>Ngày đến:</b> {{ detailReservation.arrivalDate ? (detailReservation.arrivalDate | date:'dd/MM/yyyy') : '' }} <span *ngIf="detailReservation.arrivalTime">({{ detailReservation.arrivalTime }})</span></div>
+        <div><b>Ngày đi:</b> {{ detailReservation.departureDate ? (detailReservation.departureDate | date:'dd/MM/yyyy') : '' }} <span *ngIf="detailReservation.departureTime">({{ detailReservation.departureTime }})</span></div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <div><b>Số đêm:</b> {{ detailReservation.nights || 0 }}</div>
+        <div><b>Người lớn:</b> {{ detailReservation.noAdults || 1 }}</div>
+        <div><b>Trẻ em:</b> {{ detailReservation.noChildren || 0 }}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <div><b>Trạng thái:</b> {{ detailReservation.statusText || 'Đã nhận phòng' }}</div>
+        <div><b>Loại phòng:</b> {{ detailReservation.roomData.roomTypeCode || '' }}</div>
+        <div><b>Phòng:</b> {{ detailReservation.roomNo || '' }}</div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <div style="width:100%; display: flex; align-items: center;">
+          <b>Giá phòng:</b>
+          <span style="color: #d9534f; font-weight: bold; margin-left: 4px;">
+            {{ detailReservation.nightRate | number:'1.0-0' }} ({{ detailReservation.currency || 'VND' }})
+          </span>
+          <a (click)="viewRoomRateDetail()" style="color: #d9534f; font-weight: bold; text-decoration: underline; margin-left: 8px; cursor: pointer;">
+            &lt;= Bấm chuột vào đây để xem chi tiết
+          </a>
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between;">
+        <div>Tiền thêm giường: <b>{{ detailReservation.extraBedCharge || 0 | number:'1.0-0' }} ({{ detailReservation.currency || 'VND' }})</b></div>
+        <div>Tiền thêm người: <b>{{ detailReservation.extraPersonCharge || 0 | number:'1.0-0' }} ({{ detailReservation.currency || 'VND' }})</b></div>
+      </div>
+      <div style="margin:2px 0 2px 0; color:#b00; font-weight:bold;">
+        Đặt cọc: {{ detailReservation.deposit || 0 | number:'1.0-0' }} ({{ detailReservation.currency || 'VND' }})
+        Giảm giá: {{ detailReservation.discount || 0 | number:'1.0-0' }} ({{ detailReservation.currency || 'VND' }})
+      </div>
+      <div style="margin:2px 0 2px 0;">
+        <a href="#" (click)="viewRoomChargeDetail()" style="font-weight:bold; text-decoration:underline; color:#000">&gt;&gt; Xem chi tiết dịch vụ trong phòng.</a>
+      </div>
+      <div style="border-bottom:1px solid #aaa; margin:2px 0 4px 0;"></div>
+
+      <div style="font-size:11px; color:#333; margin-top:2px;">Quy tắc đặt phòng: {{ detailReservation.bookingRule || 'LT 1' }}</div>
+    <div style="font-size:11px; color:#333; margin-top:2px;">Quản lý đặt phòng: {{ detailReservation.bookingRule || 'LT 1' }}</div>
+    <app-rackrate
+      *ngIf="isRoomRateDetailVisible"
+      [popupVisible]="isRoomRateDetailVisible"
+      [arrivalDate]="detailReservation.arrivalDate"
+      [departureDate]="detailReservation.departureDate"
+      [rateTypeId]="detailReservation.rateTypeId"
+      [roomId]="detailReservation.roomNo"
+      [currencyId]="detailReservation.currencyId"
+      [cost]="detailReservation.roomRate"
+      [code]="detailReservation.code"
+      [resCode]="detailReservation.resCode"
+      [extraBedQty]="detailReservation.extraBedQty"
+      [customerName]="detailReservation.booker"
+      [adults]="detailReservation.noAdults"
+      [children]="detailReservation.noChildren"
+      [rackRateData]="detailReservation.rackRateData"
+      (close)="isRoomRateDetailVisible = false"
+    ></app-rackrate>
+    </div>
+  </div>
+</dx-popup>

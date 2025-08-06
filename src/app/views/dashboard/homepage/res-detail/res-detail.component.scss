@@ -1,0 +1,63 @@
+.res-detail-popup {
+  ::ng-deep .dx-popup-wrapper {
+    background-color: transparent !important;
+  }
+
+  ::ng-deep .dx-popup-content {
+    padding: 0 !important;
+    box-shadow: 2px 2px 6px rgba(0, 0, 0, 0.2);
+    border: 1px solid #ccc;
+  }
+
+  .res-detail-content {
+    padding: 2px 4px;
+    font-family: 'Tahoma', sans-serif;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #000;
+
+    h4 {
+      font-size: 13px;
+      font-weight: bold;
+      margin: 6px 0;
+      border-bottom: 1px dashed #aaa;
+      padding-bottom: 2px;
+    }
+
+    div {
+      margin-bottom: 4px;
+
+      b {
+        color: #333;
+        min-width: 120px;
+        display: inline-block;
+      }
+    }
+
+    hr {
+      margin: 4px 0;
+      border: none;
+      border-top: 1px solid #aaa;
+    }
+
+    .res-detail-links {
+      margin-top: 4px;
+
+      a {
+        display: block;
+        color: #0066cc;
+        font-weight: normal;
+        font-size: 12px;
+        margin: 1px 0;
+
+        &:hover {
+          text-decoration: underline;
+        }
+      }
+    }
+  }
+}
+::ng-deep .dx-popup-content {
+    -webkit-user-drag: none;
+    padding: 7px;
+}

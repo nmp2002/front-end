@@ -123,7 +123,7 @@ export class PackagesHistoryComponent implements OnInit {
   calcRemainAmount = (row: any) => {
     // Tổng tiền - Đã trả
     const total = this.calcTotalAmount(row);
-    return total - (row.paidAmount || 0);
+    return total - (row.totalDue|| 0);
   };
   exportExcel() {
     // TODO: Xuất Excel

@@ -1,7 +1,23 @@
-<div class="cashier-container h-100">
-  <div class="row h-100 g-0">
+<app-menu-cashier
+  [disabledMenuItems]="{
+    menuItems1: [1, 2, 3, 4],
+    menuItems2: [1, 2],
+    menuItems3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    menuItems4: [1, 2, 3, 4],
+    menuItems5: [1, 2, 3, 4, 5, 6, 7],
+    menuItems6: [1, 2, 3],
+    menuItems7: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    menuItems8: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25
+    ],
+    menuItems9: [1, 2, 3, 4, 5, 6]
+  }"
+></app-menu-cashier>
+<div class="cashier-container" style="height: 700px; min-height: 550px; overflow: hidden;">
+  <div class="row g-0" style="height: 100%; overflow: hidden;">
     <!-- Cột trái: filter và nút -->
-    <div class="col-2 cashier-sidebar pe-1 h-100">
+    <div class="col-2 cashier-sidebar pe-1" style="height: 100%; overflow: hidden;">
       <form #formSearch="ngForm" (ngSubmit)="loadData()" class="filter-panel">
         <div class="row gx-1 gy-1">
           <div class="col-6 filter-field">
@@ -25,6 +41,7 @@
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Từ giờ</label>
             <dx-text-box
+              #fromTimeBoxRef
               [width]="'100%'"
               [height]="25"
               [mask]="'00:00:00'"
@@ -37,6 +54,7 @@
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Đến giờ</label>
             <dx-text-box
+              #toTimeBoxRef
               [width]="'100%'"
               [height]="25"
               [mask]="'00:00:00'"
@@ -53,9 +71,11 @@
           <div class="col-12 filter-field">
             <label class="form-label mb-0">Phương thức thanh toán</label>
             <dx-select-box
+              name="paymentId"
               [width]="'100%'"
               [height]="25"
               displayExpr="name"
+              [(ngModel)]="invoiceList.paymentId"
               valueExpr="id"
               [dataSource]="dataPayment"
               [focusStateEnabled]="true"
@@ -73,20 +93,22 @@
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Tìm theo phòng</label>
-            <dx-number-box
+            <dx-text-box
               [width]="'100%'"
               [height]="25"
-              [(ngModel)]="invoiceList.roomNo"
-              name="roomNo"
-            ></dx-number-box>
+              [(ngModel)]="invoiceList.roomNoFilter"
+              name="roomNoFilter"
+              placeholder="VD: 101,102 hoặc 101-102"
+            ></dx-text-box>
           </div>
           <div class="col-6 filter-field">
             <label class="form-label mb-0">Số hóa đơn</label>
             <dx-text-box
               [width]="'100%'"
               [height]="25"
-              [(ngModel)]="invoiceList.invoiceNumber"
-              name="invoiceNumber"
+              [(ngModel)]="invoiceList.invoiceNumberFilter"
+              name="invoiceNumberFilter"
+              placeholder="VD: 123,456 hoặc 123-456"
             ></dx-text-box>
           </div>
           <div class="col-12 filter-field">
@@ -94,8 +116,9 @@
             <dx-text-box
               [width]="'100%'"
               [height]="25"
-              [(ngModel)]="invoiceList.guestResId"
-              name="guestResId"
+              [(ngModel)]="invoiceList.guestResIdFilter"
+              name="guestResIdFilter"
+              placeholder="VD: 111,222 hoặc 111-222"
             ></dx-text-box>
           </div>
           <div class="col-6 filter-field">
@@ -139,27 +162,6 @@
             ></dx-button>
           </div>
           <div class="col-12 filter-field">
-            <dx-button
-              text="Báo cáo giao ca lễ tân"
-              [height]="25"
-              width="100%"
-            ></dx-button>
-          </div>
-          <div class="col-12 filter-field">
-            <dx-button
-              text="Báo cáo thu ngân"
-              [height]="25"
-              width="100%"
-            ></dx-button>
-          </div>
-          <div class="col-12 filter-field">
-            <dx-button
-              text="Kết chuyển số liệu"
-              [height]="25"
-              width="100%"
-            ></dx-button>
-          </div>
-          <div class="col-12 filter-field">
             <dx-button text="Breakfast" [height]="25" width="100%"></dx-button>
           </div>
           <div class="col-12 filter-field">
@@ -174,6 +176,7 @@
               text="Danh sách phiếu đặt cọc"
               [height]="25"
               width="100%"
+              (onClick)="goToDepositPaymentListPage()"
             ></dx-button>
           </div>
           <div class="col-12 filter-field d-flex flex-wrap gap-1">
@@ -187,13 +190,14 @@
       </form>
     </div>
     <!-- Cột phải: bảng hóa đơn -->
-    <div class="col-10 cashier-main ps-1 h-100">
+    <div class="col-10 cashier-main ps-1" style="height: 100%; overflow: hidden;">
       <dx-data-grid
         [dataSource]="dataSource"
         keyExpr="id"
         [showBorders]="true"
         [columnAutoWidth]="true"
-        height="650px"
+        [height]="650"
+        [paging]="{ enabled: false }"
         [selectedRowKeys]="selectedRowKey ? [selectedRowKey.id] : []"
         (onSelectionChanged)="onRowSelectionChanged($event)"
         [selection]="{ mode: 'single' }"
@@ -208,7 +212,7 @@
             cssClass="summary-row-1"
           ></dxi-total-item>
           <dxi-total-item
-            column="amount"
+            column="Tổng tiền"
             summaryType="custom"
             name="amountVND"
             displayFormat="{0}"
@@ -241,7 +245,7 @@
             cssClass="summary-row-2"
           ></dxi-total-item>
           <dxi-total-item
-            column="amount"
+            column="Tổng tiền"
             summaryType="custom"
             name="amountUSD"
             displayFormat="{0}"
@@ -286,11 +290,12 @@
         <dxi-column dataField="company" caption="Công ty"></dxi-column>
         <dxi-column dataField="stayPeriod" caption="Thời gian ở"></dxi-column>
         <dxi-column
-          dataField="amount"
+          [calculateCellValue]="calculateGrandTotal"
           caption="Tổng tiền"
           dataType="number"
           format="#,##0"
         ></dxi-column>
+
         <dxi-column
           dataField="discount"
           caption="Giảm giá"
@@ -298,7 +303,7 @@
           format="#,##0"
         ></dxi-column>
         <dxi-column
-          [calculateCellValue]="calculateFinalAmount"
+          [calculateCellValue]="calculateTotalAmount"
           caption="Thành tiền"
           dataType="number"
           format="#,##0"
@@ -310,7 +315,7 @@
           format="#,##0"
         ></dxi-column>
         <dxi-column
-          [calculateCellValue]="calculateFinalAmount"
+          dataField="amount"
           caption="Thanh toán"
           dataType="number"
           format="#,##0"

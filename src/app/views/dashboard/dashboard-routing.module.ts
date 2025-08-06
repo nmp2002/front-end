@@ -9,6 +9,7 @@ import { PackagesHistoryComponent } from './event-modal/packages-history/package
 import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
 import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
 import { CashierManagementComponent } from './cashier-management/cashier-management.component';
+import { DepositPaymentListPageComponent } from './cashier-management/deposit-payment-list/deposit-payment-list-page.component';
 
 
 const routes: Routes = [
@@ -51,8 +52,8 @@ const routes: Routes = [
         data: {
           title: 'Lịch sử dịch vụ',
         },
-        },
-         {
+      },
+      {
         path: 'account-payment/:guestResId',
         component: AccountPaymentComponent,
         data: {
@@ -60,13 +61,19 @@ const routes: Routes = [
         },
 
       },
-        {
+      {
         path: 'cashier-management',
         component: CashierManagementComponent,
         data: {
           title: 'Lịch sử dịch vụ',
         },
-
+      },
+      {
+        path: 'cashier-management/deposit-payment',
+        component: DepositPaymentListPageComponent,
+        data: {
+          title: 'Lịch sử dịch vụ',
+        },
       },
     ],
   },

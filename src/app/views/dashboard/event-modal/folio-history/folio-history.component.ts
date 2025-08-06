@@ -213,11 +213,13 @@ get Balance() {
       const reservation = this.reservations.find(r => r.room.roomNo === this.selectedRoomNo && String(r.reservation?.resCode) === this.selectedResCode);
       console.log('allPackages', this.allPackages);
       if (reservation) {
+        console.log('reservation.packages:', reservation.packages);
         const mainLink = reservation.linkGuests.find((lg: any) => lg.mainGuest);
         const mainGuest = mainLink
           ? reservation.guests.find(g => g.id === mainLink.guestId)
           : undefined;
         this.folioData = reservation.packages.map(pkg => {
+          console.log('pkg:', pkg);
           const serviceObj = pkg.packageId
             ? this.allPackages.find(p => p && p.id === pkg.packageId)
             : undefined;
@@ -264,6 +266,9 @@ get Balance() {
             discountPercent: pkg.discountPercent ?? 0,
             linkId: pkg.linkId ?? undefined,
             serviceName: serviceObj?.name || '' // Thêm dòng này
+            ,
+            invoiceNumber: pkg.invoiceNumber ?? '', // CO Bill
+            datePayment: pkg.datePayment ?? pkg.datePayment ?? undefined // Ngày thanh toán
           };
 
         });

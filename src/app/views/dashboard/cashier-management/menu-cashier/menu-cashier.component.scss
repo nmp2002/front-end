@@ -1,0 +1,62 @@
+.menu-bar {
+  display: flex;
+  background-color: #ffffff;
+  justify-content: space-between;
+  padding: 2px 1px;
+  font-size: 12px;
+  border-bottom: 1px solid #ccc;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  .menu-items {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .close-btn ::ng-deep .dx-button-content {
+    color: red !important;
+    font-weight: bold;
+    font-size: 12px;
+    padding: 2px 6px;
+    line-height: 1;
+  }
+
+  ::ng-deep dx-drop-down-button {
+    font-size: 12px;
+    height: 24px;
+
+    .dx-button {
+      background-color: transparent;
+      border: none;
+      padding: 0 1px;
+      min-width: 70px;
+      height: 22px;
+
+      &:hover {
+        background-color: #efefef;
+      }
+    }
+
+    .dx-dropdownmenu-popup {
+      font-size: 12px;
+      border: none !important;
+      box-shadow: none !important;
+    }
+
+    .dropdown-item {
+      padding: 2px 5px;
+      cursor: pointer;
+
+      &:hover {
+        background-color: #dcdcdc;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 11px;
+    padding: 4px;
+  }
+}
