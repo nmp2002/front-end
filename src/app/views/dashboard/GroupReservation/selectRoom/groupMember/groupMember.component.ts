@@ -320,19 +320,22 @@ export class GroupMemberComponent implements OnInit {
   }
 
   updateSelectedRoomsPrice() {
-    console.log(this.newPrice, this.selectedRows);
-
     if (this.newPrice > 0 && this.selectedRows.length > 0) {
-      this.selectedRows.forEach((row) => {
-        row.nightRate = this.newPrice;
-        // row.price = row.nightRate * row.nights;
-        // row.totalRate = row.price + (row.credit || 0) + (row.blankDue || 0);
-      });
+      // B1: Lấy danh sách roomId từ các khách được chọn
+      const selectedRoomIds = this.selectedRows.map((row) => row.roomId);
 
-      // Cập nhật lại dataSource để trigger UI update
+      // B2: Duyệt toàn bộ dataSource, nếu ai ở cùng roomId → cập nhật giá
       this.dataSource = this.dataSource.map((item) => {
-        const selected = this.selectedRows.find((s) => s.id === item.id);
-        return selected ? { ...selected } : item;
+        if (selectedRoomIds.includes(item.roomId)) {
+          const updatedItem = {
+            ...item,
+            nightRate: this.newPrice,
+            totalRate: this.newPrice * item.nights,
+            blankDue: this.newPrice * item.nights,
+          };
+          return updatedItem;
+        }
+        return item;
       });
     }
   }

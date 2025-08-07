@@ -533,6 +533,11 @@
                     [height]="25"
                     [focusStateEnabled]="false"
                     displayFormat="dd/MM/yyyy"
+                    [min]="minDate"
+                    [disabled]="
+                      this.form.get('groupResRequest.status')?.value == 3 ||
+                      this.form.get('groupResRequest.status')?.value === 4
+                    "
                   ></dx-date-box>
                 </div>
                 <!-- Ngày đi -->
@@ -770,13 +775,13 @@
                     ></dx-number-box>
                   </div>
                   <dx-select-box
-                    [dataSource]="selectMoneyType"
+                    [dataSource]="dataCurrency"
                     [width]="110"
                     [height]="25"
                     [focusStateEnabled]="false"
                     [acceptCustomValue]="true"
                     [valueExpr]="'id'"
-                    [displayExpr]="'name'"
+                    [displayExpr]="'code'"
                     class="me-1"
                     formControlName="currencyId"
                   ></dx-select-box>
@@ -790,9 +795,14 @@
                   <!-- Cột 2: Các checkbox -->
                   <div class="column checkboxes">
                     <dx-check-box
-                      [value]="this.form.get('groupResRequest.status')?.value == 3 
-                      || this.form.get('groupResRequest.status')?.value === 4"
-                      [disabled]="!isTodayArrival || this.form.get('groupResRequest.status')?.value === 4"
+                      [value]="
+                        this.form.get('groupResRequest.status')?.value == 3 ||
+                        this.form.get('groupResRequest.status')?.value === 4
+                      "
+                      [disabled]="
+                        !isTodayArrival ||
+                        this.form.get('groupResRequest.status')?.value === 4
+                      "
                       text="Khách Check in?"
                       (onValueChanged)="onCheckInChange($event)"
                     ></dx-check-box>
@@ -943,6 +953,7 @@
               [showBorders]="true"
               [height]="180"
               (onRowUpdated)="handleRowUpdated($event)"
+              [repaintChangesOnly]="true"
             >
               <dxo-load-panel [enabled]="true"></dxo-load-panel>
               <dxo-scrolling mode="virtual"></dxo-scrolling>
@@ -1251,12 +1262,12 @@
   [isUpdate]="isUpdate"
   (roomCostChange)="loadRoomCostTwo($event)"
   [dataNationality]="dataNationality"
+  [isGroupFormVisible]="isGroupFormVisible"
+  [openLinkGuest]="openLinkGuest"
 ></app-select-room>
 <change-room-price
   [(isOpenChangePrice)]="isOpenChangePrice"
   [roomPriceData]="roomPriceData"
-  [dataRoomArea]="dataRoomArea"
-  [getAllRoomOfGroup]="getAllRoomOfGroup"
   [khoiTao]="khoiTao"
 >
 </change-room-price>

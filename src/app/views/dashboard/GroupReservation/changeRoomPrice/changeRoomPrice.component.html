@@ -1,7 +1,7 @@
 <div class="roomPrice">
   <dx-popup
     [(visible)]="isOpenChangePrice"
-    [width]="950"
+    [width]="960"
     [height]="'auto'"
     (onHiding)="closePopup()"
     [title]="'Change Room Charge'"
@@ -50,9 +50,11 @@
             [width]="312"
             [placeholder]="''"
             [height]="25"
-            [items]="dataRoomArea"
+            [items]="roomPriceData?.roomTypes"
             [displayExpr]="'name'"
-            [valueExpr]="'id'"
+            [valueExpr]="'name'"
+            [(value)]="selectedRoomTypeId"
+            (onValueChanged)="filterByRoomType()"
           ></dx-select-box>
         </div>
         <div class="form-group d-flex mb-2">
@@ -81,6 +83,8 @@
             [width]="122"
             [height]="25"
             [(value)]="nightsOfApi"
+            [min]="1"
+            [max]="roomPriceData?.nights"
           ></dx-number-box>
         </div>
 
@@ -196,7 +200,7 @@
         [selection]="{ mode: 'multiple', showCheckBoxesMode: 'always' }"
         [height]="300"
         [scrolling]="{ mode: 'standard' }"
-        [dataSource]="roomPriceData?.roomsData"
+        [dataSource]="filteredRoomsData"
         class="compact-grid"
         [keyExpr]="'resCode'"
         (onSelectionChanged)="onRowSelected($event)"
@@ -257,10 +261,10 @@
         <dxi-column
           caption=""
           dataField="view"
-          [width]="70"
+          [width]="50"
           [cellTemplate]="'actionTemplate'"
         ></dxi-column>
-        <div *dxTemplate="let data of 'actionTemplate'">
+        <div class="d-flex justify-content-center" *dxTemplate="let data of 'actionTemplate'">
           <dx-button
             icon="./assets/images/eye.png"
             stylingMode="text"
