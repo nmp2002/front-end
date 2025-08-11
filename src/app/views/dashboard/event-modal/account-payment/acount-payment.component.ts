@@ -685,6 +685,12 @@ export class AccountPaymentComponent implements OnInit {
       });
       return;
     }
+   const invoiceDiscount = this.dataGridSource
+  .filter(item =>
+    this.selectedRowKeys.includes(item.id) &&
+    item.balance > 0 // chỉ lấy dòng tick thủ công, loại bỏ auto-tick (balance = 0)
+  )
+  .reduce((sum, item) => sum + (item.discount || 0), 0);
     // Số tiền lưu vào amount là giá trị "Còn lại" trên UI (đã trừ tiền đặt trước được tick)
     const invoiceAmount = this.totalBalance - this.selectedDepositAmount;
     const invoice: TblGuestInvoice = {
@@ -694,7 +700,7 @@ export class AccountPaymentComponent implements OnInit {
       datePayment: datePayment,
       timePayment: timePayment,
       amount: invoiceAmount,
-      discount: 0,
+       discount: invoiceDiscount,
       bankFee: 0,
       vat: 0,
       service: 0,
@@ -955,14 +961,27 @@ export class AccountPaymentComponent implements OnInit {
       this.isServicePopupVisible = true;
     }
   }
-  onDepositSelectionChanged(event: any) {
-    // Multi-select: sum all selected deposit amounts
-    if (event && event.selectedRowsData && event.selectedRowsData.length > 0) {
-      this.selectedDepositAmount = event.selectedRowsData.reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
-    } else {
-      this.selectedDepositAmount = 0;
-    }
+ onDepositSelectionChanged(event: any) {
+  // Luôn giữ các dòng đã đối trừ (linkInvoiceId != null) được chọn
+  const alwaysSelectedIds = this.dataDeposit
+    .filter(row => row.linkInvoiceId != null)
+    .map(row => row.id);
+
+  // Gộp lại các id được chọn mới + id phải giữ
+  this.selectedDepositRowKeys = Array.from(new Set([
+    ...(event.selectedRowKeys || []),
+    ...alwaysSelectedIds
+  ]));
+
+  // Tính lại tổng tiền đặt cọc đã chọn
+  if (this.selectedDepositRowKeys.length > 0) {
+    this.selectedDepositAmount = this.dataDeposit
+      .filter(row => this.selectedDepositRowKeys.includes(row.id))
+      .reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
+  } else {
+    this.selectedDepositAmount = 0;
   }
+}
 
   // Hàm chuyển đổi ngày về dd/MM/yyyy
   formatDateToSlash(date: Date): string {

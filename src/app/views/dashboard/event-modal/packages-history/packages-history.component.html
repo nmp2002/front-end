@@ -331,7 +331,7 @@
       [calculateCellValue]="calcTotalAmount"
     ></dxi-column>
     <dxi-column
-      dataField="paidAmount"
+      dataField="totalDue"
       caption="Đã trả"
       [format]="'#,##0'"
     ></dxi-column>
@@ -347,8 +347,9 @@
     ></dxi-column>
     <dxi-column dataField="refNumber" caption="Số phiếu"></dxi-column>
     <dxi-column caption="Nhà CC"></dxi-column>
-    <dxi-column caption="CO Bill"></dxi-column>
-    <dxi-column caption="Ngày"></dxi-column>
+    <dxi-column caption="CO Bill"  dataField="invoiceNumber"></dxi-column>
+    <dxi-column caption="Ngày" dataField="datePayment"   dataType="date"
+      format="dd/MM/yyyy"></dxi-column>
     <dxi-column caption="PTTT"></dxi-column>
     <dxi-column caption="Ghi chú" dataField="note"></dxi-column>
     <dxo-summary>

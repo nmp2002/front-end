@@ -108,7 +108,7 @@ export function HttpLoaderFactory(http: HttpClient) {
   return new TranslateHttpLoader(http, './assets/i18n/', '.json');
 }
 @NgModule({
-  declarations: [AppComponent, ...APP_CONTAINERS,HomepageComponent],
+  declarations: [AppComponent, ...APP_CONTAINERS, HomepageComponent],
   imports: [
     NgMultiSelectDropDownModule.forRoot(),
     JwtModule.forRoot({

@@ -1,0 +1,100 @@
+<div class="deposit-payment-list-page" style="height: 100%; background: #eaf1fa;">
+  <div class="row" style="height: 100%">
+    <div class="col-2" style="background: #eaf1fa; height: 100%">
+      <!-- Filter panel giống legacy -->
+      <form style="display: block; width: 100%; padding: 0; margin: 0;">
+        <div style="width: 100%; margin-bottom: 10px; display: flex; gap: 10px;">
+          <div style="flex: 1; min-width: 0;">
+            <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Từ ngày</label>
+            <dx-date-box [width]="'100%'" [height]="22" displayFormat="dd/MM/yyyy"></dx-date-box>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Đến ngày</label>
+            <dx-date-box [width]="'100%'" [height]="22" displayFormat="dd/MM/yyyy"></dx-date-box>
+          </div>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px; display: flex; gap: 10px;">
+          <div style="flex: 1; min-width: 0;">
+            <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Từ giờ</label>
+            <dx-text-box [width]="'100%'" [height]="22" [mask]="'00:00:00'" placeholder="__:__:__"></dx-text-box>
+          </div>
+          <div style="flex: 1; min-width: 0;">
+            <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Đến giờ</label>
+            <dx-text-box [width]="'100%'" [height]="22" [mask]="'00:00:00'" placeholder="__:__:__"></dx-text-box>
+          </div>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px;">
+          <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Thu ngân</label>
+          <dx-select-box [width]="'100%'" [height]="22"></dx-select-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px;">
+          <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Phương thức thanh toán</label>
+          <dx-select-box [width]="'100%'" [height]="22"></dx-select-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px;">
+          <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Tìm theo tên khách</label>
+          <dx-text-box [width]="'100%'" [height]="22"></dx-text-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px;">
+          <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Tìm theo phòng</label>
+          <dx-text-box [width]="'100%'" [height]="22"></dx-text-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px;">
+          <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Tìm theo hóa đơn</label>
+          <dx-text-box [width]="'100%'" [height]="22"></dx-text-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px;">
+          <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Bộ phận nhận</label>
+          <dx-select-box [width]="'100%'" [height]="22"></dx-select-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 8px; padding: 6px 0 6px 16px; background: none;">
+          <dx-check-box text="Đã kích hoạt" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 4px; font-size: 13px;"></dx-check-box>
+          <dx-check-box text="Chưa kích hoạt" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 4px; font-size: 13px;"></dx-check-box>
+          <dx-check-box text="Cả hai" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 0; font-size: 13px;"></dx-check-box>
+        </div>
+        <div style="width: 100%; margin-bottom: 10px; display: flex; gap: 8px; padding-left: 16px;">
+          <dx-button text="Tìm kiếm" [height]="22" [width]="80" style="font-size: 13px;"></dx-button>
+          <dx-button text="Xóa trắng" [height]="22" [width]="80" style="font-size: 13px;"></dx-button>
+        </div>
+      </form>
+    </div>
+    <div class="col-10" style="height: 100%">
+      <dx-data-grid
+        [dataSource]="dataSource"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [height]="550"
+        [paging]="{ enabled: false }"
+      >
+        <dxi-column dataField="user" caption="User"></dxi-column>
+        <dxi-column dataField="so" caption="Số"></dxi-column>
+        <dxi-column dataField="ngay" caption="Ngày"></dxi-column>
+        <dxi-column dataField="gio" caption="Giờ"></dxi-column>
+        <dxi-column dataField="resCode" caption="ResCode"></dxi-column>
+        <dxi-column dataField="soPhong" caption="Số phòng"></dxi-column>
+        <dxi-column dataField="ngayDenDi" caption="Ngày đến -> ngày đi"></dxi-column>
+        <dxi-column dataField="tenKhach" caption="Tên khách"></dxi-column>
+        <dxi-column dataField="congTy" caption="Công ty"></dxi-column>
+        <dxi-column dataField="tongTien" caption="Tổng tiền" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="doiTru" caption="Đối trừ"></dxi-column>
+        <dxi-column dataField="phuongThuc" caption="Phương thức"></dxi-column>
+        <dxi-column dataField="kichHoat" caption="Kích hoạt" dataType="boolean"></dxi-column>
+        <dxi-column dataField="soHoaDon" caption="Số hóa đơn"></dxi-column>
+        <dxi-column dataField="ngayHoaDi" caption="Ngày hóa đi"></dxi-column>
+        <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
+        <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
+      </dx-data-grid>
+      <div class="d-flex justify-content-between align-items-center mt-2">
+        <div>Tổng tiền: <b>{{ totalVND | number:'1.0-0' }} VND</b></div>
+        <div>
+          <dx-button text="Kích hoạt" [height]="25"></dx-button>
+          <dx-button text="Sửa phiếu" [height]="25"></dx-button>
+          <dx-button text="Xóa" [height]="25"></dx-button>
+          <dx-button text="In Excel..." [height]="25"></dx-button>
+          <dx-button text="In danh sách" [height]="25"></dx-button>
+          <dx-button text="Thoát" [height]="28"></dx-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

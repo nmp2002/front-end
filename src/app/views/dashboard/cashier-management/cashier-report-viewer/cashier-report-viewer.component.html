@@ -1,0 +1,11 @@
+<div class="report-viewer-modal" *ngIf="visible">
+  <div class="report-viewer-content">
+    <div class="report-viewer-header">
+      <span class="report-title">BÁO CÁO GIAO CA BỘ PHẬN LỄ TÂN</span>
+      <button class="close-btn" (click)="close()" title="Đóng">×</button>
+    </div>
+    <div class="report-viewer-body">
+      <iframe [src]="reportUrl | safeUrl" width="100%" height="600px" frameborder="0"></iframe>
+    </div>
+  </div>
+</div>
