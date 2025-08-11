@@ -1,254 +1,247 @@
-<div class="deposit">
-  <dx-popup
-    [(visible)]="showDepositDialog"
-    [width]="'900px'"
-    [height]="'auto'"
-    [showTitle]="true"
-    title="Deposit"
-    [dragEnabled]="true"
-    [closeOnOutsideClick]="false"
-    (onHiding)="onClose()"
-  >
-    <div class="form-section container">
-      <form [formGroup]="depositForm">
-        <div class="row">
-          <!-- Cột 1 -->
-          <div class="col-md-6">
-            <div class="form-group">
-              <label>Số hóa đơn</label>
-              <dx-text-box
-                [width]="250"
-                [height]="30"
-                formControlName="depositNumber"
-              ></dx-text-box>
-            </div>
-            <div class="form-group">
-              <label>Ngày giờ</label>
-              <dx-date-box
-                [width]="250"
-                [height]="30"
-                displayFormat="dd/MM/yyyy HH:mm:ss"
-                [value]="currentDate"
-                id="readonly"
-                [readOnly]="true"
-                [stylingMode]="'filled'"
-              ></dx-date-box>
-            </div>
-            <div class="form-group">
-              <label>Tên khách </label>
-              <dx-text-box
-                formControlName="customerName"
-                [width]="250"
-                [height]="30"
-                stylingMode="outlined"
-              ></dx-text-box>
-            </div>
-            <div class="form-group">
-              <label>Phòng số</label>
-              <dx-text-box
-                formControlName="roomId"
-                [width]="250"
-                [height]="30"
-                id="readonly"
-                [readOnly]="true"
-                [stylingMode]="'filled'"
-              ></dx-text-box>
-            </div>
-            <div class="form-group">
-              <label>Địa chỉ</label>
-              <dx-text-box
-                formControlName="address"
-                [width]="250"
-                [height]="30"
-              ></dx-text-box>
-            </div>
-            <div class="form-group">
-              <label>Thu ngân</label>
-              <dx-select-box
-                [width]="250"
-                [height]="30"
-                [items]="['Quan Tri', 'Thu Ngan 1', 'Thu Ngan 2']"
-                [focusStateEnabled]="false"
-                [searchEnabled]="true"
-                [searchMode]="'startswith'"
-                [acceptCustomValue]="true"
-                stylingMode="outlined"
-              ></dx-select-box>
-            </div>
-            <div class="form-group">
-              <label for="payment-type">Loại thanh toán</label>
+<dx-popup
+  [(visible)]="showDepositDialog"
+  [width]="'900px'"
+  [height]="'auto'"
+  [showTitle]="true"
+  title="Deposit"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="false"
+  (onHiding)="onClose()"
+>
+  <div class="container">
+    <form [formGroup]="depositForm">
+      <div class="row">
+        <!-- Cột 1 -->
+        <div class="col-md-6">
+          <div class="form-group readonly">
+            <label>Số hóa đơn</label>
+            <dx-text-box
+              [width]="250"
+              [height]="30"
+              formControlName="depositNumber"
+            ></dx-text-box>
+          </div>
+          <div class="form-group readonly">
+            <label>Ngày giờ</label>
+            <dx-date-box
+              [width]="250"
+              [height]="30"
+              displayFormat="dd/MM/yyyy HH:mm:ss"
+              [value]="currentDate"
+              [readOnly]="true"
+              [stylingMode]="'filled'"
+            ></dx-date-box>
+          </div>
+          <div class="form-group">
+            <label>Tên khách </label>
+            <dx-text-box
+              formControlName="customerName"
+              [width]="250"
+              [height]="30"
+              stylingMode="outlined"
+            ></dx-text-box>
+          </div>
+          <div class="form-group readonly">
+            <label>Phòng số</label>
+            <dx-text-box
+              formControlName="roomId"
+              [width]="250"
+              [height]="30"
+              [readOnly]="true"
+              [stylingMode]="'filled'"
+            ></dx-text-box>
+          </div>
+          <div class="form-group">
+            <label>Địa chỉ</label>
+            <dx-text-box
+              formControlName="address"
+              [width]="250"
+              [height]="30"
+            ></dx-text-box>
+          </div>
+          <div class="form-group">
+            <label>Thu ngân</label>
+            <dx-select-box
+              [width]="250"
+              [height]="30"
+              [items]="['Quan Tri', 'Thu Ngan 1', 'Thu Ngan 2']"
+              [focusStateEnabled]="false"
+              [searchEnabled]="true"
+              [searchMode]="'startswith'"
+              [acceptCustomValue]="true"
+              stylingMode="outlined"
+            ></dx-select-box>
+          </div>
+          <div class="form-group">
+            <label for="payment-type">Loại thanh toán</label>
 
-              <!-- Select box chọn phương thức thanh toán -->
-              <dx-select-box
-                formControlName="paymentId"
-                displayExpr="name"
-                valueExpr="id"
-                [dataSource]="dataPayment"
-                [searchMode]="'startswith'"
-                [width]="250"
-                [height]="30"
-                [focusStateEnabled]="false"
-                [acceptCustomValue]="true"
-                (onValueChanged)="onPaymentTypeChanged($event)"
-              >
-              </dx-select-box>
-            </div>
-            <div class="form-group">
-              <!-- Label và Select Box chọn loại thẻ -->
-              <label for="creditcard-type" *ngIf="selectedPaymentType === 9"
-                >Loại thẻ</label
-              >
-              <dx-select-box
-                *ngIf="selectedPaymentType === 9"
-                displayExpr="name"
-                valueExpr="id"
-                [dataSource]="dataCredit"
-                [searchMode]="'startswith'"
-                [width]="250"
-                [height]="30"
-                [focusStateEnabled]="false"
-                [acceptCustomValue]="true"
-                (onValueChanged)="onCreditCardSelected($event)"
-              >
-              </dx-select-box>
-            </div>
-
-            <!-- Nhập số thẻ -->
-            <div class="form-group" *ngIf="selectedCreditCard">
-              <label for="card-number">Số thẻ</label>
-              <dx-text-box
-                [width]="250"
-                [height]="30"
-                maskRules="{ '0': /[0-9]/ }"
-                placeholder="Nhập số thẻ"
-              >
-              </dx-text-box>
-            </div>
-            <!-- Nhập ngày hết hạn -->
-            <div class="form-group" *ngIf="selectedCreditCard">
-              <label for="expiry-date">Ngày hết hạn</label>
-              <dx-date-box
-                [displayFormat]="'dd/MM/yyyy'"
-                [pickerType]="'calendar'"
-                [width]="170"
-                [height]="30"
-                placeholder="Chọn ngày hết hạn"
-              >
-              </dx-date-box>
-              <dx-text-box [width]="80" [height]="30" placeholder="CVV">
-              </dx-text-box>
-            </div>
+            <!-- Select box chọn phương thức thanh toán -->
+            <dx-select-box
+              formControlName="paymentId"
+              displayExpr="name"
+              valueExpr="id"
+              [dataSource]="dataPayment"
+              [searchMode]="'startswith'"
+              [width]="250"
+              [height]="30"
+              [focusStateEnabled]="false"
+              [acceptCustomValue]="true"
+              (onValueChanged)="onPaymentTypeChanged($event)"
+            >
+            </dx-select-box>
+          </div>
+          <div class="form-group">
+            <!-- Label và Select Box chọn loại thẻ -->
+            <label for="creditcard-type" *ngIf="selectedPaymentType === 9"
+              >Loại thẻ</label
+            >
+            <dx-select-box
+              *ngIf="selectedPaymentType === 9"
+              displayExpr="name"
+              valueExpr="id"
+              [dataSource]="dataCredit"
+              [searchMode]="'startswith'"
+              [width]="250"
+              [height]="30"
+              [focusStateEnabled]="false"
+              [acceptCustomValue]="true"
+              (onValueChanged)="onCreditCardSelected($event)"
+            >
+            </dx-select-box>
           </div>
 
-          <!-- Cột 2 -->
-          <div class="col-md-6">
-            <div class="form-group">
-              <label>Tiền đặt trước</label>
-              <dx-number-box
-                [width]="170"
-                [min]="1"
-                formControlName="amount"
-                [format]="'#,##0'"
-                [height]="30"
-              ></dx-number-box>
-              <dx-select-box
-                formControlName="code"
-                [width]="80"
-                [height]="30"
-                [items]="['VND', 'USD']"
-                [focusStateEnabled]="false"
-                [searchEnabled]="true"
-                [searchMode]="'startswith'"
-                [acceptCustomValue]="true"
-                stylingMode="outlined"
-              ></dx-select-box>
-            </div>
-            <div class="form-group">
-              <label>Tổng cộng</label>
-              <dx-number-box
-                [format]="'#,##0'"
-                [width]="250"
-                [height]="30"
-                [readOnly]="true"
-                id="readonly"
-                [readOnly]="true"
-                [stylingMode]="'filled'"
-                [value]="totalDepositAmount"
-              ></dx-number-box>
-            </div>
-            <div class="form-group">
-              <label>Đã trừ</label>
-              <dx-number-box
-                [width]="250"
-                [height]="30"
-                id="readonly"
-                [readOnly]="true"
-                [stylingMode]="'filled'"
-              ></dx-number-box>
-            </div>
-            <div class="form-group">
-              <label>Còn lại</label>
-              <dx-number-box
-                [width]="250"
-                [height]="30"
-                id="readonly"
-                [readOnly]="true"
-                [stylingMode]="'filled'"
-              >
-              </dx-number-box>
-            </div>
-            <div class="form-group">
-              <label>Tỷ giá USD → VND</label>
-              <dx-number-box
-                [width]="250"
-                [height]="30"
-                [readOnly]="true"
-                id="readonly"
-                [readOnly]="true"
-                [stylingMode]="'filled'"
-              ></dx-number-box>
-            </div>
-            <div class="form-group">
-              <label for="card-number">Ghi chú</label>
-              <dx-text-area [width]="250" [height]="80" formControlName="note">
-              </dx-text-area>
-            </div>
+          <!-- Nhập số thẻ -->
+          <div class="form-group" *ngIf="selectedCreditCard">
+            <label for="card-number">Số thẻ</label>
+            <dx-text-box
+              [width]="250"
+              [height]="30"
+              maskRules="{ '0': /[0-9]/ }"
+              placeholder="Nhập số thẻ"
+            >
+            </dx-text-box>
+          </div>
+          <!-- Nhập ngày hết hạn -->
+          <div class="form-group" *ngIf="selectedCreditCard">
+            <label for="expiry-date">Ngày hết hạn</label>
+            <dx-date-box
+              [displayFormat]="'dd/MM/yyyy'"
+              [pickerType]="'calendar'"
+              [width]="170"
+              [height]="30"
+              placeholder="Chọn ngày hết hạn"
+            >
+            </dx-date-box>
+            <dx-text-box [width]="80" [height]="30" placeholder="CVV">
+            </dx-text-box>
           </div>
         </div>
 
-        <!-- Nút hành động -->
-        <div class="action-buttons">
-          <dx-button
-            text="Đồng ý"
-            type="normal"
-            [disabled]="isAdding || !depositForm.valid"
-            (onClick)="onAddDeposit()"
-          ></dx-button>
-          <dx-button
-            text="Thêm mới"
-            type="normal"
-            (onClick)="onResetForm()"
-          ></dx-button>
-
-          <dx-button
-            text="Xóa"
-            type="normal"
-            (onClick)="onDeleteDeposit()"
-          ></dx-button>
-          <dx-button text="In hóa đơn" type="normal"></dx-button>
-          <dx-button
-            text="Thoát"
-            type="normal"
-            (onClick)="onClose()"
-          ></dx-button>
+        <!-- Cột 2 -->
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Tiền đặt trước</label>
+            <dx-number-box
+              [width]="170"
+              [min]="1"
+              formControlName="amount"
+              [format]="'#,##0'"
+              [height]="30"
+            ></dx-number-box>
+            <dx-select-box
+              formControlName="code"
+              [width]="80"
+              [height]="30"
+              [items]="['VND', 'USD']"
+              [focusStateEnabled]="false"
+              [searchEnabled]="true"
+              [searchMode]="'startswith'"
+              [acceptCustomValue]="true"
+              stylingMode="outlined"
+            ></dx-select-box>
+          </div>
+          <div class="form-group readonly">
+            <label>Tổng cộng</label>
+            <dx-number-box
+              [format]="'#,##0'"
+              [width]="250"
+              [height]="30"
+              [readOnly]="true"
+              id="readonly"
+              [readOnly]="true"
+              [stylingMode]="'filled'"
+              [value]="totalDepositAmount"
+            ></dx-number-box>
+          </div>
+          <div class="form-group readonly">
+            <label>Đã trừ</label>
+            <dx-number-box
+              [width]="250"
+              [height]="30"
+              id="readonly"
+              [readOnly]="true"
+              [stylingMode]="'filled'"
+            ></dx-number-box>
+          </div>
+          <div class="form-group readonly">
+            <label>Còn lại</label>
+            <dx-number-box
+              [width]="250"
+              [height]="30"
+              id="readonly"
+              [readOnly]="true"
+              [stylingMode]="'filled'"
+            >
+            </dx-number-box>
+          </div>
+          <div class="form-group readonly">
+            <label>Tỷ giá USD → VND</label>
+            <dx-number-box
+              [width]="250"
+              [height]="30"
+              [readOnly]="true"
+              id="readonly"
+              [readOnly]="true"
+              [stylingMode]="'filled'"
+            ></dx-number-box>
+          </div>
+          <div class="form-group">
+            <label for="card-number">Ghi chú</label>
+            <dx-text-area [width]="250" [height]="80" formControlName="note">
+            </dx-text-area>
+          </div>
         </div>
+      </div>
 
+      <!-- Nút hành động -->
+      <div class="action-buttons">
+        <dx-button
+          text="Đồng ý"
+          type="normal"
+          [disabled]="isAdding || !depositForm.valid"
+          (onClick)="onAddDeposit()"
+        ></dx-button>
+        <dx-button
+          text="Thêm mới"
+          type="normal"
+          (onClick)="onResetForm()"
+        ></dx-button>
+
+        <dx-button
+          text="Xóa"
+          type="normal"
+          (onClick)="onDeleteDeposit()"
+        ></dx-button>
+        <dx-button text="In hóa đơn" type="normal"></dx-button>
+        <dx-button text="Thoát" type="normal" (onClick)="onClose()"></dx-button>
+      </div>
+      <div class="deposit">
         <!-- Bảng lịch sử đặt cọc -->
         <dx-data-grid
           [showBorders]="true"
           [dataSource]="dataGridData"
           [selectedRowKeys]="selectedRowKeys"
-          keyExpr="depositNumber"
+          keyExpr="id"
           (onRowClick)="onRowClick($event)"
           [selection]="{ mode: 'single' }"
           [focusedRowEnabled]="true"
@@ -284,7 +277,7 @@
 
           <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
         </dx-data-grid>
-      </form>
-    </div>
-  </dx-popup>
-</div>
+      </div>
+    </form>
+  </div>
+</dx-popup>
