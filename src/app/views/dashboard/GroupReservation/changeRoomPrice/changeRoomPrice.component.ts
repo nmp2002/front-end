@@ -7,19 +7,20 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 import { ReservationsService } from 'src/app/_services/reservations.service';
+import { parse } from 'date-fns';
+import { GroupReservationsService } from 'src/app/_services/groupReservations.service';
 @Component({
   selector: 'change-room-price',
   templateUrl: './changeRoomPrice.component.html',
   styleUrls: ['./changeRoomPrice.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated,
+  encapsulation: ViewEncapsulation.Emulated, 
 })
 export class ChangeRoomPriceComponent implements OnInit {
   @Input() isOpenChangePrice: boolean = false;
   @Input() roomPriceData: any;
-  @Input() dataRoomArea: any[] = [];
-  @Input() getAllRoomOfGroup: () => void;
   @Input() khoiTao: () => void;
   @Output() isOpenChangePriceChange = new EventEmitter<boolean>();
+  @Output() roomPriceDataChange = new EventEmitter<any>();
   roomTypes: any[] = [];
   popupRackRate: boolean = false;
   rackRateData: any[] = [];
@@ -38,12 +39,16 @@ export class ChangeRoomPriceComponent implements OnInit {
   noti: string = '';
   startDay: Date;
   nightsOfApi: number = 0;
-  constructor(private reservationsService: ReservationsService) {}
+  constructor(
+    private reservationsService: ReservationsService,
+    private groupResService: GroupReservationsService
+  ) {}
 
   ngOnInit(): void {}
   ngOnChanges() {
     this.startDay = this.roomPriceData.arrivalDate;
     this.nightsOfApi = this.roomPriceData.nights;
+    this.getAllRoomOfGroup();
   }
 
   selectedRowKeys: string[] = []; // chứa các roomCode đã chọn
@@ -52,7 +57,29 @@ export class ChangeRoomPriceComponent implements OnInit {
   onRowSelected(event: any) {
     this.selectedRooms = event.selectedRowsData || [];
   }
+  selectedRoomTypeId: string = 'All';
+  filteredRoomsData: any[] = [];
 
+  filterByRoomType() {
+    if (!this.selectedRoomTypeId || this.selectedRoomTypeId === 'All') {
+      this.filteredRoomsData = [...this.roomPriceData.roomsData]; // hiển thị tất cả
+    } else {
+      this.filteredRoomsData = this.roomPriceData.roomsData.filter(
+        (room: any) => room.roomTypeCode === this.selectedRoomTypeId
+      );
+    }
+  }
+  getAllRoomOfGroup = () => {
+    // console.log('lấy dữ liệu mới nè');
+    this.groupResService
+      .getAllRoomOfGroupReservation(this.roomPriceData.resCode)
+      .subscribe((rooms) => {
+        this.roomPriceData.roomsData = rooms.rackrate;
+        this.roomPriceData.roomTypes = rooms.roomTypes;
+        this.filteredRoomsData = [...this.roomPriceData.roomsData];
+        this.filterByRoomType();
+      });
+  };
   // Hàm xử lý khi click vào cột action
   handleActionColumnClick(rowData: any) {
     // console.log('Action column clicked for row:', rowData);
@@ -66,8 +93,16 @@ export class ChangeRoomPriceComponent implements OnInit {
       .subscribe((data) => {
         if (data && data.length > 0) {
           this.rackRateData = data;
-          this.arrivalDate = new Date(rowData.arrivalDate);
-          this.departureDate = new Date(rowData.departureDate);
+          this.arrivalDate = parse(
+            rowData.arrivalDate,
+            'dd/MM/yyyy',
+            new Date()
+          );
+          this.departureDate = parse(
+            rowData.departureDate,
+            'dd/MM/yyyy',
+            new Date()
+          );
           this.noAdults = rowData.noAdults;
           this.noChildren = rowData.noChildren;
           this.roomCode = rowData.roomCode;
@@ -99,12 +134,13 @@ export class ChangeRoomPriceComponent implements OnInit {
           this.selectedRooms
         )
         .subscribe(
-          (response) => {
+          async (response) => {
             this.noti = response.message;
             this.selectedRowKeys = [];
             this.selectedRooms = [];
-            this.getAllRoomOfGroup();
             this.khoiTao();
+            this.getAllRoomOfGroup();
+            this.filterByRoomType();
           },
           (error) => {
             // console.error('Error updating room charge:', error);

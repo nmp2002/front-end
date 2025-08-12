@@ -24,16 +24,18 @@
           [height]="25"
         ></dx-select-box>
       </div>
-      <div class="col-md-3">
-        <label>Tính VAT?</label>
+      <div class="col-md-3 mt-4">
+        
         <dx-check-box
+          text="Tính VAT?"
           [value]="rackRateDetails.length > 0 && rackRateDetails[0].vat === 1"
           (onValueChanged)="onVatChanged($event.value)"
         ></dx-check-box>
       </div>
-      <div class="col-md-3">
-        <label>Tính dịch vụ ?</label>
+      <div class="col-md-3 mt-4">
+        
         <dx-check-box
+          text="Tính dịch vụ?"
           [value]="
             rackRateDetails.length > 0 && rackRateDetails[0].service === 1
           "
@@ -44,11 +46,10 @@
 
     <!-- Hàng 2 -->
     <div class="row mb-1">
-      <div class="col-md-3">
+      <div class="col-md-3 readonly">
         <label>Ngày đến</label>
         <dx-date-box
           [readOnly]="true"
-          id="readonly"
           [stylingMode]="'filled'"
           formControlName="arrivalDate"
           displayFormat="dd/MM/yyyy"
@@ -58,11 +59,10 @@
           [height]="30"
         ></dx-date-box>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-3 readonly">
         <label>Ngày đi</label>
         <dx-date-box
           [readOnly]="true"
-          id="readonly"
           [stylingMode]="'filled'"
           formControlName="departureDate"
           displayFormat="dd/MM/yyyy"
@@ -72,21 +72,19 @@
           [height]="30"
         ></dx-date-box>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-3 readonly">
         <label>Số đêm</label>
         <dx-text-box
           formControlName="numberOfNights"
-          id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
           [height]="30"
         ></dx-text-box>
       </div>
-      <div class="col-md-3">
+      <div class="col-md-3 readonly">
         <label>Phòng số</label>
         <dx-text-box
           formControlName="roomCode"
-          id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
           [height]="30"
@@ -94,12 +92,11 @@
       </div>
     </div>
     <!-- Hàng 4 -->
-    <div class="row mb-1">
+    <div class="row mb-1 readonly">
       <div class="col-md-6">
         <label>Tên khách hàng</label>
         <dx-text-box
           formControlName="customerName"
-          id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
           [height]="30"
@@ -109,7 +106,6 @@
         <label>Người lớn</label>
         <dx-number-box
           formControlName="adults"
-          id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
           [height]="30"
@@ -119,7 +115,6 @@
         <label>Trẻ em</label>
         <dx-number-box
           formControlName="children"
-          id="readonly"
           [readOnly]="true"
           [stylingMode]="'filled'"
           [height]="30"
@@ -129,13 +124,12 @@
 
     <!-- Hàng 4 -->
     <div class="row mb-3">
-      <div class="col-md-6">
+      <div class="col-md-6 readonly">
         <label>Trung bình giá</label>
         <dx-number-box
           formControlName="averagePrice"
           [format]="'#,##0'"
           [readOnly]="true"
-          id="readonly"
           [min]="1"
           [stylingMode]="'filled'"
           (onValueChanged)="onAveragePriceChanged($event.value)"
@@ -182,7 +176,7 @@
     </div>
 
     <!-- DataGrid -->
-    <div class="form-group mt-3">
+    <div class="form-group mt-3 rackrate">
       <dx-data-grid
         [dataSource]="rackRateDetails"
         [showBorders]="true"
@@ -266,7 +260,7 @@
       [width]="50"
       class="ms-1"
       text="Thoát"
-      type="danger"
+      type="default"
       (onClick)="onClose()"
     ></dx-button>
   </div>

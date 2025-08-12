@@ -1,4 +1,4 @@
-::ng-deep {
+.selectRoom ::ng-deep {
   .header {
     display: flex;
     justify-content: space-between;
@@ -7,17 +7,10 @@
     border-bottom: 1px solid #ddd;
   }
 
-  .selected-rooms {
-    font-size: 14px;
-    color: #333;
-  }
-  .dx-popup-content {
-    padding-top: 0px;
-  }
-  .selectRoom .compact-grid .dx-data-row {
+  .compact-grid .dx-data-row {
     height: 20px !important;
   }
-  .selectRoom .dx-datagrid-rowsview .dx-row {
+  .dx-datagrid-rowsview .dx-row {
     height: 20px !important; /* hoặc giá trị bạn muốn */
   }
 }

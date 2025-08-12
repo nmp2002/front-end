@@ -19,6 +19,8 @@ export class SelectRoomComponent implements OnInit {
   @Input() formControl: any;
   @Input() isUpdate: boolean;
   @Input() dataNationality: { id: number | undefined; name: string | undefined }[] = [];
+  @Input() isGroupFormVisible = false; 
+  @Input() openLinkGuest = false;
   @Output() close = new EventEmitter<void>();
   @Output() groupGuestListChange = new EventEmitter<any[]>();
   @Output() roomDataValueChange = new EventEmitter<any[]>();
@@ -39,7 +41,6 @@ export class SelectRoomComponent implements OnInit {
   selectedRooms: any[] = [];
   selectedChildRooms: any[] = [];
   selectedRowData: any;
-  isGroupFormVisible = false; // Điều khiển hiển thị component con
   groupFormData: any[] = []; // Dữ liệu nhận về từ GroupMemberComponent
   selectedTabIndex: number = 0;
   //lưu giá của các phòng, truyền xuống selectroom
