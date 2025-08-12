@@ -10,7 +10,7 @@ import { FolioHistoryComponent } from './event-modal/folio-history/folio-history
 import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
 import { CashierManagementComponent } from './cashier-management/cashier-management.component';
 import { DepositPaymentListPageComponent } from './cashier-management/deposit-payment-list/deposit-payment-list-page.component';
-import { GuestFolioHistoryComponent } from './event-modal/account-payment/guest-folio-history/guest-folio-history.component';
+import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
 
 
 const routes: Routes = [

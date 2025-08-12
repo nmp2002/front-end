@@ -825,6 +825,7 @@ export class ReservationComponent implements OnInit {
   }
 
   deleteGuest(guest: any): void {
+  const guestsArray = this.form.get('guests') as FormArray;
     Swal.fire({
       title: 'Xác nhận xoá',
       text: `Bạn có chắc muốn xoá khách "${guest.firstName}" khỏi phòng không?`,
@@ -836,7 +837,6 @@ export class ReservationComponent implements OnInit {
       cancelButtonColor: '#3085d6'
     }).then((result) => {
       if (result.isConfirmed) {
-        const guestsArray = this.form.get('guests') as FormArray;
         const index = guestsArray.value.findIndex((g: any) => g.guestId === guest.guestId);
 
         if (index !== -1) {
@@ -1346,9 +1346,10 @@ export class ReservationComponent implements OnInit {
 
     const guestsArray = this.form.get('guests') as FormArray;
     const firstGuest = guestsArray.at(0)?.value;
-
+    // Nếu phòng chưa có khách thì khách đầu tiên là đại diện
+    const isFirstGuest = guestsArray.length === 0;
     const newGuestForm = this.createGuest({
-      daiDien: false,
+      daiDien: isFirstGuest,
       firstName: ``,
       gender: 'Nam',
       idNumber: '',
@@ -1357,8 +1358,22 @@ export class ReservationComponent implements OnInit {
       arrivalDate: firstGuest?.arrivalDate || this.form.get('arrivalDate')?.value,
       departureDate: firstGuest?.departureDate || this.form.get('departureDate')?.value
     });
-
     guestsArray.push(newGuestForm);
+    // Nếu đang isUpdate và phòng vừa rỗng, giữ lại id và resCode cũ trên form
+    if (this.isUpdate && guestsArray.length === 1) {
+      // Nếu formData.id đang undefined/null thì patch lại từ dữ liệu cũ
+      if (!this.form.get('id')?.value && this.currentRoomInfo && this.currentRoomInfo.id) {
+        this.form.patchValue({
+          id: this.currentRoomInfo.id
+        });
+      }
+      // resCode cũng phải giữ nguyên
+      if (!this.form.get('resCode')?.value && this.currentRoomInfo && this.currentRoomInfo.roomNo) {
+        this.form.patchValue({
+          resCode: this.currentRoomInfo.roomNo
+        });
+      }
+    }
 
     // Lấy guestId vừa thêm
     const newIndex = guestsArray.length - 1;
@@ -1411,16 +1426,30 @@ export class ReservationComponent implements OnInit {
 
     const guestsArray = this.form.get('guests') as FormArray;
     const firstGuest = guestsArray.at(0)?.value;
+    // Nếu phòng chưa có khách thì khách đầu tiên là đại diện
+    const isFirstGuest = guestsArray.length === 0;
     const newGuestForm = this.createGuest({
-      daiDien: false,
+      daiDien: isFirstGuest,
       firstName: ``,
       gender: 'Nữ',
       personType: 'Trẻ em',
       arrivalDate: firstGuest?.arrivalDate || this.form.get('arrivalDate')?.value,
       departureDate: firstGuest?.departureDate || this.form.get('departureDate')?.value
     });
-
     guestsArray.push(newGuestForm);
+    // Nếu đang isUpdate và phòng vừa rỗng, giữ lại id và resCode cũ trên form
+    if (this.isUpdate && guestsArray.length === 1) {
+      if (!this.form.get('id')?.value && this.currentRoomInfo && this.currentRoomInfo.id) {
+        this.form.patchValue({
+          id: this.currentRoomInfo.id
+        });
+      }
+      if (!this.form.get('resCode')?.value && this.currentRoomInfo && this.currentRoomInfo.roomNo) {
+        this.form.patchValue({
+          resCode: this.currentRoomInfo.roomNo
+        });
+      }
+    }
     const newIndex = guestsArray.length - 1;
     const newGuestId = guestsArray.at(newIndex).get('guestId')?.value;
     this.selectedGuestIndex = newIndex;
@@ -2547,14 +2576,24 @@ export class ReservationComponent implements OnInit {
   onCapNhat(redirect: boolean = false): void {
     if (!this.form.valid) {
       this.form.markAllAsTouched();
-
       Swal.fire({
         icon: 'error',
         title: 'Dữ liệu không hợp lệ',
         text: 'Vui lòng kiểm tra lại thông tin trước khi cập nhật.',
         confirmButtonText: 'Đã hiểu',
       });
-
+      return;
+    }
+    // Kiểm tra nếu không còn khách nào trong phòng thì báo lỗi
+    const guestsArray = this.form.get('guests') as FormArray;
+    if (guestsArray && guestsArray.length === 0) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Không có khách!',
+        text: 'Phòng phải có ít nhất 1 khách. Vui lòng thêm khách trước khi cập nhật.',
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#d33',
+      });
       return;
     }
     if (this.isCheckInTicked) {

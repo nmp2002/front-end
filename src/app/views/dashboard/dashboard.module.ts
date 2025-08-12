@@ -82,7 +82,7 @@ import { CashierReportViewerComponent } from './cashier-management/cashier-repor
 import { SafeUrlPipe } from './cashier-management/cashier-report-viewer/safe-url.pipe';
 import { BreakfastPopupComponent } from './cashier-management/breakfast-popup/breakfast-popup.component';
 import { DepositPaymentListPageComponent } from './cashier-management/deposit-payment-list/deposit-payment-list-page.component';
-import { GuestFolioHistoryComponent } from './event-modal/account-payment/guest-folio-history/guest-folio-history.component';
+import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
