@@ -2910,6 +2910,13 @@ export class ReservationComponent implements OnInit {
     }
     if (this.isCheckInTicked) {
       this.form.get('status')?.setValue(3);
+    } else {
+      // Nếu bỏ check-in, kiểm tra có đặt cọc không
+      if (this.totalDepositPaid > 0) {
+        this.form.get('status')?.setValue(2);
+      } else {
+        this.form.get('status')?.setValue(1);
+      }
     }
     function formatBirthday(birthday: string | Date): string | null {
       if (!birthday) return null;

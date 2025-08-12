@@ -31,6 +31,7 @@ export class HomepageComponent implements AfterViewInit {
   floorList: Floor[] = [];
   skipRoomSelect = false;
   suppressRoomSelect = false;
+  suppressFloorSelect = false; // Thêm biến cờ để ngăn onFloorChanged
   viewMode: 'day' | 'hour' = 'day';
   selectedReservation: any = {};
   selectedEventData: any; // Khai báo biến dùng để truyền vào app-service
@@ -640,6 +641,10 @@ export class HomepageComponent implements AfterViewInit {
   }
 
   onFloorChanged(e: any): void {
+    if (this.suppressFloorSelect) {
+      this.suppressFloorSelect = false;
+      return;
+    }
     const selectedFloor = e.value;
     this.selectedReservation.floor = selectedFloor;
     const firstRoom = this.roomsList.find(
@@ -692,8 +697,9 @@ export class HomepageComponent implements AfterViewInit {
       this.selectedReservation.floor = event.roomData.floor;
       this.selectedReservation.address = address;
       this.selectedReservation.gender = gender;
-      // Ngăn onRoomSelected chạy
+      // Ngăn onRoomSelected và onFloorChanged chạy
       this.suppressRoomSelect = true;
+      this.suppressFloorSelect = true;
       this.selectedRoomId = event.roomId?.toString();
 
       // Cập nhật lại giao diện để row được highlight
