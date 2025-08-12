@@ -30,6 +30,15 @@ import { forkJoin } from 'rxjs';
   styleUrls: ['./account-payment.component.scss']
 })
 export class AccountPaymentComponent implements OnInit {
+  /**
+   * Tính tổng tiền đặt cọc đã chọn, loại bỏ các dòng auto-tick (màu đỏ, balance === 0)
+   */
+  get selectedDepositAmountManual(): number {
+    // Chỉ tính các deposit đang được chọn và balance > 0 (không phải auto-tick đỏ)
+    return this.dataDeposit
+      .filter(row => this.selectedDepositRowKeys.includes(row.id) && row.balance > 0)
+      .reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
+  }
 
 
 
@@ -729,30 +738,57 @@ export class AccountPaymentComponent implements OnInit {
     invoices.push(invoice);
 
     // ✅ Payment detail
-    const paymentDetails: TblPaymentDetail[] = this.paymentRows.map(row => ({
-      amount: row.amountUsd > 0 ? row.amountUsd : row.amountVnd,
-      cardNumber: row.cardNumber,
-      cashierId: 1,
-      companyId: row.companyId,
-      creditCardId: row.creditCardId,
-      currencyId: row.amountUsd > 0 ? 2 : 1,
-      cvv: row.cvv,
-      datePayment: row.date,
-      exchangeRate: row.amountUsd > 0 ? row.exchangeRate : 1,
-      expireDate: row.expireDate,
-      guestId: row.guestId,
-      id: 0,
-      invoiceId: 0,
-      invoiceType: this.selectedInvoiceType,
-      note: row.note,
-      outlet: '',
-      paymentId: row.paymentId,
-      paymentNo: 0,
-      resId: this.selectedReservation?.resCode || 0,
-      timePayment: typeof row.timePayment === 'number'
-        ? row.timePayment
-        : (row.timePayment ? new Date(row.timePayment).getTime() : new Date().getTime())
-    }));
+    let paymentDetails: TblPaymentDetail[] = [];
+    if (!this.isPaymentExtensionVisible || !this.paymentRows.length) {
+      // Nếu không phải thanh toán mở rộng, luôn tạo 1 payment detail cho invoice
+      paymentDetails = [{
+        amount: invoiceAmount,
+        cardNumber: this.paymentForm.get('cardNumber')?.value || '',
+        cashierId: 1,
+        companyId: this.paymentForm.get('companyId')?.value || null,
+        creditCardId: this.paymentForm.get('creditCardId')?.value || null,
+        currencyId: this.paymentForm.get('currencyId')?.value || 1,
+        cvv: this.paymentForm.get('cvv')?.value || '',
+        datePayment: datePayment,
+        exchangeRate: this.paymentForm.get('exchangeRate')?.value || 1,
+        expireDate: this.paymentForm.get('expireDate')?.value || null,
+        guestId: this.paymentForm.get('guestId')?.value || null,
+        id: 0,
+        invoiceId: 0,
+        invoiceType: this.selectedInvoiceType,
+        note: this.paymentForm.get('note')?.value || '',
+        outlet: '',
+        paymentId: this.paymentForm.get('paymentId')?.value || null,
+        paymentNo: 0,
+        resId: this.selectedReservation?.resCode || 0,
+        timePayment: timePayment
+      }];
+    } else {
+      paymentDetails = this.paymentRows.map(row => ({
+        amount: row.amountUsd > 0 ? row.amountUsd : row.amountVnd,
+        cardNumber: row.cardNumber,
+        cashierId: 1,
+        companyId: row.companyId,
+        creditCardId: row.creditCardId,
+        currencyId: row.amountUsd > 0 ? 2 : 1,
+        cvv: row.cvv,
+        datePayment: row.date,
+        exchangeRate: row.amountUsd > 0 ? row.exchangeRate : 1,
+        expireDate: row.expireDate,
+        guestId: row.guestId,
+        id: 0,
+        invoiceId: 0,
+        invoiceType: this.selectedInvoiceType,
+        note: row.note,
+        outlet: '',
+        paymentId: row.paymentId,
+        paymentNo: 0,
+        resId: this.selectedReservation?.resCode || 0,
+        timePayment: typeof row.timePayment === 'number'
+          ? row.timePayment
+          : (row.timePayment ? new Date(row.timePayment).getTime() : new Date().getTime())
+      }));
+    }
 
     const requestData = {
       guestInvoiceRequest: invoice,
@@ -975,8 +1011,9 @@ export class AccountPaymentComponent implements OnInit {
 
   // Tính lại tổng tiền đặt cọc đã chọn
   if (this.selectedDepositRowKeys.length > 0) {
+    // Chỉ tính các dòng deposit được tick thủ công (không phải auto-tick đỏ)
     this.selectedDepositAmount = this.dataDeposit
-      .filter(row => this.selectedDepositRowKeys.includes(row.id))
+      .filter(row => this.selectedDepositRowKeys.includes(row.id) && row.balance > 0)
       .reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
   } else {
     this.selectedDepositAmount = 0;

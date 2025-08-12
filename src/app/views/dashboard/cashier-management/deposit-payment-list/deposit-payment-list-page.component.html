@@ -1,60 +1,97 @@
-<div class="deposit-payment-list-page" style="height: 100%; background: #eaf1fa;">
+<div class="deposit-payment-list-page" style="height: 100%; background: #eaf1fa; overflow-x: hidden;">
   <div class="row" style="height: 100%">
     <div class="col-2" style="background: #eaf1fa; height: 100%">
       <!-- Filter panel giống legacy -->
-      <form style="display: block; width: 100%; padding: 0; margin: 0;">
+      <form #formSearch="ngForm" (ngSubmit)="onSearch()" style="display: block; width: 100%; padding: 0 0 0 10px; margin: 0;">
         <div style="width: 100%; margin-bottom: 10px; display: flex; gap: 10px;">
           <div style="flex: 1; min-width: 0;">
             <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Từ ngày</label>
-            <dx-date-box [width]="'100%'" [height]="22" displayFormat="dd/MM/yyyy"></dx-date-box>
+    <dx-date-box
+              displayFormat="dd/MM/yyyy"
+              [width]="'100%'"
+              [height]="25"
+              [(value)]="fromDate"
+            ></dx-date-box>
           </div>
           <div style="flex: 1; min-width: 0;">
             <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Đến ngày</label>
-            <dx-date-box [width]="'100%'" [height]="22" displayFormat="dd/MM/yyyy"></dx-date-box>
+              <dx-date-box
+              displayFormat="dd/MM/yyyy"
+              [width]="'100%'"
+              [height]="25"
+              [(value)]="toDate"
+            ></dx-date-box>
           </div>
         </div>
         <div style="width: 100%; margin-bottom: 10px; display: flex; gap: 10px;">
           <div style="flex: 1; min-width: 0;">
             <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Từ giờ</label>
-            <dx-text-box [width]="'100%'" [height]="22" [mask]="'00:00:00'" placeholder="__:__:__"></dx-text-box>
+                      <dx-text-box
+              #fromTimeBoxRef
+              [width]="'100%'"
+              [height]="25"
+              [mask]="'00:00:00'"
+              placeholder="HH:mm:ss"
+              [(ngModel)]="fromTime"
+              name="fromTime"
+              (onValueChanged)="onTimeTextBoxChanged($event, 'fromTime')"
+            ></dx-text-box>
           </div>
           <div style="flex: 1; min-width: 0;">
             <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Đến giờ</label>
-            <dx-text-box [width]="'100%'" [height]="22" [mask]="'00:00:00'" placeholder="__:__:__"></dx-text-box>
+            <dx-text-box
+              #toTimeBoxRef
+              [width]="'100%'"
+              [height]="25"
+              [mask]="'00:00:00'"
+              placeholder="HH:mm:ss"
+              [(ngModel)]="toTime"
+              name="toTime"
+              (onValueChanged)="onTimeTextBoxChanged($event, 'toTime')"
+            ></dx-text-box>
           </div>
         </div>
         <div style="width: 100%; margin-bottom: 10px;">
           <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Thu ngân</label>
-          <dx-select-box [width]="'100%'" [height]="22"></dx-select-box>
+          <dx-select-box [width]="'100%'" [height]="25" [(ngModel)]="filterModel.cashier" name="cashier"></dx-select-box>
         </div>
         <div style="width: 100%; margin-bottom: 10px;">
           <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Phương thức thanh toán</label>
-          <dx-select-box [width]="'100%'" [height]="22"></dx-select-box>
+          <dx-select-box [width]="'100%'" [height]="25" [(ngModel)]="filterModel.paymentMethod" name="paymentMethod"></dx-select-box>
         </div>
         <div style="width: 100%; margin-bottom: 10px;">
           <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Tìm theo tên khách</label>
-          <dx-text-box [width]="'100%'" [height]="22"></dx-text-box>
+          <dx-text-box [width]="'100%'" [height]="25" [(ngModel)]="filterModel.customerName" name="customerName"></dx-text-box>
         </div>
         <div style="width: 100%; margin-bottom: 10px;">
           <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Tìm theo phòng</label>
-          <dx-text-box [width]="'100%'" [height]="22"></dx-text-box>
+          <dx-text-box [width]="'100%'" [height]="25" [(ngModel)]="filterModel.roomNo" name="roomNo"></dx-text-box>
         </div>
         <div style="width: 100%; margin-bottom: 10px;">
           <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Tìm theo hóa đơn</label>
-          <dx-text-box [width]="'100%'" [height]="22"></dx-text-box>
+          <dx-text-box [width]="'100%'" [height]="25" [(ngModel)]="filterModel.invoiceNumber" name="invoiceNumber"></dx-text-box>
         </div>
         <div style="width: 100%; margin-bottom: 10px;">
           <label class="legacy-label" style="font-size: 13px; margin-bottom: 0;">Bộ phận nhận</label>
-          <dx-select-box [width]="'100%'" [height]="22"></dx-select-box>
+          <dx-select-box [width]="'100%'" [height]="25" [(ngModel)]="filterModel.department" name="department"></dx-select-box>
         </div>
         <div style="width: 100%; margin-bottom: 8px; padding: 6px 0 6px 16px; background: none;">
-          <dx-check-box text="Đã kích hoạt" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 4px; font-size: 13px;"></dx-check-box>
-          <dx-check-box text="Chưa kích hoạt" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 4px; font-size: 13px;"></dx-check-box>
-          <dx-check-box text="Cả hai" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 0; font-size: 13px;"></dx-check-box>
+          <dx-check-box text="Đã kích hoạt" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 4px; font-size: 13px;"
+            [(ngModel)]="filterModel.status" name="statusActivated"
+            (onValueChanged)="filterModel.status = $event.value ? 'activated' : ''"
+          ></dx-check-box>
+          <dx-check-box text="Chưa kích hoạt" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 4px; font-size: 13px;"
+            [(ngModel)]="filterModel.status"  name="statusNotActivated"
+            (onValueChanged)="filterModel.status = $event.value ? 'notActivated' : ''"
+          ></dx-check-box>
+          <dx-check-box text="Cả hai" class="legacy-checkbox" style="display: block; height: 18px; margin-bottom: 0; font-size: 13px;"
+            [(ngModel)]="filterModel.status" name="statusAll"
+            (onValueChanged)="filterModel.status = $event.value ? '' : filterModel.status"
+          ></dx-check-box>
         </div>
         <div style="width: 100%; margin-bottom: 10px; display: flex; gap: 8px; padding-left: 16px;">
-          <dx-button text="Tìm kiếm" [height]="22" [width]="80" style="font-size: 13px;"></dx-button>
-          <dx-button text="Xóa trắng" [height]="22" [width]="80" style="font-size: 13px;"></dx-button>
+          <dx-button text="Tìm kiếm" [height]="25" [width]="80" style="font-size: 13px;" (onClick)="onSearch()"></dx-button>
+          <dx-button text="Xóa trắng" [height]="25" [width]="80" style="font-size: 13px;" (onClick)="onClear()"></dx-button>
         </div>
       </form>
     </div>
@@ -67,20 +104,22 @@
         [paging]="{ enabled: false }"
       >
         <dxi-column dataField="user" caption="User"></dxi-column>
-        <dxi-column dataField="so" caption="Số"></dxi-column>
-        <dxi-column dataField="ngay" caption="Ngày"></dxi-column>
-        <dxi-column dataField="gio" caption="Giờ"></dxi-column>
-        <dxi-column dataField="resCode" caption="ResCode"></dxi-column>
-        <dxi-column dataField="soPhong" caption="Số phòng"></dxi-column>
-        <dxi-column dataField="ngayDenDi" caption="Ngày đến -> ngày đi"></dxi-column>
-        <dxi-column dataField="tenKhach" caption="Tên khách"></dxi-column>
+        <dxi-column dataField="depositNumber" caption="Số"></dxi-column>
+        <dxi-column dataField="depositDate" caption="Ngày"    dataType="date"
+          format="dd/MM/yyyy"></dxi-column>
+        <dxi-column dataField="depositTime" caption="Giờ"  dataType="date"
+          format="HH:mm:ss"></dxi-column>
+        <dxi-column dataField="resid" caption="ResCode"></dxi-column>
+        <dxi-column dataField="roomNo" caption="Số phòng"></dxi-column>
+        <dxi-column dataField="stayPeriod" caption="Ngày đến -> ngày đi"></dxi-column>
+        <dxi-column dataField="customerName" caption="Tên khách"></dxi-column>
         <dxi-column dataField="congTy" caption="Công ty"></dxi-column>
-        <dxi-column dataField="tongTien" caption="Tổng tiền" dataType="number" format="#,##0"></dxi-column>
+        <dxi-column dataField="amount" caption="Tổng tiền" dataType="number" format="#,##0"></dxi-column>
         <dxi-column dataField="doiTru" caption="Đối trừ"></dxi-column>
-        <dxi-column dataField="phuongThuc" caption="Phương thức"></dxi-column>
+        <dxi-column  [calculateCellValue]="getPaymentMethod"caption="Phương thức"></dxi-column>
         <dxi-column dataField="kichHoat" caption="Kích hoạt" dataType="boolean"></dxi-column>
         <dxi-column dataField="soHoaDon" caption="Số hóa đơn"></dxi-column>
-        <dxi-column dataField="ngayHoaDi" caption="Ngày hóa đi"></dxi-column>
+        <dxi-column dataField="ngayHoaDi" caption="Ngày hóa đơn"></dxi-column>
         <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
         <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
       </dx-data-grid>
@@ -92,7 +131,7 @@
           <dx-button text="Xóa" [height]="25"></dx-button>
           <dx-button text="In Excel..." [height]="25"></dx-button>
           <dx-button text="In danh sách" [height]="25"></dx-button>
-          <dx-button text="Thoát" [height]="28"></dx-button>
+          <dx-button text="Thoát" [height]="28" (onClick)="onExit()"></dx-button>
         </div>
       </div>
     </div>

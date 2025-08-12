@@ -1,3 +1,4 @@
+
 import { Component, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
@@ -33,6 +34,8 @@ export class CashierManagementComponent implements OnInit {
   filterInvoice: boolean = false;
   filterGuest: boolean = false;
   filterAll: boolean = true;
+    breakfastPopupVisible = false;
+  breakfastData: any = {};
   fromTime: string = '';
   toTime: string = '';
   dataPayment: { id: number | undefined; name: string | undefined }[] = [];
@@ -87,7 +90,9 @@ export class CashierManagementComponent implements OnInit {
     // Thêm các trường filter chuỗi cho binding template
     roomNoFilter: '',
     invoiceNumberFilter: '',
-    guestResIdFilter: ''
+    guestResIdFilter: '',
+    arrivalDateFrom:  null,
+    arrivalDateTo:  null
   };
 
 
@@ -113,10 +118,26 @@ export class CashierManagementComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    // Set default fromDate and toDate to today
-    const today = new Date();
-    this.fromDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-    this.toDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    // Nếu có session thì khôi phục trạng thái
+    const session = sessionStorage.getItem('cashier-session');
+    if (session) {
+      const state = JSON.parse(session);
+      this.fromDate = state.fromDate ? new Date(state.fromDate) : new Date();
+      this.toDate = state.toDate ? new Date(state.toDate) : new Date();
+      this.fromTime = state.fromTime || '';
+      this.toTime = state.toTime || '';
+      if (state.filter) {
+        this.invoiceList = { ...this.invoiceList, ...state.filter };
+      }
+      setTimeout(() => window.scrollTo(0, state.scroll || 0), 100);
+      // Xóa session sau khi dùng nếu muốn
+      // sessionStorage.removeItem('cashier-session');
+    } else {
+      // Set default fromDate and toDate to today
+      const today = new Date();
+      this.fromDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+      this.toDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+    }
 
     this.loadPaymentOption();
     this.loadCurrency();
@@ -235,7 +256,8 @@ export class CashierManagementComponent implements OnInit {
     const today = new Date();
     this.fromDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
     this.toDate = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
+    this.fromTime = '';
+    this.toTime = '';
     this.paymentMethod = 'ALL';
     this.searchGuest = '';
     this.searchCompany = '';
@@ -247,6 +269,17 @@ export class CashierManagementComponent implements OnInit {
     this.filterInvoice = false;
     this.filterGuest = false;
     this.filterAll = true;
+    // Reset các trường filter trong invoiceList nếu có
+    this.invoiceList = {
+      ...this.invoiceList,
+      paymentId: null,
+      customerName: '',
+      roomNoFilter: '',
+      invoiceNumberFilter: '',
+      guestResIdFilter: '',
+      arrivalDateFrom: null,
+      arrivalDateTo: null
+    };
   }
   getCurrencyCode = (row: any): string => {
     const currency = this.dataCurrency.find(c => c.id === row.currencyId);
@@ -283,10 +316,13 @@ export class CashierManagementComponent implements OnInit {
   }
    // Đảm bảo luôn set selectedRowKey là object, không phải id
   onRowSelectionChanged(e: any) {
+    console.log('onRowSelectionChanged event:', e);
     if (e && e.selectedRowsData && e.selectedRowsData.length > 0) {
       this.selectedRowKey = e.selectedRowsData[0];
+      console.log('selectedRowKey set:', this.selectedRowKey);
     } else {
       this.selectedRowKey = null;
+      console.log('selectedRowKey cleared');
     }
   }
   onEdit() {
@@ -350,6 +386,15 @@ export class CashierManagementComponent implements OnInit {
 
 
     goToDepositPaymentListPage() {
+    // Lưu trạng thái filter, tab, scroll, v.v. trước khi chuyển trang
+    sessionStorage.setItem('cashier-session', JSON.stringify({
+      fromDate: this.fromDate,
+      toDate: this.toDate,
+      fromTime: this.fromTime,
+      toTime: this.toTime,
+      filter: this.invoiceList,
+      scroll: window.scrollY
+    }));
     this.router.navigate(['/dashboard/cashier-management/deposit-payment']);
   }
   // Đảm bảo hàm calculateCustomSummary là property để binding template không lỗi
@@ -427,7 +472,56 @@ export class CashierManagementComponent implements OnInit {
     return this.calculateTotalAmount(rowData) + (Number(rowData.discount) || 0);
   };
 
+ openBreakfastPopup() {
+    this.breakfastPopupVisible = true;
+    // Khởi tạo dữ liệu mẫu nếu cần
+    this.breakfastData = {
+      date: new Date(),
+      creator: '',
+      currency: 'VND',
+      price: 0,
+      expectedCount: 0,
+      actualCount: 0,
+      extraCount: 0,
+      note: '',
+      tableData: []
+    };
+  }
+    // Hiển thị popup phiếu đặt cọc khi click chuột phải vào dòng hóa đơn
+  onRowRightClick(e: any) {
+    if (e && e.data) {
+      this.selectedRowKey = e.data;
+      this.openDepositPaymentListForInvoice(e.data);
+    }
+  }
 
-
+  // Lấy danh sách phiếu đặt cọc cho hóa đơn được chọn
+  openDepositPaymentListForInvoice(invoice: any) {
+    // TODO: Gọi API lấy danh sách phiếu đặt cọc theo invoice nếu cần
+    // Hiện tại dùng dữ liệu mẫu
+    this.depositPaymentListData = [
+      {
+        user: invoice.staffName || 'LETAN',
+        so: invoice.depositId || '',
+        ngay: invoice.datePayment ? (new Date(invoice.datePayment)).toLocaleDateString('vi-VN') : '',
+        gio: invoice.timePayment ? (new Date(invoice.timePayment)).toLocaleTimeString('vi-VN') : '',
+        resCode: invoice.guestResId || invoice.resCode || '',
+        soPhong: invoice.roomNo || '',
+        ngayDenDi: invoice.stayPeriod || '',
+        tenKhach: invoice.customerName || '',
+        congTy: invoice.company || '',
+        tongTien: invoice.depositAmount || 0,
+        doiTru: '',
+        phuongThuc: this.getPaymentMethod(invoice),
+        kichHoat: true,
+        soHoaDon: invoice.invoiceNumber || '',
+        ngayHoaDi: '',
+        tienTe: this.getCurrencyCode(invoice),
+        ghiChu: invoice.note || ''
+      }
+    ];
+    this.depositPaymentListTotalVND = this.depositPaymentListData.reduce((sum, item) => sum + (item.tongTien || 0), 0);
+    this.depositPaymentListVisible = true;
+  }
 
 }

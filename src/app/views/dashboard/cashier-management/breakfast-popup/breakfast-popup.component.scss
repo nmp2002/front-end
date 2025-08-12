@@ -1,81 +1,160 @@
-.breakfast-modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
-  background: rgba(0,0,0,0.25);
+// Biến dùng chung cho min-width label
+$label-min-width: 120px;
+// Row with 2 fields side by side
+.form-group-row {
+  display: flex;
+  gap: 0;
+  margin-bottom: 10px;
+}
+.form-group-row .form-group.half {
+  flex: 1 1 0%;
   display: flex;
   align-items: center;
-  justify-content: center;
-  z-index: 9999;
+  gap: 8px;
+  margin-bottom: 0;
+  padding-right: 8px;
 }
-.breakfast-content {
-  background: #f8f9fa;
-  border-radius: 10px;
-  box-shadow: 0 4px 24px rgba(0,0,0,0.18);
-  min-width: 400px;
-  max-width: 90vw;
-  width: 500px;
-  overflow: hidden;
+.form-group-row .form-group.half label {
+  min-width: $label-min-width;
+  margin-right: 6px;
+  text-align: right;
+  padding-left: 2px;
 }
-.breakfast-header {
-  background: #1976d2;
-  color: #fff;
-  padding: 12px 24px;
-  font-weight: bold;
-  font-size: 18px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.breakfast-title {
-  letter-spacing: 1px;
-}
-.breakfast-body {
-  padding: 24px;
-}
-.breakfast-form label {
-  display: block;
-  margin-top: 8px;
-  font-weight: 500;
-}
-.breakfast-form input,
-.breakfast-form textarea {
-  width: 100%;
+// Custom fieldset/legend style
+.custom-fieldset {
+  border: 1px solid #cfd8dc;
+  border-radius: 6px;
+  padding: 14px 16px 10px 16px;
   margin-bottom: 12px;
-  padding: 6px;
+  background: transparent;
+  position: relative;
+}
+.custom-legend {
+  position: absolute;
+  top: -14px;
+  left: 18px;
+  background: #fff;
+  color: #1a237e;
+  font-weight: bold;
+  font-size: 15px;
+  padding: 0 10px;
   border-radius: 4px;
-  border: 1px solid #ccc;
+  z-index: 1;
+  letter-spacing: 0.5px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+}
+.breakfast-popup-body {
+  background: #e5eaf6;
+  border: 1px solid #b0b7c3;
+  border-radius: 6px;
+  padding: 18px 18px 10px 18px;
+}
+// Deposit-modal style for popup and grid
+.breakfast-popup-body.container {
+  background: #f7f9fb;
+  border-radius: 6px;
+  padding: 18px 18px 8px 18px;
+  box-sizing: border-box;
+  min-width: 600px;
+}
+.section-title {
+  font-weight: bold;
+  color: #1a237e;
+  margin-bottom: 10px;
+  font-size: 16px;
+}
+.form-group {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+.form-group label {
+  display: inline-block;
+  min-width: $label-min-width;
+  font-weight: 500;
+  color: #222;
+  font-size: 14px;
+  margin-bottom: 0;
+  margin-right: 6px;
+  text-align: right;
+  padding-left: 2px;
+}
+.form-group dx-date-box,
+.form-group dx-text-box,
+.form-group dx-select-box,
+.form-group dx-number-box,
+.form-group dx-text-area {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 10px 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+::ng-deep .dx-text-box, ::ng-deep .dx-date-box, ::ng-deep .dx-select-box, ::ng-deep .dx-number-box, ::ng-deep .dx-text-area {
+  width: 100% !important;
+  min-width: 0;
+}
+::ng-deep .dx-text-box .dx-texteditor-input,
+::ng-deep .dx-date-box .dx-texteditor-input,
+::ng-deep .dx-select-box .dx-texteditor-input,
+::ng-deep .dx-number-box .dx-texteditor-input {
+  height: 30px !important;
+  font-size: 14px;
+}
+::ng-deep .dx-text-area .dx-texteditor-input {
+  min-height: 60px;
+  font-size: 14px;
+}
+.breakfast-popup-table {
+  margin-top: 0;
+  background: #f7f9fb;
+  border-radius: 6px;
+  border: 1px solid #d3dbe6;
+  padding: 0 4px 4px 4px;
+  box-sizing: border-box;
+  min-width: 100%;
+}
+::ng-deep .dx-datagrid {
+  border-radius: 6px;
+  border: 1px solid #d3dbe6;
   background: #fff;
 }
-.breakfast-actions {
-  display: flex;
-  gap: 12px;
-  margin-top: 16px;
+::ng-deep .dx-datagrid-headers,
+::ng-deep .dx-datagrid-rowsview {
+  font-size: 13px;
 }
-.action-btn {
-  background: #1976d2;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  padding: 8px 16px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s;
+::ng-deep .dx-datagrid .dx-row > td {
+  padding: 2px 6px;
+  height: 30px;
 }
-.action-btn:hover {
-  background: #1565c0;
-}
-.close-btn {
-  background: none;
-  border: none;
-  color: #fff;
-  font-size: 24px;
+::ng-deep .dx-datagrid .dx-header-row > td {
+  background: #e0e0e0;
   font-weight: bold;
-  cursor: pointer;
-  transition: color 0.2s;
 }
-.close-btn:hover {
-  color: #ff5252;
+::ng-deep .dx-datagrid .dx-row-alt {
+  background: #f7f7f7;
+}
+// Tinh chỉnh DevExtreme grid cho giống Winform
+::ng-deep .breakfast-popup-table .dx-datagrid {
+  background: #f4f7fb;
+  font-size: 13px;
+  border-radius: 4px;
+}
+::ng-deep .breakfast-popup-table .dx-datagrid-headers {
+  background: #e5eaf6;
+  color: #1a237e;
+  font-weight: bold;
+}
+::ng-deep .breakfast-popup-table .dx-row {
+  background: #f4f7fb;
+}
+
+
+::ng-deep .breakfast-popup-table .dx-row-alt {
+  background: #e9f0fa;
 }

@@ -43,5 +43,9 @@ export class DepositPaymentService {
       httpOptions
     );
   }
+     searchGuestInvoice(model: any): Observable<TblDepositPayment[]> {
+        const url = this.baseURL + 'searchDeposit';
+        return this.http.post<TblDepositPayment[]>(url, model, httpOptions);
+      }
 
 }
