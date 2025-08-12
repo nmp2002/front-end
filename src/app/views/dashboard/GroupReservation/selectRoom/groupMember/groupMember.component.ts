@@ -198,11 +198,11 @@ export class GroupMemberComponent implements OnInit {
       this.totalAdults += row.personType == 'Người lớn' ? 1 : 0;
       this.totalChildren += row.personType == 'Trẻ em' ? 1 : 0;
     });
-    this.formControl.patchValue({
-      adults: this.totalAdults,
-      children: this.totalChildren,
-      rooms: this.totalSelectedRooms,
-    });
+    // this.formControl.patchValue({
+    //   adults: this.totalAdults,
+    //   children: this.totalChildren,
+    //   rooms: this.totalSelectedRooms,
+    // });
     // console.log('dataSource', this.dataSource);
 
     this.dataSource.forEach((row) => {
@@ -280,11 +280,11 @@ export class GroupMemberComponent implements OnInit {
     }
   }
   handleConfirm() {
-    this.formControl.patchValue({
-      adults: this.totalAdults,
-      children: this.totalChildren,
-      rooms: this.totalSelectedRooms,
-    });
+    // this.formControl.patchValue({
+    //   adults: this.totalAdults,
+    //   children: this.totalChildren,
+    //   rooms: this.totalSelectedRooms,
+    // });
     this.confirm.emit(this.dataSource);
     this.close.emit();
   }

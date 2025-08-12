@@ -1,4 +1,10 @@
-import { Component, Inject, OnInit, ViewChild } from '@angular/core';
+import {
+  Component,
+  Inject,
+  OnInit,
+  ViewChild,
+  ViewEncapsulation,
+} from '@angular/core';
 import {
   FormArray,
   FormBuilder,
@@ -32,6 +38,7 @@ import { TblCurrency } from 'src/app/model/TblCurrency';
   selector: 'app-group-reservation',
   templateUrl: './groupReservation.component.html',
   styleUrls: ['./groupReservation.component.scss'],
+  encapsulation: ViewEncapsulation.Emulated,
 })
 export class GroupReservationComponent implements OnInit {
   form: FormGroup;
@@ -231,7 +238,7 @@ export class GroupReservationComponent implements OnInit {
 
   khoiTao = async () => {
     const params = await firstValueFrom(this.route.queryParams);
-
+    this.changePrice = true;
     if (params['resCode']) {
       const res = await firstValueFrom(
         this.groupResService.findById(params['resCode'])
@@ -254,12 +261,11 @@ export class GroupReservationComponent implements OnInit {
         departureDate: res.groupResRequest.departureDate,
         nights: this.form.get('groupResRequest.nights')?.value,
       };
-
-      this.changePrice = true;
       this.isTodayArrival = this.checkIfToday(
         this.form.get('groupResRequest.arrivalDate')?.value
       );
-      this.updatePeoPleAndCost();
+      this.cost = this.form.get('groupResRequest.totalRate')?.value;
+      // this.updatePeoPleAndCost();
     } else if (params['arrivalDate'] && params['departureDate']) {
       let res = await firstValueFrom(this.groupResService.getMaxResCode());
       res += 1;
@@ -459,13 +465,16 @@ export class GroupReservationComponent implements OnInit {
     }
   }
   openChangeRoomPrice() {
+    const id = this.form.get('groupResRequest.currencyId')?.value;
+    const code = this.dataCurrency.find((c) => c.id === id)?.code;
+
     this.roomPriceData = {
       resCode: this.form.get('groupResRequest.resCode')?.value,
       groupName: this.form.get('groupResRequest.group.groupName')?.value,
       arrivalDate: this.form.get('groupResRequest.arrivalDate')?.value,
       departureDate: this.form.get('groupResRequest.departureDate')?.value,
       nights: this.form.get('groupResRequest.nights')?.value,
-      currencyId: this.form.get('groupResRequest.currencyId')?.value,
+      currency: code,
       rooms: this.form.get('groupResRequest.rooms')?.value,
     };
     if (!this.isUpdate) {
@@ -745,23 +754,20 @@ export class GroupReservationComponent implements OnInit {
       }
     );
   }
+
   editLinkGuest(linkGuest: any): void {
     if (this.isUpdate && this.groupGuestListUpdate.length == 0) {
       this.router.navigate(['/dashboard/reservation'], {
         queryParams: { resCode: linkGuest.resId },
       });
     } else {
-      console.log('linkGuest:', this.groupGuestListUpdate);
+      // console.log('linkGuest:', this.groupGuestListUpdate);
 
       if (
-        this.groupGuestListUpdate.find(
-          (guest) => guest.roomCode == linkGuest.roomCode
-        )
+        this.dataSource.find((guest) => guest.roomCode == linkGuest.roomCode)
       ) {
         //mở lại form group member
-        this.isOpenSelectRoom = true;
         this.openLinkGuest = true;
-        this.isGroupFormVisible = true;
       } else {
         Swal.fire({
           title: 'Thông báo',
@@ -854,8 +860,7 @@ export class GroupReservationComponent implements OnInit {
   }
 
   calculatePriceDiscount() {
-    const nights = this.form.get('nights')?.value || 1;
-    this.priceDiscount = (this.cost * nights * this.discount) / 100;
+    this.priceDiscount = (this.cost * this.discount) / 100;
     this.form.patchValue({
       groupResRequest: {
         discount: this.priceDiscount,
@@ -929,10 +934,6 @@ export class GroupReservationComponent implements OnInit {
         { emitEvent: false }
       );
   }
-  onCostUpdated(newCost: number) {
-    // console.log('📌 Giá mới cập nhật từ con:', newCost);
-    this.cost = newCost; // Cập nhật cost
-  }
   // Mở dialog Select Room
   openSelectRoomDialog() {
     this.isOpenSelectRoom = true;
@@ -969,8 +970,8 @@ export class GroupReservationComponent implements OnInit {
       string,
       { adults: number; children: number }
     >();
-    const nights = this.form.get('groupResRequest.nights')?.value || 1;
-
+    // const nights = this.form.get('groupResRequest.nights')?.value || 1;
+    this.cost = 0;
     // console.log('data source:', this.dataSource);
     this.dataSource.forEach((guest) => {
       const key = guest.roomCode;
@@ -979,6 +980,7 @@ export class GroupReservationComponent implements OnInit {
         totalRate += guest.nightRate || 0;
         totalAdults += guest.noAdults || 0;
         totalChildren += guest.noChildren || 0;
+        this.cost += guest.totalRate;
         groupedRooms.set(key, {
           adults: guest.noAdults,
           children: guest.noChildren,
@@ -987,11 +989,10 @@ export class GroupReservationComponent implements OnInit {
     });
 
     const totalRooms = groupedRooms.size;
-    this.cost = totalRate * nights;
     this.form.get('groupResRequest')!.patchValue({
       nightRate: totalRate,
-      balancedue: totalRate * nights,
-      totalRate: totalRate * nights,
+      balancedue: this.cost,
+      totalRate: this.cost,
       adults: totalAdults,
       children: totalChildren,
       rooms: totalRooms,
@@ -1061,12 +1062,13 @@ export class GroupReservationComponent implements OnInit {
               timer: 2000,
               showConfirmButton: false,
             });
-            this.changePrice = true;
             this.router.navigate(['/dashboard/groupReservation'], {
               queryParams: {
                 resCode: this.form.get('groupResRequest.resCode')?.value,
               },
             });
+            this.isUpdate = true;
+            this.changePrice = true;
             this.roomData = [];
           },
           (error) => {
@@ -1098,7 +1100,39 @@ export class GroupReservationComponent implements OnInit {
         );
     }
   }
+  onGroupFormClosed() {
+    this.openLinkGuest = false;
+  }
+  onGroupDataConfirmed(updatedGuestList: any[]) {
+    this.openLinkGuest = false;
+    if (this.isUpdate) {
+      this.groupGuestListUpdate = updatedGuestList;
 
+      this.roomData.forEach((group) => {
+        group.childRooms.forEach((room: any) => {
+          room.selected = this.groupGuestListUpdate.some(
+            (guest) => guest.roomCode === room.roomCode
+          );
+        });
+        group.selected = group.childRooms.filter((r: any) => r.selected).length;
+        group.remaining = group.available - group.selected;
+      });
+      this.dataSource = [...this.groupGuestList, ...this.groupGuestListUpdate];
+    } else {
+      this.groupGuestList = updatedGuestList;
+      this.roomData.forEach((group) => {
+        group.childRooms.forEach((room: any) => {
+          room.selected = this.groupGuestList.some(
+            (guest) => guest.roomCode === room.roomCode
+          );
+        });
+        group.selected = group.childRooms.filter((r: any) => r.selected).length;
+        group.remaining = group.available - group.selected;
+      });
+      this.dataSource = [...this.groupGuestList];
+    }
+    this.updatePeoPleAndCost();
+  }
   exit() {
     this.router.navigate(['/']);
   }

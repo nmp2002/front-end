@@ -874,18 +874,16 @@
                         (onValueChanged)="onDiscountChanged($event)"
                         formControlName="discountId"
                       ></dx-select-box>
-                      <div class="readonly">
-                        <dx-number-box
-                          id="discount"
-                          formControlName="discount"
-                          class="right-align"
-                          [width]="120"
-                          [height]="25"
-                          [readOnly]="isReadOnly"
-                          [min]="0"
-                          [format]="'#,##0'"
-                        ></dx-number-box>
-                      </div>
+                      <dx-number-box
+                        id="discount"
+                        formControlName="discount"
+                        class="right-align"
+                        [width]="120"
+                        [height]="25"
+                        [readOnly]="isReadOnly"
+                        [min]="0"
+                        [format]="'#,##0'"
+                      ></dx-number-box>
                     </div>
                     <div class="d-flex mt-1 readonly">
                       <label class="form-label mt-1 me-2">Đặt trước</label>
@@ -1263,7 +1261,6 @@
   (roomCostChange)="loadRoomCostTwo($event)"
   [dataNationality]="dataNationality"
   [isGroupFormVisible]="isGroupFormVisible"
-  [openLinkGuest]="openLinkGuest"
 ></app-select-room>
 <change-room-price
   [(isOpenChangePrice)]="isOpenChangePrice"
@@ -1271,3 +1268,16 @@
   [khoiTao]="khoiTao"
 >
 </change-room-price>
+<app-group-member
+  *ngIf="openLinkGuest"
+  [isGroupFormVisible]="openLinkGuest"
+  [selectedRooms]="this.isUpdate ? groupGuestListUpdate : this.dataSource"
+  (close)="onGroupFormClosed()"
+  [rateTypeId]="rateTypeId"
+  [arrivalDate]="this.form.get('groupResRequest.arrivalDate')?.value"
+  [departureDate]="this.form.get('groupResRequest.departureDate')?.value"
+  (confirm)="onGroupDataConfirmed($event)"
+  [formControl]="someGroupResControl"
+  [dataNationality]="dataNationality"
+>
+</app-group-member>

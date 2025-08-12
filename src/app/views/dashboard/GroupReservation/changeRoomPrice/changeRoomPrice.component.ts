@@ -13,7 +13,7 @@ import { GroupReservationsService } from 'src/app/_services/groupReservations.se
   selector: 'change-room-price',
   templateUrl: './changeRoomPrice.component.html',
   styleUrls: ['./changeRoomPrice.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated,
+  encapsulation: ViewEncapsulation.Emulated, 
 })
 export class ChangeRoomPriceComponent implements OnInit {
   @Input() isOpenChangePrice: boolean = false;

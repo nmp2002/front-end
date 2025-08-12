@@ -2,7 +2,9 @@
   .right-align .dx-texteditor-input {
     text-align: right;
   }
-
+  .dx-popup-content {
+    padding-top: 0px;
+  }
   .dx-datagrid-headers {
     color: #000000; /* chữ đen */
   }
@@ -13,7 +15,7 @@
     background-color: white !important;
   }
   .readonly .dx-texteditor-input {
-    color: #000;
+    background-color: #f1f1f1;
     border-radius: 1px solid #ccc;
     border: 1px solid #ccc;
   }
@@ -73,6 +75,7 @@
     padding: 6px;
     border-radius: 5px;
     max-width: 2000px;
+    background-color: #f5f5f5;
     .form-group {
       padding: 0 3px 2px;
       flex: 1 1 0;

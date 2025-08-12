@@ -26,7 +26,7 @@
               <!-- Cột 1 -->
               <div class="col-md-4 text-end">
                 <!-- Mã đặt phòng -->
-                <div class="form-group d-flex align-items-center">
+                <div class="form-group d-flex align-items-center readonly">
                   <label
                     for="resCode"
                     class="form-label me-2"
@@ -36,11 +36,10 @@
                   <dx-text-box
                     formControlName="resCode"
                     id="resCode"
-                    [stylingMode]="'filled'"
                     [focusStateEnabled]="false"
                     [width]="210"
                     [height]="25"
-                    [disabled]="true"
+                    [readOnly]="true"
                   ></dx-text-box>
 
                   <!-- Nút để mở modal -->
@@ -623,7 +622,7 @@
                   </dx-text-box>
                 </div>
                 <!-- Ghi chú đoàn -->
-                <div class="form-group d-flex align-items-center">
+                <div class="form-group d-flex align-items-center readonly">
                   <label
                     for="issuingAuthority"
                     class="form-label me-2"
@@ -744,7 +743,7 @@
 
               <div class="col-md-3">
                 <!-- Người lớn -->
-                <div class="form-group d-flex align-items-center">
+                <div class="form-group d-flex align-items-center readonly">
                   <label for="nguoiLon" style="width: 37%">Người lớn</label>
                   <dx-number-box
                     [width]="150"
@@ -763,7 +762,7 @@
                 </div>
 
                 <!-- Trẻ em -->
-                <div class="form-group d-flex align-items-center">
+                <div class="form-group d-flex align-items-center readonly">
                   <label for="treEm" style="width: 37%">Trẻ em</label>
                   <dx-number-box
                     [width]="150"
@@ -1143,7 +1142,7 @@
               </div>
               <div class="form-container d-flex align-items-center">
                 <!-- Cột 1: Nút "Đặt tiền trước" -->
-                <div class="column">
+                <div class="column me-1">
                   <dx-button
                     text="Đặt tiền trước"
                     type="normal"
@@ -1190,14 +1189,7 @@
                   ></dx-check-box>
                   <dx-check-box text="Hiện tên khách"></dx-check-box>
                 </div>
-                <!--  <div class="column checkboxes">
-              <label for="discount">Giảm giá</label>
-              <label for="price-room">Tiền phòng</label>
-              <label for="deposit">Đặt trước</label>
-              <label for="paid">Đã trả</label>
-              <label for="balance">Còn lại</label>
               </div>
-              --></div>
             </div>
 
             <!-- Cột 3 -->
@@ -1243,16 +1235,18 @@
                   stylingMode="outlined"
                   (onValueChanged)="onDiscountChanged($event)"
                 ></dx-select-box>
-                <dx-number-box
-                  [value]="discount"
-                  id="discount"
-                  formControlName="discount"
-                  class="right-align"
-                  [width]="40"
-                  [height]="25"
-                  [readOnly]="true"
-                  [stylingMode]="'filled'"
-                ></dx-number-box>
+                <div class="readonly">
+                  <dx-number-box
+                    [value]="discount"
+                    id="discount"
+                    formControlName="discount"
+                    class="right-align"
+                    [width]="40"
+                    [height]="25"
+                    [readOnly]="true"
+                    [stylingMode]="'filled'"
+                  ></dx-number-box>
+                </div>
                 <dx-number-box
                   [format]="'#,##0'"
                   class="right-align"
@@ -1265,7 +1259,7 @@
               </div>
 
               <!-- Tiền phòng -->
-              <div class="form-group">
+              <div class="form-group readonly">
                 <label for="price-room">Tiền phòng</label>
                 <dx-number-box
                   class="right-align"
@@ -1281,7 +1275,7 @@
               </div>
 
               <!-- Đặt trước -->
-              <div class="form-group">
+              <div class="form-group readonly">
                 <label for="deposit">Đặt trước</label>
                 <dx-number-box
                   class="right-align"
@@ -1298,7 +1292,7 @@
               </div>
 
               <!-- Đã trả -->
-              <div class="form-group">
+              <div class="form-group readonly">
                 <label for="paid">Đã trả</label>
                 <dx-number-box
                   class="right-align"
@@ -1313,7 +1307,7 @@
               </div>
 
               <!-- Còn lại -->
-              <div class="form-group">
+              <div class="form-group readonly">
                 <label for="balance">Còn lại</label>
                 <dx-number-box
                   class="right-align"
@@ -1550,45 +1544,46 @@
       [disabled]="form.get('status')?.value !== 3"
     ></dx-button>
   </div>
-  <app-rackrate
-    *ngIf="popupVisible"
-    [popupVisible]="popupVisible"
-    [isUpdate]="isUpdate"
-    (close)="closeRackRateDialog()"
-    (dataUpdated)="onRackRateUpdated($event)"
-    (costChange)="onCostUpdated($event)"
-    [arrivalDate]="form.get('arrivalDate')?.value"
-    [departureDate]="form.get('departureDate')?.value"
-    [adults]="form.get('noAdults')?.value"
-    [children]="form.get('noChildren')?.value"
-    [roomId]="form.get('roomId')?.value"
-    [rateTypeId]="form.get('rateTypeId')?.value"
-    [cost]="cost"
-    [currencyId]="form.get('currencyId')?.value"
-    [rackRateData]="rackRateData"
-    [code]="code"
-    [customerName]="customerName"
-    [extraBedQty]="form.get('extraBedQty')?.value"
-    (totalPaidChange)="onTotalPaidChanged($event)"
-  >
-  </app-rackrate>
-  <app-deposit-modal
-    *ngIf="showDepositDialog"
-    [showDepositDialog]="showDepositDialog"
-    [customerName]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.firstName || '' : ''"
-    [address]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.address || '' : ''"
-    [roomId]="form.get('roomId')?.value"
-    [cost]="cost * (form.get('nights')?.value || 1)"
-    [code]="code"
-    [resCode]="form.get('resCode')?.value"
-    (close)="closeDepositModal()"
-    [depositPayments]="depositPayments"
-    (depositChanged)="reloadDepositPayments($event)"
-    (totalDepositAmountChange)="onTotalDepositAmountChange($event)"
-  ></app-deposit-modal>
-  <app-find-customer-modal
-    *ngIf="isFindCustomerModalOpen"
-    [isFindCustomerModalOpen]="isFindCustomerModalOpen"
-    (close)="closeFindCustomerModal()"
-  ></app-find-customer-modal>
 </div>
+<app-rackrate
+  *ngIf="popupVisible"
+  [popupVisible]="popupVisible"
+  [isUpdate]="isUpdate"
+  (close)="closeRackRateDialog()"
+  (dataUpdated)="onRackRateUpdated($event)"
+  (costChange)="onCostUpdated($event)"
+  [arrivalDate]="form.get('arrivalDate')?.value"
+  [departureDate]="form.get('departureDate')?.value"
+  [adults]="form.get('noAdults')?.value"
+  [children]="form.get('noChildren')?.value"
+  [roomId]="form.get('roomId')?.value"
+  [rateTypeId]="form.get('rateTypeId')?.value"
+  [cost]="cost"
+  [currencyId]="form.get('currencyId')?.value"
+  [rackRateData]="rackRateData"
+  [code]="code"
+  [customerName]="customerName"
+  [extraBedQty]="form.get('extraBedQty')?.value"
+  (totalPaidChange)="onTotalPaidChanged($event)"
+>
+</app-rackrate>
+<app-deposit-modal
+  *ngIf="showDepositDialog"
+  [showDepositDialog]="showDepositDialog"
+  [customerName]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.firstName || '' : ''"
+  [address]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.address || '' : ''"
+  [roomId]="form.get('roomId')?.value"
+  [cost]="cost * (form.get('nights')?.value || 1)"
+  [code]="code"
+  [resCode]="form.get('resCode')?.value"
+  (close)="closeDepositModal()"
+  [depositPayments]="depositPayments"
+  (depositChanged)="reloadDepositPayments($event)"
+  (totalDepositAmountChange)="onTotalDepositAmountChange($event)"
+  [loadDepositPayments]="loadDepositPayments"
+></app-deposit-modal>
+<app-find-customer-modal
+  *ngIf="isFindCustomerModalOpen"
+  [isFindCustomerModalOpen]="isFindCustomerModalOpen"
+  (close)="closeFindCustomerModal()"
+></app-find-customer-modal>
