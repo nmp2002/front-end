@@ -972,14 +972,7 @@ export class ReservationComponent implements OnInit {
       cancelButtonColor: '#3085d6',
     }).then((result) => {
       if (result.isConfirmed) {
-<<<<<<< HEAD
         const index = guestsArray.value.findIndex((g: any) => g.guestId === guest.guestId);
-=======
-        const guestsArray = this.form.get('guests') as FormArray;
-        const index = guestsArray.value.findIndex(
-          (g: any) => g.guestId === guest.guestId
-        );
->>>>>>> 9ea6da054c3633f617aba1e3d86cf8fc03a9c5bf
 
         if (index !== -1) {
           guestsArray.removeAt(index);
