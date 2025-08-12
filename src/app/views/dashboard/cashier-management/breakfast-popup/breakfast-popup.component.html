@@ -1,118 +1,85 @@
-<div class="breakfast-modal" *ngIf="visible">
-  <div class="breakfast-content">
-    <div class="breakfast-header">
-      <span class="breakfast-title">Breakfast</span>
-      <button class="close-btn" (click)="close()" title="Đóng">×</button>
-    </div>
-    <div class="breakfast-body">
-      <!-- Thông tin, form, bảng dữ liệu breakfast -->
-      <div class="breakfast-form">
-        <div class="row">
-          <div class="col">
-            <label>Ngày tạo:</label>
-            <dx-date-box [(value)]="data.date" displayFormat="dd/MM/yyyy"></dx-date-box>
+<dx-popup
+  [visible]="visible"
+  [showTitle]="true"
+  [title]="'Breakfast'"
+  [width]="900"
+  [height]="600"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  (onHiding)="close()"
+>
+    <form>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="custom-fieldset bg-light">
+            <div class="custom-legend">Chức năng</div>
+            <div class="form-group">
+            <label>Ngày tạo</label>
+            <dx-date-box [(value)]="data.date" displayFormat="dd/MM/yyyy" [height]="30"></dx-date-box>
           </div>
-          <div class="col">
-            <label>Người tạo:</label>
-            <dx-text-box [(value)]="data.creator"></dx-text-box>
+          <div class="form-group-row">
+            <div class="form-group half">
+              <label>Người tạo</label>
+              <dx-text-box [(value)]="data.creator" [height]="30"></dx-text-box>
+            </div>
+            <div class="form-group half">
+              <label>Tiền tệ</label>
+              <dx-select-box [(value)]="data.currency" [items]="['VND', 'USD']" [height]="30"></dx-select-box>
+            </div>
           </div>
-          <div class="col">
-            <label>Tiền tệ:</label>
-            <dx-select-box [(value)]="data.currency" [items]="['VND', 'USD']"></dx-select-box>
+          <div class="form-group">
+            <label>Đơn giá</label>
+            <dx-number-box [(value)]="data.price" [showSpinButtons]="true" [height]="30"></dx-number-box>
           </div>
-        </div>
-        <div class="row">
-          <div class="col">
-            <label>Đơn giá:</label>
-            <dx-number-box [(value)]="data.price" [showSpinButtons]="true"></dx-number-box>
+          <div class="form-group">
+            <label>Số dự kiến</label>
+            <dx-number-box [(value)]="data.expectedCount" [showSpinButtons]="true" [height]="30"></dx-number-box>
           </div>
-          <div class="col">
-            <label>Số dự kiến:</label>
-            <dx-number-box [(value)]="data.expectedCount" [showSpinButtons]="true"></dx-number-box>
+          <div class="form-group">
+            <label>Số thực tế</label>
+            <dx-number-box [(value)]="data.actualCount" [showSpinButtons]="true" [height]="30"></dx-number-box>
           </div>
-          <div class="col">
-            <label>Số thực tế:</label>
-            <dx-number-box [(value)]="data.actualCount" [showSpinButtons]="true"></dx-number-box>
+          <div class="form-group">
+            <label>Số phát sinh</label>
+            <dx-number-box [(value)]="data.extraCount" [showSpinButtons]="true" [height]="30"></dx-number-box>
           </div>
-          <div class="col">
-            <label>Số phát sinh:</label>
-            <dx-number-box [(value)]="data.extraCount" [showSpinButtons]="true"></dx-number-box>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col">
-            <label>Số hóa đơn:</label>
-            <dx-text-box [(value)]="data.invoiceNumber"></dx-text-box>
-          </div>
-          <div class="col">
-            <label>Rsv Code:</label>
-            <dx-text-box [(value)]="data.rsvCode"></dx-text-box>
-          </div>
-          <div class="col">
-            <label>Phòng:</label>
-            <dx-text-box [(value)]="data.room"></dx-text-box>
+            <div class="form-group">
+              <label>Ghi chú</label>
+              <dx-text-area [(value)]="data.note" minHeight="60"></dx-text-area>
+            </div>
           </div>
         </div>
-        <div class="row">
-          <div class="col">
-            <label>Tên khách:</label>
-            <dx-text-box [(value)]="data.guestName"></dx-text-box>
+        <div class="col-md-6">
+          <div class="custom-fieldset bg-light">
+            <div class="custom-legend">Thông tin tìm kiếm</div>
+            <div class="form-group">
+            <label>Từ ngày</label>
+            <dx-date-box displayFormat="dd/MM/yyyy" [height]="30"></dx-date-box>
           </div>
-          <div class="col">
-            <label>Công ty:</label>
-            <dx-text-box [(value)]="data.company"></dx-text-box>
+          <div class="form-group">
+            <label>Đến ngày</label>
+            <dx-date-box displayFormat="dd/MM/yyyy" [height]="30"></dx-date-box>
           </div>
-          <div class="col">
-            <label>Thời gian ở:</label>
-            <dx-text-box [(value)]="data.stayTime"></dx-text-box>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col">
-            <label>Tổng tiền:</label>
-            <dx-number-box [(value)]="data.totalAmount" [showSpinButtons]="true"></dx-number-box>
-          </div>
-          <div class="col">
-            <label>Giảm giá:</label>
-            <dx-number-box [(value)]="data.discount" [showSpinButtons]="true"></dx-number-box>
-          </div>
-          <div class="col">
-            <label>Thành tiền:</label>
-            <dx-number-box [(value)]="data.finalAmount" [showSpinButtons]="true"></dx-number-box>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col">
-            <label>Đặt trước:</label>
-            <dx-number-box [(value)]="data.prepaid" [showSpinButtons]="true"></dx-number-box>
-          </div>
-          <div class="col">
-            <label>Thanh toán VND:</label>
-            <dx-number-box [(value)]="data.paidVND" [showSpinButtons]="true"></dx-number-box>
-          </div>
-          <div class="col">
-            <label>Thanh toán:</label>
-            <dx-number-box [(value)]="data.paid" [showSpinButtons]="true"></dx-number-box>
-          </div>
-          <div class="col">
-            <label>Hình thức TT:</label>
-            <dx-text-box [(value)]="data.paymentType"></dx-text-box>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-12">
-            <label>Ghi chú:</label>
-            <dx-text-area [(value)]="data.note" minHeight="60"></dx-text-area>
+            <div class="form-group">
+              <dx-check-box [value]="!!search.all" (onValueChanged)="search.all = $event.value" text="Tất cả?"></dx-check-box>
+            </div>
           </div>
         </div>
       </div>
-      <div style="margin-top:24px">
+      <div class="action-buttons">
+        <dx-button text="Cập nhật" type="normal"></dx-button>
+        <dx-button text="Thêm mới" type="normal"></dx-button>
+        <dx-button text="Thoát" type="normal" (onClick)="close()"></dx-button>
+        <dx-button text="Tìm kiếm" type="normal"></dx-button>
+        <dx-button text="In" type="normal"></dx-button>
+      </div>
+      <div class="breakfast-popup-table">
         <dx-data-grid
           [dataSource]="data.tableData"
           [showBorders]="true"
           [columnAutoWidth]="true"
           [rowAlternationEnabled]="true"
-          height="220px">
+          height="180px">
           <dxi-column dataField="date" caption="Ngày"></dxi-column>
           <dxi-column dataField="price" caption="Đơn giá"></dxi-column>
           <dxi-column dataField="expectedCount" caption="Số dự kiến"></dxi-column>
@@ -123,11 +90,5 @@
           <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
         </dx-data-grid>
       </div>
-      <div class="breakfast-actions">
-        <button class="action-btn">Cập nhật</button>
-        <button class="action-btn">Thêm mới</button>
-        <button class="action-btn" (click)="close()">Thoát</button>
-      </div>
-    </div>
-  </div>
-</div>
+    </form>
+</dx-popup>

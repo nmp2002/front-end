@@ -1,0 +1,270 @@
+<app-menu-bar
+  [disabledMenuItems]="{
+    menuItems1: [1, 2, 3, 4],
+    menuItems2: [1, 2],
+    menuItems3: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    menuItems4: [1, 2, 3, 4],
+    menuItems5: [1, 2, 3, 4, 5, 6, 7],
+    menuItems6: [1, 2, 3],
+    menuItems7: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    menuItems8: [
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21,
+      22, 23, 24, 25
+    ],
+    menuItems9: [1, 2, 3, 4, 5, 6]
+  }"
+></app-menu-bar>
+<div class="guest-folio-history-container">
+  <!-- FILTER HEADER: 4 dòng ngang -->
+  <div class="folio-header">
+    <!-- Dòng 1 -->
+    <div class="filter-row filter-row-1">
+      <div class="filter-field filter-cell">
+        <label>Tên/ họ đệm</label>
+        <dx-text-box
+          [(ngModel)]="filter.fullName"
+          [width]="'100%'"
+          height="25"
+        ></dx-text-box>
+      </div>
+      <div class="filter-field filter-cell">
+        <label>Công ty</label>
+        <dx-text-box
+          [(ngModel)]="filter.groupCode"
+          [width]="'100%'"
+          height="25"
+        ></dx-text-box>
+      </div>
+      <div class="filter-field filter-cell">
+        <label>Mã đặt phòng</label>
+        <dx-date-box
+          [(ngModel)]="filter.fromDate"
+          displayFormat="dd/MM/yyyy"
+          [width]="'100%'"
+          height="25"
+        ></dx-date-box>
+      </div>
+      <div class="filter-field eq-box filter-cell">
+        <dx-check-box
+          [(ngModel)]="filter.checkedIn"
+          text="Theo ngày trả phòng"
+        ></dx-check-box>
+      </div>
+    </div>
+    <!-- Dòng 2 -->
+    <div class="filter-row filter-row-2">
+      <div class="filter-field filter-cell">
+        <label>Mã đoàn</label>
+        <dx-select-box
+          [(ngModel)]="filter.company"
+          [dataSource]="companyList"
+          [width]="'100%'"
+          height="25"
+        ></dx-select-box>
+      </div>
+      <div class="filter-field filter-cell">
+        <label>Tên đoàn</label>
+        <dx-text-box
+          [(ngModel)]="filter.groupName"
+          [width]="'100%'"
+          height="25"
+        ></dx-text-box>
+      </div>
+      <div class="filter-field filter-cell">
+        <label>Quốc tịch</label>
+        <dx-date-box
+          [(ngModel)]="filter.toDate"
+          displayFormat="dd/MM/yyyy"
+          [width]="'100%'"
+          height="25"
+        ></dx-date-box>
+      </div>
+      <div class="filter-field eq-box filter-cell">
+        <dx-button
+          text="Tìm kiếm"
+          (onClick)="onSearch()"
+          [width]="'100%'"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="Xóa trắng"
+          (onClick)="onClear()"
+          [width]="'100%'"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="In danh sách"
+          (onClick)="onPrintList()"
+          [width]="'100%'"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="Excel..."
+          (onClick)="onExportExcel()"
+          [width]="'100%'"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="Thoát"
+          (onClick)="onExit()"
+          [width]="'100%'"
+          height="25"
+        ></dx-button>
+      </div>
+    </div>
+    <!-- Dòng 3 -->
+    <div class="filter-row filter-row-3">
+      <div class="filter-field filter-cell">
+        <label>Từ ngày</label>
+        <dx-text-box
+          [(ngModel)]="filter.fromDate"
+          displayFormat="dd/MM/yyyy"
+          [width]="'100%'"
+          height="25"
+        ></dx-text-box>
+        <dx-check-box text="=?" height="25" [width]="'100%'"></dx-check-box>
+      </div>
+      <div class="filter-field filter-cell">
+        <label>Đến ngày</label>
+        <dx-date-box
+          [(ngModel)]="filter.toDate"
+          displayFormat="dd/MM/yyyy"
+          [width]="'100%'"
+          height="25"
+        ></dx-date-box>
+         <dx-check-box text="=?" height="25" [width]="'100%'"></dx-check-box>
+      </div>
+      <div class="filter-field filter-cell">
+        <label>Phòng</label>
+        <dx-text-box
+          [(ngModel)]="filter.room"
+          [width]="'100%'"
+          height="25"
+        ></dx-text-box>
+    <dx-check-box text="Khách đã trả phòng?" height="25"></dx-check-box>
+    <dx-check-box text="Khách đang ở" height="25"></dx-check-box>
+      </div>
+    </div>
+    <!-- Dòng 4 -->
+    <div class="filter-row filter-row-4">
+      <div class="filter-field filter-cell">
+        <dx-button
+          text="In danh sách"
+          (onClick)="onExit()"
+          [width]="'100%'"
+          height="25"
+        ></dx-button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BẢNG CHÍNH -->
+  <div class="folio-table">
+    <dx-data-grid
+      [dataSource]="guestList"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [rowAlternationEnabled]="true"
+      [height]="360"
+      (onRowClick)="onRowClick($event)"
+    >
+      <dxi-column dataField="room" caption="Phòng"></dxi-column>
+      <dxi-column dataField="guestName" caption="Tên khách"></dxi-column>
+      <dxi-column dataField="checkin" caption="Ngày giờ check in"></dxi-column>
+      <dxi-column
+        dataField="checkout"
+        caption="Ngày giờ check out"
+      ></dxi-column>
+      <dxi-column dataField="nights" caption="Số đêm"></dxi-column>
+      <dxi-column
+        dataField="roomAmount"
+        caption="Tiền phòng"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="minibar"
+        caption="Minibar"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="bar"
+        caption="Quầy bar"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="restaurant"
+        caption="Nhà hàng"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="laundry"
+        caption="Giặt là"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="phone"
+        caption="Điện thoại"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="other"
+        caption="Dịch vụ khác"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="total"
+        caption="Tổng"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+    </dx-data-grid>
+  </div>
+
+  <!-- Dải màu tím / tiêu đề nhỏ giống ảnh -->
+  <div class="detail-strip">Hàng hóa, dịch vụ</div>
+
+  <!-- BẢNG CHI TIẾT -->
+  <div class="folio-detail">
+    <dx-data-grid
+      [dataSource]="detailList"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [height]="120"
+    >
+      <dxi-column dataField="item" caption="Hàng hóa, dịch vụ"></dxi-column>
+      <dxi-column dataField="unit" caption="Đơn vị"></dxi-column>
+      <dxi-column
+        dataField="price"
+        caption="Đơn giá"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="qty"
+        caption="Số lượng"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column
+        dataField="amount"
+        caption="Thành tiền"
+        dataType="number"
+        format="#,#0"
+      ></dxi-column>
+      <dxi-column dataField="currency" caption="Tiền tệ"></dxi-column>
+      <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+    </dx-data-grid>
+  </div>
+
+  <!-- Nút in dọc bên phải -->
+  <div class="side-print">
+    <button class="vertical-print" (click)="onPrint()">In</button>
+  </div>
+</div>

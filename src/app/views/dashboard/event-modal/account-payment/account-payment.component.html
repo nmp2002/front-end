@@ -376,6 +376,7 @@
             (onSelectionChanged)="onSelectionChanged($event)"
             (onCellPrepared)="onCellPrepared($event)"
              [scrolling]="{ mode: 'standard' }"
+             [paging]="{ enabled: false }"
           >
 
             <dxi-column
@@ -686,7 +687,7 @@
               <dx-number-box
                 [width]="'100%'"
                 [height]="'25px'"
-                [value]="totalBalance - selectedDepositAmount"
+                [value]="totalBalance - selectedDepositAmountManual"
                 [format]="'#,##0'"
                 [readOnly]="true"
                 id="readonly"
@@ -704,7 +705,7 @@
                 [format]="'#,##0'"
                 [readOnly]="true"
                 id="readonly"
-                [value]="TotalDeposit - selectedDepositAmount"
+                [value]="TotalDeposit - selectedDepositAmountManual"
               ></dx-number-box>
             </div>
           </div>

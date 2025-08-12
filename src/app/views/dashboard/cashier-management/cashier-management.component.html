@@ -126,6 +126,8 @@
             <dx-date-box
               displayFormat="dd/MM/yyyy"
               [width]="'100%'"
+              [(ngModel)]="invoiceList.arrivalDateFrom"
+              name="arrivalDateFrom"
               [height]="25"
             ></dx-date-box>
           </div>
@@ -134,6 +136,8 @@
             <dx-date-box
               displayFormat="dd/MM/yyyy"
               [width]="'100%'"
+              name="arrivalDateTo"
+              [(ngModel)]="invoiceList.arrivalDateTo"
               [height]="25"
             ></dx-date-box>
           </div>
@@ -162,7 +166,7 @@
             ></dx-button>
           </div>
           <div class="col-12 filter-field">
-            <dx-button text="Breakfast" [height]="25" width="100%"></dx-button>
+            <dx-button text="Breakfast" [height]="25" width="100%" (onClick)="openBreakfastPopup()"></dx-button>
           </div>
           <div class="col-12 filter-field">
             <dx-button
@@ -188,6 +192,8 @@
           </div>
         </div>
       </form>
+      <!-- Popup breakfast đặt ngoài form để tránh lỗi đóng thẻ -->
+      <app-breakfast-popup [visible]="breakfastPopupVisible" [data]="breakfastData" (close)="breakfastPopupVisible=false"></app-breakfast-popup>
     </div>
     <!-- Cột phải: bảng hóa đơn -->
     <div class="col-10 cashier-main ps-1" style="height: 100%; overflow: hidden;">
@@ -202,6 +208,8 @@
         (onSelectionChanged)="onRowSelectionChanged($event)"
         [selection]="{ mode: 'single' }"
         class="cashier-table"
+        
+        (onRowContextMenu)="onRowRightClick($event)"
       >
         <!-- Dòng tổng cố định dùng summary/footer mặc định -->
         <dxo-summary [calculateCustomSummary]="calculateCustomSummary">

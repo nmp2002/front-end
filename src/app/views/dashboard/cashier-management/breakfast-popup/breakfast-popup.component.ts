@@ -8,6 +8,13 @@ import { Component, Input } from '@angular/core';
 export class BreakfastPopupComponent {
   @Input() visible: boolean = false;
   @Input() data: any;
+
+  search = {
+    fromDate: '',
+    toDate: '',
+    all: false
+  };
+
   close() {
     this.visible = false;
   }
