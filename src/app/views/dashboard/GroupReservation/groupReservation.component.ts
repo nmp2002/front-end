@@ -163,7 +163,7 @@ export class GroupReservationComponent implements OnInit {
         rateTypeId: [2],
         nightRate: [0],
         totalRate: [0],
-        currencyId: [0],
+        currencyId: [null],
         discountId: [null],
         discount: [null],
         subTotal: [null],
@@ -255,7 +255,7 @@ export class GroupReservationComponent implements OnInit {
 
       this.groupGuestList = res.reservationsRequest;
       this.dataSource = [...this.groupGuestList];
-
+      this.groupGuestListUpdate = [];
       this.previousValues = {
         arrivalDate: res.groupResRequest.arrivalDate,
         departureDate: res.groupResRequest.departureDate,
@@ -532,15 +532,26 @@ export class GroupReservationComponent implements OnInit {
     const arrivalDate = this.form.get('groupResRequest.arrivalDate')?.value;
     const departureDate = this.form.get('groupResRequest.departureDate')?.value;
     const nights = this.form.get('groupResRequest.nights')?.value;
-    this.dataSource = this.dataSource.map((row) => {
+    this.groupGuestList = this.groupGuestList.map((row) => {
       return {
         ...row,
         arrivalDate: arrivalDate,
         departureDate: departureDate,
         nights: nights,
+        totalRate: nights * row.nightRate,
       };
     });
-    this.groupGuestList = this.dataSource;
+    this.groupGuestListUpdate = this.groupGuestListUpdate.map((row) => {
+      return {
+        ...row,
+        arrivalDate: arrivalDate,
+        departureDate: departureDate,
+        nights: nights,
+        totalRate: nights * row.nightRate,
+      };
+    });
+    this.dataSource = [...this.groupGuestList, ...this.groupGuestListUpdate];
+    this.updatePeoPleAndCost();
   }
 
   updateDataField(fieldName: string, value: any): void {
@@ -757,64 +768,76 @@ export class GroupReservationComponent implements OnInit {
 
   editLinkGuest(linkGuest: any): void {
     if (this.isUpdate && this.groupGuestListUpdate.length == 0) {
-      this.router.navigate(['/dashboard/reservation'], {
-        queryParams: { resCode: linkGuest.resId },
-      });
+      if (!this.changePrice) {
+        this.notifyUpdate();
+      } else {
+        this.router.navigate(['/dashboard/reservation'], {
+          queryParams: { resCode: linkGuest.resId },
+        });
+      }
     } else {
       // console.log('linkGuest:', this.groupGuestListUpdate);
 
-      if (
-        this.dataSource.find((guest) => guest.roomCode == linkGuest.roomCode)
-      ) {
-        //mở lại form group member
+      const listToCheck = this.isUpdate
+        ? this.groupGuestListUpdate
+        : this.dataSource;
+
+      if (listToCheck.find((guest) => guest.roomCode === linkGuest.roomCode)) {
+        // mở lại form group member
         this.openLinkGuest = true;
       } else {
-        Swal.fire({
-          title: 'Thông báo',
-          text: 'Bạn cần cập nhật dữ liệu trước.',
-          icon: 'warning',
-          confirmButtonText: 'OK',
-        });
+        this.notifyUpdate();
       }
     }
   }
+  notifyUpdate() {
+    Swal.fire({
+      title: 'Thông báo',
+      text: 'Bạn cần cập nhật dữ liệu trước.',
+      icon: 'warning',
+      confirmButtonText: 'OK',
+    });
+  }
   deleteLinkGuest(linkGuest: any): void {
     // console.log('linkguest:', linkGuest);
-
-    Swal.fire({
-      title: 'Xác nhận xoá',
-      text: `Bạn có chắc muốn xoá khách "${linkGuest.firstName}" khỏi phòng ${linkGuest.roomCode} không?`,
-      icon: 'warning',
-      showCancelButton: true,
-      confirmButtonText: 'Xoá',
-      cancelButtonText: 'Huỷ',
-      confirmButtonColor: '#d33',
-      cancelButtonColor: '#3085d6',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        this.groupResService.deleteLinkGuest(linkGuest.id).subscribe(
-          (response) => {
-            Swal.fire({
-              title: 'Thành công',
-              text: response.message,
-              icon: 'success',
-              timer: 1000,
-              showConfirmButton: false,
-            });
-            this.khoiTao();
-          },
-          (error) => {
-            Swal.fire({
-              title: 'Lỗi',
-              text: error.error.message,
-              icon: 'error',
-              timer: 2000,
-              showConfirmButton: false,
-            });
-          }
-        );
-      }
-    });
+    if (!this.changePrice) {
+      this.notifyUpdate();
+    } else {
+      Swal.fire({
+        title: 'Xác nhận xoá',
+        text: `Bạn có chắc muốn xoá khách "${linkGuest.firstName}" khỏi phòng ${linkGuest.roomCode} không?`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Xoá',
+        cancelButtonText: 'Huỷ',
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          this.groupResService.deleteLinkGuest(linkGuest.id).subscribe(
+            (response) => {
+              Swal.fire({
+                title: 'Thành công',
+                text: response.message,
+                icon: 'success',
+                timer: 1000,
+                showConfirmButton: false,
+              });
+              this.khoiTao();
+            },
+            (error) => {
+              Swal.fire({
+                title: 'Lỗi',
+                text: error.error.message,
+                icon: 'error',
+                timer: 2000,
+                showConfirmButton: false,
+              });
+            }
+          );
+        }
+      });
+    }
   }
   loadDiscount(): void {
     this.reservationsService.getDiscount().subscribe(
@@ -1067,6 +1090,7 @@ export class GroupReservationComponent implements OnInit {
                 resCode: this.form.get('groupResRequest.resCode')?.value,
               },
             });
+            this.khoiTao();
             this.isUpdate = true;
             this.changePrice = true;
             this.roomData = [];

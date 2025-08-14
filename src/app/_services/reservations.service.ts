@@ -635,7 +635,8 @@ export class ReservationsService {
     startDay: Date,
     nights: number,
     nightRate: number,
-    reserList: Array<any>
+    reserList: Array<any>,
+    currency: string
   ): Observable<any> {
     const request = {
       resCode: resCode,
@@ -643,6 +644,7 @@ export class ReservationsService {
       nights: nights,
       nightRate: nightRate,
       reserList: reserList,
+      currency: currency
     };
     return this.http.put<any>(`${this.baseURL}roomPrice`, request, httpOptions);
   }
