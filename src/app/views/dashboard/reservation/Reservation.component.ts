@@ -510,6 +510,22 @@ export class ReservationComponent implements OnInit {
 
     this.form.get('arrivalDate')?.valueChanges.subscribe((date) => {
       this.isTodayArrival = this.checkIfToday(date);
+      if (!this.isTodayArrival) {
+        if (this.isCheckInTicked) {
+          this.isCheckInTicked = false;
+        }
+        // Nếu đang ở trạng thái check-in thì chuyển về trạng thái phù hợp
+        if (this.form.get('status')?.value === 3) {
+          if (this.totalDepositPaid > 0) {
+            this.form.get('status')?.setValue(2);
+          } else {
+            this.form.get('status')?.setValue(1);
+          }
+        }
+      } else {
+        // Nếu arrivalDate là hôm nay và status là 3 thì tự động tick lại
+        this.isCheckInTicked = this.form.get('status')?.value === 3;
+      }
       this.handleFormChange('arrivalDate');
     });
 

@@ -437,6 +437,8 @@ export class HomepageComponent implements AfterViewInit {
         .getAllReservation()
         .subscribe((dtos: ReservationInfoDTO[]) => {
           // ...existing code...
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
           const allEvents = dtos
             .map((dto) => {
               const reservation = dto.reservation;
@@ -580,6 +582,62 @@ export class HomepageComponent implements AfterViewInit {
               }
             })
             .flat();
+
+          // Đếm số lượng reservation theo status trong ngày hôm nay
+          const todayStr = today.toISOString().slice(0, 10);
+          const statusCount: { [key: number]: number } = {};
+          dtos.forEach((dto) => {
+            const reservation = dto.reservation;
+            const arrival = new Date(reservation.arrivalDate);
+            const departure = new Date(reservation.departureDate);
+            // So sánh bằng số mốc thời gian (timestamp)
+            const todayStart = today.getTime();
+            const arrivalStart = new Date(arrival).setHours(0, 0, 0, 0);
+            const departureEnd = new Date(departure).setHours(23, 59, 59, 999);
+            if (
+              todayStart >= arrivalStart &&
+              todayStart <= departureEnd
+            ) {
+              const status = reservation.status;
+              statusCount[status] = (statusCount[status] || 0) + 1;
+            }
+          });
+          // Cập nhật lại count cho statusList
+          this.statusList = this.statusList.map((item) => {
+            // Map label sang status code nếu cần
+            // Ví dụ: 'Res' = 1, 'Deposit' = 2, 'In House' = 3, ...
+            let statusCode = 1;
+            switch (item.label) {
+              case 'Res':
+                statusCode = 1;
+                break;
+              case 'Deposit':
+                statusCode = 2;
+                break;
+              case 'In House':
+                statusCode = 3;
+                break;
+              case 'Confirmed':
+                statusCode = 4;
+                break;
+              case 'No Show':
+                statusCode = 5;
+                break;
+              case 'Exp Arr':
+                statusCode = 6;
+                break;
+              case 'Exp Dept':
+                statusCode = 7;
+                break;
+              // Thêm các case khác nếu có
+              default:
+                statusCode = -1;
+            }
+            return {
+              ...item,
+              count: statusCount[statusCode] || 0,
+            };
+          });
 
           function getGuestName(guests: any[], guestId: any, resCode: any) {
             if (Array.isArray(guests)) {

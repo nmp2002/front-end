@@ -14,6 +14,7 @@ import { TblDiscounts } from 'src/app/model/tblDiscounts';
   styleUrls: ['./packages.component.scss']
 })
 export class ServiceComponent implements OnInit {
+  lastPackageId: number | null = null;
   @Output() isServicePopupVisibleChange = new EventEmitter<boolean>();
   @Output() updated = new EventEmitter<void>();
   @Input() isServicePopupVisible = false;
@@ -318,107 +319,22 @@ export class ServiceComponent implements OnInit {
   if (this.packagesForm.valid) {
     const formData = this.packagesForm.value;
     const nowInSeconds = Math.floor(Date.now() / 1000);
-
     const isUpdate = !!formData.id;
-
     let guestPackage: TblGuestPackage;
-
     if (isUpdate) {
-      // Sửa: chỉ cập nhật amount và currencyId, các trường còn lại giữ nguyên
-      guestPackage = {
-        id: formData.id,
-        reservationId: formData.reservationId,
-        linkGuestId: formData.linkGuestId,
-        vDate: formData.vDate,
-        timeCreate: formData.timeCreate,
-        fromTime: formData.fromTime,
-        toTime: formData.toTime,
-        amount: formData.amount,           // cho phép sửa
-        discount: formData.discount,
-        totalDue: formData.totalDue,
-        credit: formData.credit,
-        debit: formData.debit,
-        blankDue: formData.blankDue,
-        discountId: formData.discountId,
-        currencyId: formData.currencyId,   // cho phép sửa
-        groupResId: formData.groupResId,
-        include: formData.include,
-        note: formData.note,
-        vat: formData.vat,
-        service: formData.service,
-        tranToId: formData.tranToId,
-        refNumber: formData.refNumber,
-        posterId: formData.posterId,
-        nightAuditUserId: formData.nightAuditUserId,
-        reDate: formData.reDate,
-        reTime: formData.reTime,
-        reNote: formData.reNote,
-        linkInvoiceId: formData.linkInvoiceId,
-        suplierId: formData.suplierId,
-        fromDate: formData.fromDate,
-        toDate: formData.toDate,
-        quantity: formData.quantity,
-        price: formData.price,
-        postType: formData.postType,
-        isCancel: formData.isCancel,
-        cashPaymentId: formData.cashPaymentId,
-        priceIn: formData.priceIn,
-        discountPercent: formData.discountPercent,
-        linkId: formData.linkId,
-        personType: formData.personType,
-        packageId: formData.packageId
-      };
+      guestPackage = { ...formData };
     } else {
-      // Tạo mới: giữ nguyên như cũ
       guestPackage = {
+        ...formData,
         id: undefined,
         reservationId: this.eventData?.reservationData?.resCode ?? null,
         linkGuestId: this.eventData?.linkGuestData?.[0]?.id ?? null,
-        vDate: formData.vDate,
-        timeCreate: nowInSeconds,
-        fromTime: formData.fromTime,
-        toTime: formData.toTime,
-        amount: formData.amount,
-        discount: formData.discount,
-        totalDue: formData.totalDue,
-        credit: formData.credit,
-        debit: formData.debit,
-        blankDue: formData.blankDue,
-        discountId: formData.discountId,
-        currencyId: formData.currencyId,
-        groupResId: formData.groupResId,
-        include: formData.include,
-        note: formData.note,
-        vat: formData.vat,
-        service: formData.service,
-        tranToId: formData.tranToId,
-        refNumber: formData.refNumber,
-        posterId: formData.posterId,
-        nightAuditUserId: formData.nightAuditUserId,
-        reDate: formData.reDate,
-        reTime: formData.reTime,
-        reNote: formData.reNote,
-        linkInvoiceId: formData.linkInvoiceId,
-        suplierId: formData.suplierId,
-        fromDate: formData.fromDate,
-        toDate: formData.toDate,
-        quantity: formData.quantity,
-        price: formData.price,
-        postType: formData.postType,
-        isCancel: formData.isCancel,
-        cashPaymentId: formData.cashPaymentId,
-        priceIn: formData.priceIn,
-        discountPercent: formData.discountPercent,
-        linkId: formData.linkId,
-        personType: formData.personType,
-        packageId: formData.packageId
+        timeCreate: nowInSeconds
       };
     }
-
     const request$ = isUpdate
       ? this.packagesService.updateGuestPackage(guestPackage)
       : this.packagesService.saveGuestPackage(guestPackage);
-
     request$.subscribe({
       next: (res) => {
         Swal.fire({
@@ -429,19 +345,42 @@ export class ServiceComponent implements OnInit {
           showConfirmButton: false,
         });
         this.updated.emit();
-        // Reset lại form về trạng thái ban đầu để nhập tiếp
-        this.packagesForm.reset();
+        // Nếu là thêm mới, patch lại id vừa trả về để các thao tác tiếp theo là update
+        if (!isUpdate && res && res.id) {
+          this.packagesForm.patchValue({ id: res.id });
+        }
+        // Chỉ reset các trường nhập liệu, giữ lại packageId, phòng, ngày, tiền tệ, discountId, id
+        this.packagesForm.patchValue({
+          discount: null,
+          totalDue: null,
+          credit: null,
+          debit: null,
+          blankDue: null,
+          include: '',
+          note: '',
+          vat: null,
+          service: null,
+          tranToId: null,
+          posterId: null,
+          nightAuditUserId: null,
+          reDate: null,
+          reTime: null,
+          reNote: '',
+          linkInvoiceId: null,
+          suplierId: null,
+          toDate: null,
+          quantity: null,
+          price: null,
+          postType: '',
+          isCancel: 0,
+          cashPaymentId: null,
+          priceIn: null,
+          discountPercent: null,
+          linkId: null
+        });
         this.discountPercent = 0;
         this.isManualDiscount = false;
         this.isEditMode = false;
-        // Nếu cần, patch lại các giá trị mặc định như ngày giờ, currency...
-        this.packagesForm.patchValue({
-          vDate: this.now,
-          createTime: this.now
-        });
-        // Không đóng popup nữa
-        // this.isServicePopupVisible = false;
-        // this.isServicePopupVisibleChange.emit(false);
       },
       error: (err) => {
         Swal.fire({
@@ -460,6 +399,53 @@ export class ServiceComponent implements OnInit {
     });
     console.warn('packagesForm chưa hợp lệ!');
   }
+    // ...existing code...
+    // Reset các trường nhập liệu khi chọn package mới
+    this.packagesForm.get('packageId')?.valueChanges.subscribe(() => {
+      const currentId = this.packagesForm.get('id')?.value;
+      const currentPackageId = this.packagesForm.get('packageId')?.value;
+      // Nếu đang ở chế độ sửa (có id) và packageId không đổi thì không reset gì cả
+      if (currentId && currentPackageId === this.lastPackageId) {
+        // Không reset gì cả, cho phép sửa tiếp
+        return;
+      }
+      // Nếu chọn sang package khác thì reset các trường nhập liệu
+      this.packagesForm.patchValue({
+        amount: null,
+        refNumber: '',
+        fromDate: null,
+        createTime: new Date(),
+        discount: null,
+        totalDue: null,
+        credit: null,
+        debit: null,
+        blankDue: null,
+        include: '',
+        note: '',
+        vat: null,
+        service: null,
+        tranToId: null,
+        posterId: null,
+        nightAuditUserId: null,
+        reDate: null,
+        reTime: null,
+        reNote: '',
+        linkInvoiceId: null,
+        suplierId: null,
+        toDate: null,
+        quantity: null,
+        price: null,
+        postType: '',
+        isCancel: 0,
+        cashPaymentId: null,
+        priceIn: null,
+        discountPercent: null,
+        linkId: null
+      });
+      this.discountPercent = 0;
+      this.isManualDiscount = false;
+      this.lastPackageId = currentPackageId;
+    });
 }
   get tongTien(): number {
     const amount = this.packagesForm.get('amount')?.value || 0;
