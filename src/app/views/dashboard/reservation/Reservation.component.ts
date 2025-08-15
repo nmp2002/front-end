@@ -50,6 +50,7 @@ import { TblVisaType } from 'src/app/model/TblVisaType';
 import { TblVisaOffice } from 'src/app/model/TblVisaOffice';
 import { TblGuests } from 'src/app/model/tblGuests';
 import { TblCurrency } from 'src/app/model/TblCurrency';
+import { group } from 'console';
 
 @Component({
   selector: 'app-reservation',
@@ -255,8 +256,8 @@ export class ReservationComponent implements OnInit {
       discountAmount: [null],
       toDate: [null],
       guestTypeId: [null],
-      arrivalTime: [''],
-      departureTime: [''],
+      arrivalTime: [null],
+      departureTime: [null],
       extraBedQty: [null],
       extraBedPrice: [null],
       extras: [''],
@@ -293,6 +294,7 @@ export class ReservationComponent implements OnInit {
       checkInDate: [null],
       checkOutDate: [null],
       groupResId: [null],
+      groupCode: [null],
       payment: this.fb.group({
         datePayment: [''],
         timePayment: [''],
@@ -744,6 +746,7 @@ export class ReservationComponent implements OnInit {
                 lateCheckOut: reservation.lateCheckOut,
                 note: reservation.note,
                 isConfirmed: reservation.isConfirmed,
+                groupCode: reservation.groupCode,
               },
               { emitEvent: false }
             );

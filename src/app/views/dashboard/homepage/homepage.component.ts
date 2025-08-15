@@ -122,7 +122,7 @@ export class HomepageComponent implements AfterViewInit {
         { title: 'Type', width: 30, display: 'type' },
         { title: 'Status', width: 40, display: 'status' },
       ],
-       eventDoubleClickHandling: "Enabled",
+      eventDoubleClickHandling: 'Enabled',
       onEventDoubleClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
       onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
@@ -594,10 +594,7 @@ export class HomepageComponent implements AfterViewInit {
             const todayStart = today.getTime();
             const arrivalStart = new Date(arrival).setHours(0, 0, 0, 0);
             const departureEnd = new Date(departure).setHours(23, 59, 59, 999);
-            if (
-              todayStart >= arrivalStart &&
-              todayStart <= departureEnd
-            ) {
+            if (todayStart >= arrivalStart && todayStart <= departureEnd) {
               const status = reservation.status;
               statusCount[status] = (statusCount[status] || 0) + 1;
             }
@@ -768,7 +765,7 @@ export class HomepageComponent implements AfterViewInit {
 
     console.log('Selected full reservation:', this.selectedReservation);
   }
-   // Xử lý double click event để mở popup chi tiết
+  // Xử lý double click event để mở popup chi tiết
   onReservationDoubleClick(args: any): void {
     const event = args.e.data;
     console.log('Double click event:', event); // Thêm dòng này để kiểm tra
@@ -851,7 +848,18 @@ export class HomepageComponent implements AfterViewInit {
     });
   }
   formatDateToISO(date: Date): string {
-    return date.toISOString().split('T')[0] + 'T12:00:00';
+    // Tạo bản sao để tránh mutate object gốc
+    const d = new Date(date);
+
+    // Đặt giờ phút giây mili-giây mong muốn (giờ local)
+    d.setHours(12, 0, 0, 0);
+
+    // Lấy phần ngày theo ISO chuẩn UTC nhưng giữ nguyên ngày local
+    const year = d.getFullYear();
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}T12:00:00`;
   }
 
   openNewGroupReservation(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
@@ -955,14 +963,14 @@ export class HomepageComponent implements AfterViewInit {
               text: 'Xóa đặt phòng khách đoàn',
               onClick: () => this.deleteGroupReservation(args.e),
             },
-            { text: "-" },
+            { text: '-' },
             {
               text: 'Chuyển phòng',
               onClick: () => this.deleteGroupReservation(args.e),
             },
           ],
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'In phiếu khách lẻ',
           onClick: () => this.loadSchedulerData(),
@@ -975,7 +983,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Dùng dịch vụ',
           onClick: () => this.openServicePopup(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Minibar',
           onClick: () => this.loadSchedulerData(),
@@ -984,7 +992,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu Minibar',
           onClick: () => this.loadSchedulerData(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Tạo phiếu giặt là',
           onClick: () => this.loadSchedulerData(),
@@ -993,7 +1001,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu giặt là',
           onClick: () => this.loadSchedulerData(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Tạo phiếu hỏng đồ',
           onClick: () => this.loadSchedulerData(),
@@ -1002,7 +1010,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu hỏng đồ',
           onClick: () => this.loadSchedulerData(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Chuyển thanh toán',
           onClick: () => this.loadSchedulerData(),

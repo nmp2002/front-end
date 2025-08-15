@@ -1085,15 +1085,18 @@ export class GroupReservationComponent implements OnInit {
               timer: 2000,
               showConfirmButton: false,
             });
-            this.router.navigate(['/dashboard/groupReservation'], {
-              queryParams: {
-                resCode: this.form.get('groupResRequest.resCode')?.value,
-              },
-            });
-            this.khoiTao();
-            this.isUpdate = true;
-            this.changePrice = true;
-            this.roomData = [];
+            this.router
+              .navigate(['/dashboard/groupReservation'], {
+                queryParams: {
+                  resCode: this.form.get('groupResRequest.resCode')?.value,
+                },
+              })
+              .then((ok) => {
+                this.khoiTao();
+                this.isUpdate = true;
+                this.changePrice = true;
+                this.roomData = [];
+              });
           },
           (error) => {
             if (error.status === 400 && error.error && error.error.id == 0) {
@@ -1122,6 +1125,58 @@ export class GroupReservationComponent implements OnInit {
             }
           }
         );
+    }
+  }
+  onTimeTextBoxChanged(e: any, controlName: string): void {
+    let value = e.value;
+    if (/^\d{6}$/.test(value)) {
+      value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
+    }
+    if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
+      const [hh, mm, ss] = value.split(':').map(Number);
+      const isValid =
+        hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
+      if (isValid) {
+        this.form.get(controlName)?.setValue(value);
+      } else {
+        this.form.get(controlName)?.setValue('');
+      }
+    } else {
+      this.form.get(controlName)?.setValue('');
+    }
+  }
+  removeLeadingSpaces(event: any, controlName: string): void {
+    const inputElement = event.event.target as HTMLInputElement;
+    let value = inputElement.value || '';
+    let processedValue = value.trimStart();
+
+    if (controlName === 'phone') {
+      // Chỉ cho số, +, khoảng trắng, (, )
+      processedValue = processedValue.replace(/[^0-9+() ]/g, '');
+    }
+    if (controlName === 'address') {
+      const lines = processedValue.split('\n');
+      processedValue = lines.map((line) => line.trimStart()).join('\n');
+    }
+    if (controlName === 'identifyNo') {
+      // Chỉ cho chữ và số, không dấu, không khoảng trắng, không ký tự đặc biệt
+      processedValue = processedValue.replace(/[^a-zA-Z0-9]/g, '');
+    }
+    if (controlName === 'visaNo') {
+      // Chỉ cho chữ và số, không dấu, không khoảng trắng, không ký tự đặc biệt
+      processedValue = processedValue.replace(/[^a-zA-Z0-9]/g, '');
+    }
+
+    inputElement.value = processedValue;
+    let control = this.form.get(controlName);
+    if (!control) {
+      control = this.form.get('guest')?.get(controlName) ?? null;
+    }
+
+    if (control) {
+      control.setValue(processedValue);
+    } else {
+      console.warn(`Control '${controlName}' không tồn tại.`);
     }
   }
   onGroupFormClosed() {
