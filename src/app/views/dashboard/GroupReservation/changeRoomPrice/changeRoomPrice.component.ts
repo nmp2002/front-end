@@ -13,7 +13,7 @@ import { GroupReservationsService } from 'src/app/_services/groupReservations.se
   selector: 'change-room-price',
   templateUrl: './changeRoomPrice.component.html',
   styleUrls: ['./changeRoomPrice.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated, 
+  encapsulation: ViewEncapsulation.Emulated,
 })
 export class ChangeRoomPriceComponent implements OnInit {
   @Input() isOpenChangePrice: boolean = false;
@@ -34,6 +34,7 @@ export class ChangeRoomPriceComponent implements OnInit {
   noChildren: number = 0;
   rateTypeId: number = 0;
   id: number = 0;
+  currencyId: number = 0;
   resCode: number = 0;
   newNightRate: number = 0;
   noti: string = '';
@@ -112,6 +113,7 @@ export class ChangeRoomPriceComponent implements OnInit {
           this.resCode = rowData.resCode;
           // console.log(rowData.arrivalDate, rowData.arrivalDate);
           this.popupRackRate = true;
+          this.currencyId = data[0].currencyId;
         }
       });
   }
@@ -131,7 +133,8 @@ export class ChangeRoomPriceComponent implements OnInit {
           this.startDay,
           this.nightsOfApi,
           this.newNightRate,
-          this.selectedRooms
+          this.selectedRooms,
+          this.roomPriceData.currency
         )
         .subscribe(
           async (response) => {

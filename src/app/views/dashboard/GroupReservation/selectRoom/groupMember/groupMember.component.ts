@@ -21,6 +21,7 @@ export class GroupMemberComponent implements OnInit {
   @Input() totalSelectedRooms: number; // Thêm biến để xác định chế độ chỉnh sửa
   @Input() formControl: any;
   @Output() close = new EventEmitter<void>();
+  @Output() closeAll = new EventEmitter<void>();
   @Output() confirm = new EventEmitter<any[]>();
   totalAdults!: number;
   totalChildren!: number;
@@ -318,7 +319,10 @@ export class GroupMemberComponent implements OnInit {
     this.dataSource = [...this.dataSource];
     this.updatePeopleCount();
   }
-
+  cancleAll() {
+    this.close.emit();
+    this.closeAll.emit();
+  }
   updateSelectedRoomsPrice() {
     if (this.newPrice > 0 && this.selectedRows.length > 0) {
       // B1: Lấy danh sách roomId từ các khách được chọn

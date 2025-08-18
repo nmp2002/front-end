@@ -145,8 +145,8 @@ export class SelectRoomComponent implements OnInit {
             this.errorMessage = '';
           }
         }
-        console.log('room cũ:', this.roomDataValue);
-        console.log('room mới:', this.roomData);
+        // console.log('room cũ:', this.roomDataValue);
+        // console.log('room mới:', this.roomData);
         //đồng bộ room seleted từ cha sang con sau khi lấy lại phòng mới
         this.syncSelected(this.roomDataValue, this.roomData);
         this.roomDataValueChange.emit(this.roomData);
@@ -255,9 +255,12 @@ export class SelectRoomComponent implements OnInit {
           );
           if (!exists) {
             // console.log('date:', this.arrivalDate, this.departureDate);
-            const cost = this.roomCost.find(
+            var cost = this.roomCost.find(
               (c) => c.roomCode == room.roomCode && c.personType == 'Adult'
             );
+            if(!cost) {
+              cost = {'cost': 0}; // Default cost if not found
+            }
             const nights = this.calculateNights(
                 this.arrivalDate,
                 this.departureDate
@@ -284,10 +287,10 @@ export class SelectRoomComponent implements OnInit {
               note: '',
               id: room.roomId + Date.now(),
               roomId: room.id,
-              nightRate: cost?.cost ?? 0,
-              totalRate: cost?.cost * nights,
+              nightRate: cost.cost ?? 0,
+              totalRate: cost.cost * nights,
               credit: 0,
-              blankDue: cost?.cost ?? 0,
+              blankDue: cost.cost ?? 0,
             };
             updatedObject2.push(newEntry);
           }

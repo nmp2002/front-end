@@ -94,13 +94,13 @@
                     <label class="form-label me-2" style="width: 37%"
                       >Phone/Email</label
                     >
-                    <dx-number-box
+                    <dx-text-box
                       formControlName="contactPhone"
                       [height]="25"
                       [width]="120"
-                      [min]="0"
+                      (onInput)="removeLeadingSpaces($event, 'phone')"
                     >
-                    </dx-number-box>
+                    </dx-text-box>
                     <dx-text-box
                       formControlName="contactEmail"
                       [height]="25"
@@ -451,6 +451,7 @@
                     [spellcheck]="true"
                     stylingMode="outlined"
                     formControlName="phone"
+                    (onInput)="removeLeadingSpaces($event, 'phone')"
                   ></dx-text-box>
                   <dx-text-box
                     [height]="25"
@@ -572,23 +573,35 @@
                   <label class="form-label me-2" style="width: 37%"
                     >Giờ đến</label
                   >
-                  <dx-date-box
-                    [width]="150"
+                  <dx-text-box
+                    [tabIndex]="27"
+                    formControlName="arrivalTime"
+                    [focusStateEnabled]="true"
+                    [mask]="'00:00:00'"
+                    placeholder="HH:mm:ss"
                     [height]="25"
-                    type="time"
-                    stylingMode="outlined"
-                  ></dx-date-box>
+                    [width]="150"
+                    (onValueChanged)="
+                      onTimeTextBoxChanged($event, 'arrivalTime')
+                    "
+                  ></dx-text-box>
                 </div>
                 <div class="form-group d-flex align-items-center">
                   <label class="form-label me-2" style="width: 37%"
                     >Giờ đi</label
                   >
-                  <dx-date-box
-                    [width]="150"
+                  <dx-text-box
+                    [tabIndex]="27"
+                    formControlName="departureTime"
+                    [focusStateEnabled]="true"
+                    [mask]="'00:00:00'"
+                    placeholder="HH:mm:ss"
                     [height]="25"
-                    type="time"
-                    stylingMode="outlined"
-                  ></dx-date-box>
+                    [width]="150"
+                    (onValueChanged)="
+                      onTimeTextBoxChanged($event, 'arrivalTime')
+                    "
+                  ></dx-text-box>
                 </div>
               </div>
               <!-- bữa ăn sáng -->
