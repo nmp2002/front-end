@@ -79,6 +79,7 @@ export class ReservationComponent implements OnInit {
   selectedGuest: any = null;
   selectedRoom: number | null = null;
   selectedRoomId: number | null = null;
+    isCheckInCheckboxDisabled:  false;
   isRoomDropdownOpened = false;
   isUpdate = false;
   minDate: Date = new Date();
@@ -383,6 +384,17 @@ export class ReservationComponent implements OnInit {
       // Sau khi patch xong thì kiểm tra ngày hôm nay
       this.isTodayArrival = this.checkIfToday(arrivalDate);
 
+      // Nếu status là 3 và ngày đến < hôm nay thì auto tick check-in và rely vào getter để disable
+      const status = this.form.get('status')?.value;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const arrival = arrivalDate ? new Date(arrivalDate) : null;
+      if (status === 3 && arrival && arrival < today) {
+        this.isCheckInTicked = true;
+      } else if (status === 3) {
+        this.isCheckInTicked = true;
+      }
+
       // Gán các giá trị trước đó
       this.previousArrivalDate = arrivalDate;
       this.previousDepartureDate = departureDate;
@@ -513,12 +525,16 @@ export class ReservationComponent implements OnInit {
 
     this.form.get('arrivalDate')?.valueChanges.subscribe((date) => {
       this.isTodayArrival = this.checkIfToday(date);
-      if (!this.isTodayArrival) {
+      const status = this.form.get('status')?.value;
+
+      if (status === 3 && this.isTodayArrival) {
+          this.isCheckInTicked = true;
+      } else if (!this.isTodayArrival) {
         if (this.isCheckInTicked) {
           this.isCheckInTicked = false;
         }
         // Nếu đang ở trạng thái check-in thì chuyển về trạng thái phù hợp
-        if (this.form.get('status')?.value === 3) {
+        if (status === 3) {
           if (this.totalDepositPaid > 0) {
             this.form.get('status')?.setValue(2);
           } else {
@@ -527,7 +543,7 @@ export class ReservationComponent implements OnInit {
         }
       } else {
         // Nếu arrivalDate là hôm nay và status là 3 thì tự động tick lại
-        this.isCheckInTicked = this.form.get('status')?.value === 3;
+        this.isCheckInTicked = status === 3;
       }
       this.handleFormChange('arrivalDate');
     });
@@ -685,13 +701,16 @@ export class ReservationComponent implements OnInit {
             if (reservationStatus === 1) {
               console.log('Reservation đã đặt phòng nhưng chưa check-in.');
               this.isRoomSelectionDisabled = false; // Cho phép chỉnh sửa
+              this.isCheckInTicked = false;
             } else if (reservationStatus === 3) {
               console.log('Reservation đã check-in.');
               this.skipRateTypeChange = true;
               this.isRoomSelectionDisabled = true; // Vô hiệu hóa chỉnh sửa
+              this.isCheckInTicked = true;
             } else {
               console.log('Trạng thái reservation không xác định.');
               this.isRoomSelectionDisabled = false; // Mặc định cho phép chỉnh sửa
+              this.isCheckInTicked = false;
             }
             this.form.get('departureDate')!.disable({ emitEvent: false });
             this.skipRateTypeChange = true;
@@ -1832,7 +1851,20 @@ export class ReservationComponent implements OnInit {
       }
     );
   }
-
+    /**
+   * Disable check-in nếu đã check-in và ngày đến < hôm nay
+   */
+  get isCheckInDisabled(): boolean {
+    const status = this.form?.get('status')?.value;
+    const arrivalDate = this.form?.get('arrivalDate')?.value;
+    if (!arrivalDate) return false;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const arrival = new Date(arrivalDate);
+    arrival.setHours(0, 0, 0, 0);
+    // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
+    return status === 3 && arrival < today;
+  }
   loadBookingSource(): void {
     this.reservationsService.getBookingSource().subscribe(
       (data: TblBookingSource[]) => {
@@ -2854,7 +2886,33 @@ export class ReservationComponent implements OnInit {
       this.grid.instance.refresh();
     }
   }
+  // ...existing code...
 
+  // Hàm cập nhật trạng thái check-in và disable phòng
+  updateCheckInTicked() {
+    const arrivalDate = this.form.get('arrivalDate')?.value;
+    this.isTodayArrival = this.checkIfToday(arrivalDate);
+    const status = this.form.get('status')?.value;
+    if (status === 3 && this.isTodayArrival) {
+      this.isCheckInTicked = true;
+      this.isRoomSelectionDisabled = true;
+    } else if (!this.isTodayArrival) {
+      if (this.isCheckInTicked) {
+        this.isCheckInTicked = false;
+      }
+      if (status === 3) {
+        if (this.totalDepositPaid > 0) {
+          this.form.get('status')?.setValue(2);
+        } else {
+          this.form.get('status')?.setValue(1);
+        }
+      }
+      this.isRoomSelectionDisabled = true;
+    } else {
+      this.isCheckInTicked = status === 3;
+      this.isRoomSelectionDisabled = false;
+    }
+  }
   syncLinkGuestsFromGuests() {
     const guests = this.form.get('guests')?.value || [];
     const oldLinkGuests = this.form.get('linkGuests')?.value || [];
@@ -2908,6 +2966,19 @@ export class ReservationComponent implements OnInit {
   }
   onCheckInTick(e: any) {
     this.isCheckInTicked = e.value;
+    // Nếu bỏ tick check-in và arrivalDate là hôm nay thì enable arrivalDate
+    if (!e.value) {
+      const arrivalDate = this.form.get('arrivalDate')?.value;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (arrivalDate) {
+        const aDate = new Date(arrivalDate);
+        aDate.setHours(0, 0, 0, 0);
+        if (aDate.getTime() === today.getTime()) {
+          this.form.get('arrivalDate')?.enable();
+        }
+      }
+    }
     // Không set status ở đây!
   }
   // Thêm các phương thức xử lý nút

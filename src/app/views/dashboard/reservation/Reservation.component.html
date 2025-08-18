@@ -1157,8 +1157,8 @@
                 <div class="column checkboxes">
                   <dx-check-box
                     text="Khách check in?"
-                    [value]="isCheckInTicked"
-                    [disabled]="!isTodayArrival"
+                     [value]="isCheckInTicked"
+                    [disabled]="isCheckInDisabled"
                     (onValueChanged)="onCheckInTick($event)"
                   ></dx-check-box>
 

@@ -86,7 +86,11 @@ export class PackagesHistoryComponent implements OnInit {
     console.log('Dữ liệu gửi đi:', this.searchData);
     this.packagesService.searchGuestPackages(this.searchData).subscribe({
       next: (res) => {
-        this.dataSource = res;
+        // Chuyển timeCreate từ giây sang mili giây để hiển thị đúng giờ
+        this.dataSource = res.map(row => ({
+          ...row,
+          timeCreate: row.timeCreate ? row.timeCreate * 1000 : null
+        }));
       },
       error: (err) => {
         console.error('Lỗi khi load dữ liệu:', err);

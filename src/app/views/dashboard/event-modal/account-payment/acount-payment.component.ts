@@ -406,7 +406,7 @@ export class AccountPaymentComponent implements OnInit {
           return {
             stt: rackrates.length + deposits.length + index + 1,
             id: p.id,
-            date: p.fromDate,
+            date: p.vDate,
             soHoaDon: '',
             paid: (p.totalDue && p.totalDue > 0) ? (p.totalDue - (p.discount || 0)) : (p.totalDue || 0),
             amount: p.amount || 0,
