@@ -180,10 +180,10 @@ export class RackRateComponent implements OnInit {
     return `${day}/${month}/${year}`;
   }
   onEditingStart(e: any) {
-    const balance = this.calculateBlankDue(e.data); // Giả sử bạn có hàm calculateBlankDue giống như column hiển thị
-
-    if (balance === 0) {
-      e.cancel = true; // Không cho edit
+    const balance = this.calculateBlankDue(e.data);
+    // Không cho edit khi còn lại = 0 và nightRate > 0
+    if (balance === 0 && (e.data.nightRate || 0) > 0) {
+      e.cancel = true;
     }
   }
 
@@ -254,8 +254,11 @@ export class RackRateComponent implements OnInit {
   onCellPrepared(e: any) {
     if (e.rowType === 'data') {
       const balance = (e.data.nightRate || 0) - (e.data.paid || 0);
-      if (balance === 0) {
+      // Chỉ tô đỏ và disable khi còn lại = 0 và nightRate > 0
+      if (balance === 0 && (e.data.nightRate || 0) > 0) {
         e.cellElement.style.color = 'red';
+        e.cellElement.style.pointerEvents = 'none'; // Khoá tương tác
+        e.cellElement.style.opacity = '0.6'; // Làm mờ dòng
       }
     }
   }

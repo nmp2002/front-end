@@ -312,72 +312,66 @@ export class ServiceComponent implements OnInit {
 
   onClose() {
     this.isServicePopupVisible = false;
-    this.isServicePopupVisibleChange.emit(false)
+    this.isServicePopupVisibleChange.emit(false);
+    // Reset form về trạng thái thêm mới
+    const now = new Date();
+    this.packagesForm.reset();
+    this.packagesForm.patchValue({
+      vDate: now,
+      createTime: now,
+      id: null
+    });
+    this.discountPercent = 0;
+    this.isManualDiscount = false;
+    this.isEditMode = false;
+    this.lastPackageId = null;
   }
 
   onSubmit() {
-  if (this.packagesForm.valid) {
-    const formData = this.packagesForm.value;
-    const nowInSeconds = Math.floor(Date.now() / 1000);
-    const isUpdate = !!formData.id;
-    let guestPackage: TblGuestPackage;
-    if (isUpdate) {
-      guestPackage = { ...formData };
-    } else {
-      guestPackage = {
-        ...formData,
-        id: undefined,
-        reservationId: this.eventData?.reservationData?.resCode ?? null,
-        linkGuestId: this.eventData?.linkGuestData?.[0]?.id ?? null,
-        timeCreate: nowInSeconds
-      };
-    }
-    const request$ = isUpdate
-      ? this.packagesService.updateGuestPackage(guestPackage)
-      : this.packagesService.saveGuestPackage(guestPackage);
-    request$.subscribe({
-      next: (res) => {
-        Swal.fire({
-          icon: 'success',
-          title: 'Thành công',
-          text: isUpdate ? 'Cập nhật dịch vụ thành công!' : 'Lưu dịch vụ thành công!',
-          timer: 2000,
+    if (this.packagesForm.valid) {
+      const now = new Date();
+      const isUpdate = !!this.packagesForm.get('id')?.value;
+      // Luôn set createTime là giờ hiện tại khi lưu (cả thêm mới và cập nhật)
+      this.packagesForm.get('createTime')?.setValue(now);
+      console.log('Giờ hiện tại khi lưu:', now);
+      const formData = this.packagesForm.value;
+      console.log('Giá trị createTime trong form:', formData.createTime);
+      const nowInSeconds = Math.floor(Date.now() / 1000);
+      let guestPackage: TblGuestPackage;
+      if (isUpdate) {
+        guestPackage = {
+          ...formData,
+          timeCreate: formData.createTime ? Math.floor(new Date(formData.createTime).getTime() / 1000) : null
+        };
+      } else {
+        guestPackage = {
+          ...formData,
+          id: undefined,
+          reservationId: this.eventData?.reservationData?.resCode ?? null,
+          linkGuestId: this.eventData?.linkGuestData?.[0]?.id ?? null,
+          timeCreate: nowInSeconds
+        };
+      }
+      console.log('guestPackage gửi lên:', guestPackage);
+      const request$ = isUpdate
+        ? this.packagesService.updateGuestPackage(guestPackage)
+        : this.packagesService.saveGuestPackage(guestPackage);
+      request$.subscribe({
+        next: (res) => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Thành công',
+            text: isUpdate ? 'Cập nhật dịch vụ thành công!' : 'Lưu dịch vụ thành công!',
+            timer: 2000,
           showConfirmButton: false,
         });
         this.updated.emit();
-        // Nếu là thêm mới, patch lại id vừa trả về để các thao tác tiếp theo là update
-        if (!isUpdate && res && res.id) {
-          this.packagesForm.patchValue({ id: res.id });
+        // Patch lại form với object trả về từ backend (đảm bảo đồng bộ dữ liệu)
+        if (res && res.id) {
+          this.packagesForm.patchValue(res);
         }
-        // Chỉ reset các trường nhập liệu, giữ lại packageId, phòng, ngày, tiền tệ, discountId, id
-        this.packagesForm.patchValue({
-          discount: null,
-          totalDue: null,
-          credit: null,
-          debit: null,
-          blankDue: null,
-          include: '',
-          note: '',
-          vat: null,
-          service: null,
-          tranToId: null,
-          posterId: null,
-          nightAuditUserId: null,
-          reDate: null,
-          reTime: null,
-          reNote: '',
-          linkInvoiceId: null,
-          suplierId: null,
-          toDate: null,
-          quantity: null,
-          price: null,
-          postType: '',
-          isCancel: 0,
-          cashPaymentId: null,
-          priceIn: null,
-          discountPercent: null,
-          linkId: null
-        });
+        // Nếu là thêm mới, patch lại id vừa trả về để các thao tác tiếp theo là update
+        // (đã bao gồm ở trên)
         this.discountPercent = 0;
         this.isManualDiscount = false;
         this.isEditMode = false;
@@ -409,8 +403,9 @@ export class ServiceComponent implements OnInit {
         // Không reset gì cả, cho phép sửa tiếp
         return;
       }
-      // Nếu chọn sang package khác thì reset các trường nhập liệu
+      // Nếu chọn sang package khác thì reset các trường nhập liệu và id về null để tạo mới
       this.packagesForm.patchValue({
+        id: null,
         amount: null,
         refNumber: '',
         fromDate: null,

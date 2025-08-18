@@ -1054,10 +1054,17 @@ export class HomepageComponent implements AfterViewInit {
     );
   }
 
-  // Hàm mở modal
-  openServicePopup(): void {
-    this.isServicePopupVisible = true; // Mở modal
-    console.log('mở popup');
+ openServicePopup(): void {
+    if (this.isServicePopupVisible) {
+      this.isServicePopupVisible = false;
+      setTimeout(() => {
+        this.isServicePopupVisible = true;
+        console.log('Đã reset và mở lại popup');
+      }, 10);
+    } else {
+      this.isServicePopupVisible = true;
+      console.log('Đã mở popup');
+    }
   }
   // Hàm đóng modal
   closeServicePopup(): void {
