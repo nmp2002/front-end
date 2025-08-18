@@ -33,6 +33,7 @@ import { Location } from '@angular/common';
 import { TblGuestType } from 'src/app/model/TblGuestType';
 import { firstValueFrom, Observable } from 'rxjs';
 import { TblCurrency } from 'src/app/model/TblCurrency';
+import { da } from 'date-fns/locale';
 
 @Component({
   selector: 'app-group-reservation',
@@ -149,8 +150,8 @@ export class GroupReservationComponent implements OnInit {
         guestTypeId: [4],
         arrivalDate: [null],
         departureDate: [null],
-        arrivalTime: [null],
-        departureTime: [null],
+        arrivalTime: [''],
+        departureTime: [''],
         nights: [null],
         status: [1],
         rooms: [0],
@@ -251,8 +252,13 @@ export class GroupReservationComponent implements OnInit {
       this.isUpdate = true;
       let a = res.groupResRequest.resCode;
       res.groupResRequest.resCode = a.toString().padStart(5, '0');
+      res.groupResRequest.arrivalTime = this.secondsToTimeString(
+        res.groupResRequest.arrivalTime
+      );
+      res.groupResRequest.departureTime = this.secondsToTimeString(
+        res.groupResRequest.departureTime
+      );
       this.form.patchValue(res, { emitEvent: false });
-
       this.groupGuestList = res.reservationsRequest;
       this.dataSource = [...this.groupGuestList];
       this.groupGuestListUpdate = [];
@@ -357,6 +363,30 @@ export class GroupReservationComponent implements OnInit {
       this.handleFormChange('nights');
     });
   }
+  private revertingAll = false; // chặn lặp
+
+  changeIsAll(e: any) {
+    if (this.revertingAll) return; // nếu đang revert thì bỏ
+    const next = e.value as boolean;
+    const prev = e.previousValue as boolean;
+    if (this.isUpdate) {
+      this.revertingAll = true;
+      this.isAll = prev; // sync model
+      e.component.option('value', prev); // sync UI
+      setTimeout(() => {
+        this.revertingAll = false;
+        Swal.fire({
+          title: 'Cảnh báo',
+          text: 'Vui lòng dùng chức năng Sửa giá phòng!',
+          icon: 'warning',
+          confirmButtonText: 'OK',
+        });
+      }, 0);
+      return;
+    }
+    this.isAll = next;
+  }
+
   availableDate(): Observable<boolean> {
     if (this.isUpdate) {
       const roomNew = [
@@ -659,7 +689,12 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-        console.log('Phương thức thanh toán:', this.dataPayment);
+        if (!this.isUpdate) {
+          this.form
+            .get('groupResRequest.linkPayment.paymentId')
+            ?.setValue(data.find((n) => n.isDefault)?.id);
+        }
+        // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
@@ -1071,11 +1106,24 @@ export class GroupReservationComponent implements OnInit {
         });
       });
       var arrivalDate = this.form.get('groupResRequest.arrivalDate');
-      arrivalDate?.setValue(this.formatDateToCustom(arrivalDate?.value));
+      arrivalDate?.setValue(this.formatDateToCustom(arrivalDate?.value), {
+        emitEvent: false,
+      });
       var departureDate = this.form.get('groupResRequest.departureDate');
-      departureDate?.setValue(this.formatDateToCustom(departureDate?.value));
+      departureDate?.setValue(this.formatDateToCustom(departureDate?.value), {
+        emitEvent: false,
+      });
+      var arrivalTime = this.timeStringToSeconds(
+        this.form.get('groupResRequest.arrivalTime')?.value
+      );
+      var departureTime = this.timeStringToSeconds(
+        this.form.get('groupResRequest.departureTime')?.value
+      );
+      var request = this.form.value;
+      request.groupResRequest.arrivalTime = arrivalTime;
+      request.groupResRequest.departureTime = departureTime;
       this.groupResService
-        .createOrUpdateGroupReservation(this.form.value, this.isUpdate)
+        .createOrUpdateGroupReservation(request, this.isUpdate)
         .subscribe(
           (response) => {
             Swal.fire({
@@ -1125,26 +1173,48 @@ export class GroupReservationComponent implements OnInit {
             }
           }
         );
+    } else {
+      console.log('Form không hợp lệ, vui lòng kiểm tra lại.');
     }
   }
+  timeStringToSeconds(timeStr: string): number {
+    if (!timeStr) return 0;
+    const parts = timeStr.split(':').map(Number);
+    const hours = parts[0] || 0;
+    const minutes = parts[1] || 0;
+    const seconds = parts[2] || 0;
+    return hours * 3600 + minutes * 60 + seconds;
+  }
+  secondsToTimeString(seconds: number): string {
+    const hrs = Math.floor(seconds / 3600);
+    const mins = Math.floor((seconds % 3600) / 60);
+    const secs = seconds % 60;
+
+    // Nếu muốn chỉ "HH:mm", bỏ phần `secs`
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(
+      2,
+      '0'
+    )}:${String(secs).padStart(2, '0')}`;
+  }
   onTimeTextBoxChanged(e: any, controlName: string): void {
-    let value = e.value;
+    let value = String(e?.value ?? '');
+    // console.log('Time value:', value);
+
     if (/^\d{6}$/.test(value)) {
       value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
     }
+
     if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
       const [hh, mm, ss] = value.split(':').map(Number);
       const isValid =
         hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
-      if (isValid) {
-        this.form.get(controlName)?.setValue(value);
-      } else {
-        this.form.get(controlName)?.setValue('');
-      }
+
+      this.form.get(controlName)?.setValue(isValid ? value : '');
     } else {
       this.form.get(controlName)?.setValue('');
     }
   }
+
   removeLeadingSpaces(event: any, controlName: string): void {
     const inputElement = event.event.target as HTMLInputElement;
     let value = inputElement.value || '';

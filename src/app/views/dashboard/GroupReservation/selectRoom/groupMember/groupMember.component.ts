@@ -118,21 +118,25 @@ export class GroupMemberComponent implements OnInit {
   setBoolValue = (rowData: any, value: boolean) => {
     rowData.manager = value ? 1 : 0;
   };
-  validateDate = (e: any) => {
-    const value = e.value;
-    if (!value) {
-      return true;
+  onBirthdayChangedStr = (e: any) => {
+    const val = String(e.value || '').trim();
+
+    // Nếu trống hoặc chưa nhập xong (dưới 10 ký tự hoặc còn _), giữ nguyên
+    if (!val || val.length < 10 || val.includes('_')) {
+      return;
     }
-    const parts = value.split('/');
-    if (parts.length !== 3) return false;
-    const [day, month, year] = parts.map(Number);
-    const date = new Date(year, month - 1, day);
-    return (
-      date &&
-      date.getFullYear() === year &&
-      date.getMonth() === month - 1 &&
-      date.getDate() === day
-    );
+
+    const [d, m, y] = val.split('/').map(Number);
+    const date = new Date(y, m - 1, d);
+
+    const isValid =
+      date.getFullYear() === y &&
+      date.getMonth() === m - 1 &&
+      date.getDate() === d;
+
+    if (!isValid) {
+      e.component.option('value', '');
+    }
   };
 
   cancel() {

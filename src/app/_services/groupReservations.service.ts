@@ -38,8 +38,8 @@ export class GroupReservationsService {
     roomOld: any
   ): Observable<any> {
     const request = {
-      arrivalDate: this.formatDateToDDMMMYY(arrivalDate),
-      departureDate: this.formatDateToDDMMMYY(departureDate),
+      arrivalDate: this.formatDateToDDMMYYYY(arrivalDate),
+      departureDate: this.formatDateToDDMMYYYY(departureDate),
       roomNew: roomNew,
       roomOld: roomOld,
     };
@@ -50,13 +50,13 @@ export class GroupReservationsService {
     );
   }
   getAvailableRooms(
-    arrivalDate: Date,
-    departureDate: Date,
+    arrivalDate: String,
+    departureDate: String,
     resCode: Number
   ): Observable<any> {
     const reservationRequest = {
-      arrivalDate: this.formatDateToDDMMMYY(arrivalDate),
-      departureDate: this.formatDateToDDMMMYY(departureDate),
+      arrivalDate: arrivalDate,
+      departureDate: departureDate,
       resCode: resCode,
     };
     return this.http.put<any>(
@@ -67,16 +67,13 @@ export class GroupReservationsService {
   }
 
   // Định dạng ngày theo "dd-MMM-yy"
-  private formatDateToDDMMMYY(date: Date): string {
-    const options = {
-      year: '2-digit',
-      month: 'short',
-      day: '2-digit',
-    } as const;
-    return date
-      .toLocaleDateString('en-GB', options) // Định dạng chuẩn Anh (dd-MMM-yy)
-      .replace(/ /g, '-') // Thay khoảng trắng bằng gạch ngang
-      .toUpperCase(); // Chuyển toàn bộ thành chữ hoa
+  private formatDateToDDMMYYYY(date: Date): string {
+    if (!date) return '';
+    const d = new Date(date);
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    return `${dd}-${mm}-${yyyy}`;
   }
 
   getMaxResCode(): Observable<any> {

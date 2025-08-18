@@ -273,6 +273,7 @@ export class ReservationComponent implements OnInit {
       depositPaid: [null],
       tax: [null],
       note: [''],
+      showName: [1],
       companyId: [null],
       hiddenRate: [null],
       bookingSourceId: [null],
@@ -1920,8 +1921,14 @@ export class ReservationComponent implements OnInit {
         this.dataPayment = data.map((source) => ({
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
+          isDefault: source.isDefault,
         }));
-        console.log('Phương thức thanh toán:', this.dataPayment);
+        if (!this.isUpdate) {
+          this.form
+            .get('payment.paymentId')
+            ?.setValue(data.find((n) => n.isDefault)?.id);
+        }
+        // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
         console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
@@ -3184,9 +3191,9 @@ export class ReservationComponent implements OnInit {
       linkGuestRequest,
       rackRateRequest,
     };
-    console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
-    console.log('firstName', guestRequest.firstName);
-    console.log('reservationRequest:', reservationRequest);
+    // console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
+    // console.log('firstName', guestRequest.firstName);
+    // console.log('reservationRequest:', reservationRequest);
     // Gọi API tạo hoặc cập nhật reservation
 
     this.reservationsService

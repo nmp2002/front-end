@@ -1,4 +1,11 @@
-import { Component, EventEmitter, Input, Output, OnInit, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  OnInit,
+  ViewEncapsulation,
+} from '@angular/core';
 import { TblRooms } from '../../../../model/tblRooms';
 import { ChangeDetectorRef } from '@angular/core';
 import { GroupReservationsService } from 'src/app/_services/groupReservations.service';
@@ -6,7 +13,7 @@ import { GroupReservationsService } from 'src/app/_services/groupReservations.se
   selector: 'app-select-room',
   templateUrl: './selectRoom.component.html',
   styleUrls: ['./selectRoom.component.scss'],
-  encapsulation: ViewEncapsulation.Emulated
+  encapsulation: ViewEncapsulation.Emulated,
 })
 export class SelectRoomComponent implements OnInit {
   @Input() isOpenSelectRoom = false;
@@ -18,8 +25,11 @@ export class SelectRoomComponent implements OnInit {
   @Input() resCode: number;
   @Input() formControl: any;
   @Input() isUpdate: boolean;
-  @Input() dataNationality: { id: number | undefined; name: string | undefined }[] = [];
-  @Input() isGroupFormVisible = false; 
+  @Input() dataNationality: {
+    id: number | undefined;
+    name: string | undefined;
+  }[] = [];
+  @Input() isGroupFormVisible = false;
   @Input() openLinkGuest = false;
   @Output() close = new EventEmitter<void>();
   @Output() groupGuestListChange = new EventEmitter<any[]>();
@@ -90,10 +100,17 @@ export class SelectRoomComponent implements OnInit {
 
     return removedRooms;
   }
+  formatDateToISO(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0'); // tháng dạng số
+    const day = String(date.getDate()).padStart(2, '0'); // ngày 2 chữ số
+
+    return `${day}-${month}-${year}`;
+  }
 
   fetchAvailableRooms(): void {
-    const arrival = new Date(this.arrivalDate!);
-    const departure = new Date(this.departureDate!);
+    const arrival = this.formatDateToISO(new Date(this.arrivalDate!));
+    const departure = this.formatDateToISO(new Date(this.departureDate!));
     this.groupService
       .getAvailableRooms(arrival, departure, this.resCode)
       .subscribe((data) => {
@@ -258,13 +275,13 @@ export class SelectRoomComponent implements OnInit {
             var cost = this.roomCost.find(
               (c) => c.roomCode == room.roomCode && c.personType == 'Adult'
             );
-            if(!cost) {
-              cost = {'cost': 0}; // Default cost if not found
+            if (!cost) {
+              cost = { cost: 0 }; // Default cost if not found
             }
             const nights = this.calculateNights(
-                this.arrivalDate,
-                this.departureDate
-              );
+              this.arrivalDate,
+              this.departureDate
+            );
             const newEntry = {
               manager: 1,
               personType: 'Người lớn',

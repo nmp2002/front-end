@@ -142,7 +142,7 @@
   }
 }
 
-::ng-deep {
+::ng-deep .homepage {
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
@@ -234,7 +234,7 @@
   margin-top: 0.3rem !important;
 }
 
-::ng-deep {
+::ng-deep .homepage {
   .selected-room-highlight {
     background: #e0e0e0 !important; /* màu xám đậm hơn */
     font-weight: bold;
@@ -245,8 +245,8 @@
     border-radius: 4px;
   }
 }
-::ng-deep .dp-resource-selected .scheduler_default_rowheader_inner,
-::ng-deep .dp-resource-selected .scheduler_default_rowheader {
+::ng-deep .homepage .dp-resource-selected .scheduler_default_rowheader_inner,
+::ng-deep .homepage .dp-resource-selected .scheduler_default_rowheader {
   background: #ff6600 !important; /* vàng nhạt hoặc màu bạn muốn */
   font-weight: bold;
   color: #222;

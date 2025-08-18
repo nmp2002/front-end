@@ -158,16 +158,12 @@
           [width]="100"
           [editorOptions]="{
             mask: '00/00/0000',
-            placeholder: 'dd/MM/yyyy',
-            useMaskedValue: true
+            placeholder: '__/__/____',
+            useMaskedValue: true,
+            onValueChanged: onBirthdayChangedStr
           }"
-        >
-          <dxi-validation-rule
-            type="custom"
-            [validationCallback]="validateDate"
-            message="Ngày không hợp lệ"
-          ></dxi-validation-rule>
-        </dxi-column>
+        ></dxi-column>
+
         <dxi-column dataField="nationalityId" caption="Quốc tịch*" width="130">
           <dxo-lookup
             [dataSource]="dataNationality"
@@ -257,7 +253,12 @@
           (onClick)="handleConfirm()"
           [height]="30"
         ></dx-button>
-        <dx-button (onClick)="cancleAll()" text="Thoát" type="default" [height]="30"></dx-button>
+        <dx-button
+          (onClick)="cancleAll()"
+          text="Thoát"
+          type="default"
+          [height]="30"
+        ></dx-button>
       </div>
     </div>
   </dx-popup>
