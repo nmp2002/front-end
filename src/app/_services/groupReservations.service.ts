@@ -34,12 +34,14 @@ export class GroupReservationsService {
   availableDate(
     arrivalDate: Date,
     departureDate: Date,
+    resCode: String,
     roomNew: any,
     roomOld: any
   ): Observable<any> {
     const request = {
       arrivalDate: this.formatDateToDDMMYYYY(arrivalDate),
       departureDate: this.formatDateToDDMMYYYY(departureDate),
+      resCode: resCode,
       roomNew: roomNew,
       roomOld: roomOld,
     };
@@ -85,6 +87,12 @@ export class GroupReservationsService {
   getAllRoomOfGroupReservation(resCode: number): Observable<any> {
     return this.http.get<any>(
       `${this.baseURL}rackRate?id=${resCode}`,
+      httpOptions
+    );
+  }
+  getDeposit(resCode: number): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseURL}getDeposit?id=${resCode}`,
       httpOptions
     );
   }

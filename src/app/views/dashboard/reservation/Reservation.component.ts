@@ -296,7 +296,9 @@ export class ReservationComponent implements OnInit {
       checkInDate: [null],
       checkOutDate: [null],
       groupResId: [null],
-      groupCode: [null],
+      groupCode: [''],
+      groupNote: [''],
+      groupId: [null],
       payment: this.fb.group({
         datePayment: [''],
         timePayment: [''],
@@ -767,6 +769,8 @@ export class ReservationComponent implements OnInit {
                 note: reservation.note,
                 isConfirmed: reservation.isConfirmed,
                 groupCode: reservation.groupCode,
+                groupNote: reservation.groupNote,
+                groupId: reservation.groupId,
               },
               { emitEvent: false }
             );
@@ -865,15 +869,15 @@ export class ReservationComponent implements OnInit {
             this.skipRateTypeChange = false;
 
             const rateTypeId = this.form.get('rateTypeId')?.value;
-            console.log('giá trị current 1', rateTypeId);
+            // console.log('giá trị current 1', rateTypeId);
             if (rateTypeId !== undefined) {
               this.onRateTypeChange(rateTypeId);
-              console.log('giá trị current 2', rateTypeId);
+              // console.log('giá trị current 2', rateTypeId);
             }
           }
         },
         (error: any) => {
-          console.error('❌ Lỗi khi lấy dữ liệu đặt phòng:', error);
+          // console.error('❌ Lỗi khi lấy dữ liệu đặt phòng:', error);
         }
       )
     );
@@ -1217,8 +1221,8 @@ export class ReservationComponent implements OnInit {
       //  this.selectedRowKeys = [];
     }
 
-    console.log('selectedRowKeys:', this.selectedRowKeys);
-    console.log('giá trị select:', selectedGuest);
+    // console.log('selectedRowKeys:', this.selectedRowKeys);
+    // console.log('giá trị select:', selectedGuest);
   }
   onTimeTextBoxChanged(e: any, controlName: string): void {
     let value = e.value;
@@ -1331,7 +1335,7 @@ export class ReservationComponent implements OnInit {
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(input)) {
-      console.warn('Email không hợp lệ:', input);
+      // console.warn('Email không hợp lệ:', input);
       this.form
         .get('guest')
         ?.get(controlName)
@@ -1344,7 +1348,7 @@ export class ReservationComponent implements OnInit {
   // Mở modal chỉnh sửa
   openEditGuestModal(guest: any): void {
     if (!guest) {
-      console.error('Guest is undefined or null:', guest);
+      // console.error('Guest is undefined or null:', guest);
       return;
     }
     this.selectedGuest = guest;
@@ -1358,7 +1362,7 @@ export class ReservationComponent implements OnInit {
     if (this.editGuestForm) {
       this.editGuestForm.patchValue({});
     } else {
-      console.error('editGuestForm is not initialized.');
+      // console.error('editGuestForm is not initialized.');
     }
 
     this.isEditGuestModalOpen = true;
@@ -1384,7 +1388,7 @@ export class ReservationComponent implements OnInit {
         });
       }
 
-      console.log('Updated LinkGuests:', linkGuestsArray.value);
+      // console.log('Updated LinkGuests:', linkGuestsArray.value);
 
       // Tính toán giá trị nhỏ nhất của arrivalDate và lớn nhất của departureDate
       const linkGuests = linkGuestsArray.value;
@@ -1513,8 +1517,8 @@ export class ReservationComponent implements OnInit {
       }
     }
 
-    console.log('Updated Guests:', guestsArray.value); // Kiểm tra log xem dữ liệu có cập nhật không
-    console.log('Updated LinkGuests:', linkGuestsArray.value); // Kiểm tra log xem dữ liệu có cập nhật không
+    // console.log('Updated Guests:', guestsArray.value); // Kiểm tra log xem dữ liệu có cập nhật không
+    // console.log('Updated LinkGuests:', linkGuestsArray.value); // Kiểm tra log xem dữ liệu có cập nhật không
   }
   // Hàm tạo khách mới
   createGuest(initialData: any = {}): FormGroup {
@@ -1751,7 +1755,7 @@ export class ReservationComponent implements OnInit {
           nationalityId: event.value,
         },
       });
-      console.log('Nationality ID updated:', event.value);
+      // console.log('Nationality ID updated:', event.value);
     }
   }
   onRegionChange(event: any) {
@@ -1761,7 +1765,7 @@ export class ReservationComponent implements OnInit {
           identifyRegionId: event.value,
         },
       });
-      console.log('Nationality ID updated:', event.value);
+      // console.log('Nationality ID updated:', event.value);
     }
   }
 
@@ -1785,7 +1789,7 @@ export class ReservationComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu market source:', error);
+        // console.error('Lỗi khi lấy dữ liệu market source:', error);
       }
     );
   }
@@ -1810,7 +1814,7 @@ export class ReservationComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu guest type:', error);
+        // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
@@ -1840,14 +1844,14 @@ export class ReservationComponent implements OnInit {
                 }));
               },
               (error) => {
-                console.error('Lỗi khi lấy dữ liệu vùng miền:', error);
+                // console.error('Lỗi khi lấy dữ liệu vùng miền:', error);
               }
             );
           }
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
+        // console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
       }
     );
   }
@@ -1883,7 +1887,7 @@ export class ReservationComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
+        // console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
       }
     );
   }
@@ -1903,7 +1907,7 @@ export class ReservationComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
+        // console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
       }
     );
   }
@@ -1917,7 +1921,7 @@ export class ReservationComponent implements OnInit {
         }));
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu guest type:', error);
+        // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
@@ -1930,7 +1934,7 @@ export class ReservationComponent implements OnInit {
         }));
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu guest type:', error);
+        // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
@@ -1943,7 +1947,7 @@ export class ReservationComponent implements OnInit {
         }));
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu guest type:', error);
+        // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
@@ -1963,7 +1967,7 @@ export class ReservationComponent implements OnInit {
         // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
+        // console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
       }
     );
   }
@@ -1975,7 +1979,7 @@ export class ReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-        console.log('Danh sách thẻ tín dụng:', this.dataCredit);
+        // console.log('Danh sách thẻ tín dụng:', this.dataCredit);
 
         // ✅ Gán selectedCreditCard sau khi load xong danh sách thẻ
         const creditCardId = this.paymentForm.get('creditCardId')?.value;
@@ -1984,7 +1988,7 @@ export class ReservationComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy danh sách thẻ tín dụng:', error);
+        // console.error('Lỗi khi lấy danh sách thẻ tín dụng:', error);
       }
     );
   }
@@ -2010,11 +2014,11 @@ export class ReservationComponent implements OnInit {
           }
         } else {
           this.rateTypeId = 2;
-          console.log('📝 isUpdate = true ➝ không gán rateTypeId mặc định');
+          // console.log('📝 isUpdate = true ➝ không gán rateTypeId mặc định');
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy mệnh giá:', error);
+        // console.error('Lỗi khi lấy mệnh giá:', error);
       }
     );
   }
@@ -2036,7 +2040,7 @@ export class ReservationComponent implements OnInit {
         }
       },
       (error) => {
-        console.error('Lỗi khi lấy danh sách tiền tệ:', error);
+        // console.error('Lỗi khi lấy danh sách tiền tệ:', error);
       }
     );
   }
@@ -2049,10 +2053,10 @@ export class ReservationComponent implements OnInit {
           name: source.discountCategory,
           discount: source.discount,
         }));
-        console.log('Danh sách mệnh giá:', this.dataDiscount);
+        // console.log('Danh sách mệnh giá:', this.dataDiscount);
       },
       (error) => {
-        console.error('Lỗi khi lấy mệnh giá:', error);
+        // console.error('Lỗi khi lấy mệnh giá:', error);
       }
     );
   }
@@ -2062,10 +2066,10 @@ export class ReservationComponent implements OnInit {
 
     if (this.selectedPaymentType === 9) {
       // Nếu chọn "Card" (có id = 9)
-      console.log('Gọi loadCredit()...');
+      // console.log('Gọi loadCredit()...');
       this.loadCredit();
     } else {
-      console.log('Không phải phương thức ID = 9, xóa dataCredit');
+      // console.log('Không phải phương thức ID = 9, xóa dataCredit');
       this.dataCredit = [];
       this.selectedCreditCard = null;
     }
@@ -2101,7 +2105,7 @@ export class ReservationComponent implements OnInit {
           ? ((rate.nightRate || 0) * discountPercent) / 100
           : 0,
     }));
-    console.log('Test2', this.rackRateData);
+    // console.log('Test2', this.rackRateData);
   }
   isCheckedIn(): boolean {
     return this.form.get('status')?.value === 3;
@@ -2251,7 +2255,7 @@ export class ReservationComponent implements OnInit {
           return;
         }
       }
-      console.log('currentRoom', this.currentRoomInfo);
+      // console.log('currentRoom', this.currentRoomInfo);
       await this.getAvailableRooms(true);
 
       const isRoomStillAvailable = this.rooms.some(
@@ -2425,15 +2429,15 @@ export class ReservationComponent implements OnInit {
         .subscribe(
           (rooms: TblRooms[]) => {
             const isAvailable = rooms.some((room) => room.id === roomId);
-            console.log('giá trị của ngày đến', previousDepartureDate);
-            console.log('giá trị của ngày đi', newDepartureDate);
-            console.log('giá trị của phòng hiện tại', roomId);
-            console.log('Danh sách phòng trống 1:', rooms);
-            console.log('Phòng hiện tại có còn trống không:', isAvailable);
+            // console.log('giá trị của ngày đến', previousDepartureDate);
+            // console.log('giá trị của ngày đi', newDepartureDate);
+            // console.log('giá trị của phòng hiện tại', roomId);
+            // console.log('Danh sách phòng trống 1:', rooms);
+            // console.log('Phòng hiện tại có còn trống không:', isAvailable);
             resolve(isAvailable);
           },
           (error) => {
-            console.error('Lỗi khi kiểm tra phòng hiện tại:', error);
+            // console.error('Lỗi khi kiểm tra phòng hiện tại:', error);
             reject(false);
           }
         );
@@ -2617,13 +2621,13 @@ export class ReservationComponent implements OnInit {
   }
 
   onRateTypeChange(event: any): void {
-    console.log('🔥 Hàm onRateTypeChange đã được gọi với value:', event.value);
+    // console.log('🔥 Hàm onRateTypeChange đã được gọi với value:', event.value);
     this.rateTypeId = event.value;
-    console.log('giá trị skip', this.skipRateTypeChange);
+    // console.log('giá trị skip', this.skipRateTypeChange);
 
     // 👉 Nếu skipFlag bật thì bỏ qua (tránh gọi khi patchValue)
     if (this.skipRateTypeChange) {
-      console.log('⛔ skipRateTypeChange đang bật, không xử lý');
+      // console.log('⛔ skipRateTypeChange đang bật, không xử lý');
       return;
     }
 
@@ -2632,10 +2636,10 @@ export class ReservationComponent implements OnInit {
 
     // ✅ Nếu đang update và chọn lại đúng phòng ban đầu thì giữ nightRate cũ
     if (this.isUpdate && roomId === this.currentRoomInfo?.id) {
-      console.log(
-        '🛑 isUpdate === true & phòng không đổi ➝ giữ nightRate gốc:',
-        this.currentRoomInfo.nightRate
-      );
+      // console.log(
+      //   '🛑 isUpdate === true & phòng không đổi ➝ giữ nightRate gốc:',
+      //   this.currentRoomInfo.nightRate
+      // );
       this.cost = this.currentRoomInfo.nightRate;
       this.form.get('nightRate')?.setValue(this.currentRoomInfo.nightRate); // Gán lại đúng giá gốc
       return;
@@ -2654,29 +2658,29 @@ export class ReservationComponent implements OnInit {
         .getRoomDetails(roomId, formattedDate, this.rateTypeId)
         .subscribe(
           (data) => {
-            console.log('📌 Dữ liệu giá phòng nhận được:', data);
+            // console.log('📌 Dữ liệu giá phòng nhận được:', data);
             if (data.length > 0) {
               this.cost = data[0].cost;
               this.code = data[0].code;
               this.form.get('nightRate')?.setValue(this.cost);
-              console.log(
-                '✅ nightRate mới:',
-                this.cost,
-                '| Mã tiền tệ:',
-                this.code
-              );
+              // console.log(
+              //   '✅ nightRate mới:',
+              //   this.cost,
+              //   '| Mã tiền tệ:',
+              //   this.code
+              // );
             } else {
               this.cost = 0;
               this.code = 'VND';
               this.form.get('nightRate')?.setValue(0);
-              console.warn(
-                '⚠️ Không tìm thấy giá phù hợp, nightRate đặt lại = 0'
-              );
+              // console.warn(
+              //   '⚠️ Không tìm thấy giá phù hợp, nightRate đặt lại = 0'
+              // );
             }
             this.updateRackRateDatas();
           },
           (error) => {
-            console.error('❌ Lỗi khi lấy dữ liệu giá:', error);
+            // console.error('❌ Lỗi khi lấy dữ liệu giá:', error);
           }
         );
     }
@@ -2700,7 +2704,7 @@ export class ReservationComponent implements OnInit {
       // Nếu ngày đi < ngày đến thì không tạo đêm nào
       if (endDate < startDate) {
         this.rackRateData = [];
-        console.log('❌ departureDate < arrivalDate, rackRateData = []');
+        // console.log('❌ departureDate < arrivalDate, rackRateData = []');
         return;
       }
 
@@ -2829,25 +2833,25 @@ export class ReservationComponent implements OnInit {
     const cost = this.cost;
     const code = this.code;
     const noAdults = this.form.get('noAdults')?.value;
-    console.log('this.cost:', cost); // Kiểm tra giá trị của cost
+    // console.log('this.cost:', cost); // Kiểm tra giá trị của cost
 
     const updatedData =
       this.rackRateData.length > 0 ? this.rackRateData : this.cost;
-    console.log('Updated Data:', updatedData); // Kiểm tra giá trị của updatedData
+    // console.log('Updated Data:', updatedData); // Kiểm tra giá trị của updatedData
     if (!arrivalDate || !departureDate || !roomId) {
-      console.error('Thiếu dữ liệu để mở chi tiết giá phòng!');
+      // console.error('Thiếu dữ liệu để mở chi tiết giá phòng!');
       return;
     }
 
-    console.log('Dữ liệu truyền đi:', {
-      arrivalDate,
-      departureDate,
-      roomId,
-      cost,
-      code,
-      noAdults,
-      updatedData,
-    });
+    // console.log('Dữ liệu truyền đi:', {
+    //   arrivalDate,
+    //   departureDate,
+    //   roomId,
+    //   cost,
+    //   code,
+    //   noAdults,
+    //   updatedData,
+    // });
     // Gọi dialog với dữ liệu
     //  this.showRackRateDialog = true;
     this.popupVisible = true;
@@ -3078,7 +3082,7 @@ export class ReservationComponent implements OnInit {
     let guestId = daiDienGuest
       ? daiDienGuest.guestId || daiDienGuest.id
       : undefined;
-    console.log('giá trị của guestId', guestId);
+    // console.log('giá trị của guestId', guestId);
     const formattedArrivalDate = formatDateToCustomFormat(
       new Date(formData.arrivalDate)
     );
@@ -3144,6 +3148,7 @@ export class ReservationComponent implements OnInit {
       checkOutDate: formData.checkOutDate,
       isConfirmed: formData.isConfirmed,
       credit: this.totalPaid || 0,
+      
     };
     const linkPaymentRequest = {
       id: this.paymentForm.get('id')?.value || undefined,
@@ -3215,7 +3220,7 @@ export class ReservationComponent implements OnInit {
       isContact: guest?.isContact || '',
       isHistory: guest?.isHistory || '',
     }));
-    console.log('guestRequest:', guestRequest);
+    // console.log('guestRequest:', guestRequest);
 
     const guestDaiDien = this.form
       .get('guests')
@@ -3224,8 +3229,8 @@ export class ReservationComponent implements OnInit {
       ...link,
       manager: typeof link.manager === 'undefined' ? 0 : link.manager,
     }));
-    console.log('linkGuestRequest:', linkGuestRequest);
-    console.log('isUpdate:', this.isUpdate);
+    // console.log('linkGuestRequest:', linkGuestRequest);
+    // console.log('isUpdate:', this.isUpdate);
     // Chuyển đổi rackRateData sang rackRateRequest
     const rackRateRequest = (this.rackRateData || []).map((rate: any) => ({
       id: rate.id || undefined,
@@ -3333,7 +3338,7 @@ export class ReservationComponent implements OnInit {
           }
         },
         (error: any) => {
-          console.error('Lỗi khi lưu thông tin:', error);
+          // console.error('Lỗi khi lưu thông tin:', error);
 
           let message = 'Đã xảy ra lỗi không xác định.';
 
@@ -3380,12 +3385,12 @@ export class ReservationComponent implements OnInit {
       );
   }
   onRackRateUpdated(updatedData: any[]) {
-    console.log('📌 Dữ liệu rack rate nhận từ con:', updatedData);
+    // console.log('📌 Dữ liệu rack rate nhận từ con:', updatedData);
     this.rackRateData = updatedData;
   }
 
   onCostUpdated(newCost: number) {
-    console.log('📌 Giá mới cập nhật từ con:', newCost);
+    // console.log('📌 Giá mới cập nhật từ con:', newCost);
     this.cost = newCost;
   }
   goToDashboard() {

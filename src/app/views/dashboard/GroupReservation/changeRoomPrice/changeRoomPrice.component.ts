@@ -34,12 +34,12 @@ export class ChangeRoomPriceComponent implements OnInit {
   noChildren: number = 0;
   rateTypeId: number = 0;
   id: number = 0;
-  currencyId: number = 0;
   resCode: number = 0;
   newNightRate: number = 0;
   noti: string = '';
   startDay: Date;
   nightsOfApi: number = 0;
+  currencyId: number = 0; 
   constructor(
     private reservationsService: ReservationsService,
     private groupResService: GroupReservationsService
@@ -111,9 +111,10 @@ export class ChangeRoomPriceComponent implements OnInit {
           this.nightRate = rowData.nightRate;
           this.firstName = rowData.firstName;
           this.resCode = rowData.resCode;
-          // console.log(rowData.arrivalDate, rowData.arrivalDate);
           this.popupRackRate = true;
-          this.currencyId = data[0].currencyId;
+          this.currencyId = data[0].currencyId ? data[0].currencyId : this.roomPriceData.currencyId;
+          // console.log('Currency ID:', this.currencyId);
+          
         }
       });
   }

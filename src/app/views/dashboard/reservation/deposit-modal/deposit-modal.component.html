@@ -19,6 +19,7 @@
               [width]="250"
               [height]="30"
               formControlName="depositNumber"
+              [readOnly]="true"
             ></dx-text-box>
           </div>
           <div class="form-group readonly">
@@ -32,13 +33,14 @@
               [stylingMode]="'filled'"
             ></dx-date-box>
           </div>
-          <div class="form-group">
+          <div class="form-group readonly">
             <label>Tên khách </label>
             <dx-text-box
               formControlName="customerName"
               [width]="250"
               [height]="30"
               stylingMode="outlined"
+              [readOnly]="true"
             ></dx-text-box>
           </div>
           <div class="form-group readonly">
@@ -51,12 +53,13 @@
               [stylingMode]="'filled'"
             ></dx-text-box>
           </div>
-          <div class="form-group">
+          <div class="form-group readonly">
             <label>Địa chỉ</label>
             <dx-text-box
               formControlName="address"
               [width]="250"
               [height]="30"
+              [readOnly]="true"
             ></dx-text-box>
           </div>
           <div class="form-group">
@@ -143,21 +146,20 @@
             <label>Tiền đặt trước</label>
             <dx-number-box
               [width]="170"
-              [min]="1"
+              [min]="0"
               formControlName="amount"
               [format]="'#,##0'"
               [height]="30"
             ></dx-number-box>
             <dx-select-box
-              formControlName="code"
-              [width]="80"
+              formControlName="currencyId"
+              [width]="75"
               [height]="30"
-              [items]="['VND', 'USD']"
+              [items]="dataCurrency"
               [focusStateEnabled]="false"
-              [searchEnabled]="true"
-              [searchMode]="'startswith'"
-              [acceptCustomValue]="true"
-              stylingMode="outlined"
+              displayExpr="code"
+              valueExpr="id"
+              class="ms-1"
             ></dx-select-box>
           </div>
           <div class="form-group readonly">
@@ -246,7 +248,7 @@
           [selection]="{ mode: 'single' }"
           [focusedRowEnabled]="true"
           [focusedRowIndex]="focusedRowIndex"
-          [height]="100"
+          [height]="120"
         >
           <dxi-column dataField="cashierId" caption="User"></dxi-column>
           <dxi-column dataField="depositNumber" caption="Số"></dxi-column>

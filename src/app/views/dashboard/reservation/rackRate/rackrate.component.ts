@@ -241,7 +241,7 @@ export class RackRateComponent implements OnInit {
         numberOfNights: this.calculateNights(arrivalDate, departureDate),
       });
 
-      console.log('Dữ liệu trước khi emit:', this.rackRateDetails); // Kiểm tra dữ liệu
+      // console.log('Dữ liệu trước khi emit:', this.rackRateDetails); // Kiểm tra dữ liệu
       if (this.isGroup) {
         this.reservationsService
           .updateRackRates(this.rackRateDetails)

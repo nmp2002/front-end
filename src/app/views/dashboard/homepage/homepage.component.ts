@@ -123,7 +123,7 @@ export class HomepageComponent implements AfterViewInit {
         { title: 'Type', width: 30, display: 'type' },
         { title: 'Status', width: 40, display: 'status' },
       ],
-       eventDoubleClickHandling: "Enabled",
+      eventDoubleClickHandling: 'Enabled',
       onEventDoubleClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
       onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
@@ -195,11 +195,11 @@ export class HomepageComponent implements AfterViewInit {
         const newEnd = args.newEnd.toDate();
         const oldStart = lastResizeOldStart ?? newStart;
         const oldEnd = lastResizeOldEnd ?? newEnd;
-        console.log('Event ID:', eventId);
-        console.log('Old Start:', oldStart);
-        console.log('Old End:', oldEnd);
-        console.log('New Start:', newStart);
-        console.log('New End:', newEnd);
+        // console.log('Event ID:', eventId);
+        // console.log('Old Start:', oldStart);
+        // console.log('Old End:', oldEnd);
+        // console.log('New Start:', newStart);
+        // console.log('New End:', newEnd);
         if (newEnd > oldEnd) {
           // Kéo phải: Gia hạn ngày đi
           const result = await Swal.fire({
@@ -595,10 +595,7 @@ export class HomepageComponent implements AfterViewInit {
             const todayStart = today.getTime();
             const arrivalStart = new Date(arrival).setHours(0, 0, 0, 0);
             const departureEnd = new Date(departure).setHours(23, 59, 59, 999);
-            if (
-              todayStart >= arrivalStart &&
-              todayStart <= departureEnd
-            ) {
+            if (todayStart >= arrivalStart && todayStart <= departureEnd) {
               const status = reservation.status;
               statusCount[status] = (statusCount[status] || 0) + 1;
             }
@@ -769,7 +766,7 @@ export class HomepageComponent implements AfterViewInit {
 
     console.log('Selected full reservation:', this.selectedReservation);
   }
-   // Xử lý double click event để mở popup chi tiết
+  // Xử lý double click event để mở popup chi tiết
   onReservationDoubleClick(args: any): void {
     const event = args.e.data;
     console.log('Double click event:', event); // Thêm dòng này để kiểm tra
@@ -881,9 +878,9 @@ export class HomepageComponent implements AfterViewInit {
     const endDate = new Date(event.data.end); // Chuyển đổi thành đối tượng Date nếu cần
 
     // Kiểm tra lại sau khi chuyển đổi
-    console.log('Start Date:', startDate);
-    console.log('End Date:', endDate);
-    console.log('rescode', event.data.resCode);
+    // console.log('Start Date:', startDate);
+    // console.log('End Date:', endDate);
+    // console.log('rescode', event.data.resCode);
     // Điều hướng tới trang với query params
     this.router.navigate(['/dashboard/reservation'], {
       queryParams: {
@@ -913,6 +910,18 @@ export class HomepageComponent implements AfterViewInit {
   }
 
   onTimeRangeRightClick(args: any): void {
+    let suaNhom: number | null = null;
+    try {
+      suaNhom = args.e.data.reservationData.groupResId; // có thể throw nếu bất kỳ đoạn nào là undefined
+    } catch (err) {
+      suaNhom = null;
+    }
+    let resCode: string | null = null;
+    try {
+      resCode = args.e.data.id;
+    } catch (err) {
+      resCode = null;
+    }
     const menu = new DayPilot.Menu({
       items: [
         {
@@ -947,23 +956,27 @@ export class HomepageComponent implements AfterViewInit {
             {
               text: 'Sửa nhóm',
               onClick: () => this.editGroupReservation(args.e),
+              disabled: !suaNhom,
             },
             {
               text: 'Hủy đặt phòng khách đoàn',
               onClick: () => this.deleteGroupReservation(args.e),
+              disabled: !suaNhom,
             },
             {
               text: 'Xóa đặt phòng khách đoàn',
               onClick: () => this.deleteGroupReservation(args.e),
+              disabled: !suaNhom,
             },
-            { text: "-" },
+            { text: '-' },
             {
               text: 'Chuyển phòng',
               onClick: () => this.deleteGroupReservation(args.e),
             },
           ],
+          disabled: !resCode,
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'In phiếu khách lẻ',
           onClick: () => this.loadSchedulerData(),
@@ -976,7 +989,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Dùng dịch vụ',
           onClick: () => this.openServicePopup(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Minibar',
           onClick: () => this.loadSchedulerData(),
@@ -985,7 +998,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu Minibar',
           onClick: () => this.loadSchedulerData(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Tạo phiếu giặt là',
           onClick: () => this.loadSchedulerData(),
@@ -994,7 +1007,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu giặt là',
           onClick: () => this.loadSchedulerData(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Tạo phiếu hỏng đồ',
           onClick: () => this.loadSchedulerData(),
@@ -1003,7 +1016,7 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Danh sách phiếu hỏng đồ',
           onClick: () => this.loadSchedulerData(),
         },
-        { text: "-" },
+        { text: '-' },
         {
           text: 'Chuyển thanh toán',
           onClick: () => this.loadSchedulerData(),
@@ -1055,7 +1068,7 @@ export class HomepageComponent implements AfterViewInit {
     );
   }
 
- openServicePopup(): void {
+  openServicePopup(): void {
     if (this.isServicePopupVisible) {
       this.isServicePopupVisible = false;
       setTimeout(() => {

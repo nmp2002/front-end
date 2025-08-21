@@ -466,7 +466,7 @@
                   <dx-button class="ms-2 btn-sm" [tabIndex]="15">+</dx-button>
                 </div>
                 <!--Mã đoàn -->
-                <div class="form-group d-flex align-items-center">
+                <div class="form-group d-flex align-items-center readonly">
                   <label for="congTy" class="form-label me-2" style="width: 37%"
                     >Mã đoàn</label
                   >
@@ -475,6 +475,7 @@
                     [height]="25"
                     [tabIndex]="16"
                     formControlName="groupCode"
+                    [readOnly]="true"
                   ></dx-text-box>
                   <dx-button class="ms-2 btn-sm" [tabIndex]="17"
                     >Tìm đoàn</dx-button
@@ -631,15 +632,11 @@
                     >Ghi chú đoàn</label
                   >
                   <dx-text-area
-                    [tabIndex]="24"
                     [height]="40"
                     [width]="300"
                     [readOnly]="true"
-                    id="noteGroup"
-                    [focusStateEnabled]="true"
-                    [autoResizeEnabled]="false"
-                    [spellcheck]="true"
-                    [stylingMode]="'filled'"
+                    [focusStateEnabled]="false"
+                    formControlName="groupNote"
                   >
                   </dx-text-area>
                 </div>
