@@ -1,72 +1,129 @@
 html {
-    font-family: 'Times New Roman', Times, serif !important;
-    font-size: 12px;
+  font-family: "Times New Roman", Times, serif !important;
+  font-size: 12px;
+}
+.dx-widget {
+  font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
 }
 
+#readonly .dx-texteditor-input {
+  background-color: rgba(255, 255, 255, 0.141);
 
+  color: #000;
+  border-radius: 0.5px solid #ccc;
+  border: 0.5px solid #ccc;
+}
+.scheduler_default_scrollable {
+  height: 485px !important;
+}
 
+.selected-room-highlight .scheduler_default_rowheader_inner {
+  font-weight: bold;
+//   background-color: #fef0f0;
+  border-left: 3px solid #f5f1e9;
+}
+
+.booking-count-header {
+  font-size: 12px;
+  font-weight: bold;
+  color: red;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.custom-end-space {
+  padding-left: 15px;
+}
+
+.dx-dropdownbutton-popup-wrapper
+  .dx-list:not(.dx-list-select-decorator-enabled)
+  .dx-list-item-content {
+  font-size: 12px;
+  padding: 2px 4px;
+  padding-left: 15px;
+  justify-content: center;
+  align-items: center;
+}
+
+// Responsive DevExtreme Controls
+.dx-button,
+.dx-select-box,
+.dx-text-box,
+.dx-date-box {
+  @media (max-width: 768px) {
+    font-size: 12px;
+    height: 28px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 11px;
+    height: 24px;
+  }
+}
 .page-overlay-wrapper {
-    pointer-events: visible;
+  pointer-events: visible;
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  top: 0;
+  z-index: 9999;
+  background: rgba(5, 5, 5, 0.5);
+
+  @keyframes rorate-icon {
+    50% {
+      transform: rotate(180deg);
+    }
+  }
+
+  .icon-spinner {
+    width: 32px;
+    height: 32px;
     position: fixed;
-    width: 100%;
-    height: 100%;
-    top: 0;
+    left: 49%;
+    top: 45%;
     z-index: 9999;
-    background: rgba(5, 5, 5, 0.5);
+    background-image: url(../assets/images/loading.png);
+    background-repeat: no-repeat;
+    background-size: 100%;
+    animation: rorate-icon 10s infinite;
+  }
 
-    @keyframes rorate-icon {
-        50% {
-            transform: rotate(180deg);
-        }
-    }
+  .icon-spinner-text {
+    z-index: 100;
+    position: fixed;
+    top: 50%;
+    left: 48%;
+  }
 
-    .icon-spinner {
-        width: 32px;
-        height: 32px;
-        position: fixed;
-        left: 49%;
-        top: 45%;
-        z-index: 9999;
-        background-image: url(../assets/images/loading.png);
-        background-repeat: no-repeat;
-        background-size: 100%;
-        animation: rorate-icon 10s infinite;
-    }
-
-    .icon-spinner-text {
-        z-index: 100;
-        position: fixed;
-        top: 50%;
-        left: 48%;
-    }
-
-    .icon-spinner-text-dot {
-        animation: rorate-icon 10s infinite;
-    }
+  .icon-spinner-text-dot {
+    animation: rorate-icon 10s infinite;
+  }
 }
 
 .swal2-container {
-    z-index: 9999 !important;
+  z-index: 9999 !important;
 }
 
 .tree-product-row td,
 .tree-product-row {
-    height: 32px !important;
-    line-height: 32px !important;
+  height: 32px !important;
+  line-height: 32px !important;
 }
 
 .notification-header {
-    background-color: #0c512c;
-    color: #FFF;
-    max-height: fit-content;
-    min-height: fit-content;
-    z-index: 9999999 !important;
+  background-color: #0c512c;
+  color: #fff;
+  max-height: fit-content;
+  min-height: fit-content;
+  z-index: 9999999 !important;
 }
 
 c-carousel-indicators button:focus {
-    outline: none;
+  outline: none;
 }
 
-.btn-avatar:hover, .btn-avatar:focus,.btn-avatar::selection {
-    border-color: transparent !important;
+.btn-avatar:hover,
+.btn-avatar:focus,
+.btn-avatar::selection {
+  border-color: transparent !important;
 }

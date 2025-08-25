@@ -330,7 +330,7 @@
         </div>
         <div class="col-5 d-flex align-items-center">
           <label class="form-label me-2 mb-0" style="width: 150px"
-            >Tỷ giá usd ->vnd</label
+            >Tỷ giá usd->vnd</label
           >
           <dx-number-box
             [width]="'100%'"
@@ -375,10 +375,9 @@
             (onContextMenuPreparing)="onContextMenuPreparing($event)"
             (onSelectionChanged)="onSelectionChanged($event)"
             (onCellPrepared)="onCellPrepared($event)"
-             [scrolling]="{ mode: 'standard' }"
-             [paging]="{ enabled: false }"
+            [scrolling]="{ mode: 'standard' }"
+            [paging]="{ enabled: false }"
           >
-
             <dxi-column
               caption="Ngày?"
               dataField="date"

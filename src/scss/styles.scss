@@ -1,10 +1,11 @@
 /* Đường kẻ phân cách dòng tổng DataGrid */
-// .summary-separator td, .summary-separator .dx-datagrid-summary-item {
-//   border-bottom: 2px solid #333 !important;
-//   height: 2px !important;
-//   background: transparent !important;
-//   padding: 0 !important;
-// }
+.summary-separator td,
+.summary-separator .dx-datagrid-summary-item {
+  border-bottom: 2px solid #333 !important;
+  height: 2px !important;
+  background: transparent !important;
+  padding: 0 !important;
+}
 // @import '~@syncfusion/ej2-material-theme/material.css';
 /* You can add global styles to this file, and also import other style files */
 // If you want to override variables do it here
@@ -14,11 +15,11 @@ $enable-ltr: true;
 $enable-rtl: true;
 
 // Import styles with default layout.
-// @import "~@coreui/coreui/scss/coreui";
+@import "~@coreui/coreui/scss/coreui";
 
 // Import Chart.js custom tooltips styles
-// @import "~@coreui/chartjs/scss/coreui-chartjs";
-// @import '~@angular/material/prebuilt-themes/deeppurple-amber.css';
+@import "~@coreui/chartjs/scss/coreui-chartjs";
+@import "~@angular/material/prebuilt-themes/deeppurple-amber.css";
 // perfect scrollbar theming for use with [perfectScrollbar] directive
 //@import '~perfect-scrollbar/css/perfect-scrollbar.css';
 
@@ -33,10 +34,28 @@ $enable-rtl: true;
 // If you want to add something do it here
 @import "custom";
 
-// @import "../../src/app/containers/default-layout/default-header/default-header.component.scss";
+@import "../../src/app/containers/default-layout/default-header/default-header.component.scss";
 
 // @import "~@ng-select/ng-select/themes/default.theme.css";
 
+html,
+body {
+  height: 100%;
+}
 
-// html, body { height: 100%; }
-// body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif;}
+body {
+  margin: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+.dx-datagrid-headers {
+  padding-right: 15px !important;
+}
+.dx-scrollable-container {
+  padding-right: 15px !important;
+}
+.dx-scrollable-scroll {
+  width: 15px !important;
+}
+.dx-scrollable-scroll-content {
+  background-color: #5c95c5 !important;
+}

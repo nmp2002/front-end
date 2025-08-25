@@ -12,8 +12,11 @@ label {
   height: 45px;
 }
 
-::ng-deep {
-  .rackrate .dx-datagrid-rowsview .dx-row {
+.rackrate ::ng-deep {
+  .dx-datagrid-rowsview .dx-row {
     height: 30px !important;
+  }
+  .dx-datagrid-rowsview .dx-datagrid-content {
+    height: 300px !important;
   }
 }

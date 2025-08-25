@@ -83,6 +83,7 @@ export class GroupReservationComponent implements OnInit {
     id: number | undefined;
     name: string | undefined;
     discount: number | undefined;
+    isDefault: number | undefined;
   }[] = [];
   dataCurrency: any[] = [];
   dataSource: any[] = [];
@@ -424,7 +425,7 @@ export class GroupReservationComponent implements OnInit {
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        "",
+        '',
         roomNew,
         []
       );
@@ -916,9 +917,21 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.discountCategory,
           discount: source.discount,
+          isDefault: source.isDefault,
         }));
 
-        // console.log('Danh sách mệnh giá:', this.dataDiscount);
+        if (this.isUpdate == false) {
+          const defaultDiscount = this.dataDiscount.find(
+            (n) => n.isDefault == 1
+          );
+          if (defaultDiscount) {
+            this.form
+              .get('groupResRequest.discountId')
+              ?.setValue(defaultDiscount.id);
+          }
+        } else {
+          this.calculatePriceDiscount();
+        }
       },
       (error) => {
         // console.error('Lỗi khi lấy mệnh giá:', error);

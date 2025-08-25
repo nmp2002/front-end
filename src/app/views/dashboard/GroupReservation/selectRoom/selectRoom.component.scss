@@ -7,10 +7,11 @@
     border-bottom: 1px solid #ddd;
   }
 
-  .compact-grid .dx-data-row {
-    height: 20px !important;
+  .dx-datagrid-rowsview .dx-datagrid-content {
+    height: 200px !important;
   }
-  .dx-datagrid-rowsview .dx-row {
+
+  .dx-row {
     height: 20px !important; /* hoặc giá trị bạn muốn */
   }
 }
