@@ -1055,13 +1055,15 @@ export class HomepageComponent implements AfterViewInit {
       console.warn('Không có dữ liệu đặt phòng để thanh toán.');
       return;
     }
+    // Mã hóa resCode bằng Base64
+    const encodedResCode = btoa(this.selectedReservation.resCode.toString());
     localStorage.setItem(
       'reservationData',
       JSON.stringify(this.selectedReservation)
     );
     console.log('Dữ liệu truyền đi', this.selectedReservation);
     this.router.navigate(
-      ['/dashboard/account-payment', this.selectedReservation.resCode],
+      ['/dashboard/account-payment', encodedResCode],
       {
         state: { selectedReservation: this.selectedReservation },
       }

@@ -1,3 +1,4 @@
+
 import {
   Component,
   Inject,
@@ -50,7 +51,6 @@ import { TblVisaType } from 'src/app/model/TblVisaType';
 import { TblVisaOffice } from 'src/app/model/TblVisaOffice';
 import { TblGuests } from 'src/app/model/tblGuests';
 import { TblCurrency } from 'src/app/model/TblCurrency';
-import { group } from 'console';
 
 @Component({
   selector: 'app-reservation',
@@ -137,7 +137,7 @@ export class ReservationComponent implements OnInit {
   dataGuestType: { id: number | undefined; name: string | undefined }[] = [];
   dataBorderGate: { id: number | undefined; name: string | undefined }[] = [];
   dataNationality: { id: number | undefined; name: string | undefined }[] = [];
-  dataPayment: { id: number | undefined; name: string | undefined }[] = [];
+  dataPayment: { id: number | undefined; name: string | undefined; isDefault?: number }[] = [];
   dataCredit: { id: number | undefined; name: string | undefined }[] = [];
   dataRateType: { id: number | undefined; name: string | undefined }[] = [];
   dataDiscount: {
@@ -257,8 +257,8 @@ export class ReservationComponent implements OnInit {
       discountAmount: [null],
       toDate: [null],
       guestTypeId: [null],
-      arrivalTime: [null],
-      departureTime: [null],
+      arrivalTime: [''],
+      departureTime: [''],
       extraBedQty: [null],
       extraBedPrice: [null],
       extras: [''],
@@ -274,7 +274,6 @@ export class ReservationComponent implements OnInit {
       depositPaid: [null],
       tax: [null],
       note: [''],
-      showName: [1],
       companyId: [null],
       hiddenRate: [null],
       bookingSourceId: [null],
@@ -386,14 +385,8 @@ export class ReservationComponent implements OnInit {
       // Sau khi patch xong thì kiểm tra ngày hôm nay
       this.isTodayArrival = this.checkIfToday(arrivalDate);
 
-      // Nếu status là 3 và ngày đến < hôm nay thì auto tick check-in và rely vào getter để disable
-      const status = this.form.get('status')?.value;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const arrival = arrivalDate ? new Date(arrivalDate) : null;
-      if (status === 3 && arrival && arrival < today) {
-        this.isCheckInTicked = true;
-      } else if (status === 3) {
+      // Nếu status là 3 thì auto tick check-in
+      if (this.form.get('status')?.value === 3) {
         this.isCheckInTicked = true;
       }
 
@@ -1954,17 +1947,22 @@ export class ReservationComponent implements OnInit {
   loadPaymentOption(): void {
     this.reservationsService.getPayment().subscribe(
       (data: TblPaymentOptions[]) => {
-        this.dataPayment = data.map((source) => ({
-          id: source.id ? Number(source.id) : undefined,
-          name: source.name,
-          isDefault: source.isDefault,
-        }));
-        if (!this.isUpdate) {
-          this.form
-            .get('payment.paymentId')
-            ?.setValue(data.find((n) => n.isDefault)?.id);
+        this.dataPayment = data.map((source) => {
+          const payment = {
+            id: source.id ? Number(source.id) : undefined,
+            name: source.name,
+            isDefault: source.isDefault ? Number(source.isDefault) : undefined
+          };
+          console.log('Payment option:', payment);
+          return payment;
+        });
+        console.log('Phương thức thanh toán:', this.dataPayment);
+
+        // Set paymentTypeId to the id of the payment option whose id === isDefault (from backend)
+        const defaultPayment = this.dataPayment.find((p) => p.id === p.isDefault);
+        if (defaultPayment && this.paymentForm && this.paymentForm.get('paymentTypeId')) {
+          this.paymentForm.get('paymentTypeId')!.setValue(defaultPayment.id);
         }
-        // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
@@ -3267,9 +3265,9 @@ export class ReservationComponent implements OnInit {
       linkGuestRequest,
       rackRateRequest,
     };
-    // console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
-    // console.log('firstName', guestRequest.firstName);
-    // console.log('reservationRequest:', reservationRequest);
+    console.log('arrivalDate được gửi:', reservationRequest.arrivalDate);
+    console.log('firstName', guestRequest.firstName);
+    console.log('reservationRequest:', reservationRequest);
     // Gọi API tạo hoặc cập nhật reservation
 
     this.reservationsService
