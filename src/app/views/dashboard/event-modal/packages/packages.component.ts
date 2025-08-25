@@ -102,7 +102,14 @@ export class ServiceComponent implements OnInit {
     if (changes['eventData'] && this.eventData?.guestPackageId) {
       this.isEditMode = true;
       this.packagesService.findGuestPackageById(this.eventData.guestPackageId).subscribe(pkg => {
-        this.packagesForm.patchValue(pkg);
+        // Đảm bảo luôn gán đúng id vào form khi sửa
+        const patchObj = {
+          ...pkg,
+          id: pkg.id ?? this.eventData.guestPackageId
+        };
+        console.log('[PATCH] patchValue for edit:', patchObj);
+        this.packagesForm.patchValue(patchObj);
+        console.log('[PATCH] id in form after patchValue:', this.packagesForm.get('id')?.value);
       });
     } else {
       this.isEditMode = false;
@@ -330,12 +337,14 @@ export class ServiceComponent implements OnInit {
   onSubmit() {
     if (this.packagesForm.valid) {
       const now = new Date();
-      const isUpdate = !!this.packagesForm.get('id')?.value;
+      const idInForm = this.packagesForm.get('id')?.value;
+      const isUpdate = !!idInForm;
       // Luôn set createTime là giờ hiện tại khi lưu (cả thêm mới và cập nhật)
       this.packagesForm.get('createTime')?.setValue(now);
       console.log('Giờ hiện tại khi lưu:', now);
       const formData = this.packagesForm.value;
       console.log('Giá trị createTime trong form:', formData.createTime);
+      console.log('[SUBMIT] id in form:', idInForm, '| isUpdate:', isUpdate);
       const nowInSeconds = Math.floor(Date.now() / 1000);
       let guestPackage: TblGuestPackage;
       if (isUpdate) {
@@ -358,33 +367,43 @@ export class ServiceComponent implements OnInit {
         : this.packagesService.saveGuestPackage(guestPackage);
       request$.subscribe({
         next: (res) => {
+          if (!isUpdate) {
+            console.log('[CREATE] ID bản ghi vừa tạo:', res?.id);
+            // Sau khi tạo mới thành công, set lại id vào form và chuyển sang chế độ sửa
+            if (res?.id) {
+              this.packagesForm.get('id')?.setValue(res.id);
+            }
+            this.isEditMode = true;
+          }
           Swal.fire({
             icon: 'success',
             title: 'Thành công',
             text: isUpdate ? 'Cập nhật dịch vụ thành công!' : 'Lưu dịch vụ thành công!',
             timer: 2000,
-          showConfirmButton: false,
-        });
-        this.updated.emit();
-        // Patch lại form với object trả về từ backend (đảm bảo đồng bộ dữ liệu)
-        if (res && res.id) {
-          this.packagesForm.patchValue(res);
+            showConfirmButton: false,
+          });
+          this.updated.emit();
+          // Patch lại form với object trả về từ backend (đảm bảo đồng bộ dữ liệu)
+          if (res && res.id) {
+            this.packagesForm.patchValue(res);
+            this.packagesForm.get('id')?.setValue(res.id);
+          }
+          this.isEditMode = true;
+          // Log trạng thái sau mỗi lần submit
+          console.log('[AFTER SUBMIT] id in form:', this.packagesForm.get('id')?.value, '| isEditMode:', this.isEditMode);
+          this.discountPercent = 0;
+          this.isManualDiscount = false;
+          // KHÔNG set this.isEditMode = false ở đây nữa!
+        },
+        error: (err) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Lỗi',
+            text: 'Đã có lỗi khi lưu dịch vụ. Vui lòng thử lại.',
+          });
+          console.error('Lỗi khi lưu dịch vụ:', err);
         }
-        // Nếu là thêm mới, patch lại id vừa trả về để các thao tác tiếp theo là update
-        // (đã bao gồm ở trên)
-        this.discountPercent = 0;
-        this.isManualDiscount = false;
-        this.isEditMode = false;
-      },
-      error: (err) => {
-        Swal.fire({
-          icon: 'error',
-          title: 'Lỗi',
-          text: 'Đã có lỗi khi lưu dịch vụ. Vui lòng thử lại.',
-        });
-        console.error('Lỗi khi lưu dịch vụ:', err);
-      }
-    });
+      });
   } else {
     Swal.fire({
       icon: 'warning',

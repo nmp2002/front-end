@@ -2962,7 +2962,7 @@ export class ReservationComponent implements OnInit {
   }
   onCheckInTick(e: any) {
     this.isCheckInTicked = e.value;
-    // Nếu bỏ tick check-in và arrivalDate là hôm nay thì enable arrivalDate
+    // Nếu bỏ tick check-in và arrivalDate là hôm nay và chưa thanh toán thì enable arrivalDate, ngược lại vẫn disable
     if (!e.value) {
       const arrivalDate = this.form.get('arrivalDate')?.value;
       const today = new Date();
@@ -2970,8 +2970,14 @@ export class ReservationComponent implements OnInit {
       if (arrivalDate) {
         const aDate = new Date(arrivalDate);
         aDate.setHours(0, 0, 0, 0);
-        if (aDate.getTime() === today.getTime()) {
+        if (aDate.getTime() === today.getTime() && (this.totalPaid == null || this.totalPaid <= 0)) {
           this.form.get('arrivalDate')?.enable();
+        } else {
+          this.form.get('arrivalDate')?.disable();
+          // Quay lại auto check-in nếu không phải hôm nay hoặc đã thanh toán
+          this.isCheckInTicked = true;
+          // Đảm bảo checkbox UI cũng được bật lại
+          this.form.get('status')?.setValue(3);
         }
       }
     }
