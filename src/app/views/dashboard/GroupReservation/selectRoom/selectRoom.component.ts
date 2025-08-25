@@ -61,7 +61,7 @@ export class SelectRoomComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    console.log('roomDataValue:', this.roomDataValue);
+    // console.log('roomDataValue:', this.roomDataValue);
 
     if (this.arrivalDate && this.departureDate) {
       this.fetchAvailableRooms();

@@ -581,7 +581,12 @@
                     placeholder="HH:mm:ss"
                     [height]="25"
                     [width]="150"
-                    (onValueChanged)="onTimeTextBoxChanged($event, 'groupResRequest.arrivalTime')"
+                    (onValueChanged)="
+                      onTimeTextBoxChanged(
+                        $event,
+                        'groupResRequest.arrivalTime'
+                      )
+                    "
                   ></dx-text-box>
                 </div>
                 <div class="form-group d-flex align-items-center">
@@ -596,7 +601,9 @@
                     placeholder="HH:mm:ss"
                     [height]="25"
                     [width]="150"
-                    (onValueChanged)="onTimeTextBoxChanged($event, 'groupResRequest.')"
+                    (onValueChanged)="
+                      onTimeTextBoxChanged($event, 'groupResRequest.')
+                    "
                   ></dx-text-box>
                 </div>
               </div>
@@ -858,6 +865,7 @@
                         [width]="150"
                         class="ms-2 btn-sm"
                         text="Đặt tiền trước"
+                        (onClick)="openDepositDialog()"
                       ></dx-button>
                     </div>
                     <div class="mt-3 ms-2">
@@ -938,11 +946,14 @@
                       <label for="price-type">Còn lại</label>
                       <dx-number-box
                         [readOnly]="true"
-                        formControlName="balancedue"
                         [height]="25"
                         [width]="160"
                         [format]="'#,##0'"
                         [inputAttr]="{ style: 'text-align: right;' }"
+                        [value]="
+                          form.get('groupResRequest.totalRate')?.value -
+                          form.get('groupResRequest.credit')?.value
+                      "
                       >
                       </dx-number-box>
                     </div>
@@ -953,7 +964,7 @@
           </div>
           <!-- Row 5 -->
           <!-- Danh sách khách -->
-          <div class="">
+          <div class="guestList">
             <strong>Danh sách khách trong phòng</strong>
             <dx-data-grid
               [dataSource]="dataSource"
@@ -962,6 +973,7 @@
               (onRowUpdated)="handleRowUpdated($event)"
               [repaintChangesOnly]="true"
             >
+              <dxo-paging [enabled]="false"></dxo-paging>
               <dxo-load-panel [enabled]="true"></dxo-load-panel>
               <dxo-scrolling mode="virtual"></dxo-scrolling>
               <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
@@ -1290,3 +1302,20 @@
   [dataNationality]="dataNationality"
 >
 </app-group-member>
+<app-deposit-modal
+  *ngIf="showDepositDialog"
+  [showDepositDialog]="showDepositDialog"
+  [customerName]="this.form.get('groupResRequest.group.groupName')?.value"
+  [address]="this.form.get('groupResRequest.group.address')?.value"
+  [roomId]="0"
+  [cost]="0"
+  [code]="code"
+  [resCode]="this.form.get('groupResRequest.resCode')?.value"
+  (close)="closeDepositModal()"
+  [isGroup]="true"
+  [depositPayments]="depositPayments"
+  (depositChanged)="reloadDepositPayments($event)"
+  [loadDepositPayments]="loadDepositPayments"
+  [dataCurrency]="dataCurrency"
+  [currencyId]="this.form.get('groupResRequest.currencyId')?.value"
+></app-deposit-modal>

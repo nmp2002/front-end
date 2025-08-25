@@ -34,6 +34,9 @@ export class DepositModalComponent implements OnInit {
   @Input() address!: string;
   @Input() resCode!: number;
   @Input() loadDepositPayments: (resCode: number) => void;
+  @Input() isGroup = false;
+  @Input() dataCurrency: any[];
+  @Input() currencyId: number = 1;
   @Output() totalDepositAmountChange = new EventEmitter<number>();
   @Output() depositChanged = new EventEmitter<any[]>(); // emit mảng mới
 
@@ -59,13 +62,13 @@ export class DepositModalComponent implements OnInit {
   ) {
     this.depositForm = this.fb.group({
       id: [0],
-      roomId: [0],
+      roomId: [''],
       resid: this.resCode,
       groupResid: [0],
       itemId: [0],
       bookingId: [0],
       depositNumber: [''],
-      amount: [],
+      amount: [0],
       paid: [0],
       currencyId: [1],
       exchangeRate: [0],
@@ -91,22 +94,22 @@ export class DepositModalComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    setInterval(() => {
-      this.currentDate = new Date();
-    }, 1000);
+    // setInterval(() => {
+    //   this.currentDate = new Date();
+    // }, 1000);
 
     // console.log('roomId:', this.roomId);
 
     this.depositForm.patchValue({
-      roomId: this.roomId,
+      roomId: this.roomId == 0 ? '' : this.roomId,
       customerName: this.customerName,
       address: this.address,
       code: this.code,
     });
 
     this.loadPaymentOption();
-    console.log('depositPayments:', this.depositPayments);
-    
+    console.log('data:', this.depositForm.value);
+
     if (this.depositPayments && Array.isArray(this.depositPayments)) {
       this.dataGridData = [...this.depositPayments];
       if (this.dataGridData.length > 0) {
@@ -172,7 +175,7 @@ export class DepositModalComponent implements OnInit {
   }
 
   onClose(): void {
-    console.log('Modal đóng lại');
+    // console.log('Modal đóng lại');
     this.close.emit();
   }
   onAddDeposit() {
@@ -181,8 +184,8 @@ export class DepositModalComponent implements OnInit {
 
       const newRecord: TblDepositPayment = {
         id: formData.id,
-        resid: this.resCode,
-        groupResid: formData.groupResid,
+        resid: this.isGroup ? 0 : this.resCode,
+        groupResid: this.isGroup ? this.resCode : 0,
         itemId: formData.itemId,
         bookingId: formData.bookingId,
         depositNumber: formData.depositNumber,
@@ -226,16 +229,7 @@ export class DepositModalComponent implements OnInit {
         const exists = this.dataGridData.some(
           (dp) => dp.depositNumber === newRecord.depositNumber
         );
-        // if (exists) {
-        //   Swal.fire({
-        //     icon: 'warning',
-        //     title: 'Trùng mã đặt cọc',
-        //     text: 'Mã depositNumber đã tồn tại, vui lòng sửa thay vì thêm mới!',
-        //     confirmButtonText: 'Đóng',
-        //   });
-        //   return;
-        // }
-        // this.dataGridData.push(newRecord);
+       
       }
 
       this.depositPaymentService.saveDeposit(newRecord).subscribe({
@@ -245,6 +239,7 @@ export class DepositModalComponent implements OnInit {
             title: 'Thành công',
             text: 'Lưu thông tin đặt cọc thành công!',
             confirmButtonText: 'OK',
+            timer: 2000,
           });
           this.isAdding = false;
           // this.depositChanged.emit(this.dataGridData);
@@ -276,8 +271,8 @@ export class DepositModalComponent implements OnInit {
     this.focusedRowIndex = e.rowIndex;
     this.isAdding = false;
     this.editingId = selectedData.id; // đang sửa bản ghi nào
-    console.log("editingId:", this.editingId);
-    
+    // console.log('editingId:', this.editingId);
+
     this.depositForm.patchValue(selectedData);
 
     this.currentDate = selectedData.depositDate;
@@ -332,31 +327,27 @@ export class DepositModalComponent implements OnInit {
     if (this.depositForm.valid) {
       this.isAdding = false;
       this.editingId = null;
-
-      const formData = this.depositForm.value;
-
       this.depositPaymentService.getMaxDepositNumber().subscribe({
         next: (maxDepositNumberResponse) => {
           const newDepositNumber = maxDepositNumberResponse + 1;
           this.depositForm.reset({
             id: 0,
-            roomId: formData.roomId,
+            roomId: this.roomId,
             resid: 0,
             groupResid: 0,
             itemId: 0,
             bookingId: 0,
-            depositNumber: newDepositNumber.toString(), // gán depositNumber mới (chuyển thành string nếu cần)
-            amount: null,
+            depositNumber: newDepositNumber, 
+            amount: 0,
             paid: 0,
-            currencyId: '',
+            currencyId: this.currencyId,
             exchangeRate: 0,
             depositDate: new Date(),
             depositTime: new Date().toLocaleTimeString(),
             cashierId: '',
-            customerName: formData.customerName,
-            address: formData.address,
+            customerName: this.customerName,
+            address: this.address,
             note: '',
-            paymentId: null,
             linkInvoiceId: 0,
             tranToId: 0,
             isRefund: '0',
@@ -369,46 +360,19 @@ export class DepositModalComponent implements OnInit {
             deletedDate: '0',
             deletedNote: '',
           });
-
+          this.currentDate = new Date();
+          this.loadPaymentOption();
           this.selectedPaymentType = null;
           this.selectedCreditCard = null;
         },
         error: (err: any) => {
           // console.error('Lỗi khi lấy max deposit number', err);
           // Nếu lỗi, bạn vẫn reset form nhưng depositNumber để mặc định ''
-          this.depositForm.reset({
-            id: 0,
-            roomId: formData.roomId,
-            resid: 0,
-            groupResid: 0,
-            itemId: 0,
-            bookingId: 0,
-            depositNumber: '',
-            amount: 0,
-            paid: 0,
-            currencyId: '',
-            exchangeRate: 0,
-            depositDate: new Date(),
-            depositTime: new Date().toLocaleTimeString(),
-            cashierId: '',
-            customerName: formData.customerName,
-            address: formData.address,
-            note: '',
-            paymentId: 0,
-            linkInvoiceId: 0,
-            tranToId: 0,
-            isRefund: '0',
-            isCancelled: '0',
-            cancelledId: 0,
-            cancelledDate: '0',
-            cancelledNote: '',
-            isDeleted: '0',
-            deletedId: 0,
-            deletedDate: '0',
-            deletedNote: '',
+          Swal.fire({
+            icon: 'error',
+            title: 'Lỗi!',
+            text: err.error.message || 'Không thể lấy mã đặt cọc mới',
           });
-          this.selectedPaymentType = null;
-          this.selectedCreditCard = null;
         },
       });
     }
@@ -452,11 +416,15 @@ export class DepositModalComponent implements OnInit {
         this.dataPayment = data.map((source) => ({
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
+          isDefault: source.isDefault,
         }));
-        console.log('Phương thức thanh toán:', this.dataPayment);
+        this.depositForm
+          .get('paymentId')
+          ?.setValue(data.find((n) => n.isDefault)?.id);
+        // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
-        console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
+        // console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
       }
     );
   }

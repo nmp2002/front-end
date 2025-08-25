@@ -34,6 +34,7 @@ import { TblGuestType } from 'src/app/model/TblGuestType';
 import { firstValueFrom, Observable } from 'rxjs';
 import { TblCurrency } from 'src/app/model/TblCurrency';
 import { da } from 'date-fns/locale';
+import { TblDepositPayment } from 'src/app/model/TblDepositPayment';
 
 @Component({
   selector: 'app-group-reservation',
@@ -82,6 +83,7 @@ export class GroupReservationComponent implements OnInit {
     id: number | undefined;
     name: string | undefined;
     discount: number | undefined;
+    isDefault: number | undefined;
   }[] = [];
   dataCurrency: any[] = [];
   dataSource: any[] = [];
@@ -90,6 +92,9 @@ export class GroupReservationComponent implements OnInit {
   isTodayArrival = false;
   minDate: Date = new Date();
   openLinkGuest = false;
+  showDepositDialog = false;
+  depositPayments: TblDepositPayment[] = [];
+  totalDepositPaid: number = 0;
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -308,7 +313,18 @@ export class GroupReservationComponent implements OnInit {
       this.router.navigate(['/dashboard']);
     }
   };
-
+  loadDepositPayments = async (resCode: number) => {
+    this.groupResService.getDeposit(resCode).subscribe((data) => {
+      this.depositPayments = data;
+      this.totalDepositPaid = this.depositPayments.reduce(
+        (sum, p) => sum + (p.amount || 0),
+        0
+      );
+    });
+  };
+  reloadDepositPayments(newData: any[]) {
+    this.depositPayments = newData;
+  }
   loadRoomTypes() {
     this.reservationsService.getRoomType().subscribe((data) => {
       this.dataRoomArea = data.map((source) => ({
@@ -398,6 +414,7 @@ export class GroupReservationComponent implements OnInit {
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
+        this.form.get('groupResRequest.resCode')?.value,
         roomNew,
         roomOld
       );
@@ -408,6 +425,7 @@ export class GroupReservationComponent implements OnInit {
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
+        '',
         roomNew,
         []
       );
@@ -494,6 +512,20 @@ export class GroupReservationComponent implements OnInit {
       this.onNightsChange();
     }
   }
+  openDepositDialog() {
+    if (this.isUpdate) {
+      this.loadDepositPayments(this.form.get('groupResRequest.resCode')?.value);
+      this.showDepositDialog = true;
+    } else {
+      Swal.fire({
+        title: 'Thông báo',
+        text: 'Bạn cần tạo đặt phòng trước khi tạo đặt cọc',
+        icon: 'warning',
+        confirmButtonText: 'OK',
+        timer: 3000,
+      });
+    }
+  }
   openChangeRoomPrice() {
     const id = this.form.get('groupResRequest.currencyId')?.value;
     const code = this.dataCurrency.find((c) => c.id === id)?.code;
@@ -505,6 +537,7 @@ export class GroupReservationComponent implements OnInit {
       departureDate: this.form.get('groupResRequest.departureDate')?.value,
       nights: this.form.get('groupResRequest.nights')?.value,
       currency: code,
+      currencyId: this.form.get('groupResRequest.currencyId')?.value,
       rooms: this.form.get('groupResRequest.rooms')?.value,
     };
     if (!this.isUpdate) {
@@ -825,6 +858,9 @@ export class GroupReservationComponent implements OnInit {
       }
     }
   }
+  closeDepositModal() {
+    this.showDepositDialog = false; // Ẩn modal khi nhận sự kiện close
+  }
   notifyUpdate() {
     Swal.fire({
       title: 'Thông báo',
@@ -881,9 +917,21 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.discountCategory,
           discount: source.discount,
+          isDefault: source.isDefault,
         }));
 
-        // console.log('Danh sách mệnh giá:', this.dataDiscount);
+        if (this.isUpdate == false) {
+          const defaultDiscount = this.dataDiscount.find(
+            (n) => n.isDefault == 1
+          );
+          if (defaultDiscount) {
+            this.form
+              .get('groupResRequest.discountId')
+              ?.setValue(defaultDiscount.id);
+          }
+        } else {
+          this.calculatePriceDiscount();
+        }
       },
       (error) => {
         // console.error('Lỗi khi lấy mệnh giá:', error);
@@ -1073,6 +1121,14 @@ export class GroupReservationComponent implements OnInit {
     const result = formGroup.instance.validate();
 
     if (result.isValid) {
+      if (!this.isUpdate && this.dataSource.length == 0) {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Thông báo',
+          text: 'Chưa có phòng nào được chọn!',
+        });
+        return;
+      }
       const reservationsArray = this.form.get(
         'reservationsRequest'
       ) as FormArray;
@@ -1174,7 +1230,11 @@ export class GroupReservationComponent implements OnInit {
           }
         );
     } else {
-      console.log('Form không hợp lệ, vui lòng kiểm tra lại.');
+      Swal.fire({
+        icon: 'error',
+        title: 'Lỗi',
+        text: 'Vui lòng kiểm tra lại thông tin.',
+      });
     }
   }
   timeStringToSeconds(timeStr: string): number {

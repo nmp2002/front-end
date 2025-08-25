@@ -141,66 +141,8 @@
     font-size: 12px;
   }
 }
-
-::ng-deep .homepage {
-  .dx-widget {
-    font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
-  }
-
-  #readonly .dx-texteditor-input {
-    background-color: rgba(255, 255, 255, 0.141);
-
-    color: #000;
-    border-radius: 0.5px solid #ccc;
-    border: 0.5px solid #ccc;
-  }
-  .scheduler_default_scrollable {
-    height: 485px !important;
-  }
-
-  .selected-room-highlight .scheduler_default_rowheader_inner {
-    font-weight: bold;
-    background-color: #fef0f0;
-    border-left: 3px solid #f5f1e9;
-  }
-
-  .booking-count-header {
-    font-size: 12px;
-    font-weight: bold;
-    color: red;
-    text-align: center;
-    margin-top: 4px;
-  }
-
-  .custom-end-space {
-    padding-left: 15px;
-  }
-
-  .dx-dropdownbutton-popup-wrapper
-    .dx-list:not(.dx-list-select-decorator-enabled)
-    .dx-list-item-content {
-    font-size: 12px;
-    padding: 2px 4px;
-    padding-left: 15px;
-    justify-content: center;
-    align-items: center;
-  }
-
-  // Responsive DevExtreme Controls
-  .dx-button,
-  .dx-select-box,
-  .dx-text-box,
-  .dx-date-box {
-    @media (max-width: 768px) {
-      font-size: 12px;
-      height: 28px;
-    }
-
-    @media (max-width: 480px) {
-      font-size: 11px;
-      height: 24px;
-    }
-  }
+::ng-deep {
+  
 }
 .legend {
   display: flex;
@@ -234,7 +176,7 @@
   margin-top: 0.3rem !important;
 }
 
-::ng-deep .homepage {
+.homepage ::ng-deep {
   .selected-room-highlight {
     background: #e0e0e0 !important; /* màu xám đậm hơn */
     font-weight: bold;
@@ -245,8 +187,8 @@
     border-radius: 4px;
   }
 }
-::ng-deep .homepage .dp-resource-selected .scheduler_default_rowheader_inner,
-::ng-deep .homepage .dp-resource-selected .scheduler_default_rowheader {
+.homepage ::ng-deep .dp-resource-selected .scheduler_default_rowheader_inner,
+.homepage ::ng-deep .dp-resource-selected .scheduler_default_rowheader {
   background: #ff6600 !important; /* vàng nhạt hoặc màu bạn muốn */
   font-weight: bold;
   color: #222;
