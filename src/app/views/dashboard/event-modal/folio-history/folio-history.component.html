@@ -141,7 +141,7 @@
     >
       <!-- Header -->
       <dxi-column caption="#" dataField="refNumber" [width]="60"></dxi-column>
-      <dxi-column dataField="fromDate" caption="Ngày" [width]="80"></dxi-column>
+      <dxi-column dataField="vDate" caption="Ngày" [width]="80"></dxi-column>
       <dxi-column
         dataField="serviceName"
         caption="Dịch vụ"
@@ -181,7 +181,7 @@
       <ng-container *dxTemplate="let row of 'dataRowTemplate'">
         <tr class="dx-row main-row" role="row">
           <td>{{ row.data.refNumber }}</td>
-          <td>{{ row.data.fromDate | date : "dd/MM/yyyy" }}</td>
+          <td>{{ row.data.vDate | date : "dd/MM/yyyy" }}</td>
           <td>{{ row.data.serviceName }}</td>
           <td class="number-cell">{{ row.data.amount | number }}</td>
            <td class="number-cell">{{ row.data.discountPercent | number }}</td>
@@ -278,7 +278,7 @@
       [width]="100"
       (onClick)="onEdit()"
       class="button-space"
-      [disabled]="!selectedRow"
+      [disabled]="!selectedRow || getConLai(selectedRow) === 0"
     ></dx-button>
     <dx-button
       text="Xoá"
@@ -287,7 +287,7 @@
       [width]="100"
       (onClick)="onDelete()"
       class="button-space"
-      [disabled]="!selectedRow"
+      [disabled]="!selectedRow || getConLai(selectedRow) === 0"
     ></dx-button>
     <dx-button
       text="In"

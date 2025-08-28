@@ -1,3 +1,4 @@
+
 import { Component, OnInit } from '@angular/core';
 import { PackagesService } from 'src/app/_services/packages.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
@@ -13,6 +14,10 @@ export class PackagesHistoryComponent implements OnInit {
   allPackages: any[] = [];
   dataCurrency: any[] = [];
   dataPackages: { id: number | undefined; name: string | undefined }[] = [];
+  selectedRowKeys: any[] = [];
+  selectedRow: any = null;
+  isEditPopupVisible = false;
+  editRowData: any = null;
   searchData = {
     id: null,
     packageId: null,
@@ -83,11 +88,30 @@ export class PackagesHistoryComponent implements OnInit {
   }
 
   loadData() {
+    // Đồng bộ filter ngày giống cashier-management: set giờ đầu/ngày cuối
+    const { fromArrivalDate, toArrivalDate } = this.searchData;
+    let from = fromArrivalDate ? new Date(fromArrivalDate) : null;
+    let to = toArrivalDate ? new Date(toArrivalDate) : null;
+    if (from) from.setHours(0, 0, 0, 0);
+    if (to) to.setHours(23, 59, 59, 999);
     console.log('Dữ liệu gửi đi:', this.searchData);
     this.packagesService.searchGuestPackages(this.searchData).subscribe({
       next: (res) => {
+        // Lọc các bản ghi có vDate nằm trong khoảng from - to
+        let filtered = res;
+        if (from && to) {
+          filtered = filtered.filter(row => {
+            if (!row.vDate || !from || !to) return false;
+            const vDate = new Date(row.vDate);
+            const fromTime = from ? from.getTime() : -Infinity;
+            const toTime = to ? to.getTime() : Infinity;
+            const result = vDate.getTime() >= fromTime && vDate.getTime() <= toTime;
+            console.log('Lọc ngày:', {vDate: row.vDate, from, to, result});
+            return result;
+          });
+        }
         // Chuyển timeCreate từ giây sang mili giây để hiển thị đúng giờ
-        this.dataSource = res.map(row => ({
+        this.dataSource = filtered.map(row => ({
           ...row,
           timeCreate: row.timeCreate ? row.timeCreate * 1000 : null
         }));
@@ -127,8 +151,43 @@ export class PackagesHistoryComponent implements OnInit {
   calcRemainAmount = (row: any) => {
     // Tổng tiền - Đã trả
     const total = this.calcTotalAmount(row);
-    return total - (row.totalDue|| 0);
+    const paid = row.totalDue == null ? 0 : row.totalDue;
+    return total - paid;
   };
+
+  getPaidValue(row: any) {
+    return row.totalDue == null ? 0 : row.totalDue;
+  }
+  onSelectionChanged(e: any) {
+    if (e.selectedRowsData && e.selectedRowsData.length > 0) {
+      this.selectedRowKeys = e.selectedRowKeys;
+      this.selectedRow = e.selectedRowsData[0];
+    } else {
+      this.selectedRowKeys = [];
+      this.selectedRow = null;
+    }
+  }
+  onEdit() {
+    if (!this.selectedRow) return;
+    // Giả sử selectedRow có reservationId, roomNo, guestName, v.v. Nếu cần lấy thêm thông tin, có thể gọi API hoặc lấy từ dataSource/allPackages
+    // Tìm reservation tương ứng nếu có (nếu bạn có danh sách reservations như folio-history)
+    // Ở đây sẽ truyền đủ các trường tương tự folio-history
+    this.editRowData = {
+      reservationData: this.selectedRow.reservationData || null,
+      guestData: this.selectedRow.guestData || null,
+      linkGuestData: this.selectedRow.linkGuestData || null,
+      roomData: this.selectedRow.roomData || null,
+      guestPackageId: this.selectedRow.id,
+      ...this.selectedRow // truyền kèm toàn bộ dữ liệu dòng
+    };
+    this.isEditPopupVisible = true;
+  }
+
+  onEditPopupClose() {
+    this.isEditPopupVisible = false;
+    this.editRowData = null;
+  }
+
   exportExcel() {
     // TODO: Xuất Excel
   }

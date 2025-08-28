@@ -55,18 +55,16 @@
             <label class="me-2 mb-0" style="width: 100px">Từ ngày</label>
             <dx-date-box
               [height]="25"
-
-              (onValueChanged)="searchData.fromArrivalDate = $event.value"
               displayFormat="dd/MM/yyyy"
               width="100%"
+              [(ngModel)]="searchData.fromArrivalDate"
+              name="fromArrivalDate"
             ></dx-date-box>
           </div>
           <div class="col-md-2 d-flex align-items-center">
             <label class="me-2 mb-0" style="width: 50px">Từ</label>
             <dx-date-box
               [height]="25"
-
-              (onValueChanged)="searchData.toArrivalDate = $event.value"
               displayFormat="dd/MM/yyyy"
               width="100%"
             ></dx-date-box>
@@ -106,6 +104,8 @@
             <dx-date-box
               [height]="25"
               displayFormat="dd/MM/yyyy"
+               name="toArrivalDate"
+               [(ngModel)]="searchData.toArrivalDate"
               width="100%"
             ></dx-date-box>
           </div>
@@ -192,11 +192,13 @@
           </div>
           <div class="col-auto">
             <dx-button
-              text="Sửa"
-              type="normal"
-              [height]="25"
-              width="80"
-            ></dx-button>
+                text="Sửa"
+                type="normal"
+                [height]="25"
+                width="80"
+                (onClick)="onEdit()"
+                [disabled]="!selectedRow || calcRemainAmount(selectedRow) === 0"
+              ></dx-button>
           </div>
           <div class="col-auto">
             <dx-button
@@ -274,6 +276,11 @@
     [columnResizingMode]="'widget'"
     [allowColumnReordering]="true"
     [height]="460"
+    [scrolling]="{ mode: 'standard' }"
+    [paging]="{ enabled: false }"
+    [selection]="{ mode: 'single' }"
+    [selectedRowKeys]="selectedRowKeys"
+    (onSelectionChanged)="onSelectionChanged($event)"
   >
     <!-- Dịch vụ -->
     <dxi-column dataField="serviceName" caption="User"></dxi-column>
@@ -334,6 +341,7 @@
       dataField="totalDue"
       caption="Đã trả"
       [format]="'#,##0'"
+        [calculateCellValue]="getPaidValue"
     ></dxi-column>
     <dxi-column
       dataField="remainAmount"
@@ -380,3 +388,10 @@
     </dxo-summary>
   </dx-data-grid>
 </div>
+<app-packages
+  *ngIf="isEditPopupVisible"
+  [isServicePopupVisible]="isEditPopupVisible"
+  [eventData]="editRowData"
+  (isServicePopupVisibleChange)="isEditPopupVisible = $event"
+  (updated)="loadData()"
+></app-packages>
