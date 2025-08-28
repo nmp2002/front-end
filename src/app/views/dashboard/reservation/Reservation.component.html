@@ -61,8 +61,6 @@
                     >Họ và tên</label
                   >
                   <dx-text-box
-                    [value]="form.get('firstName')?.value"
-                    [tabIndex]="2"
                     formControlName="firstName"
                     [tabIndex]="2"
                     id="guest.firstName"
@@ -118,6 +116,7 @@
                     [width]="300"
                     [valueChangeEvent]="'input'"
                     (onInput)="removeLeadingSpaces($event, 'identifyNo')"
+                    (onBlur)="onIdentifyNoBlur($event)"
                   ></dx-text-box>
                 </div>
 

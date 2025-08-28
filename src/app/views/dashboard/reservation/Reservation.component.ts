@@ -1,4 +1,5 @@
 
+
 import {
   Component,
   Inject,
@@ -399,49 +400,7 @@ export class ReservationComponent implements OnInit {
   }
 
   listenToReservationChanges() {
-    this.form
-      .get('guest.identifyNo')
-      ?.valueChanges.pipe(
-        skipWhile((value) => !value || value.trim().length < 6), // Bỏ qua giá trị rỗng/không hợp lệ ban đầu
-        debounceTime(300),
-        distinctUntilChanged(),
-        tap((value) => {
-          console.log('Typing:', value);
-        }),
-        switchMap((value: string) =>
-          this.reservationsService.getByIdentifyNo(value.trim()).pipe(
-            catchError((err) => {
-              console.error('Lỗi khi tìm khách:', err);
-              return of(null);
-            })
-          )
-        )
-      )
-      .subscribe((guests: TblGuests[] | null) => {
-        if (guests?.length) {
-          const guest = guests[0];
-          Swal.fire({
-            title: 'Tìm thấy khách',
-            text: `Bạn có muốn lấy thông tin của khách tên là "${guest.firstName}" không?`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonText: 'Có',
-            cancelButtonText: 'Không',
-            confirmButtonColor: '#28a745',
-            cancelButtonColor: '#dc3545',
-          }).then((result) => {
-            if (result.isConfirmed) {
-              this.form.get('guest')?.patchValue({
-                fullName: guest.firstName,
-                gender: guest.gender,
-                // Các trường khác
-              });
-            }
-          });
-        } else {
-          console.warn('Không tìm thấy khách');
-        }
-      });
+  // Đã chuyển auto-fill sang blur, không còn lắng nghe valueChanges ở đây
 
     this.roomsService.getRooms().subscribe((data) => {
       this.allRooms = data;
@@ -1859,8 +1818,9 @@ export class ReservationComponent implements OnInit {
     today.setHours(0, 0, 0, 0);
     const arrival = new Date(arrivalDate);
     arrival.setHours(0, 0, 0, 0);
-    // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
-    return status === 3 && arrival < today;
+  // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
+  // hoặc ngày đến > hôm nay (chưa đến ngày check-in)
+  return (status === 3 && arrival < today) || arrival > today;
   }
   loadBookingSource(): void {
     this.reservationsService.getBookingSource().subscribe(
@@ -2150,7 +2110,47 @@ export class ReservationComponent implements OnInit {
       });
     }
   }
-
+    // Gọi auto-fill khi blur khỏi ô số CMND/CCCD
+  onIdentifyNoBlur(event: any): void {
+    let value = this.form.get('guest.identifyNo')?.value;
+    const eventValue = event?.event?.target?.value;
+    console.log('[onIdentifyNoBlur] Blur event, formControl value:', value, '| event value:', eventValue);
+    // Nếu formControl chưa cập nhật, lấy giá trị từ event
+    if ((!value || value.trim() === '') && eventValue) {
+      value = eventValue;
+      this.form.get('guest.identifyNo')?.setValue(value);
+    }
+    if (value && value.trim().length >= 6) {
+      this.reservationsService.getByIdentifyNo(value.trim()).pipe(
+        catchError((err) => {
+          console.error('Lỗi khi tìm khách (blur):', err);
+          return of(null);
+        })
+      ).subscribe((guests: TblGuests[] | null) => {
+        console.log('[onIdentifyNoBlur] guests:', guests);
+        if (guests?.length) {
+          const guest = guests[0];
+          // Patch các trường vào đúng vị trí (form chính hoặc guest)
+          this.form.patchValue({
+            firstName: guest.firstName || '',
+            gender: guest.gender || '',
+            note: guest.note || '',
+          });
+          this.form.get('guest')?.patchValue({
+            lastName: guest.lastName || '',
+            birthday: guest.birthday || '',
+            address: guest.address || '',
+            phone: guest.phone || '',
+            mail: guest.mail || '',
+            nationalityId: guest.nationalityId || '',
+            guestTypeId: guest.guestTypeId || '',
+            identifyNo: guest.identifyNo || '',
+            personType: guest.personType || '',
+          });
+        }
+      });
+    }
+  }
   calculateNights(startDate: Date | null, endDate: Date | null): number {
     if (!startDate || !endDate) return 0;
     const diffTime = endDate.getTime() - startDate.getTime();
@@ -3152,7 +3152,7 @@ export class ReservationComponent implements OnInit {
       checkOutDate: formData.checkOutDate,
       isConfirmed: formData.isConfirmed,
       credit: this.totalPaid || 0,
-      
+
     };
     const linkPaymentRequest = {
       id: this.paymentForm.get('id')?.value || undefined,
