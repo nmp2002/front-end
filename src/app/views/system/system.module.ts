@@ -44,10 +44,8 @@ import { MatPaginatorModule } from '@angular/material/paginator';
 import { TextMaskModule } from 'angular2-text-mask';
 import { SystemRoutingModule } from './system-routing.module';
 
-import { ValidCodeSystemDirective } from '../../theme/validcodesystem.directive';
-import { ActionLogManagerComponent } from './action-log/action-log-manager.component';
-
 import { NgSelectModule } from '@ng-select/ng-select';
+import { SystemSetupComponent } from './setup/setup.component';
 
 
 @NgModule({
@@ -90,6 +88,6 @@ import { NgSelectModule } from '@ng-select/ng-select';
     TextMaskModule,
     NgSelectModule
   ],
-
+  declarations:[SystemSetupComponent]
 })
 export class SystemModule { }

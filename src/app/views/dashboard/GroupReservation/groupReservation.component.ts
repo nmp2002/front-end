@@ -725,7 +725,7 @@ export class GroupReservationComponent implements OnInit {
         if (!this.isUpdate) {
           this.form
             .get('groupResRequest.linkPayment.paymentId')
-            ?.setValue(data.find((n) => n.isDefault)?.id);
+            ?.setValue(data[0].isDefault);
         }
         // console.log('Phương thức thanh toán:', this.dataPayment);
       },
