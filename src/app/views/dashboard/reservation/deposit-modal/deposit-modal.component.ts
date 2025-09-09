@@ -108,7 +108,7 @@ export class DepositModalComponent implements OnInit {
     });
 
     this.loadPaymentOption();
-    console.log('data:', this.depositForm.value);
+    // console.log('data:', this.depositForm.value);
 
     if (this.depositPayments && Array.isArray(this.depositPayments)) {
       this.dataGridData = [...this.depositPayments];
@@ -420,7 +420,7 @@ export class DepositModalComponent implements OnInit {
         }));
         this.depositForm
           .get('paymentId')
-          ?.setValue(data.find((n) => n.isDefault)?.id);
+          ?.setValue(data[0].isDefault);
         // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {

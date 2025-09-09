@@ -76,6 +76,7 @@
         keyExpr="id"
         [selectedRowKeys]="selectedRowKeys"
         (onRowClick)="onRowClick($event)"
+        [hoverStateEnabled]="true"
       >
         <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
 
@@ -192,7 +193,7 @@
         <dxi-column
           caption="Giá phòng"
           dataField="nightRate"
-          [width]="130"
+          [width]="120"
           [allowEditing]="false"
           [format]="'#,##0'"
         ></dxi-column>
