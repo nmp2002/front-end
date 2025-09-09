@@ -63,12 +63,6 @@ const routes: Routes = [
           import('./views/system/role/role.module').then((m) => m.RoleModule)
       },
       {
-        path: 'field',
-        canActivateChild: [AuthGuardService],
-        loadChildren: () =>
-          import('./views/system/field/field.module').then((m) => m.FieldModule)
-      },
-      {
         path: 'menu',
         canActivateChild: [AuthGuardService],
         loadChildren: () =>

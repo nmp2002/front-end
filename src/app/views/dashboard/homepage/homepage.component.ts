@@ -645,11 +645,12 @@ export class HomepageComponent implements AfterViewInit {
                 : resCode
                 ? resCode.toString()
                 : 'No resCode';
+                
             }
             return resCode ? resCode.toString() : 'No resCode';
           }
           // ...existing code...
-
+          
           this.allEvents = allEvents;
           this.dp.update({ resources, events: allEvents });
           // console.log('All events:', allEvents);

@@ -1,3 +1,4 @@
+
 import { Component, Input } from '@angular/core';
 import { Router } from '@angular/router';
 
@@ -8,6 +9,7 @@ import { Router } from '@angular/router';
 })
 export class MenuBarComponent {
   @Input() selectedReservation: any;
+    isVisible= false;
   isServicePopupVisible = false;
   isFindCustomerModalOpen = false;
   @Input() disabledMenuItems: { [menu: string]: number[] } = {};
@@ -175,5 +177,11 @@ export class MenuBarComponent {
     }
   }
 
-
+    onMenu1ItemClick(event: any) {
+    const selectedItemId = event.itemData?.id;
+    if (selectedItemId === 4) {
+      this.isVisible = true;
+    }
+    // Xử lý các mục khác nếu cần
+  }
 }

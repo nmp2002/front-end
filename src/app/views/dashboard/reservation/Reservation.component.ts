@@ -1842,9 +1842,8 @@ export class ReservationComponent implements OnInit {
     today.setHours(0, 0, 0, 0);
     const arrival = new Date(arrivalDate);
     arrival.setHours(0, 0, 0, 0);
-    // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
-    // hoặc ngày đến > hôm nay (chưa đến ngày check-in)
-    return (status === 3 && arrival < today) || arrival > today;
+  // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
+  return (status === 3 && arrival < today) || arrival > today;
   }
   loadBookingSource(): void {
     this.reservationsService.getBookingSource().subscribe(
