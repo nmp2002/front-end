@@ -1,0 +1,191 @@
+<dx-popup
+  [visible]="isVisible"
+  [width]="900"
+  [height]="670"
+  [showCloseButton]="true"
+  [title]="'User manager.'"
+  (onHiding)="onClose()"
+>
+  <div class="user-manager-popup" style="padding: 0 10px">
+    <!-- Hàng 1: Input chia 2 cột col-6, label và textbox cùng dòng -->
+    <div class="row mb-2">
+      <div class="col-6 d-flex flex-column gap-2">
+        <div class="d-flex align-items-center mb-2">
+          <label style="width: 120px; margin-right: 2px">Tên đăng nhập</label>
+          <dx-text-box [width]="180" height="25" [(value)]="newUser.username"></dx-text-box>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <label style="width: 120px; margin-right: 2px">Mật khẩu</label>
+          <dx-text-box
+            [mode]="'password'"
+            [width]="180"
+            height="25"
+            [(value)]="newUser.password"
+          ></dx-text-box>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <label style="width: 120px; margin-right: 2px"
+            >Nhập lại mật khẩu</label
+          >
+          <dx-text-box
+            [mode]="'password'"
+            [width]="180"
+            height="25"
+            [(value)]="newUser.confirmPassword"
+          ></dx-text-box>
+        </div>
+      </div>
+      <div class="col-6 d-flex flex-column gap-2">
+        <div class="d-flex align-items-center mb-2">
+          <label style="width: 120px; margin-right: 2px">Họ và tên đệm</label>
+          <dx-text-box [width]="180" height="25" [(value)]="newUser.fullname"></dx-text-box>
+          <label style="width: 40px; margin-right: 2px; margin-left: 8px"
+            >Tên</label
+          >
+          <dx-text-box [width]="80" height="25" [(value)]="newUser.lastName"></dx-text-box>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <label style="width: 120px; margin-right: 2px">Email</label>
+          <dx-text-box [width]="180" height="25" [(value)]="newUser.email"></dx-text-box>
+          <label style="width: 40px; margin-right: 2px; margin-left: 8px"
+            >Tel</label
+          >
+          <dx-text-box [width]="80" height="25" [(value)]="newUser.tel"></dx-text-box>
+        </div>
+        <div class="d-flex align-items-center mb-2">
+          <label style="width: 120px; margin-right: 2px">Ghi chú</label>
+          <dx-text-box [width]="300" height="25" [(value)]="newUser.note"></dx-text-box>
+        </div>
+      </div>
+      <div
+        class="d-flex gap-3 align-items-center"
+        style="margin-top: 12px; margin-bottom: 8px"
+      >
+        <dx-check-box
+          text="Đang theo dõi"
+          [value]="true"
+          height="25"
+        ></dx-check-box>
+        <dx-button
+          text="Cập nhật"
+          [width]="100"
+          height="25"
+          (onClick)="createNewUser()"
+        ></dx-button>
+        <dx-button
+          text="Nhập mới"
+          [width]="100"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="Xóa"
+          [width]="100"
+          height="25"
+        ></dx-button>
+        <dx-button
+          text="Thoát"
+          type="normal"
+          [width]="100"
+          height="25"
+          (onClick)="onClose()"
+        ></dx-button>
+        <dx-button text="Thêm quyền" type="normal" [width]="120"     height="25"></dx-button>
+      </div>
+    </div>
+    <!-- Hàng 3: Bố cục 2 bảng cạnh nhau -->
+    <div style="display: flex; gap: 8px; margin-bottom: 8px; height: 220px">
+      <div style="flex: 1">
+        <dx-data-grid
+          [dataSource]="userList"
+          [height]="210"
+          [showBorders]="true"
+          [width]="'100%'"
+        >
+          <dxi-column
+            dataField="username"
+            caption="Tên đăng nhập"
+            [width]="100"
+          ></dxi-column>
+          <dxi-column
+            dataField="fullname"
+            caption="Họ và tên"
+            [width]="150"
+          ></dxi-column>
+          <dxi-column
+            dataField="note"
+            caption="Ghi chú"
+            [width]="100"
+          ></dxi-column>
+        </dx-data-grid>
+      </div>
+      <div style="flex: 1">
+        <dx-data-grid
+          [dataSource]="functionList"
+          [height]="410"
+          [showBorders]="true"
+          [columnAutoWidth]="true"
+          [width]="'100%'"
+        >
+          <dxi-column
+            dataType="boolean"
+            [width]="80"
+            [allowEditing]="true"
+          ></dxi-column>
+          <dxi-column dataField="name" [width]="220"></dxi-column>
+          <dxo-master-detail
+            [enabled]="true"
+            template="detail"
+          ></dxo-master-detail>
+          <div *dxTemplate="let module of 'detail'">
+            <ng-container *ngIf="module.data.children?.length; else noForm">
+              <dx-data-grid
+                [dataSource]="module.data.children"
+                [showBorders]="true"
+                [paging]="{ enabled: false }"
+              >
+                <dxi-column
+                  dataType="boolean"
+                  [width]="80"
+                  [allowEditing]="true"
+                ></dxi-column>
+                <dxi-column dataField="code" [width]="'100%'"></dxi-column>
+                <dxi-column dataField="name" [width]="'100%'"></dxi-column>
+              </dx-data-grid>
+            </ng-container>
+            <ng-template #noForm>
+              <div style="padding: 16px; text-align: center; color: #888; background: #fafbfc; border-radius: 6px;">Không có form nào</div>
+            </ng-template>
+          </div>
+        </dx-data-grid>
+      </div>
+    </div>
+    <!-- Hàng 4: Bảng quyền chiếm toàn bộ chiều ngang -->
+    <div style="margin-bottom: 8px">
+      <dx-data-grid
+        [dataSource]="permissionList"
+        [height]="180"
+        [showBorders]="true"
+        [width]="'50%'"
+         [selection]="{ mode: 'single' }"
+        (onSelectionChanged)="onPermissionSelectionChanged($event)"
+      >
+        <dxi-column
+          dataField="selected"
+          dataType="boolean"
+          [width]="80"
+          [allowEditing]="true"
+        ></dxi-column>
+        <dxi-column
+          dataField="code"
+          caption="Mã quyền"
+          [width]="80"
+        ></dxi-column>
+        <dxi-column
+          dataField="description"
+          caption="Miêu tả"
+          [width]="180"
+        ></dxi-column>
+      </dx-data-grid>
+    </div>
+  </div>
+</dx-popup>

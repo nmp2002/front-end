@@ -1,11 +1,14 @@
+
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { ModuleService } from 'src/app/_services/module.service';
 
 interface Module {
   name: string;
   icon: string;
   route: string;
   disabled: boolean;
+  code?: string;
 }
 
 @Component({
@@ -14,39 +17,47 @@ interface Module {
   styleUrls: ['./homepage.component.scss']
 })
 export class HomepageComponent implements OnInit {
-
   modules: Module[] = [];
+  allowedModuleCodes: string[] = [];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private moduleService: ModuleService) {}
 
   ngOnInit(): void {
-    this.loadModulesFromSession();
-    console.log('Modules loaded from session:', this.modules);
+    this.loadAllowedModules();
+    this.loadModulesFromApi();
   }
 
-  loadModulesFromSession() {
-    try {
-      const authUserStr = sessionStorage.getItem('auth-user');
-      if (!authUserStr) {
-        this.modules = [];
-        return;
+  loadAllowedModules() {
+    // Lấy danh sách code module được phép từ sessionStorage (auth-user)
+    const authUser = sessionStorage.getItem('auth-user');
+    if (authUser) {
+      try {
+        const userObj = JSON.parse(authUser);
+        if (userObj.modules && Array.isArray(userObj.modules)) {
+          this.allowedModuleCodes = userObj.modules.map((m: any) => m.code);
+        }
+      } catch (e) {
+        this.allowedModuleCodes = [];
       }
-
-      const authUser = JSON.parse(authUserStr);
-      const lstMenuTree = authUser.lstMenuTree || [];
-
-      // Map lstMenuTree thành modules dạng mình cần
-      this.modules = lstMenuTree.map((menu: any) => ({
-        name: menu.name,
-        icon: menu.iconComponent?.name || '',  // icon lấy từ iconComponent.name
-        route: menu.url.startsWith('/') ? menu.url : '/' + menu.url,  // chuẩn hóa url route
-        disabled: !!menu.disabled // ép kiểu boolean cho chắc chắn
-      }));
-
-    } catch (error) {
-      console.error('Error parsing auth-user from sessionStorage', error);
-      this.modules = [];
     }
+  }
+
+  loadModulesFromApi() {
+    this.moduleService.getAllModules().subscribe({
+      next: (data: any[]) => {
+        this.modules = data.map((menu: any) => ({
+          name: menu.name,
+          icon: menu.icon || '',
+          route: menu.url?.startsWith('/') ? menu.url : '/' + (menu.url || ''),
+          code: menu.code,
+          disabled: !this.allowedModuleCodes.includes(menu.code)
+        }));
+      },
+      error: (err) => {
+        console.error('Error loading modules from API', err);
+        this.modules = [];
+      }
+    });
   }
 
   navigate(route: string) {

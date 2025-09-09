@@ -1807,9 +1807,7 @@ export class ReservationComponent implements OnInit {
       }
     );
   }
-    /**
-   * Disable check-in nếu đã check-in và ngày đến < hôm nay
-   */
+
   get isCheckInDisabled(): boolean {
     const status = this.form?.get('status')?.value;
     const arrivalDate = this.form?.get('arrivalDate')?.value;
@@ -1819,7 +1817,6 @@ export class ReservationComponent implements OnInit {
     const arrival = new Date(arrivalDate);
     arrival.setHours(0, 0, 0, 0);
   // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
-  // hoặc ngày đến > hôm nay (chưa đến ngày check-in)
   return (status === 3 && arrival < today) || arrival > today;
   }
   loadBookingSource(): void {

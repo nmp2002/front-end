@@ -8,6 +8,7 @@
       displayExpr="name"
       valueExpr="id"
       [dropDownOptions]="{ width: 150 }"
+       (onItemClick)="onMenu1ItemClick($event)"
     >
     </dx-drop-down-button>
 
@@ -102,3 +103,7 @@
   >
   </dx-button>
 </div>
+<app-user-manager
+  [isVisible]="isVisible"
+  (onClose)="isVisible = false"
+></app-user-manager>
