@@ -166,8 +166,10 @@
         [height]="180"
         [showBorders]="true"
         [width]="'50%'"
-         [selection]="{ mode: 'single' }"
+        [selection]="{ mode: 'single' }"
         (onSelectionChanged)="onPermissionSelectionChanged($event)"
+        (onCellValueChanged)="onPermissionCellValueChanged($event)"
+        (onRowPrepared)="onPermissionRowPrepared($event)"
       >
         <dxi-column
           dataField="selected"

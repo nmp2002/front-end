@@ -1,9 +1,13 @@
-::ng-deep {
+.user-manager-popup ::ng-deep {
+  .highlight-row {
+    background-color: #ccc !important;
+    font-weight: bold;
+  }
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
 }
-::ng-deep {
+.user-manager-popup ::ng-deep {
   /* Điều chỉnh header */
   .dx-datagrid-headers .dx-header-row .dx-cell {
     padding: 1px 2px;
