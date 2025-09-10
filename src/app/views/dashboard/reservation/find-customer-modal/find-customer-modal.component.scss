@@ -1,13 +1,14 @@
 .form-group {
   display: flex;
-  align-items: center; // Căn giữa theo chiều dọc
+  justify-content: space-between;
+  align-items: center;
   gap: 10px; // Tạo khoảng cách giữa label và input
-  margin-bottom: 10px; // Tạo khoảng cách giữa các nhóm form
-
+  // margin-bottom: 10px;
   label {
     min-width: 80px; // Đặt độ rộng tối thiểu để các label thẳng hàng
     text-align: right; // Căn phải để label gọn gàng
     font-weight: 500; // Đậm hơn một chút để dễ nhìn
+    font-size: 12px;
   }
 
   dx-text-box,
@@ -17,7 +18,11 @@
     width: 100%;
   }
 }
-
+.findCustomer ::ng-deep {
+  .dx-row {
+    height: 30px !important;
+  }
+}
 .modal-body {
   padding: 20px; // Tăng padding để form thoáng hơn
 }

@@ -108,6 +108,7 @@ export class GroupReservationComponent implements OnInit {
         resCode: [null],
         groupCode: [null],
         groupId: [null],
+        discountAmount: [null],
         linkPayment: this.fb.group({
           id: [null],
           datePayment: [null],
@@ -207,6 +208,7 @@ export class GroupReservationComponent implements OnInit {
       roomData: this.fb.array([]),
       reservationsRequest: this.fb.array([]),
       oldLinkGuest: this.fb.array([]),
+      deleteLinkGuest: this.fb.array([]),
     });
   }
   ngOnInit(): void {
@@ -264,6 +266,16 @@ export class GroupReservationComponent implements OnInit {
         res.groupResRequest.departureTime
       );
       this.form.patchValue(res, { emitEvent: false });
+      this.form.patchValue(
+        {
+          groupResRequest: {
+            discountAmount: Number(res.groupResRequest.discountAmount),
+          },
+        },
+        { emitEvent: false }
+      );
+      // console.log('discountAmount:', res.groupResRequest.discountAmount);
+
       this.groupGuestList = res.reservationsRequest;
       this.dataSource = [...this.groupGuestList];
       this.groupGuestListUpdate = [];
@@ -513,16 +525,23 @@ export class GroupReservationComponent implements OnInit {
     }
   }
   openDepositDialog() {
-    if (this.isUpdate) {
+    if (!this.isUpdate) {
+      Swal.fire({
+        title: 'Thông báo',
+        text: 'Bạn cần tạo đặt phòng trước khi tạo đặt cọc.',
+        icon: 'warning',
+        confirmButtonText: 'OK',
+      });
+      return;
+    } else if (this.changePrice) {
       this.loadDepositPayments(this.form.get('groupResRequest.resCode')?.value);
       this.showDepositDialog = true;
     } else {
       Swal.fire({
         title: 'Thông báo',
-        text: 'Bạn cần tạo đặt phòng trước khi tạo đặt cọc',
+        text: 'Bạn cần cập nhật dữ liệu trước khi tạo đặt cọc.',
         icon: 'warning',
         confirmButtonText: 'OK',
-        timer: 3000,
       });
     }
   }
@@ -859,7 +878,8 @@ export class GroupReservationComponent implements OnInit {
     }
   }
   closeDepositModal() {
-    this.showDepositDialog = false; // Ẩn modal khi nhận sự kiện close
+    this.showDepositDialog = false;
+    this.khoiTao();
   }
   notifyUpdate() {
     Swal.fire({
@@ -871,44 +891,40 @@ export class GroupReservationComponent implements OnInit {
   }
   deleteLinkGuest(linkGuest: any): void {
     // console.log('linkguest:', linkGuest);
-    if (!this.changePrice) {
-      this.notifyUpdate();
-    } else {
-      Swal.fire({
-        title: 'Xác nhận xoá',
-        text: `Bạn có chắc muốn xoá khách "${linkGuest.firstName}" khỏi phòng ${linkGuest.roomCode} không?`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonText: 'Xoá',
-        cancelButtonText: 'Huỷ',
-        confirmButtonColor: '#d33',
-        cancelButtonColor: '#3085d6',
-      }).then((result) => {
-        if (result.isConfirmed) {
-          this.groupResService.deleteLinkGuest(linkGuest.id).subscribe(
-            (response) => {
-              Swal.fire({
-                title: 'Thành công',
-                text: response.message,
-                icon: 'success',
-                timer: 1000,
-                showConfirmButton: false,
-              });
-              this.khoiTao();
-            },
-            (error) => {
-              Swal.fire({
-                title: 'Lỗi',
-                text: error.error.message,
-                icon: 'error',
-                timer: 2000,
-                showConfirmButton: false,
-              });
-            }
+
+    Swal.fire({
+      title: 'Xác nhận xoá',
+      text: `Bạn có chắc muốn xoá khách "${linkGuest.firstName}" khỏi phòng ${linkGuest.roomCode} không?`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xoá',
+      cancelButtonText: 'Huỷ',
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+    }).then((result) => {
+      if (result.isConfirmed) {
+        // Nếu là cập nhật, xoá trong groupGuestListUpdate
+
+        if (this.isUpdate) {
+          this.groupGuestListUpdate = this.groupGuestListUpdate.filter(
+            (guest) => guest.id !== linkGuest.id
           );
         }
-      });
-    }
+        this.groupGuestList = this.groupGuestList.filter(
+          (guest) => guest.id !== linkGuest.id
+        );
+
+        this.dataSource = [
+          ...this.groupGuestList,
+          ...this.groupGuestListUpdate,
+        ];
+        this.changePrice = false;
+        this.updatePeoPleAndCost();
+        if (linkGuest.resId) {
+          this.form.get('deleteLinkGuest')?.value.push(linkGuest);
+        }
+      }
+    });
   }
   loadDiscount(): void {
     this.reservationsService.getDiscount().subscribe(
@@ -969,7 +985,8 @@ export class GroupReservationComponent implements OnInit {
     this.priceDiscount = (this.cost * this.discount) / 100;
     this.form.patchValue({
       groupResRequest: {
-        discount: this.priceDiscount,
+        discountAmount: this.priceDiscount,
+        discount: this.discount,
       },
     });
   }
@@ -1103,6 +1120,7 @@ export class GroupReservationComponent implements OnInit {
       children: totalChildren,
       rooms: totalRooms,
     });
+    this.calculatePriceDiscount();
   }
   onSubmitAndExit(formGroup: any) {
     const result = formGroup.instance.validate();
@@ -1178,6 +1196,7 @@ export class GroupReservationComponent implements OnInit {
       var request = this.form.value;
       request.groupResRequest.arrivalTime = arrivalTime;
       request.groupResRequest.departureTime = departureTime;
+      // request.groupResRequest.discountPercent = this.discount;
       this.groupResService
         .createOrUpdateGroupReservation(request, this.isUpdate)
         .subscribe(
@@ -1243,6 +1262,7 @@ export class GroupReservationComponent implements OnInit {
     const hours = parts[0] || 0;
     const minutes = parts[1] || 0;
     const seconds = parts[2] || 0;
+    // alert(`${hours}, ${minutes}, ${seconds}`);
     return hours * 3600 + minutes * 60 + seconds;
   }
   secondsToTimeString(seconds: number): string {

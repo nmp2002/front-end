@@ -2,31 +2,36 @@
   [(visible)]="isFindCustomerModalOpen"
   [showCloseButton]="true"
   [dragEnabled]="true"
-    [closeOnOutsideClick]="false"
+  [closeOnOutsideClick]="false"
   [width]="800"
   [height]="600"
   title="Find group, guest"
   (onHiding)="onClose()"
 >
-  <div *dxTemplate="let data of 'content'">
+  <div class="findCustomer">
     <form>
-      <div class="row">
+      <div class="row mt-2">
         <!-- Cột 1 -->
         <div class="col-md-4">
           <div class="form-group">
             <label for="tenKhach">Tên khách</label>
-            <dx-text-box [(value)]="searchCriteria.tenKhach"></dx-text-box>
+            <dx-text-box
+              [height]="30"
+              [(value)]="searchCriteria.tenKhach"
+            ></dx-text-box>
           </div>
-          <div class="form-group">
+          <div style="margin-bottom: 11px" class="form-group mt-2">
             <label>Giới tính</label>
             <dx-radio-group
               [(value)]="searchCriteria.gioiTinh"
               [items]="['Nam', 'Nữ', 'Cả hai']"
+              layout="horizontal"
             ></dx-radio-group>
           </div>
           <div class="form-group">
             <label for="loaiCongTy">Loại công ty</label>
             <dx-select-box
+              [height]="30"
               [(value)]="searchCriteria.loaiCongTy"
               [dataSource]="loaiCongTyList"
               [focusStateEnabled]="false"
@@ -45,22 +50,24 @@
             <label for="congTy">Công ty</label>
             <dx-select-box
               [(value)]="searchCriteria.congTy"
-              [dataSource]="congTyList"
+              [dataSource]="dataCompanies"
               [focusStateEnabled]="false"
               [searchEnabled]="true"
               [searchMode]="'startswith'"
               [acceptCustomValue]="true"
               stylingMode="outlined"
               [width]="200"
-              [height]="35"
+              [height]="30"
               placeholder="Chọn công ty"
+              displayExpr="name"
+              valueExpr="id"
             ></dx-select-box>
           </div>
-          <div class="form-group">
+          <div class="form-group mt-1">
             <label for="quocTich">Quốc tịch</label>
             <dx-select-box
-            valueExpr="id"
-            displayExpr="name"
+              valueExpr="id"
+              displayExpr="name"
               [dataSource]="dataNationality"
               [focusStateEnabled]="false"
               [searchEnabled]="true"
@@ -68,11 +75,11 @@
               [acceptCustomValue]="true"
               stylingMode="outlined"
               [width]="200"
-              [height]="35"
+              [height]="30"
               placeholder="Chọn quốc tịch"
             ></dx-select-box>
           </div>
-          <div class="form-group">
+          <div class="form-group mt-1">
             <label for="tinhThanh">Tỉnh thành</label>
             <dx-select-box
               [(value)]="searchCriteria.tinhThanh"
@@ -83,16 +90,16 @@
               [acceptCustomValue]="true"
               stylingMode="outlined"
               [width]="200"
-              [height]="35"
+              [height]="30"
               placeholder="Chọn tỉnh thành"
             ></dx-select-box>
           </div>
-          <div class="form-group">
+          <div class="form-group mt-1">
             <label for="diaChi">Địa chỉ</label>
             <dx-text-box
               [(value)]="searchCriteria.diaChi"
               [width]="200"
-              [height]="35"
+              [height]="30"
             ></dx-text-box>
           </div>
         </div>
@@ -101,99 +108,149 @@
         <div class="col-md-4">
           <div class="form-group">
             <label for="ngayDen">Ngày đến</label>
-            <dx-date-box [(value)]="searchCriteria.ngayDen"></dx-date-box>
+            <dx-date-box
+              [height]="30"
+              [(value)]="searchCriteria.ngayDen"
+            ></dx-date-box>
           </div>
-          <div class="form-group">
+          <div class="form-group mt-1">
             <label for="ngayDi">Ngày đi</label>
-            <dx-date-box [(value)]="searchCriteria.ngayDi"></dx-date-box>
+            <dx-date-box
+              [height]="30"
+              [(value)]="searchCriteria.ngayDi"
+            ></dx-date-box>
           </div>
-          <div class="form-group">
-            <label for="hangPhong">Hạng phòng</label>
+          <div class="form-group mt-1">
+            <label>Loại phòng</label>
             <dx-select-box
-              [(value)]="searchCriteria.hangPhong"
-              [dataSource]="hangPhongList"
+              [(value)]="searchCriteria.loaiPhong"
+              [dataSource]="roomTypes"
               [focusStateEnabled]="false"
               [searchEnabled]="true"
               [searchMode]="'startswith'"
               [acceptCustomValue]="true"
               stylingMode="outlined"
-              placeholder="Chọn hạng phòng"
+              placeholder="Chọn loại phòng"
+              [height]="30"
+              [displayExpr]="'code'"
+              [valueExpr]="'code'"
             ></dx-select-box>
           </div>
-          <div class="form-group">
+          <div class="form-group mt-1">
             <label for="phongSo">Phòng số</label>
-            <dx-text-box [(value)]="searchCriteria.phongSo"></dx-text-box>
-          </div>
-          <div class="form-group">
-            <dx-button
-              text="Tìm kiếm"
-              type="normal"
-              (onClick)="searchCustomer()"
-            ></dx-button>
-            <dx-button
-              text="Xóa trắng"
-              type="normal"
-              (onClick)="resetSearch()"
-            ></dx-button>
+            <dx-text-box
+              [height]="30"
+              [(value)]="searchCriteria.phongSo"
+            ></dx-text-box>
           </div>
         </div>
       </div>
 
       <!-- Các checkbox phần dưới -->
-      <div class="form-group">
-        <dx-check-box
-          text="Khách đến"
-          [(value)]="searchCriteria.khachDen"
-        ></dx-check-box>
-        <dx-check-box
-          text="Khách đi"
-          [(value)]="searchCriteria.khachDi"
-        ></dx-check-box>
-        <dx-check-box
-          text="In house"
-          [(value)]="searchCriteria.inHouse"
-        ></dx-check-box>
-        <dx-check-box
-          text="Khách đợi"
-          [(value)]="searchCriteria.khachDoi"
-        ></dx-check-box>
-        <dx-check-box
-          text="Tất cả"
-          [(value)]="searchCriteria.tatCa"
-        ></dx-check-box>
+      <div class="form-group mt-2">
+        <div class="form-group">
+          <dx-check-box
+            text="Khách đến"
+            [(value)]="searchCriteria.khachDen"
+          ></dx-check-box>
+          <dx-check-box
+            text="Khách đi"
+            [(value)]="searchCriteria.khachDi"
+          ></dx-check-box>
+          <dx-check-box
+            text="In house"
+            [(value)]="searchCriteria.inHouse"
+          ></dx-check-box>
+          <dx-check-box
+            text="Khách đợi"
+            [(value)]="searchCriteria.khachDoi"
+          ></dx-check-box>
+          <dx-check-box
+            text="Tất cả"
+            [(value)]="searchCriteria.tatCa"
+          ></dx-check-box>
+        </div>
+        <div class="form-group">
+          <dx-button
+            text="Tìm kiếm"
+            type="normal"
+            (onClick)="searchCustomer()"
+            [width]="70"
+            [height]="30"
+          ></dx-button>
+          <dx-button
+            text="Chọn"
+            type="normal"
+            [width]="70"
+            [height]="30"
+            (onClick)="onClose()"
+          ></dx-button>
+          <dx-button
+            text="Xóa trắng"
+            [width]="70"
+            [height]="30"
+            type="normal"
+            (onClick)="resetSearch()"
+          ></dx-button>
+          <!-- <dx-button text="Cập nhật" type="normal"></dx-button> -->
+          <!-- <dx-button
+            text="Thoát"
+            type="normal"
+            (onClick)="onClose()"
+          ></dx-button> -->
+        </div>
       </div>
-
-      <div class="modal-footer">
-        <dx-button
-          text="Cập nhật"
-          type="normal"
-        ></dx-button>
-        <dx-button
-          text="Chọn"
-          type="normal"
-          (onClick)="onClose()"
-        ></dx-button>
-        <dx-button
-          text="Thoát"
-          type="normal"
-          (onClick)="onClose()"
-        ></dx-button>
-      </div>
-
       <!-- Bảng hiển thị danh sách khách -->
-      <div class="table-responsive">
-        <dx-data-grid [dataSource]="customers" [showBorders]="true">
-          <dxi-column dataField="xungHo" caption="Xưng hô"></dxi-column>
-          <dxi-column dataField="tenKhach" caption="Tên khách"></dxi-column>
-          <dxi-column dataField="diaChi" caption="Địa chỉ"></dxi-column>
+      <div class="table-responsive mt-2">
+        <dx-data-grid
+          [dataSource]="customers"
+          [showBorders]="true"
+          height="450px"
+          keyExpr="id"
+          [(selectedRowKeys)]="selectedRowKeys"
+          [hoverStateEnabled]="true"
+        >
+          <dxo-selection
+            mode="single"
+            showCheckBoxesMode="always"
+            [selectAllMode]="'page'"
+            [allowSelectAll]="false"
+          ></dxo-selection>
+          <dxo-paging [enabled]="false"></dxo-paging>
+
           <dxi-column
-            dataField="dienThoai"
+            [width]="100"
+            dataField="xungHo"
+            caption="Xưng hô"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="firstName"
+            caption="Tên khách"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="address"
+            caption="Địa chỉ"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="phone"
             caption="Điện thoại"
           ></dxi-column>
-          <dxi-column dataField="email" caption="Email"></dxi-column>
-          <dxi-column dataField="ngaySinh" caption="Ngày sinh"></dxi-column>
           <dxi-column
-            dataField="cmnd"
+            [width]="100"
+            dataField="email"
+            caption="Email"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="birthday"
+            caption="Ngày sinh"
+          ></dxi-column>
+          <dxi-column
+            [width]="200"
+            dataField="identifyNo"
             caption="CMND, hộ chiếu"
           ></dxi-column>
         </dx-data-grid>

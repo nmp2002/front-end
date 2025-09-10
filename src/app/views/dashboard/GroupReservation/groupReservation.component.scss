@@ -27,7 +27,9 @@
     display: flex;
     flex-direction: column; /* Các phần tử trong cột sẽ xếp theo chiều dọc */
   }
-
+  .reservation .dx-popup-content {
+    padding: 0px !important;
+  }
   .checkboxes dx-check-box {
     margin-bottom: 5px; /* Khoảng cách giữa các checkbox */
   }
