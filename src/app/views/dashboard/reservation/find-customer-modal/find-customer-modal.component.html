@@ -8,7 +8,7 @@
   title="Find group, guest"
   (onHiding)="onClose()"
 >
-  <div *dxTemplate="let data of 'content'">
+  <div class="findCustomer">
     <form>
       <div class="row mt-2">
         <!-- Cột 1 -->
@@ -121,9 +121,9 @@
             ></dx-date-box>
           </div>
           <div class="form-group mt-1">
-            <label for="hangPhong">Loại phòng</label>
+            <label>Loại phòng</label>
             <dx-select-box
-              [(value)]="searchCriteria.hangPhong"
+              [(value)]="searchCriteria.loaiPhong"
               [dataSource]="roomTypes"
               [focusStateEnabled]="false"
               [searchEnabled]="true"
@@ -205,16 +205,54 @@
         <dx-data-grid
           [dataSource]="customers"
           [showBorders]="true"
-          [columnAutoWidth]="true"
+          height="450px"
+          keyExpr="id"
+          [(selectedRowKeys)]="selectedRowKeys"
+          [hoverStateEnabled]="true"
         >
+          <dxo-selection
+            mode="single"
+            showCheckBoxesMode="always"
+            [selectAllMode]="'page'"
+            [allowSelectAll]="false"
+          ></dxo-selection>
           <dxo-paging [enabled]="false"></dxo-paging>
-          <dxi-column dataField="xungHo" caption="Xưng hô"></dxi-column>
-          <dxi-column dataField="tenKhach" caption="Tên khách"></dxi-column>
-          <dxi-column dataField="diaChi" caption="Địa chỉ"></dxi-column>
-          <dxi-column dataField="dienThoai" caption="Điện thoại"></dxi-column>
-          <dxi-column dataField="email" caption="Email"></dxi-column>
-          <dxi-column dataField="ngaySinh" caption="Ngày sinh"></dxi-column>
-          <dxi-column dataField="cmnd" caption="CMND, hộ chiếu"></dxi-column>
+
+          <dxi-column
+            [width]="100"
+            dataField="xungHo"
+            caption="Xưng hô"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="firstName"
+            caption="Tên khách"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="address"
+            caption="Địa chỉ"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="phone"
+            caption="Điện thoại"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="email"
+            caption="Email"
+          ></dxi-column>
+          <dxi-column
+            [width]="100"
+            dataField="birthday"
+            caption="Ngày sinh"
+          ></dxi-column>
+          <dxi-column
+            [width]="200"
+            dataField="identifyNo"
+            caption="CMND, hộ chiếu"
+          ></dxi-column>
         </dx-data-grid>
       </div>
     </form>

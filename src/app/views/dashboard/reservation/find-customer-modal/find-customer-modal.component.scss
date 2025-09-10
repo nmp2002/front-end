@@ -18,7 +18,11 @@
     width: 100%;
   }
 }
-
+.findCustomer ::ng-deep {
+  .dx-row {
+    height: 30px !important;
+  }
+}
 .modal-body {
   padding: 20px; // Tăng padding để form thoáng hơn
 }

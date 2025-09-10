@@ -732,7 +732,8 @@ export class ReservationComponent implements OnInit {
               },
               { emitEvent: false }
             );
-            // ...existing code...
+            //load room data
+            this.getAvailableRooms(true);
             const guestsArray = this.form.get('guests') as FormArray;
             guestsArray.clear();
             guests.forEach((guest: any) => {
@@ -2552,7 +2553,7 @@ export class ReservationComponent implements OnInit {
         .getRoomsAvailable(arrivalDate, departureDate)
         .subscribe(
           (data: TblRooms[]) => {
-            console.log('Danh sách phòng trống 2:', data);
+            // console.log('Danh sách phòng trống 2:', data);
 
             let availableRooms = data.map((room) => ({
               ...room,
@@ -2568,11 +2569,11 @@ export class ReservationComponent implements OnInit {
                   status: 'Đang được chọn',
                 });
               }
-              console.log('Phòng hiện tại:', this.currentRoomInfo);
-              console.log(
-                'Danh sách phòng trống sau khi thêm phòng hiện tại:',
-                availableRooms
-              );
+              // console.log('Phòng hiện tại:', this.currentRoomInfo);
+              // console.log(
+              //   'Danh sách phòng trống sau khi thêm phòng hiện tại:',
+              //   availableRooms
+              // );
             }
             this.rooms = availableRooms;
             resolve();
@@ -2602,8 +2603,8 @@ export class ReservationComponent implements OnInit {
   }
   handleFormChange(changedField: string) {
     const rateTypeId = this.form.get('rateTypeId')?.value;
-    console.log('🚀 handleFormChange được gọi với:', changedField);
-    console.log('💡 Giá trị hiện tại của rateTypeId:', this.rateTypeId);
+    // console.log('🚀 handleFormChange được gọi với:', changedField);
+    // console.log('💡 Giá trị hiện tại của rateTypeId:', this.rateTypeId);
     this.updateDates(changedField);
     if (
       changedField === 'arrivalDate' ||
@@ -2612,10 +2613,10 @@ export class ReservationComponent implements OnInit {
       changedField === 'dates'
     ) {
       this.getAvailableRooms(true);
-      console.log('đang sửa');
+      // console.log('đang sửa');
       // 👉 Cập nhật lại rackRate nếu thay đổi ngày
       if (this.isUpdate) {
-        console.log('ta nói là đang update');
+        // console.log('ta nói là đang update');
         this.updateRackRateData(
           this.form.get('arrivalDate')?.value,
           this.form.get('departureDate')?.value
@@ -2630,7 +2631,7 @@ export class ReservationComponent implements OnInit {
       (changedField === 'rateTypeId' || changedField === 'roomId') &&
       this.rateTypeId !== undefined
     ) {
-      console.log('✅ Gọi onRateTypeChange với giá trị:', this.rateTypeId);
+      // console.log('✅ Gọi onRateTypeChange với giá trị:', this.rateTypeId);
 
       // Bỏ qua skipRateTypeChange khi roomId thay đổi
       if (changedField === 'roomId') {
@@ -2639,7 +2640,7 @@ export class ReservationComponent implements OnInit {
 
       this.onRateTypeChange({ value: this.rateTypeId });
     } else if (this.rateTypeId === undefined) {
-      console.warn('⚠️ rateTypeId vẫn bị undefined, kiểm tra lại!');
+      // console.warn('⚠️ rateTypeId vẫn bị undefined, kiểm tra lại!');
     }
     // 👉 Thêm đoạn này để cập nhật lại rackRate khi đổi phòng
     if (changedField === 'roomId') {
@@ -2745,17 +2746,14 @@ export class ReservationComponent implements OnInit {
       const startDate = new Date(arrivalDate);
       const endDate = new Date(departureDate);
       endDate.setDate(endDate.getDate() - 1);
-      // Nếu ngày đi < ngày đến thì không tạo đêm nào
       if (endDate < startDate) {
         this.rackRateData = [];
-        // console.log('❌ departureDate < arrivalDate, rackRateData = []');
         return;
       }
 
       this.rackRateData = [];
       let currentDate = new Date(startDate);
 
-      // Lặp từ ngày đến đến ngày đi (bao gồm cả ngày đi)
       while (currentDate <= endDate) {
         const dateString = this.formatDateToSlash(currentDate);
 
@@ -2786,7 +2784,7 @@ export class ReservationComponent implements OnInit {
         // Nếu đã qua ngày đi thì dừng
         if (currentDate > endDate) break;
       }
-      console.log('✅ rackRateData sau khi cập nhật:', this.rackRateData);
+      // console.log('✅ rackRateData sau khi cập nhật:', this.rackRateData);
     }
     // ...sau khi this.rackRateData đã được tạo xong...
     if (this.isManualDiscount) {

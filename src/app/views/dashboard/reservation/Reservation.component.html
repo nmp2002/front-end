@@ -14,1537 +14,1523 @@
     menuItems9: [1, 2, 3, 4, 5, 6]
   }"
 ></app-menu-bar>
-<div class="reservation">
-  <dx-tab-panel tabsPosition="left">
-    <!-- Tab 1: Thông tin đặt phòng -->
-    <dxi-item title="1 - Thông tin đặt phòng">
-      <form [formGroup]="form">
-        <div class="form-section">
-          <!-- Row 1 -->
-          <div class="container">
-            <div class="row">
-              <!-- Cột 1 -->
-              <div class="col-md-4 text-end">
-                <!-- Mã đặt phòng -->
-                <div class="form-group d-flex align-items-center readonly">
-                  <label
-                    for="resCode"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Mã đặt phòng</label
-                  >
-                  <dx-text-box
-                    formControlName="resCode"
-                    id="resCode"
-                    [focusStateEnabled]="false"
-                    [width]="210"
-                    [height]="25"
-                    [readOnly]="true"
-                  ></dx-text-box>
 
-                  <!-- Nút để mở modal -->
-                  <dx-button
-                    class="ms-2 btn-sm"
-                    [tabIndex]="1"
-                    (click)="openFindCustomerModal()"
-                  >
-                    Tìm khách
-                  </dx-button>
-                </div>
-
-                <!-- Họ và tên -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="fullName"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Họ và tên</label
-                  >
-                  <dx-text-box
-                    formControlName="firstName"
-                    [tabIndex]="2"
-                    id="guest.firstName"
-                    [height]="25"
-                    [width]="300"
-                    [maxLength]="50"
-                    (onInput)="removeLeadingSpaces($event, 'firstName')"
-                  ></dx-text-box>
-                </div>
-
-                <!-- Giới tính -->
-                <div class="form-group d-flex align-items-center">
-                  <label>Giới tính</label>
-                  <div class="d-flex align-items-center flex-wrap">
-                    <!-- Sử dụng dx-radio-group để chọn giới tính -->
-                    <div class="me-3">
-                      <dx-radio-group
-                        [tabIndex]="3"
-                        [items]="['Nam', 'Nữ']"
-                        formControlName="gender"
-                        [height]="20"
-                        layout="horizontal"
-                      >
-                      </dx-radio-group>
-                    </div>
-                    <!-- Sử dụng dx-check-box để chọn 'Tên VN?' -->
-                    <div class="me-3">
-                      <dx-check-box
-                        [tabIndex]="4"
-                        [height]="18"
-                        formControlName="tenVN"
-                        text="Tên VN?"
-                      >
-                      </dx-check-box>
-                    </div>
-                  </div>
-                </div>
-
-                <!-- Số identifyNo -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="identifyNo"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Số CMND/Hộ chiếu</label
-                  >
-                  <dx-text-box
-                    [value]="form.get('guest')?.get('identifyNo')?.value"
-                    formControlName="identifyNo"
-                    [tabIndex]="5"
-                    id="identifyNo"
-                    [height]="25"
-                    [width]="300"
-                    [valueChangeEvent]="'input'"
-                    (onInput)="removeLeadingSpaces($event, 'identifyNo')"
-                    (onBlur)="onIdentifyNoBlur($event)"
-                  ></dx-text-box>
-                </div>
-
-                <!-- Nơi cấp -->
-                <div
-                  class="form-group d-flex align-items-center"
-                  formGroupName="guest"
+<dx-tab-panel tabsPosition="left">
+  <!-- Tab 1: Thông tin đặt phòng -->
+  <dxi-item title="1 - Thông tin đặt phòng">
+    <form [formGroup]="form">
+      <div class="form-section">
+        <!-- Row 1 -->
+        <div class="container">
+          <div class="row">
+            <!-- Cột 1 -->
+            <div class="col-md-4 text-end">
+              <!-- Mã đặt phòng -->
+              <div class="form-group d-flex align-items-center readonly">
+                <label for="resCode" class="form-label me-2" style="width: 37%"
+                  >Mã đặt phòng</label
                 >
-                  <label
-                    for="placeIssue"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Nơi cấp</label
-                  >
-                  <dx-select-box
-                    [focusStateEnabled]="false"
-                    [tabIndex]="6"
-                    [height]="25"
-                    [dataSource]="dataRegion"
-                    formControlName="identifyRegionId"
-                    valueExpr="id"
-                    displayExpr="name"
-                    [focusStateEnabled]="true"
-                    [searchMode]="'startswith'"
-                    [searchEnabled]="true"
-                    [stylingMode]="'outlined'"
-                    [width]="300"
-                  ></dx-select-box>
-                </div>
+                <dx-text-box
+                  formControlName="resCode"
+                  id="resCode"
+                  [focusStateEnabled]="false"
+                  [width]="210"
+                  [height]="25"
+                  [readOnly]="true"
+                ></dx-text-box>
 
-                <!-- Ngày sinh -->
-                <div
-                  class="form-group d-flex align-items-center"
-                  formGroupName="guest"
-                >
-                  <label for="dob" class="form-label me-2" style="width: 37%"
-                    >Ngày sinh</label
-                  >
-
-                  <!-- Text box hiển thị ngày -->
-                  <dx-text-box
-                    id="birthday"
-                    [tabIndex]="7"
-                    formControlName="birthday"
-                    [mask]="'00/00/0000'"
-                    placeholder="dd/MM/yyyy"
-                    (onValueChanged)="onTextBoxChanged($event)"
-                    [height]="25"
-                    [width]="260"
-                  >
-                  </dx-text-box>
-
-                  <!-- Date box để chọn từ lịch -->
-                  <dx-date-box
-                    [displayFormat]="'dd/MM/yyyy'"
-                    [tabIndex]="8"
-                    [showClearButton]="true"
-                    [value]="birthdayDate!"
-                    (onValueChanged)="onDateBoxPicked($event)"
-                    [height]="25"
-                    [width]="40"
-                  >
-                  </dx-date-box>
-                </div>
-                <!-- Quốc tịch -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="nationality"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Quốc tịch</label
-                  >
-                  <dx-select-box
-                    [dataSource]="dataNationality"
-                    [tabIndex]="9"
-                    [focusStateEnabled]="true"
-                    [searchMode]="'startswith'"
-                    [searchEnabled]="true"
-                    [height]="25"
-                    [width]="300"
-                    valueExpr="id"
-                    displayExpr="name"
-                    formControlName="nationalityId"
-                    [value]="form.get('guest')?.get('nationalityId')?.value"
-                    [searchMode]="'startswith'"
-                    (onValueChanged)="onNationalityChange($event)"
-                  ></dx-select-box>
-                </div>
                 <!-- Nút để mở modal -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="placeIssue"
-                    class="form-label me-2"
-                    style="width: 37%"
-                  ></label>
-                  <dx-button
-                    class="btn-sm"
-                    (click)="openDialog()"
-                    [tabIndex]="10"
-                  >
-                    Thông tin nhập cảnh
-                  </dx-button>
-                </div>
-                <!-- Popup chứa thông tin visa -->
-                <dx-popup
-                  [(visible)]="isPopupVisible"
-                  [width]="850"
-                  [height]="250"
-                  [showTitle]="true"
-                  title="Thông tin Visa"
+                <dx-button
+                  class="ms-2 btn-sm"
+                  [tabIndex]="1"
+                  (click)="openFindCustomerModal()"
                 >
-                  <div
-                    *dxTemplate="let data of 'content'"
-                    class="popup-container"
-                  >
-                    <div class="column">
-                      <!-- Miễn thị thực -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Miễn thị thực</label>
-                        <dx-check-box
-                          text="Miễn thị thực?"
-                          formControlName="visaFree"
-                          id="visaFree"
-                          [width]="300"
-                          [height]="27"
-                        ></dx-check-box>
-                      </div>
-                      <!-- Số visa -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Số visa</label>
-                        <dx-text-box
-                          formControlName="visaNo"
-                          id="visaNo"
-                          [value]="form.get('guest')?.get('visaNo')?.value"
-                          [height]="27"
-                          [width]="170"
-                          (onInput)="removeLeadingSpaces($event, 'visaNo')"
-                        ></dx-text-box>
-                        <dx-select-box
-                          [height]="27"
-                          [width]="130"
-                          [dataSource]="dataVisaType"
-                          formControlName="visaTypeId"
-                          valueExpr="id"
-                          [focusStateEnabled]="false"
-                          displayExpr="name"
-                          [acceptCustomValue]="true"
-                        ></dx-select-box>
-                      </div>
-                      <!-- Cơ quan cấp -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Cơ quan cấp</label>
-                        <dx-select-box
-                          [height]="27"
-                          [width]="300"
-                          [dataSource]="dataVisaOffice"
-                          formControlName="visaOfficeId"
-                          valueExpr="id"
-                          [focusStateEnabled]="false"
-                          displayExpr="name"
-                          [acceptCustomValue]="true"
-                        ></dx-select-box>
-                      </div>
-                      <!-- Ngày hết hạn -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Ngày hết hạn</label>
-                        <dx-date-box
-                          formControlName="visaToDate"
-                          id="visaToDate"
-                          displayFormat="dd/MM/yyyy"
-                          [value]="form.get('guest')?.get('visaToDate')?.value"
-                          [height]="27"
-                          [width]="300"
-                        ></dx-date-box>
-                      </div>
-                    </div>
+                  Tìm khách
+                </dx-button>
+              </div>
 
-                    <div class="column">
-                      <!-- Ngày nhập cảnh -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Ngày nhập cảnh</label>
-                        <dx-date-box
-                          id="visaFromDate"
-                          formControlName="visaFromDate"
-                          displayFormat="dd/MM/yyyy"
-                          [value]="
-                            form.get('guest')?.get('visaFromDate')?.value
-                          "
-                          [height]="27"
-                          [width]="300"
-                        ></dx-date-box>
-                      </div>
-                      <!-- Qua cửa khẩu -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Qua cửa khẩu</label>
-                        <dx-select-box
-                          [height]="27"
-                          formControlName="borderGateId"
-                          [dataSource]="dataBorderGate"
-                          [focusStateEnabled]="false"
-                          displayExpr="name"
-                          [acceptCustomValue]="true"
-                          valueExpr="id"
-                          [width]="300"
-                        ></dx-select-box>
-                      </div>
-                      <!-- Phiếu XNC số -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Phiếu XNC số</label>
-                        <dx-text-box
-                          formControlName="xncNo"
-                          id="xncNo"
-                          [value]="form.get('guest')?.get('xncNo')?.value"
-                          [height]="27"
-                          [width]="300"
-                          (onInput)="removeLeadingSpaces($event, 'xncNo')"
-                        ></dx-text-box>
-                      </div>
-                      <!-- Hạn tạm trú -->
-                      <div
-                        class="form-group d-flex align-items-center"
-                        formGroupName="guest"
-                      >
-                        <label class="form-label me-2">Hạn tạm trú</label>
-                        <dx-date-box
-                          [height]="27"
-                          [width]="300"
-                          displayFormat="dd/MM/yyyy"
-                          formControlName="inVietnamToDate"
-                          id="inVietnamToDate"
-                          [value]="
-                            form.get('guest')?.get('inVietnamToDate')?.value
-                          "
-                        ></dx-date-box>
-                      </div>
+              <!-- Họ và tên -->
+              <div class="form-group d-flex align-items-center">
+                <label for="fullName" class="form-label me-2" style="width: 37%"
+                  >Họ và tên</label
+                >
+                <dx-text-box
+                  formControlName="firstName"
+                  [tabIndex]="2"
+                  id="guest.firstName"
+                  [height]="25"
+                  [width]="300"
+                  [maxLength]="50"
+                  (onInput)="removeLeadingSpaces($event, 'firstName')"
+                ></dx-text-box>
+              </div>
+
+              <!-- Giới tính -->
+              <div class="form-group d-flex align-items-center">
+                <label>Giới tính</label>
+                <div class="d-flex align-items-center flex-wrap">
+                  <!-- Sử dụng dx-radio-group để chọn giới tính -->
+                  <div class="me-3">
+                    <dx-radio-group
+                      [tabIndex]="3"
+                      [items]="['Nam', 'Nữ']"
+                      formControlName="gender"
+                      [height]="20"
+                      layout="horizontal"
+                    >
+                    </dx-radio-group>
+                  </div>
+                  <!-- Sử dụng dx-check-box để chọn 'Tên VN?' -->
+                  <div class="me-3">
+                    <dx-check-box
+                      [tabIndex]="4"
+                      [height]="18"
+                      formControlName="tenVN"
+                      text="Tên VN?"
+                    >
+                    </dx-check-box>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Số identifyNo -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="identifyNo"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Số CMND/Hộ chiếu</label
+                >
+                <dx-text-box
+                  [value]="form.get('guest')?.get('identifyNo')?.value"
+                  formControlName="identifyNo"
+                  [tabIndex]="5"
+                  id="identifyNo"
+                  [height]="25"
+                  [width]="300"
+                  [valueChangeEvent]="'input'"
+                  (onInput)="removeLeadingSpaces($event, 'identifyNo')"
+                  (onBlur)="onIdentifyNoBlur($event)"
+                ></dx-text-box>
+              </div>
+
+              <!-- Nơi cấp -->
+              <div
+                class="form-group d-flex align-items-center"
+                formGroupName="guest"
+              >
+                <label
+                  for="placeIssue"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Nơi cấp</label
+                >
+                <dx-select-box
+                  [focusStateEnabled]="false"
+                  [tabIndex]="6"
+                  [height]="25"
+                  [dataSource]="dataRegion"
+                  formControlName="identifyRegionId"
+                  valueExpr="id"
+                  displayExpr="name"
+                  [focusStateEnabled]="true"
+                  [searchMode]="'startswith'"
+                  [searchEnabled]="true"
+                  [stylingMode]="'outlined'"
+                  [width]="300"
+                ></dx-select-box>
+              </div>
+
+              <!-- Ngày sinh -->
+              <div
+                class="form-group d-flex align-items-center"
+                formGroupName="guest"
+              >
+                <label for="dob" class="form-label me-2" style="width: 37%"
+                  >Ngày sinh</label
+                >
+
+                <!-- Text box hiển thị ngày -->
+                <dx-text-box
+                  id="birthday"
+                  [tabIndex]="7"
+                  formControlName="birthday"
+                  [mask]="'00/00/0000'"
+                  placeholder="dd/MM/yyyy"
+                  (onValueChanged)="onTextBoxChanged($event)"
+                  [height]="25"
+                  [width]="260"
+                >
+                </dx-text-box>
+
+                <!-- Date box để chọn từ lịch -->
+                <dx-date-box
+                  [displayFormat]="'dd/MM/yyyy'"
+                  [tabIndex]="8"
+                  [showClearButton]="true"
+                  [value]="birthdayDate!"
+                  (onValueChanged)="onDateBoxPicked($event)"
+                  [height]="25"
+                  [width]="40"
+                >
+                </dx-date-box>
+              </div>
+              <!-- Quốc tịch -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="nationality"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Quốc tịch</label
+                >
+                <dx-select-box
+                  [dataSource]="dataNationality"
+                  [tabIndex]="9"
+                  [focusStateEnabled]="true"
+                  [searchMode]="'startswith'"
+                  [searchEnabled]="true"
+                  [height]="25"
+                  [width]="300"
+                  valueExpr="id"
+                  displayExpr="name"
+                  formControlName="nationalityId"
+                  [value]="form.get('guest')?.get('nationalityId')?.value"
+                  [searchMode]="'startswith'"
+                  (onValueChanged)="onNationalityChange($event)"
+                ></dx-select-box>
+              </div>
+              <!-- Nút để mở modal -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="placeIssue"
+                  class="form-label me-2"
+                  style="width: 37%"
+                ></label>
+                <dx-button
+                  class="btn-sm"
+                  (click)="openDialog()"
+                  [tabIndex]="10"
+                >
+                  Thông tin nhập cảnh
+                </dx-button>
+              </div>
+              <!-- Popup chứa thông tin visa -->
+              <dx-popup
+                [(visible)]="isPopupVisible"
+                [width]="850"
+                [height]="250"
+                [showTitle]="true"
+                title="Thông tin Visa"
+              >
+                <div
+                  *dxTemplate="let data of 'content'"
+                  class="popup-container"
+                >
+                  <div class="column">
+                    <!-- Miễn thị thực -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Miễn thị thực</label>
+                      <dx-check-box
+                        text="Miễn thị thực?"
+                        formControlName="visaFree"
+                        id="visaFree"
+                        [width]="300"
+                        [height]="27"
+                      ></dx-check-box>
+                    </div>
+                    <!-- Số visa -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Số visa</label>
+                      <dx-text-box
+                        formControlName="visaNo"
+                        id="visaNo"
+                        [value]="form.get('guest')?.get('visaNo')?.value"
+                        [height]="27"
+                        [width]="170"
+                        (onInput)="removeLeadingSpaces($event, 'visaNo')"
+                      ></dx-text-box>
+                      <dx-select-box
+                        [height]="27"
+                        [width]="130"
+                        [dataSource]="dataVisaType"
+                        formControlName="visaTypeId"
+                        valueExpr="id"
+                        [focusStateEnabled]="false"
+                        displayExpr="name"
+                        [acceptCustomValue]="true"
+                      ></dx-select-box>
+                    </div>
+                    <!-- Cơ quan cấp -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Cơ quan cấp</label>
+                      <dx-select-box
+                        [height]="27"
+                        [width]="300"
+                        [dataSource]="dataVisaOffice"
+                        formControlName="visaOfficeId"
+                        valueExpr="id"
+                        [focusStateEnabled]="false"
+                        displayExpr="name"
+                        [acceptCustomValue]="true"
+                      ></dx-select-box>
+                    </div>
+                    <!-- Ngày hết hạn -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Ngày hết hạn</label>
+                      <dx-date-box
+                        formControlName="visaToDate"
+                        id="visaToDate"
+                        displayFormat="dd/MM/yyyy"
+                        [value]="form.get('guest')?.get('visaToDate')?.value"
+                        [height]="27"
+                        [width]="300"
+                      ></dx-date-box>
                     </div>
                   </div>
-                </dx-popup>
-              </div>
 
-              <!-- Các cột khác -->
-              <div class="col-md-4">
-                <!-- Nơi bán phòng -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="nationality"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Nơi bán phòng</label
-                  >
-                  <dx-select-box
-                    [dataSource]="dataBookingSource"
-                    [tabIndex]="11"
-                    displayExpr="name"
-                    valueExpr="id"
-                    [focusStateEnabled]="true"
-                    [searchMode]="'startswith'"
-                    [searchEnabled]="true"
-                    formControlName="bookingSourceId"
-                    [value]="form.get('guest')?.get('bookingSourceId')?.value"
-                    [height]="25"
-                    [width]="300"
-                  ></dx-select-box>
+                  <div class="column">
+                    <!-- Ngày nhập cảnh -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Ngày nhập cảnh</label>
+                      <dx-date-box
+                        id="visaFromDate"
+                        formControlName="visaFromDate"
+                        displayFormat="dd/MM/yyyy"
+                        [value]="form.get('guest')?.get('visaFromDate')?.value"
+                        [height]="27"
+                        [width]="300"
+                      ></dx-date-box>
+                    </div>
+                    <!-- Qua cửa khẩu -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Qua cửa khẩu</label>
+                      <dx-select-box
+                        [height]="27"
+                        formControlName="borderGateId"
+                        [dataSource]="dataBorderGate"
+                        [focusStateEnabled]="false"
+                        displayExpr="name"
+                        [acceptCustomValue]="true"
+                        valueExpr="id"
+                        [width]="300"
+                      ></dx-select-box>
+                    </div>
+                    <!-- Phiếu XNC số -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Phiếu XNC số</label>
+                      <dx-text-box
+                        formControlName="xncNo"
+                        id="xncNo"
+                        [value]="form.get('guest')?.get('xncNo')?.value"
+                        [height]="27"
+                        [width]="300"
+                        (onInput)="removeLeadingSpaces($event, 'xncNo')"
+                      ></dx-text-box>
+                    </div>
+                    <!-- Hạn tạm trú -->
+                    <div
+                      class="form-group d-flex align-items-center"
+                      formGroupName="guest"
+                    >
+                      <label class="form-label me-2">Hạn tạm trú</label>
+                      <dx-date-box
+                        [height]="27"
+                        [width]="300"
+                        displayFormat="dd/MM/yyyy"
+                        formControlName="inVietnamToDate"
+                        id="inVietnamToDate"
+                        [value]="
+                          form.get('guest')?.get('inVietnamToDate')?.value
+                        "
+                      ></dx-date-box>
+                    </div>
+                  </div>
                 </div>
-                <!-- Loại khách -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="nationality"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Loại khách</label
-                  >
-                  <dx-select-box
-                    [dataSource]="dataGuestType"
-                    [tabIndex]="12"
-                    displayExpr="name"
-                    valueExpr="id"
-                    [focusStateEnabled]="true"
-                    [searchMode]="'startswith'"
-                    [searchEnabled]="true"
-                    formControlName="guestTypeId"
-                    [value]="form.get('guest')?.get('guestTypeId')?.value"
-                    [height]="25"
-                    [width]="300"
-                  ></dx-select-box>
-                </div>
-                <!-- Thị trường -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="nationality"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Thị trường</label
-                  >
-                  <dx-select-box
-                    [dataSource]="dataMarketSource"
-                    [tabIndex]="13"
-                    [focusStateEnabled]="true"
-                    [searchMode]="'startswith'"
-                    formControlName="marketSourceId"
-                    [searchEnabled]="true"
-                    [height]="25"
-                    [width]="300"
-                    displayExpr="name"
-                    valueExpr="id"
-                  ></dx-select-box>
-                </div>
-                <!--Công ty -->
-                <div class="form-group d-flex align-items-center">
-                  <label for="congTy" class="form-label me-2" style="width: 37%"
-                    >Công ty</label
-                  >
-                  <dx-select-box
-                    [dataSource]="dataCompanies"
-                    [tabIndex]="14"
-                    [focusStateEnabled]="true"
-                    formControlName="companyId"
-                    [searchMode]="'startswith'"
-                    [searchEnabled]="true"
-                    [height]="25"
-                    [width]="300"
-                    displayExpr="name"
-                    valueExpr="id"
-                  ></dx-select-box>
-                  <dx-button class="ms-2 btn-sm" [tabIndex]="15">+</dx-button>
-                </div>
-                <!--Mã đoàn -->
-                <div class="form-group d-flex align-items-center readonly">
-                  <label for="congTy" class="form-label me-2" style="width: 37%"
-                    >Mã đoàn</label
-                  >
-                  <dx-text-box
-                    [width]="300"
-                    [height]="25"
-                    [tabIndex]="16"
-                    formControlName="groupCode"
-                    [readOnly]="true"
-                  ></dx-text-box>
-                  <dx-button class="ms-2 btn-sm" [tabIndex]="17"
-                    >Tìm đoàn</dx-button
-                  >
-                </div>
-                <!-- Người đặt -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Người đặt</label
-                  >
-                  <dx-text-box
-                    [height]="25"
-                    [width]="300"
-                    [tabIndex]="18"
-                  ></dx-text-box>
-                </div>
-                <!-- Người tạo-->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="nationality"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Người tạo</label
-                  >
-                  <dx-select-box
-                    [focusStateEnabled]="true"
-                    [tabIndex]="19"
-                    [acceptCustomValue]="true"
-                    [height]="25"
-                    [width]="300"
-                  ></dx-select-box>
-                </div>
+              </dx-popup>
+            </div>
+
+            <!-- Các cột khác -->
+            <div class="col-md-4">
+              <!-- Nơi bán phòng -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="nationality"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Nơi bán phòng</label
+                >
+                <dx-select-box
+                  [dataSource]="dataBookingSource"
+                  [tabIndex]="11"
+                  displayExpr="name"
+                  valueExpr="id"
+                  [focusStateEnabled]="true"
+                  [searchMode]="'startswith'"
+                  [searchEnabled]="true"
+                  formControlName="bookingSourceId"
+                  [value]="form.get('guest')?.get('bookingSourceId')?.value"
+                  [height]="25"
+                  [width]="300"
+                ></dx-select-box>
               </div>
-              <div class="col-md-4">
-                <!-- Địa chỉ -->
-                <div
-                  class="form-group d-flex align-items-center"
-                  formGroupName="guest"
+              <!-- Loại khách -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="nationality"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Loại khách</label
                 >
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Địa chỉ</label
-                  >
-                  <dx-text-area
-                    formControlName="address"
-                    [tabIndex]="20"
-                    id="address"
-                    [value]="form.get('guest')?.get('address')?.value"
-                    [height]="50"
-                    [width]="300"
-                    [focusStateEnabled]="true"
-                    [autoResizeEnabled]="false"
-                    [spellcheck]="true"
-                    stylingMode="outlined"
-                    (onInput)="removeLeadingSpaces($event, 'address')"
-                  >
-                  </dx-text-area>
-                </div>
-                <!-- Nghề nghiệp -->
-                <div
-                  class="form-group d-flex align-items-center"
-                  formGroupName="guest"
+                <dx-select-box
+                  [dataSource]="dataGuestType"
+                  [tabIndex]="12"
+                  displayExpr="name"
+                  valueExpr="id"
+                  [focusStateEnabled]="true"
+                  [searchMode]="'startswith'"
+                  [searchEnabled]="true"
+                  formControlName="guestTypeId"
+                  [value]="form.get('guest')?.get('guestTypeId')?.value"
+                  [height]="25"
+                  [width]="300"
+                ></dx-select-box>
+              </div>
+              <!-- Thị trường -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="nationality"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Thị trường</label
                 >
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Nghề nghiệp</label
-                  >
-                  <dx-text-box
-                    formControlName="job"
-                    [tabIndex]="21"
-                    id="job"
-                    [value]="form.get('guest')?.get('job')?.value"
-                    [height]="25"
-                    [width]="300"
-                    [focusStateEnabled]="true"
-                    [spellcheck]="true"
-                    stylingMode="outlined"
-                    (onInput)="removeLeadingSpaces($event, 'job')"
-                  ></dx-text-box>
-                </div>
-                <!-- Điện thoại -->
-                <div
-                  class="form-group d-flex align-items-center"
-                  formGroupName="guest"
+                <dx-select-box
+                  [dataSource]="dataMarketSource"
+                  [tabIndex]="13"
+                  [focusStateEnabled]="true"
+                  [searchMode]="'startswith'"
+                  formControlName="marketSourceId"
+                  [searchEnabled]="true"
+                  [height]="25"
+                  [width]="300"
+                  displayExpr="name"
+                  valueExpr="id"
+                ></dx-select-box>
+              </div>
+              <!--Công ty -->
+              <div class="form-group d-flex align-items-center">
+                <label for="congTy" class="form-label me-2" style="width: 37%"
+                  >Công ty</label
                 >
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Điện thoại</label
-                  >
-                  <dx-text-box
-                    formControlName="phone"
-                    [tabIndex]="22"
-                    id="phone"
-                    [showMaskMode]="'onFocus'"
-                    [useMaskedValue]="false"
-                    [value]="form.get('guest')?.get('phone')?.value"
-                    [height]="25"
-                    [width]="300"
-                    [maxLength]="50"
-                    (onInput)="removeLeadingSpaces($event, 'phone')"
-                  >
-                    <!--   <dx-validator>
+                <dx-select-box
+                  [dataSource]="dataCompanies"
+                  [tabIndex]="14"
+                  [focusStateEnabled]="true"
+                  formControlName="companyId"
+                  [searchMode]="'startswith'"
+                  [searchEnabled]="true"
+                  [height]="25"
+                  [width]="300"
+                  displayExpr="name"
+                  valueExpr="id"
+                ></dx-select-box>
+                <dx-button class="ms-2 btn-sm" [tabIndex]="15">+</dx-button>
+              </div>
+              <!--Mã đoàn -->
+              <div class="form-group d-flex align-items-center readonly">
+                <label for="congTy" class="form-label me-2" style="width: 37%"
+                  >Mã đoàn</label
+                >
+                <dx-text-box
+                  [width]="300"
+                  [height]="25"
+                  [tabIndex]="16"
+                  formControlName="groupCode"
+                  [readOnly]="true"
+                ></dx-text-box>
+                <dx-button class="ms-2 btn-sm" [tabIndex]="17"
+                  >Tìm đoàn</dx-button
+                >
+              </div>
+              <!-- Người đặt -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Người đặt</label
+                >
+                <dx-text-box
+                  [height]="25"
+                  [width]="300"
+                  [tabIndex]="18"
+                ></dx-text-box>
+              </div>
+              <!-- Người tạo-->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="nationality"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Người tạo</label
+                >
+                <dx-select-box
+                  [focusStateEnabled]="true"
+                  [tabIndex]="19"
+                  [acceptCustomValue]="true"
+                  [height]="25"
+                  [width]="300"
+                ></dx-select-box>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <!-- Địa chỉ -->
+              <div
+                class="form-group d-flex align-items-center"
+                formGroupName="guest"
+              >
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Địa chỉ</label
+                >
+                <dx-text-area
+                  formControlName="address"
+                  [tabIndex]="20"
+                  id="address"
+                  [value]="form.get('guest')?.get('address')?.value"
+                  [height]="50"
+                  [width]="300"
+                  [focusStateEnabled]="true"
+                  [autoResizeEnabled]="false"
+                  [spellcheck]="true"
+                  stylingMode="outlined"
+                  (onInput)="removeLeadingSpaces($event, 'address')"
+                >
+                </dx-text-area>
+              </div>
+              <!-- Nghề nghiệp -->
+              <div
+                class="form-group d-flex align-items-center"
+                formGroupName="guest"
+              >
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Nghề nghiệp</label
+                >
+                <dx-text-box
+                  formControlName="job"
+                  [tabIndex]="21"
+                  id="job"
+                  [value]="form.get('guest')?.get('job')?.value"
+                  [height]="25"
+                  [width]="300"
+                  [focusStateEnabled]="true"
+                  [spellcheck]="true"
+                  stylingMode="outlined"
+                  (onInput)="removeLeadingSpaces($event, 'job')"
+                ></dx-text-box>
+              </div>
+              <!-- Điện thoại -->
+              <div
+                class="form-group d-flex align-items-center"
+                formGroupName="guest"
+              >
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Điện thoại</label
+                >
+                <dx-text-box
+                  formControlName="phone"
+                  [tabIndex]="22"
+                  id="phone"
+                  [showMaskMode]="'onFocus'"
+                  [useMaskedValue]="false"
+                  [value]="form.get('guest')?.get('phone')?.value"
+                  [height]="25"
+                  [width]="300"
+                  [maxLength]="50"
+                  (onInput)="removeLeadingSpaces($event, 'phone')"
+                >
+                  <!--   <dx-validator>
                       <dxi-validation-rule
                       type="pattern"
                       [pattern]="'^\\d{9,11}$'"
                       message="Số điện thoại phải gồm 9–11 chữ số"
                     ></dxi-validation-rule>
                   </dx-validator>  -->
-                  </dx-text-box>
-                </div>
-                <!-- Email -->
-                <div
-                  class="form-group d-flex align-items-center"
-                  formGroupName="guest"
-                >
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Email</label
-                  >
-                  <dx-text-box
-                    formControlName="mail"
-                    [tabIndex]="23"
-                    id="mail"
-                    mode="email"
-                    [height]="25"
-                    [width]="300"
-                    (onInput)="validateEmail($event, 'mail')"
-                  >
-                    <dx-validator>
-                      <dxi-validation-rule
-                        type="email"
-                        message="Email không hợp lệ"
-                      ></dxi-validation-rule>
-                    </dx-validator>
-                  </dx-text-box>
-                </div>
-                <!-- Ghi chú đoàn -->
-                <div class="form-group d-flex align-items-center readonly">
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Ghi chú đoàn</label
-                  >
-                  <dx-text-area
-                    [height]="40"
-                    [width]="300"
-                    [readOnly]="true"
-                    [focusStateEnabled]="false"
-                    formControlName="groupNote"
-                  >
-                  </dx-text-area>
-                </div>
-                <!-- Ghi chú -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="issuingAuthority"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Ghi chú</label
-                  >
-                  <dx-text-area
-                    [tabIndex]="25"
-                    formControlName="note"
-                    id="note"
-                    [value]="form.get('note')?.value"
-                    [height]="40"
-                    [width]="300"
-                    [focusStateEnabled]="true"
-                    [autoResizeEnabled]="false"
-                    [spellcheck]="true"
-                    stylingMode="outlined"
-                    (onInput)="removeLeadingSpaces($event, 'note')"
-                  >
-                  </dx-text-area>
-                </div>
+                </dx-text-box>
               </div>
-            </div>
-          </div>
-
-          <div class="container">
-            <!-- Row 2 -->
-            <div class="row">
-              <!--Ngày đến  -->
-              <div class="col-md-3">
-                <div class="form-group d-flex align-items-center">
-                  <label class="form-label me-2" style="width: 37%"
-                    >Ngày đến</label
-                  >
-                  <dx-date-box
-                    [tabIndex]="26"
-                    formControlName="arrivalDate"
-                    id="arrivalDate"
-                    [width]="150"
-                    [showClearButton]="false"
-                    [openOnFieldClick]="false"
-                    [acceptCustomValue]="false"
-                    [height]="25"
-                    [disabled]="isRoomSelectionDisabled"
-                    [focusStateEnabled]="true"
-                    displayFormat="dd/MM/yyyy"
-                    [min]="minDate"
-                  ></dx-date-box>
-                  <dx-text-box
-                    [tabIndex]="27"
-                    formControlName="arrivalTime"
-                    [focusStateEnabled]="true"
-                    [mask]="'00:00:00'"
-                    placeholder="HH:mm:ss"
-                    [height]="25"
-                    [width]="150"
-                    (onValueChanged)="
-                      onTimeTextBoxChanged($event, 'arrivalTime')
-                    "
-                  ></dx-text-box>
-                </div>
-                <!-- Ngày đi -->
-                <div class="form-group d-flex align-items-center">
-                  <label
-                    for="departureDate"
-                    class="form-label me-2"
-                    style="width: 37%"
-                    >Ngày đi</label
-                  >
-                  <dx-date-box
-                    [tabIndex]="28"
-                    formControlName="departureDate"
-                    id="departureDate"
-                    [width]="150"
-                    [height]="25"
-                    [showClearButton]="false"
-                    [openOnFieldClick]="false"
-                    [acceptCustomValue]="false"
-                    type="date"
-                    [focusStateEnabled]="true"
-                    displayFormat="dd/MM/yyyy"
-                    [min]="minDate"
-                  ></dx-date-box>
-                  <dx-text-box
-                    [tabIndex]="29"
-                    formControlName="departureTime"
-                    [mask]="'00:00:00'"
-                    placeholder="HH:mm:ss"
-                    [height]="25"
-                    [width]="150"
-                    (onValueChanged)="
-                      onTimeTextBoxChanged($event, 'departureTime')
-                    "
-                  ></dx-text-box>
-                </div>
-              </div>
-
-              <div class="col-md-3">
-                <!-- Người lớn -->
-                <div class="form-group d-flex align-items-center readonly">
-                  <label for="nguoiLon" style="width: 37%">Người lớn</label>
-                  <dx-number-box
-                    [width]="150"
-                    id="nguoiLon"
-                    [readOnly]="true"
-                    [height]="25"
-                    [stylingMode]="'filled'"
-                    formControlName="noAdults"
-                    [min]="0"
-                  ></dx-number-box>
-                  <dx-button
-                    text="+"
-                    class="ms-2 btn-sm"
-                    (onClick)="addAdult()"
-                  ></dx-button>
-                </div>
-
-                <!-- Trẻ em -->
-                <div class="form-group d-flex align-items-center readonly">
-                  <label for="treEm" style="width: 37%">Trẻ em</label>
-                  <dx-number-box
-                    [width]="150"
-                    id="treEm"
-                    [height]="25"
-                    [readOnly]="true"
-                    [stylingMode]="'filled'"
-                    formControlName="noChildren"
-                    [min]="0"
-                  ></dx-number-box>
-                  <dx-button
-                    text="+"
-                    class="ms-2 btn-sm"
-                    (onClick)="addChild()"
-                  ></dx-button>
-                </div>
-              </div>
-
-              <!-- Số đêm -->
-              <div class="col-md-2">
-                <div class="form-group d-flex align-items-center">
-                  <label for="nights" style="width: 37%">Số đêm</label>
-                  <dx-number-box
-                    formControlName="nights"
-                    id="nights"
-                    [width]="100"
-                    [height]="25"
-                    [min]="0"
-                    stylingMode="outlined"
-                  ></dx-number-box>
-                </div>
-                <!-- Thêm giường -->
-                <div class="form-group d-flex align-items-center">
-                  <label for="extraBedQty" style="width: 37%"
-                    >Thêm giường</label
-                  >
-                  <dx-number-box
-                    formControlName="extraBedQty"
-                    [format]="'#,##0'"
-                    [width]="100"
-                    [height]="25"
-                    [min]="0"
-                    stylingMode="outlined"
-                  ></dx-number-box>
-                </div>
-              </div>
-
-              <!-- Phòng số -->
-              <div class="col-md-3">
-                <div class="form-group d-flex align-items-center">
-                  <label for="roomId" style="width: 37%">Phòng số</label>
-                  <dx-drop-down-box
-                    formControlName="roomId"
-                    [width]="200"
-                    [height]="25"
-                    [dataSource]="rooms"
-                    [disabled]="isRoomSelectionDisabled"
-                    displayExpr="roomNo"
-                    valueExpr="roomNo"
-                    [deferRendering]="false"
-                    [acceptCustomValue]="true"
-                    [dropDownOptions]="{ width: 400, height: 250 }"
-                    [(opened)]="isRoomDropdownOpened"
-                    (onOptionChanged)="onRoomDropdownChanged($event)"
-                  >
-                    <!-- Template danh sách phòng -->
-                    <div *dxTemplate="let data of 'content'">
-                      <dx-data-grid
-                        [dataSource]="rooms"
-                        keyExpr="id"
-                        [columns]="roomColumns"
-                        [hoverStateEnabled]="true"
-                        height="100%"
-                        (onRowPrepared)="onRowPrepared($event)"
-                        (onSelectionChanged)="onGridRoomSelected($event)"
-                      >
-                        <dxo-selection mode="single"></dxo-selection>
-                        <dxo-filter-row [visible]="true"></dxo-filter-row>
-                        <dxo-scrolling mode="virtual"></dxo-scrolling>
-                        <dxo-paging
-                          [enabled]="true"
-                          [pageSize]="5"
-                        ></dxo-paging>
-                      </dx-data-grid>
-                    </div>
-                  </dx-drop-down-box>
-                </div>
-
-                <!-- Ăn sáng -->
-                <div class="form-group d-flex align-items-center">
-                  <label for="isBreakfast" class="me-2" style="width: 37%"
-                    >Ăn sáng</label
-                  >
-                  <dx-check-box
-                    formControlName="isBreakfast"
-                    id="isBreakfast"
-                    (onValueChanged)="onBreakfastToggle($event)"
-                  ></dx-check-box>
-
-                  <label
-                    for="noBreakfast"
-                    class="me-2 text-end"
-                    style="width: 37%"
-                    >Số lượng:</label
-                  >
-                  <dx-number-box
-                    formControlName="noBreakfast"
-                    id="noBreakfast"
-                    [width]="80"
-                    [height]="25"
-                    stylingMode="outlined"
-                    [disabled]="!form.get('isBreakfast')?.value"
-                  ></dx-number-box>
-                </div>
-              </div>
-            </div>
-          </div>
-          <!-- Row 5 -->
-          <!-- Danh sách khách -->
-          <div class="row">
-            <div class="col-12">
-              <strong>Danh sách khách trong phòng</strong>
-              <dx-data-grid
-                [dataSource]="form.get('guests')?.value"
-                keyExpr="guestId"
-                [selectedRowKeys]="selectedRowKeys"
-                [selection]="{ mode: 'single' }"
-                (onSelectionChanged)="onGuestSelectionChanged($event)"
-                (onRowUpdated)="updateGuestForm($event)"
-                [height]="130"
-                [showBorders]="true"
+              <!-- Email -->
+              <div
+                class="form-group d-flex align-items-center"
+                formGroupName="guest"
               >
-                <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
-                <dxi-column
-                  caption="Đại diện"
-                  dataField="daiDien"
-                  dataType="boolean"
-                  [width]="80"
-                  [allowEditing]="true"
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Email</label
                 >
-                </dxi-column>
-                <dxi-column
-                  [allowEditing]="false"
-                  [width]="100"
-                  caption="Khách"
-                  dataField="personType"
-                ></dxi-column>
-                <dxi-column
-                  [allowEditing]="false"
-                  [width]="100"
-                  caption="Giới tính"
-                  dataField="gender"
-                ></dxi-column>
-                <dxi-column
-                  [allowEditing]="false"
-                  [width]="150"
-                  caption="Họ và tên"
-                  dataField="firstName"
+                <dx-text-box
+                  formControlName="mail"
+                  [tabIndex]="23"
+                  id="mail"
+                  mode="email"
+                  [height]="25"
+                  [width]="300"
+                  (onInput)="validateEmail($event, 'mail')"
                 >
-                </dxi-column>
-                <dxi-column
-                  [allowEditing]="false"
-                  [width]="150"
-                  caption="Quốc tịch"
-                  dataField="nationalityId"
+                  <dx-validator>
+                    <dxi-validation-rule
+                      type="email"
+                      message="Email không hợp lệ"
+                    ></dxi-validation-rule>
+                  </dx-validator>
+                </dx-text-box>
+              </div>
+              <!-- Ghi chú đoàn -->
+              <div class="form-group d-flex align-items-center readonly">
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Ghi chú đoàn</label
                 >
-                  <dxo-lookup
-                    [dataSource]="dataNationality"
-                    valueExpr="id"
-                    displayExpr="name"
-                  ></dxo-lookup>
-                </dxi-column>
-                <dxi-column
-                  caption="Số CMND/Hộ chiếu"
-                  dataField="identifyNo"
-                  [width]="150"
-                  [allowEditing]="false"
-                ></dxi-column>
-                <dxi-column
-                  caption="Ngày sinh"
-                  dataField="birthday"
-                  [width]="120"
-                  [format]="'dd/MM/yyyy'"
-                  [allowEditing]="false"
-                ></dxi-column>
-                <dxi-column
-                  caption="Thẻ TT/Visa số"
-                  dataField="visaNo"
-                  [width]="150"
-                  [allowEditing]="false"
-                ></dxi-column>
-                <dxi-column
-                  caption="Ngày đến"
-                  dataField="arrivalDate"
-                  [width]="120"
-                  dataType="date"
-                  [allowEditing]="false"
-                  [format]="'dd/MM/yyyy'"
-                ></dxi-column>
-                <dxi-column
-                  caption="Ngày đi"
-                  dataField="departureDate"
-                  [width]="120"
-                  dataType="date"
-                  [allowEditing]="false"
-                  [format]="'dd/MM/yyyy'"
-                ></dxi-column>
-                <dxi-column [cellTemplate]="'actionTemplate'"></dxi-column>
-                <!-- Template cho nút xóa -->
-                <div *dxTemplate="let data of 'actionTemplate'">
-                  <dx-button
-                    icon="trash"
-                    stylingMode="outlined"
-                    type="danger"
-                    stylingMode="text"
-                    class="no-border-button"
-                    width="40"
-                    height="20"
-                    (onClick)="deleteGuest(data.data)"
-                  ></dx-button>
-                  <!-- Nút Sửa -->
-                  <dx-button
-                    icon="edit"
-                    stylingMode="outlined"
-                    type="default"
-                    stylingMode="text"
-                    width="40"
-                    height="20"
-                    class="no-border-button"
-                    (onClick)="openEditGuestModal(data.data)"
-                  ></dx-button>
-                  <dx-popup
-                    [(visible)]="isEditGuestModalOpen"
-                    [width]="400"
-                    [height]="250"
-                    [showTitle]="true"
-                    title="Chỉnh sửa ngày đến và ngày đi"
-                    (onHiding)="closeEditGuestModal()"
-                  >
-                    <div *dxTemplate="let data of 'content'">
-                      <form [formGroup]="editGuestForm">
-                        <div class="form-group">
-                          <label for="arrivalDate">Ngày đến</label>
-                          <dx-date-box
-                            formControlName="arrivalDate"
-                            displayFormat="dd/MM/yyyy"
-                            [width]="300"
-                          ></dx-date-box>
-                        </div>
-                        <div class="form-group">
-                          <label for="departureDate">Ngày đi</label>
-                          <dx-date-box
-                            formControlName="departureDate"
-                            displayFormat="dd/MM/yyyy"
-                            [width]="300"
-                          ></dx-date-box>
-                        </div>
-                        <div class="form-group mt-3">
-                          <dx-button
-                            text="Lưu"
-                            type="success"
-                            stylingMode="contained"
-                            (onClick)="saveGuestChanges()"
-                          ></dx-button>
-                          <dx-button
-                            text="Hủy"
-                            stylingMode="outlined"
-                            (onClick)="closeEditGuestModal()"
-                          ></dx-button>
-                        </div>
-                      </form>
-                    </div>
-                  </dx-popup>
-                </div>
-              </dx-data-grid>
+                <dx-text-area
+                  [height]="40"
+                  [width]="300"
+                  [readOnly]="true"
+                  [focusStateEnabled]="false"
+                  formControlName="groupNote"
+                >
+                </dx-text-area>
+              </div>
+              <!-- Ghi chú -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="issuingAuthority"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Ghi chú</label
+                >
+                <dx-text-area
+                  [tabIndex]="25"
+                  formControlName="note"
+                  id="note"
+                  [value]="form.get('note')?.value"
+                  [height]="40"
+                  [width]="300"
+                  [focusStateEnabled]="true"
+                  [autoResizeEnabled]="false"
+                  [spellcheck]="true"
+                  stylingMode="outlined"
+                  (onInput)="removeLeadingSpaces($event, 'note')"
+                >
+                </dx-text-area>
+              </div>
             </div>
           </div>
         </div>
-        <div class="form-section container">
+
+        <div class="container">
+          <!-- Row 2 -->
           <div class="row">
-            <!-- Cột 1 -->
-            <div class="col-md-3" [formGroup]="paymentForm">
-              <!-- Loại thanh toán -->
-              <div class="form-group">
-                <label for="payment-type">Loại thanh toán</label>
-                <dx-select-box
-                  formControlName="paymentId"
-                  displayExpr="name"
-                  valueExpr="id"
-                  [dataSource]="dataPayment"
-                  [searchMode]="'startswith'"
-                  [width]="200"
-                  [height]="25"
-                  [focusStateEnabled]="true"
-                  [acceptCustomValue]="true"
-                  (onValueChanged)="onPaymentTypeChanged($event)"
-                >
-                </dx-select-box>
-              </div>
-
-              <!-- Loại thẻ (chỉ hiển thị nếu là thẻ) -->
-              <div class="form-group">
-                <label for="creditcard-type" *ngIf="selectedPaymentType === 9"
-                  >Loại thẻ</label
-                >
-                <dx-select-box
-                  *ngIf="selectedPaymentType === 9"
-                  formControlName="creditCardId"
-                  displayExpr="name"
-                  valueExpr="id"
-                  [dataSource]="dataCredit"
-                  [searchMode]="'startswith'"
-                  [width]="200"
-                  [height]="25"
-                  [focusStateEnabled]="true"
-                  [acceptCustomValue]="true"
-                  (onValueChanged)="onCreditCardSelected($event)"
-                >
-                </dx-select-box>
-              </div>
-
-              <!-- Nhập số thẻ -->
-              <div class="form-group" *ngIf="selectedCreditCard">
-                <label for="card-number">Số thẻ</label>
-                <dx-text-box
-                  formControlName="cardNumber"
-                  [width]="200"
-                  [height]="25"
-                  maskRules="{ '0': /[0-9]/ }"
-                  placeholder="Nhập số thẻ"
-                  (onInput)="removeLeadingSpaces($event, 'cardNumber')"
-                >
-                </dx-text-box>
-              </div>
-
-              <!-- Ngày hết hạn + CVV -->
-              <div class="form-group" *ngIf="selectedCreditCard">
-                <label for="expiry-date">Ngày hết hạn</label>
-                <dx-date-box
-                  formControlName="expireDate"
-                  [displayFormat]="'dd/MM/yyyy'"
-                  [pickerType]="'calendar'"
-                  [width]="120"
-                  [height]="25"
-                  placeholder="Chọn ngày hết hạn"
-                >
-                </dx-date-box>
-
-                <!-- CVV -->
-                <dx-text-box
-                  formControlName="cvv"
-                  [width]="80"
-                  [height]="25"
-                  placeholder="CVV"
-                >
-                </dx-text-box>
-              </div>
-            </div>
-
-            <!-- Cột 2 -->
+            <!--Ngày đến  -->
             <div class="col-md-3">
-              <!-- Loại giá -->
-              <div class="form-group">
-                <label for="price-type">Loại giá</label>
-                <dx-select-box
-                  displayExpr="name"
-                  valueExpr="id"
-                  formControlName="rateTypeId"
-                  [dataSource]="dataRateType"
-                  [searchMode]="'startswith'"
-                  (onValueChanged)="onRateTypeChange($event)"
-                  [width]="200"
-                  [height]="25"
-                  [focusStateEnabled]="true"
-                  [acceptCustomValue]="true"
-                ></dx-select-box>
-              </div>
-              <div class="form-container d-flex align-items-center">
-                <!-- Cột 1: Nút "Đặt tiền trước" -->
-                <div class="column me-1">
-                  <dx-button
-                    text="Đặt tiền trước"
-                    type="normal"
-                    stylingMode="contained"
-                    [disabled]="!isUpdate"
-                    (onClick)="openDepositModal()"
-                  ></dx-button>
-                </div>
-
-                <!-- Cột 2: Các checkbox -->
-                <div class="column checkboxes">
-                  <dx-check-box
-                    text="Khách check in?"
-                     [value]="isCheckInTicked"
-                    [disabled]="isCheckInDisabled"
-                    (onValueChanged)="onCheckInTick($event)"
-                  ></dx-check-box>
-
-                  <dx-check-box
-                    text="Confirmed?"
-                    [value]="form.get('isConfirmed')?.value === '1'"
-                    (onValueChanged)="
-                      form
-                        .get('isConfirmed')
-                        ?.setValue($event.value ? '1' : '0')
-                    "
-                  ></dx-check-box>
-
-                  <dx-check-box
-                    text="Early Check in"
-                    [value]="form.get('earlyCheckIn')?.value === '1'"
-                    (onValueChanged)="
-                      form
-                        .get('earlyCheckIn')
-                        ?.setValue($event.value ? '1' : '0')
-                    "
-                  ></dx-check-box>
-                  <dx-check-box
-                    text="Late Check out"
-                    [value]="form.get('lateCheckOut')?.value === 1"
-                    (onValueChanged)="
-                      form.get('lateCheckOut')?.setValue($event.value ? 1 : 0)
-                    "
-                  ></dx-check-box>
-                  <dx-check-box
-                    formControlName="showName"
-                    text="Hiện tên khách"
-                  ></dx-check-box>
-                </div>
-              </div>
-            </div>
-
-            <!-- Cột 3 -->
-            <div class="col-md-4">
-              <!-- Giá -->
-              <div class="form-group d-flex">
-                <label for="price-room">Trung bình giá</label>
-                <dx-number-box
-                  formControlName="nightRate"
-                  class="right-align"
-                  [format]="'#,##0'"
+              <div class="form-group d-flex align-items-center">
+                <label class="form-label me-2" style="width: 37%"
+                  >Ngày đến</label
+                >
+                <dx-date-box
+                  [tabIndex]="26"
+                  formControlName="arrivalDate"
+                  id="arrivalDate"
                   [width]="150"
+                  [showClearButton]="false"
+                  [openOnFieldClick]="false"
+                  [acceptCustomValue]="false"
                   [height]="25"
-                  [value]="cost"
-                  [min]="1"
-                  (onValueChanged)="onNightRateChanged($event)"
-                ></dx-number-box>
-                <dx-select-box
-                  [dataSource]="dataCurrency"
-                  formControlName="currencyId"
-                  displayExpr="code"
-                  valueExpr="id"
-                  [width]="90"
+                  [disabled]="isRoomSelectionDisabled"
+                  [focusStateEnabled]="true"
+                  displayFormat="dd/MM/yyyy"
+                  [min]="minDate"
+                ></dx-date-box>
+                <dx-text-box
+                  [tabIndex]="27"
+                  formControlName="arrivalTime"
+                  [focusStateEnabled]="true"
+                  [mask]="'00:00:00'"
+                  placeholder="HH:mm:ss"
                   [height]="25"
-                  [acceptCustomValue]="true"
-                  stylingMode="outlined"
-                ></dx-select-box>
+                  [width]="150"
+                  (onValueChanged)="onTimeTextBoxChanged($event, 'arrivalTime')"
+                ></dx-text-box>
               </div>
-
-              <!-- Giảm giá -->
-              <div class="form-group">
-                <label for="discount">Giảm giá</label>
-                <dx-select-box
-                  [dataSource]="dataDiscount"
-                  formControlName="discountId"
-                  displayExpr="name"
-                  valueExpr="id"
-                  [width]="110"
+              <!-- Ngày đi -->
+              <div class="form-group d-flex align-items-center">
+                <label
+                  for="departureDate"
+                  class="form-label me-2"
+                  style="width: 37%"
+                  >Ngày đi</label
+                >
+                <dx-date-box
+                  [tabIndex]="28"
+                  formControlName="departureDate"
+                  id="departureDate"
+                  [width]="150"
                   [height]="25"
                   [showClearButton]="false"
                   [openOnFieldClick]="false"
                   [acceptCustomValue]="false"
+                  type="date"
+                  [focusStateEnabled]="true"
+                  displayFormat="dd/MM/yyyy"
+                  [min]="minDate"
+                ></dx-date-box>
+                <dx-text-box
+                  [tabIndex]="29"
+                  formControlName="departureTime"
+                  [mask]="'00:00:00'"
+                  placeholder="HH:mm:ss"
+                  [height]="25"
+                  [width]="150"
+                  (onValueChanged)="
+                    onTimeTextBoxChanged($event, 'departureTime')
+                  "
+                ></dx-text-box>
+              </div>
+            </div>
+
+            <div class="col-md-3">
+              <!-- Người lớn -->
+              <div class="form-group d-flex align-items-center readonly">
+                <label for="nguoiLon" style="width: 37%">Người lớn</label>
+                <dx-number-box
+                  [width]="150"
+                  id="nguoiLon"
+                  [readOnly]="true"
+                  [height]="25"
+                  [stylingMode]="'filled'"
+                  formControlName="noAdults"
+                  [min]="0"
+                ></dx-number-box>
+                <dx-button
+                  text="+"
+                  class="ms-2 btn-sm"
+                  (onClick)="addAdult()"
+                ></dx-button>
+              </div>
+
+              <!-- Trẻ em -->
+              <div class="form-group d-flex align-items-center readonly">
+                <label for="treEm" style="width: 37%">Trẻ em</label>
+                <dx-number-box
+                  [width]="150"
+                  id="treEm"
+                  [height]="25"
+                  [readOnly]="true"
+                  [stylingMode]="'filled'"
+                  formControlName="noChildren"
+                  [min]="0"
+                ></dx-number-box>
+                <dx-button
+                  text="+"
+                  class="ms-2 btn-sm"
+                  (onClick)="addChild()"
+                ></dx-button>
+              </div>
+            </div>
+
+            <!-- Số đêm -->
+            <div class="col-md-2">
+              <div class="form-group d-flex align-items-center">
+                <label for="nights" style="width: 37%">Số đêm</label>
+                <dx-number-box
+                  formControlName="nights"
+                  id="nights"
+                  [width]="100"
+                  [height]="25"
+                  [min]="0"
                   stylingMode="outlined"
-                  (onValueChanged)="onDiscountChanged($event)"
-                ></dx-select-box>
-                <div class="readonly">
-                  <dx-number-box
-                    [value]="discount"
-                    id="discount"
-                    formControlName="discount"
-                    class="right-align"
-                    [width]="40"
-                    [height]="25"
-                    [readOnly]="true"
-                    [stylingMode]="'filled'"
-                  ></dx-number-box>
-                </div>
-                <dx-number-box
-                  [format]="'#,##0'"
-                  class="right-align"
-                  formControlName="discountAmount"
-                  id="discountAmount"
-                  [readOnly]="!isManualDiscount"
-                  [width]="90"
-                  [height]="25"
                 ></dx-number-box>
               </div>
-
-              <!-- Tiền phòng -->
-              <div class="form-group readonly">
-                <label for="price-room">Tiền phòng</label>
+              <!-- Thêm giường -->
+              <div class="form-group d-flex align-items-center">
+                <label for="extraBedQty" style="width: 37%">Thêm giường</label>
                 <dx-number-box
-                  class="right-align"
+                  formControlName="extraBedQty"
                   [format]="'#,##0'"
-                  [width]="150"
-                  [readOnly]="true"
-                  [stylingMode]="'filled'"
-                  id="depositPaid"
+                  [width]="100"
                   [height]="25"
                   [min]="0"
-                  [value]="cost * (form.get('nights')?.value || 1)"
-                ></dx-number-box>
-              </div>
-
-              <!-- Đặt trước -->
-              <div class="form-group readonly">
-                <label for="deposit">Đặt trước</label>
-                <dx-number-box
-                  class="right-align"
-                  [format]="'#,##0'"
-                  [readOnly]="true"
-                  [stylingMode]="'filled'"
-                  [value]="totalDepositPaid"
-                  id="depositPaid"
-                  [width]="150"
-                  [height]="25"
-                  [min]="0"
-                >
-                </dx-number-box>
-              </div>
-
-              <!-- Đã trả -->
-              <div class="form-group readonly">
-                <label for="paid">Đã trả</label>
-                <dx-number-box
-                  class="right-align"
-                  [width]="150"
-                  id="depositPaid"
-                  [format]="'#,##0'"
-                  [readOnly]="true"
-                  [stylingMode]="'filled'"
-                  [value]="totalPaid"
-                  [height]="25"
-                ></dx-number-box>
-              </div>
-
-              <!-- Còn lại -->
-              <div class="form-group readonly">
-                <label for="balance">Còn lại</label>
-                <dx-number-box
-                  class="right-align"
-                  [readOnly]="true"
-                  id="depositPaid"
-                  [stylingMode]="'filled'"
-                  [width]="150"
-                  [height]="25"
-                  [format]="'#,##0'"
-                  [value]="balance"
+                  stylingMode="outlined"
                 ></dx-number-box>
               </div>
             </div>
 
-            <!-- Cột 4 -->
-            <div class="col-md-2">
-              <!-- In ấn giá phòng -->
-              <div class="form-group">
-                <dx-check-box
-                  text="In ấn giá phòng"
-                  [value]="form.get('hiddenRate')?.value === 1"
-                  (onValueChanged)="
-                    form.get('hiddenRate')?.setValue($event.value ? 1 : 0)
-                  "
-                ></dx-check-box>
+            <!-- Phòng số -->
+            <div class="col-md-3">
+              <div class="form-group d-flex align-items-center">
+                <label for="roomId" style="width: 37%">Phòng số</label>
+                <dx-drop-down-box
+                  formControlName="roomId"
+                  [width]="200"
+                  [height]="25"
+                  [dataSource]="rooms"
+                  [disabled]="isRoomSelectionDisabled"
+                  displayExpr="roomNo"
+                  valueExpr="roomNo"
+                  [deferRendering]="false"
+                  [acceptCustomValue]="true"
+                  [dropDownOptions]="{
+                    width: 400,
+                    height: 250,
+                    wrapperAttr: { class: 'reservation' }
+                  }"
+                  [(opened)]="isRoomDropdownOpened"
+                  (onOptionChanged)="onRoomDropdownChanged($event)"
+                >
+                  <!-- Template danh sách phòng -->
+                  <div *dxTemplate="let data of 'content'">
+                    <dx-data-grid
+                      [dataSource]="rooms"
+                      keyExpr="id"
+                      [columns]="roomColumns"
+                      [hoverStateEnabled]="true"
+                      height="100%"
+                      (onRowPrepared)="onRowPrepared($event)"
+                      (onSelectionChanged)="onGridRoomSelected($event)"
+                    >
+                      <dxo-selection mode="single"></dxo-selection>
+                      <dxo-filter-row [visible]="true"></dxo-filter-row>
+                      <dxo-scrolling mode="virtual"></dxo-scrolling>
+                      <dxo-paging [enabled]="true" [pageSize]="5"></dxo-paging>
+                    </dx-data-grid>
+                  </div>
+                </dx-drop-down-box>
               </div>
-              <!-- Nút Chi tiết giá phòng -->
-              <div class="form-group">
-                <dx-button
-                  text="Chi tiết giá phòng"
-                  type="normal"
-                  stylingMode="contained"
-                  (onClick)="openRackRateDialog()"
-                ></dx-button>
+
+              <!-- Ăn sáng -->
+              <div class="form-group d-flex align-items-center">
+                <label for="isBreakfast" class="me-2" style="width: 37%"
+                  >Ăn sáng</label
+                >
+                <dx-check-box
+                  formControlName="isBreakfast"
+                  id="isBreakfast"
+                  (onValueChanged)="onBreakfastToggle($event)"
+                ></dx-check-box>
+
+                <label
+                  for="noBreakfast"
+                  class="me-2 text-end"
+                  style="width: 37%"
+                  >Số lượng:</label
+                >
+                <dx-number-box
+                  formControlName="noBreakfast"
+                  id="noBreakfast"
+                  [width]="80"
+                  [height]="25"
+                  stylingMode="outlined"
+                  [disabled]="!form.get('isBreakfast')?.value"
+                ></dx-number-box>
               </div>
             </div>
           </div>
         </div>
-      </form>
-    </dxi-item>
-
-    <!-- Tab 2: Thông tin khác -->
-    <dxi-item title="2 - Thông tin khác">
-      <!-- Sở thích khách hàng -->
-      <div class="container mt-3">
+        <!-- Row 5 -->
+        <!-- Danh sách khách -->
         <div class="row">
-          <div class="col-md-12">
-            <h5>Sở thích khách hàng</h5>
-            <dx-data-grid [height]="110" [showBorders]="true">
-              <dxo-editing
-                mode="cell"
-                [allowUpdating]="true"
-                [allowDeleting]="true"
-              ></dxo-editing>
+          <div class="col-12">
+            <strong>Danh sách khách trong phòng</strong>
+            <dx-data-grid
+              [dataSource]="form.get('guests')?.value"
+              keyExpr="guestId"
+              [selectedRowKeys]="selectedRowKeys"
+              [selection]="{ mode: 'single' }"
+              (onSelectionChanged)="onGuestSelectionChanged($event)"
+              (onRowUpdated)="updateGuestForm($event)"
+              [height]="130"
+              [showBorders]="true"
+            >
+              <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
               <dxi-column
-                dataField="phanLoai"
-                caption="Phân loại"
-                [width]="150"
-              ></dxi-column>
+                caption="Đại diện"
+                dataField="daiDien"
+                dataType="boolean"
+                [width]="80"
+                [allowEditing]="true"
+              >
+              </dxi-column>
               <dxi-column
-                dataField="mieuTa"
-                caption="Miêu tả"
-                [width]="250"
-              ></dxi-column>
-              <dxi-column
+                [allowEditing]="false"
                 [width]="100"
-                [cellTemplate]="'actionsTemplate'"
+                caption="Khách"
+                dataField="personType"
               ></dxi-column>
-              <div *dxTemplate="let data of 'actionsTemplate'">
+              <dxi-column
+                [allowEditing]="false"
+                [width]="100"
+                caption="Giới tính"
+                dataField="gender"
+              ></dxi-column>
+              <dxi-column
+                [allowEditing]="false"
+                [width]="150"
+                caption="Họ và tên"
+                dataField="firstName"
+              >
+              </dxi-column>
+              <dxi-column
+                [allowEditing]="false"
+                [width]="150"
+                caption="Quốc tịch"
+                dataField="nationalityId"
+              >
+                <dxo-lookup
+                  [dataSource]="dataNationality"
+                  valueExpr="id"
+                  displayExpr="name"
+                ></dxo-lookup>
+              </dxi-column>
+              <dxi-column
+                caption="Số CMND/Hộ chiếu"
+                dataField="identifyNo"
+                [width]="150"
+                [allowEditing]="false"
+              ></dxi-column>
+              <dxi-column
+                caption="Ngày sinh"
+                dataField="birthday"
+                [width]="120"
+                [format]="'dd/MM/yyyy'"
+                [allowEditing]="false"
+              ></dxi-column>
+              <dxi-column
+                caption="Thẻ TT/Visa số"
+                dataField="visaNo"
+                [width]="150"
+                [allowEditing]="false"
+              ></dxi-column>
+              <dxi-column
+                caption="Ngày đến"
+                dataField="arrivalDate"
+                [width]="120"
+                dataType="date"
+                [allowEditing]="false"
+                [format]="'dd/MM/yyyy'"
+              ></dxi-column>
+              <dxi-column
+                caption="Ngày đi"
+                dataField="departureDate"
+                [width]="120"
+                dataType="date"
+                [allowEditing]="false"
+                [format]="'dd/MM/yyyy'"
+              ></dxi-column>
+              <dxi-column [cellTemplate]="'actionTemplate'"></dxi-column>
+              <!-- Template cho nút xóa -->
+              <div *dxTemplate="let data of 'actionTemplate'">
                 <dx-button
                   icon="trash"
                   stylingMode="outlined"
                   type="danger"
-                  text="Xóa"
+                  stylingMode="text"
+                  class="no-border-button"
+                  width="40"
+                  height="20"
+                  (onClick)="deleteGuest(data.data)"
                 ></dx-button>
+                <!-- Nút Sửa -->
+                <dx-button
+                  icon="edit"
+                  stylingMode="outlined"
+                  type="default"
+                  stylingMode="text"
+                  width="40"
+                  height="20"
+                  class="no-border-button"
+                  (onClick)="openEditGuestModal(data.data)"
+                ></dx-button>
+                <dx-popup
+                  [(visible)]="isEditGuestModalOpen"
+                  [width]="400"
+                  [height]="250"
+                  [showTitle]="true"
+                  title="Chỉnh sửa ngày đến và ngày đi"
+                  (onHiding)="closeEditGuestModal()"
+                >
+                  <div *dxTemplate="let data of 'content'">
+                    <form [formGroup]="editGuestForm">
+                      <div class="form-group">
+                        <label for="arrivalDate">Ngày đến</label>
+                        <dx-date-box
+                          formControlName="arrivalDate"
+                          displayFormat="dd/MM/yyyy"
+                          [width]="300"
+                        ></dx-date-box>
+                      </div>
+                      <div class="form-group">
+                        <label for="departureDate">Ngày đi</label>
+                        <dx-date-box
+                          formControlName="departureDate"
+                          displayFormat="dd/MM/yyyy"
+                          [width]="300"
+                        ></dx-date-box>
+                      </div>
+                      <div class="form-group mt-3">
+                        <dx-button
+                          text="Lưu"
+                          type="success"
+                          stylingMode="contained"
+                          (onClick)="saveGuestChanges()"
+                        ></dx-button>
+                        <dx-button
+                          text="Hủy"
+                          stylingMode="outlined"
+                          (onClick)="closeEditGuestModal()"
+                        ></dx-button>
+                      </div>
+                    </form>
+                  </div>
+                </dx-popup>
               </div>
             </dx-data-grid>
-            <dx-button
-              text="Thêm"
-              icon="add"
-              height="25"
-              [width]="150"
-              stylingMode="contained"
-              type="default"
-            ></dx-button>
-          </div>
-        </div>
-
-        <!-- Dịch vụ kèm theo -->
-        <div class="row mt-4">
-          <div class="col-md-12">
-            <h5>Dịch vụ kèm theo</h5>
-            <dx-data-grid
-              [height]="110"
-              [showBorders]="true"
-              [dataSource]="guests"
-            >
-              <dxo-editing
-                mode="cell"
-                [allowUpdating]="true"
-                [allowDeleting]="true"
-              ></dxo-editing>
-              <dxi-column dataField="tenDichVu" caption="Dịch vụ"></dxi-column>
-              <dxi-column
-                dataField="ngay"
-                caption="Ngày"
-                dataType="date"
-                displayFormat="dd/MM/yyyy"
-              ></dxi-column>
-              <dxi-column
-                dataField="tuGio"
-                caption="Từ giờ"
-                dataType="datetime"
-                displayFormat="dd/MM/yyyy"
-              ></dxi-column>
-              <dxi-column
-                dataField="denGio"
-                caption="Đến giờ"
-                dataType="datetime"
-              ></dxi-column>
-              <dxi-column
-                dataField="gia"
-                caption="Giá"
-                dataType="number"
-              ></dxi-column>
-              <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
-              <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
-            </dx-data-grid>
-            <dx-button
-              text="Thêm dịch vụ"
-              icon="add"
-              height="25"
-              [width]="150"
-              stylingMode="contained"
-              type="default"
-            ></dx-button>
-          </div>
-        </div>
-
-        <!-- Dân tộc và Tôn giáo -->
-        <div class="row mt-4">
-          <div class="col-md-6">
-            <div class="form-group">
-              <label for="danToc">Dân tộc</label>
-              <dx-select-box
-                id="danToc"
-                [width]="200"
-                [height]="25"
-                [focusStateEnabled]="true"
-                [acceptCustomValue]="true"
-              ></dx-select-box>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="form-group">
-              <label for="tonGiao">Tôn giáo</label>
-              <dx-select-box
-                id="tonGiao"
-                [focusStateEnabled]="true"
-                [acceptCustomValue]="true"
-                placeholder="Chọn tôn giáo"
-                [width]="200"
-                [height]="25"
-              ></dx-select-box>
-            </div>
-          </div>
-        </div>
-
-        <!-- Ghi chú khách -->
-        <div class="row mt-4">
-          <div class="col-md-12">
-            <label for="ghiChuKhach">Ghi chú khách</label>
-            <dx-text-area id="ghiChuKhach" [height]="50"></dx-text-area>
-          </div>
-        </div>
-
-        <!-- Yêu cầu đặc biệt -->
-        <div class="row mt-4">
-          <div class="col-md-12">
-            <label for="yeuCauDacBiet">Yêu cầu đặc biệt</label>
-            <dx-text-area id="yeuCauDacBiet" [height]="50"></dx-text-area>
           </div>
         </div>
       </div>
-    </dxi-item>
-  </dx-tab-panel>
-  <div class="action-button">
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Cập nhật"
-      (onClick)="onCapNhat(false)"
-    ></dx-button>
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Cập nhật và thoát"
-      (onClick)="onCapNhat(true)"
-    >
-    </dx-button>
-    <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Thoát"
-      (onClick)="goToDashboard()"
-    ></dx-button>
-  </div>
-  <div class="action-buttons mt-3">
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Dịch vụ"
-      [disabled]="form.get('status')?.value !== 3"
-    ></dx-button>
+      <div class="form-section container">
+        <div class="row">
+          <!-- Cột 1 -->
+          <div class="col-md-3" [formGroup]="paymentForm">
+            <!-- Loại thanh toán -->
+            <div class="form-group">
+              <label for="payment-type">Loại thanh toán</label>
+              <dx-select-box
+                formControlName="paymentId"
+                displayExpr="name"
+                valueExpr="id"
+                [dataSource]="dataPayment"
+                [searchMode]="'startswith'"
+                [width]="200"
+                [height]="25"
+                [focusStateEnabled]="true"
+                [acceptCustomValue]="true"
+                (onValueChanged)="onPaymentTypeChanged($event)"
+              >
+              </dx-select-box>
+            </div>
 
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Minibar"
-      [disabled]="form.get('status')?.value !== 3"
-    ></dx-button>
+            <!-- Loại thẻ (chỉ hiển thị nếu là thẻ) -->
+            <div class="form-group">
+              <label for="creditcard-type" *ngIf="selectedPaymentType === 9"
+                >Loại thẻ</label
+              >
+              <dx-select-box
+                *ngIf="selectedPaymentType === 9"
+                formControlName="creditCardId"
+                displayExpr="name"
+                valueExpr="id"
+                [dataSource]="dataCredit"
+                [searchMode]="'startswith'"
+                [width]="200"
+                [height]="25"
+                [focusStateEnabled]="true"
+                [acceptCustomValue]="true"
+                (onValueChanged)="onCreditCardSelected($event)"
+              >
+              </dx-select-box>
+            </div>
 
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Giặt là"
-      [disabled]="form.get('status')?.value !== 3"
-    ></dx-button>
+            <!-- Nhập số thẻ -->
+            <div class="form-group" *ngIf="selectedCreditCard">
+              <label for="card-number">Số thẻ</label>
+              <dx-text-box
+                formControlName="cardNumber"
+                [width]="200"
+                [height]="25"
+                maskRules="{ '0': /[0-9]/ }"
+                placeholder="Nhập số thẻ"
+                (onInput)="removeLeadingSpaces($event, 'cardNumber')"
+              >
+              </dx-text-box>
+            </div>
 
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Hỏng đồ"
-      [disabled]="form.get('status')?.value !== 3"
-    ></dx-button>
+            <!-- Ngày hết hạn + CVV -->
+            <div class="form-group" *ngIf="selectedCreditCard">
+              <label for="expiry-date">Ngày hết hạn</label>
+              <dx-date-box
+                formControlName="expireDate"
+                [displayFormat]="'dd/MM/yyyy'"
+                [pickerType]="'calendar'"
+                [width]="120"
+                [height]="25"
+                placeholder="Chọn ngày hết hạn"
+              >
+              </dx-date-box>
 
-    <dx-button
-      class="ms-2 btn-sm"
-      text="Thanh toán"
-      [disabled]="form.get('status')?.value !== 3"
-    ></dx-button>
-  </div>
+              <!-- CVV -->
+              <dx-text-box
+                formControlName="cvv"
+                [width]="80"
+                [height]="25"
+                placeholder="CVV"
+              >
+              </dx-text-box>
+            </div>
+          </div>
+
+          <!-- Cột 2 -->
+          <div class="col-md-3">
+            <!-- Loại giá -->
+            <div class="form-group">
+              <label for="price-type">Loại giá</label>
+              <dx-select-box
+                displayExpr="name"
+                valueExpr="id"
+                formControlName="rateTypeId"
+                [dataSource]="dataRateType"
+                [searchMode]="'startswith'"
+                (onValueChanged)="onRateTypeChange($event)"
+                [width]="200"
+                [height]="25"
+                [focusStateEnabled]="true"
+                [acceptCustomValue]="true"
+              ></dx-select-box>
+            </div>
+            <div class="form-container d-flex align-items-center">
+              <!-- Cột 1: Nút "Đặt tiền trước" -->
+              <div class="column me-1">
+                <dx-button
+                  text="Đặt tiền trước"
+                  type="normal"
+                  stylingMode="contained"
+                  [disabled]="!isUpdate"
+                  (onClick)="openDepositModal()"
+                ></dx-button>
+              </div>
+
+              <!-- Cột 2: Các checkbox -->
+              <div class="column checkboxes">
+                <dx-check-box
+                  text="Khách check in?"
+                  [value]="isCheckInTicked"
+                  [disabled]="isCheckInDisabled"
+                  (onValueChanged)="onCheckInTick($event)"
+                ></dx-check-box>
+
+                <dx-check-box
+                  text="Confirmed?"
+                  [value]="form.get('isConfirmed')?.value === '1'"
+                  (onValueChanged)="
+                    form.get('isConfirmed')?.setValue($event.value ? '1' : '0')
+                  "
+                ></dx-check-box>
+
+                <dx-check-box
+                  text="Early Check in"
+                  [value]="form.get('earlyCheckIn')?.value === '1'"
+                  (onValueChanged)="
+                    form.get('earlyCheckIn')?.setValue($event.value ? '1' : '0')
+                  "
+                ></dx-check-box>
+                <dx-check-box
+                  text="Late Check out"
+                  [value]="form.get('lateCheckOut')?.value === 1"
+                  (onValueChanged)="
+                    form.get('lateCheckOut')?.setValue($event.value ? 1 : 0)
+                  "
+                ></dx-check-box>
+                <dx-check-box
+                  formControlName="showName"
+                  text="Hiện tên khách"
+                ></dx-check-box>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cột 3 -->
+          <div class="col-md-4">
+            <!-- Giá -->
+            <div class="form-group d-flex">
+              <label for="price-room">Trung bình giá</label>
+              <dx-number-box
+                formControlName="nightRate"
+                class="right-align"
+                [format]="'#,##0'"
+                [width]="150"
+                [height]="25"
+                [value]="cost"
+                [min]="1"
+                (onValueChanged)="onNightRateChanged($event)"
+              ></dx-number-box>
+              <dx-select-box
+                [dataSource]="dataCurrency"
+                formControlName="currencyId"
+                displayExpr="code"
+                valueExpr="id"
+                [width]="90"
+                [height]="25"
+                [acceptCustomValue]="true"
+                stylingMode="outlined"
+              ></dx-select-box>
+            </div>
+
+            <!-- Giảm giá -->
+            <div class="form-group">
+              <label for="discount">Giảm giá</label>
+              <dx-select-box
+                [dataSource]="dataDiscount"
+                formControlName="discountId"
+                displayExpr="name"
+                valueExpr="id"
+                [width]="110"
+                [height]="25"
+                [showClearButton]="false"
+                [openOnFieldClick]="false"
+                [acceptCustomValue]="false"
+                stylingMode="outlined"
+                (onValueChanged)="onDiscountChanged($event)"
+              ></dx-select-box>
+              <div class="readonly">
+                <dx-number-box
+                  [value]="discount"
+                  id="discount"
+                  formControlName="discount"
+                  class="right-align"
+                  [width]="40"
+                  [height]="25"
+                  [readOnly]="true"
+                  [stylingMode]="'filled'"
+                ></dx-number-box>
+              </div>
+              <dx-number-box
+                [format]="'#,##0'"
+                class="right-align"
+                formControlName="discountAmount"
+                id="discountAmount"
+                [readOnly]="!isManualDiscount"
+                [width]="90"
+                [height]="25"
+              ></dx-number-box>
+            </div>
+
+            <!-- Tiền phòng -->
+            <div class="form-group readonly">
+              <label for="price-room">Tiền phòng</label>
+              <dx-number-box
+                class="right-align"
+                [format]="'#,##0'"
+                [width]="150"
+                [readOnly]="true"
+                [stylingMode]="'filled'"
+                id="depositPaid"
+                [height]="25"
+                [min]="0"
+                [value]="cost * (form.get('nights')?.value || 1)"
+              ></dx-number-box>
+            </div>
+
+            <!-- Đặt trước -->
+            <div class="form-group readonly">
+              <label for="deposit">Đặt trước</label>
+              <dx-number-box
+                class="right-align"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                [stylingMode]="'filled'"
+                [value]="totalDepositPaid"
+                id="depositPaid"
+                [width]="150"
+                [height]="25"
+                [min]="0"
+              >
+              </dx-number-box>
+            </div>
+
+            <!-- Đã trả -->
+            <div class="form-group readonly">
+              <label for="paid">Đã trả</label>
+              <dx-number-box
+                class="right-align"
+                [width]="150"
+                id="depositPaid"
+                [format]="'#,##0'"
+                [readOnly]="true"
+                [stylingMode]="'filled'"
+                [value]="totalPaid"
+                [height]="25"
+              ></dx-number-box>
+            </div>
+
+            <!-- Còn lại -->
+            <div class="form-group readonly">
+              <label for="balance">Còn lại</label>
+              <dx-number-box
+                class="right-align"
+                [readOnly]="true"
+                id="depositPaid"
+                [stylingMode]="'filled'"
+                [width]="150"
+                [height]="25"
+                [format]="'#,##0'"
+                [value]="balance"
+              ></dx-number-box>
+            </div>
+          </div>
+
+          <!-- Cột 4 -->
+          <div class="col-md-2">
+            <!-- In ấn giá phòng -->
+            <div class="form-group">
+              <dx-check-box
+                text="In ấn giá phòng"
+                [value]="form.get('hiddenRate')?.value === 1"
+                (onValueChanged)="
+                  form.get('hiddenRate')?.setValue($event.value ? 1 : 0)
+                "
+              ></dx-check-box>
+            </div>
+            <!-- Nút Chi tiết giá phòng -->
+            <div class="form-group">
+              <dx-button
+                text="Chi tiết giá phòng"
+                type="normal"
+                stylingMode="contained"
+                (onClick)="openRackRateDialog()"
+              ></dx-button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </dxi-item>
+
+  <!-- Tab 2: Thông tin khác -->
+  <dxi-item title="2 - Thông tin khác">
+    <!-- Sở thích khách hàng -->
+    <div class="container mt-3">
+      <div class="row">
+        <div class="col-md-12">
+          <h5>Sở thích khách hàng</h5>
+          <dx-data-grid [height]="110" [showBorders]="true">
+            <dxo-editing
+              mode="cell"
+              [allowUpdating]="true"
+              [allowDeleting]="true"
+            ></dxo-editing>
+            <dxi-column
+              dataField="phanLoai"
+              caption="Phân loại"
+              [width]="150"
+            ></dxi-column>
+            <dxi-column
+              dataField="mieuTa"
+              caption="Miêu tả"
+              [width]="250"
+            ></dxi-column>
+            <dxi-column
+              [width]="100"
+              [cellTemplate]="'actionsTemplate'"
+            ></dxi-column>
+            <div *dxTemplate="let data of 'actionsTemplate'">
+              <dx-button
+                icon="trash"
+                stylingMode="outlined"
+                type="danger"
+                text="Xóa"
+              ></dx-button>
+            </div>
+          </dx-data-grid>
+          <dx-button
+            text="Thêm"
+            icon="add"
+            height="25"
+            [width]="150"
+            stylingMode="contained"
+            type="default"
+          ></dx-button>
+        </div>
+      </div>
+
+      <!-- Dịch vụ kèm theo -->
+      <div class="row mt-4">
+        <div class="col-md-12">
+          <h5>Dịch vụ kèm theo</h5>
+          <dx-data-grid
+            [height]="110"
+            [showBorders]="true"
+            [dataSource]="guests"
+          >
+            <dxo-editing
+              mode="cell"
+              [allowUpdating]="true"
+              [allowDeleting]="true"
+            ></dxo-editing>
+            <dxi-column dataField="tenDichVu" caption="Dịch vụ"></dxi-column>
+            <dxi-column
+              dataField="ngay"
+              caption="Ngày"
+              dataType="date"
+              displayFormat="dd/MM/yyyy"
+            ></dxi-column>
+            <dxi-column
+              dataField="tuGio"
+              caption="Từ giờ"
+              dataType="datetime"
+              displayFormat="dd/MM/yyyy"
+            ></dxi-column>
+            <dxi-column
+              dataField="denGio"
+              caption="Đến giờ"
+              dataType="datetime"
+            ></dxi-column>
+            <dxi-column
+              dataField="gia"
+              caption="Giá"
+              dataType="number"
+            ></dxi-column>
+            <dxi-column dataField="tienTe" caption="Tiền tệ"></dxi-column>
+            <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
+          </dx-data-grid>
+          <dx-button
+            text="Thêm dịch vụ"
+            icon="add"
+            height="25"
+            [width]="150"
+            stylingMode="contained"
+            type="default"
+          ></dx-button>
+        </div>
+      </div>
+
+      <!-- Dân tộc và Tôn giáo -->
+      <div class="row mt-4">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="danToc">Dân tộc</label>
+            <dx-select-box
+              id="danToc"
+              [width]="200"
+              [height]="25"
+              [focusStateEnabled]="true"
+              [acceptCustomValue]="true"
+            ></dx-select-box>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="form-group">
+            <label for="tonGiao">Tôn giáo</label>
+            <dx-select-box
+              id="tonGiao"
+              [focusStateEnabled]="true"
+              [acceptCustomValue]="true"
+              placeholder="Chọn tôn giáo"
+              [width]="200"
+              [height]="25"
+            ></dx-select-box>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ghi chú khách -->
+      <div class="row mt-4">
+        <div class="col-md-12">
+          <label for="ghiChuKhach">Ghi chú khách</label>
+          <dx-text-area id="ghiChuKhach" [height]="50"></dx-text-area>
+        </div>
+      </div>
+
+      <!-- Yêu cầu đặc biệt -->
+      <div class="row mt-4">
+        <div class="col-md-12">
+          <label for="yeuCauDacBiet">Yêu cầu đặc biệt</label>
+          <dx-text-area id="yeuCauDacBiet" [height]="50"></dx-text-area>
+        </div>
+      </div>
+    </div>
+  </dxi-item>
+</dx-tab-panel>
+
+<div class="action-button">
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Cập nhật"
+    (onClick)="onCapNhat(false)"
+  ></dx-button>
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Cập nhật và thoát"
+    (onClick)="onCapNhat(true)"
+  >
+  </dx-button>
+  <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Thoát"
+    (onClick)="goToDashboard()"
+  ></dx-button>
 </div>
+<div class="action-buttons mt-3">
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Dịch vụ"
+    [disabled]="form.get('status')?.value !== 3"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Minibar"
+    [disabled]="form.get('status')?.value !== 3"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Giặt là"
+    [disabled]="form.get('status')?.value !== 3"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Hỏng đồ"
+    [disabled]="form.get('status')?.value !== 3"
+  ></dx-button>
+
+  <dx-button
+    class="ms-2 btn-sm"
+    text="Thanh toán"
+    [disabled]="form.get('status')?.value !== 3"
+  ></dx-button>
+</div>
+
 <app-rackrate
   *ngIf="popupVisible"
   [popupVisible]="popupVisible"
