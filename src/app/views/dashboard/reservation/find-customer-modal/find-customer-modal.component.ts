@@ -8,6 +8,7 @@ import {
 import { MatDialog } from '@angular/material/dialog';
 import { TblNationality } from '../../../../model/TblNationality';
 import { ReservationsService } from '../../../../_services/reservations.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-find-customer-modal',
@@ -26,16 +27,16 @@ export class FindCustomerModalComponent {
     private reservationsService: ReservationsService
   ) {}
   searchCriteria: any = {
-    tenKhach: '',
+    tenKhach: null,
     gioiTinh: 'Cả hai',
-    congTy: '',
-    quocTich: '',
-    tinhThanh: '',
-    diaChi: '',
-    ngayDen: '',
-    ngayDi: '',
+    congTy: null,
+    quocTich: null,
+    tinhThanh: null,
+    diaChi: null,
+    ngayDen: null,
+    ngayDi: null,
     loaiPhong: 'All',
-    phongSo: '',
+    phongSo: null,
     khachDen: false,
     khachDi: false,
     inHouse: false,
@@ -53,6 +54,22 @@ export class FindCustomerModalComponent {
   // Phương thức để đóng modal
   onClose(): void {
     this.close.emit(); // Phát ra sự kiện khi đóng modal
+  }
+  onNgayDiChange(e: any): void {
+    // Bỏ qua nếu change không phải do user (do code set lại value)
+    if (!e.event) return;
+
+    if (!this.searchCriteria.ngayDen) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Lỗi',
+        text: 'Vui lòng chọn ngày đến trước!',
+        timer: 3000,
+      }).then(() => {
+        this.searchCriteria.ngayDi = null; // model
+        e.component.option('value', null); // UI
+      });
+    }
   }
 
   // Phương thức tìm kiếm khách hàng
@@ -74,15 +91,15 @@ export class FindCustomerModalComponent {
   // Phương thức reset tiêu chí tìm kiếm
   resetSearch(): void {
     this.searchCriteria = {
-      tenKhach: '',
-      congTy: '',
-      quocTich: '',
-      tinhThanh: '',
-      diaChi: '',
-      ngayDen: '',
-      ngayDi: '',
+      tenKhach: null,
+      congTy: null,
+      quocTich: null,
+      tinhThanh: null,
+      diaChi: null,
+      ngayDen: null,
+      ngayDi: null,
       loaiPhong: 'All',
-      phongSo: '',
+      phongSo: null,
       khachDen: false,
       khachDi: false,
       inHouse: false,
