@@ -138,14 +138,27 @@
               [height]="30"
               [displayExpr]="'code'"
               [valueExpr]="'code'"
-            ></dx-select-box>
+              (onValueChanged)="onRoomTypeChange($event)"
+            >
+              <div *dxTemplate="let item of 'item'">
+                <div [attr.title]="item.name">
+                  {{ item.code }}
+                </div>
+              </div>
+            </dx-select-box>
           </div>
           <div class="form-group mt-1">
             <label for="phongSo">Phòng số</label>
-            <dx-text-box
+            <dx-select-box
               [height]="30"
+              [displayExpr]="'roomCode'"
+              [valueExpr]="'id'"
+              [dataSource]="roomFilter"
+              [searchEnabled]="true"
+              [searchMode]="'startswith'"
+              [acceptCustomValue]="true"
               [(value)]="searchCriteria.phongSo"
-            ></dx-text-box>
+            ></dx-select-box>
           </div>
         </div>
       </div>
@@ -208,20 +221,18 @@
       <div class="table-responsive mt-2">
         <dx-data-grid
           [dataSource]="customers"
+          keyExpr="index"
+          height="370"
           [showBorders]="true"
-          height="370px"
-          keyExpr="id"
-          [(selectedRowKeys)]="selectedRowKeys"
-         
         >
+          <dxo-scrolling mode="virtual"></dxo-scrolling>
           <dxo-selection
             mode="single"
             showCheckBoxesMode="always"
-            [selectAllMode]="'page'"
             [allowSelectAll]="false"
           ></dxo-selection>
           <dxo-paging [enabled]="false"></dxo-paging>
-          
+
           <dxi-column
             alignment="center"
             [width]="50"

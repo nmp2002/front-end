@@ -21,6 +21,7 @@ export class FindCustomerModalComponent {
   @Input() dataNationality: any[] = [];
   @Input() dataCompanies: any[] = [];
   @Input() roomTypes: any[] = [];
+  @Input() allRooms: any[] = [];
   @Output() close = new EventEmitter<void>(); // Sự kiện để thông báo khi modal đóng
   constructor(
     public dialog: MatDialog,
@@ -50,7 +51,10 @@ export class FindCustomerModalComponent {
   tinhThanhList: any[] = [];
   customers: any[] = []; // Mảng khách hàng tìm kiếm
   selectedRowKeys: any[] = [];
-  ngOnInit(): void {}
+  roomFilter: any[] = [];
+  ngOnInit(): void {
+    this.roomFilter = this.allRooms;
+  }
   // Phương thức để đóng modal
   onClose(): void {
     this.close.emit(); // Phát ra sự kiện khi đóng modal
@@ -59,7 +63,18 @@ export class FindCustomerModalComponent {
     // Bỏ qua nếu change không phải do user (do code set lại value)
     if (!e.event) return;
 
-    if (!this.searchCriteria.ngayDen) {
+    if (this.searchCriteria.ngayDen) {
+      if (e.value < this.searchCriteria.ngayDen) {
+        Swal.fire({
+          icon: 'error',
+          title: 'Lỗi',
+          text: 'Ngày đi phải sau ngày đến!',
+          timer: 3000,
+        }).then(() => {
+          this.searchCriteria.ngayDi = null; // model
+        });
+      }
+    } else {
       Swal.fire({
         icon: 'error',
         title: 'Lỗi',
@@ -69,9 +84,23 @@ export class FindCustomerModalComponent {
         this.searchCriteria.ngayDi = null; // model
         e.component.option('value', null); // UI
       });
+
     }
   }
+  onRoomTypeChange(e: any): void {
+    // Bỏ qua nếu change không phải do user (do code set lại value)
+    if (!e.event) return;
 
+    if (e.value === 'All') {
+      this.roomFilter = this.allRooms;
+      this.searchCriteria.phongSo = null;
+    } else {
+      this.roomFilter = this.allRooms.filter(
+        (room) => room.roomTypeId === e.value
+      );
+      this.searchCriteria.phongSo = null;
+    }
+  }
   // Phương thức tìm kiếm khách hàng
   searchCustomer(): void {
     // Logic tìm kiếm khách hàng
@@ -82,7 +111,7 @@ export class FindCustomerModalComponent {
         // console.log('Kết quả tìm kiếm:', this.customers);
       },
       (error) => {
-        console.error('Lỗi khi tìm kiếm khách hàng:', error);
+        // console.error('Lỗi khi tìm kiếm khách hàng:', error);
       }
     );
     // Cập nhật customers dựa trên tiêu chí tìm kiếm
