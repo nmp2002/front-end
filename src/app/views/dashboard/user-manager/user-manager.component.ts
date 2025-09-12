@@ -41,29 +41,37 @@ export class UserManagerComponent implements OnInit {
     });
 
     this.moduleService.getAllModules().subscribe((modules: any[]) => {
-      this.functionList = modules.map((module) => ({
-        id: module.id,
-        code: module.code,
-        name: module.name,
-        children: [],
-      }));
+      const treeData: any[] = [];
 
-      this.functionList.forEach((module, idx) => {
+      modules.forEach((module: any) => {
+        const moduleObj = {
+          id: `module-${module.id}`,
+          parentId: null,
+          code: module.code,
+          name: module.name,
+          type: 'module',
+        };
+        treeData.push(moduleObj);
+
         this.moduleService
           .getFormByModuleId(module.id)
           .subscribe((result: any) => {
-            console.log("giá trị result", result);
             const forms = Array.isArray(result) ? result : result.data;
             if (Array.isArray(forms)) {
-              this.functionList[idx].children = forms.map((form) => ({
-                code: form.code,
-                name: form.name,
-              }));
-            } else {
-              this.functionList[idx].children = [];
+              forms.forEach((form: any) => {
+                treeData.push({
+                  id: `form-${form.id}`,
+                  parentId: `module-${module.id}`,
+                  code: form.code,
+                  name: form.name,
+                  type: 'form',
+                });
+              });
             }
+
+            // Cập nhật lại functionList mỗi lần có dữ liệu mới
+            this.functionList = [...treeData];
           });
-          console.log("giá trị functionList", this.functionList);
       });
     });
   }
