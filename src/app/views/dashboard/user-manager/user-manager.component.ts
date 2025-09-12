@@ -43,6 +43,7 @@ export class UserManagerComponent implements OnInit {
     this.moduleService.getAllModules().subscribe((modules: any[]) => {
       this.functionList = modules.map((module) => ({
         id: module.id,
+        code: module.code,
         name: module.name,
         children: [],
       }));
@@ -51,7 +52,7 @@ export class UserManagerComponent implements OnInit {
         this.moduleService
           .getFormByModuleId(module.id)
           .subscribe((result: any) => {
-            // Nếu API trả về object chứa mảng, ví dụ: { data: [...] }
+            console.log("giá trị result", result);
             const forms = Array.isArray(result) ? result : result.data;
             if (Array.isArray(forms)) {
               this.functionList[idx].children = forms.map((form) => ({
@@ -62,6 +63,7 @@ export class UserManagerComponent implements OnInit {
               this.functionList[idx].children = [];
             }
           });
+          console.log("giá trị functionList", this.functionList);
       });
     });
   }
@@ -145,7 +147,6 @@ export class UserManagerComponent implements OnInit {
       }
     }
   }
-  // Tô đậm dòng được tick chọn quyền
   onPermissionRowPrepared(e: any) {
     if (e.rowType === 'data' && e.data.selected) {
       e.rowElement.classList.add('highlight-row');
