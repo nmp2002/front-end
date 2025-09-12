@@ -1,9 +1,13 @@
-::ng-deep {
+.user-manager-popup ::ng-deep {
+  .highlight-row {
+    background-color: #ccc !important;
+    font-weight: bold;
+  }
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
 }
-::ng-deep {
+.user-manager-popup ::ng-deep {
   /* Điều chỉnh header */
   .dx-datagrid-headers .dx-header-row .dx-cell {
     padding: 1px 2px;
@@ -28,11 +32,6 @@
     padding-bottom: 4px;
     background-color: #f5f5f5; /* xám nhạt */ /* chữ đậm */
     color: #333; /* màu chữ đậm rõ */
-  }
-
-  .dx-datagrid .dx-row > td,
-  .dx-datagrid .dx-row > tr > td {
-    padding: 6px;
   }
 
   /* Điều chỉnh phần nội dung dữ liệu */
