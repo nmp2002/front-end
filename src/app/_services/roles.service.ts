@@ -22,4 +22,7 @@ export class TblRolesService {
   findAll(): Observable<TblRoles[]> {
     return this.http.get<TblRoles[]>(this.baseURL + 'all', httpOptions);
   }
+  findAllWithModule(): Observable<any[]> {
+    return this.http.get<any[]>(this.baseURL + 'allModuleRole', httpOptions);
+  }
 }

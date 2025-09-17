@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -18,6 +19,11 @@ export class UsersService {
       username: string;
       password: string;
       roleId?: number;
+      firstName?: string;
+      lastName?: string;
+      email?: string;
+      tel?: string;
+      note?: string;
     }): Observable<any> {
       // Tạo mới user
       return this.http.put<any>(
@@ -39,4 +45,8 @@ export class UsersService {
         httpOptions
       );
     }
+
+    getAllUsersWithRoles(): Observable<any[]> {
+    return this.http.get<any[]>(API_URL + 'all-with-role', httpOptions);
+  }
 }

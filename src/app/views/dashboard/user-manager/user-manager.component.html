@@ -12,7 +12,11 @@
       <div class="col-6 d-flex flex-column gap-2">
         <div class="d-flex align-items-center mb-2">
           <label style="width: 120px; margin-right: 2px">Tên đăng nhập</label>
-          <dx-text-box [width]="180" height="25" [(value)]="newUser.username"></dx-text-box>
+          <dx-text-box
+            [width]="180"
+            height="25"
+            [(value)]="newUser.username"
+          ></dx-text-box>
         </div>
         <div class="d-flex align-items-center mb-2">
           <label style="width: 120px; margin-right: 2px">Mật khẩu</label>
@@ -38,23 +42,43 @@
       <div class="col-6 d-flex flex-column gap-2">
         <div class="d-flex align-items-center mb-2">
           <label style="width: 120px; margin-right: 2px">Họ và tên đệm</label>
-          <dx-text-box [width]="180" height="25" [(value)]="newUser.fullname"></dx-text-box>
+          <dx-text-box
+            [width]="180"
+            height="25"
+            [(value)]="newUser.firstName"
+          ></dx-text-box>
           <label style="width: 40px; margin-right: 2px; margin-left: 8px"
             >Tên</label
           >
-          <dx-text-box [width]="80" height="25" [(value)]="newUser.lastName"></dx-text-box>
+          <dx-text-box
+            [width]="80"
+            height="25"
+            [(value)]="newUser.lastName"
+          ></dx-text-box>
         </div>
         <div class="d-flex align-items-center mb-2">
           <label style="width: 120px; margin-right: 2px">Email</label>
-          <dx-text-box [width]="180" height="25" [(value)]="newUser.email"></dx-text-box>
+          <dx-text-box
+            [width]="180"
+            height="25"
+            [(value)]="newUser.email"
+          ></dx-text-box>
           <label style="width: 40px; margin-right: 2px; margin-left: 8px"
             >Tel</label
           >
-          <dx-text-box [width]="80" height="25" [(value)]="newUser.tel"></dx-text-box>
+          <dx-text-box
+            [width]="80"
+            height="25"
+            [(value)]="newUser.tel"
+          ></dx-text-box>
         </div>
         <div class="d-flex align-items-center mb-2">
           <label style="width: 120px; margin-right: 2px">Ghi chú</label>
-          <dx-text-box [width]="300" height="25" [(value)]="newUser.note"></dx-text-box>
+          <dx-text-box
+            [width]="300"
+            height="25"
+            [(value)]="newUser.note"
+          ></dx-text-box>
         </div>
       </div>
       <div
@@ -70,18 +94,10 @@
           text="Cập nhật"
           [width]="100"
           height="25"
-          (onClick)="createNewUser()"
+          (onClick)="updateUserAndRole()"
         ></dx-button>
-        <dx-button
-          text="Nhập mới"
-          [width]="100"
-          height="25"
-        ></dx-button>
-        <dx-button
-          text="Xóa"
-          [width]="100"
-          height="25"
-        ></dx-button>
+        <dx-button text="Nhập mới" [width]="100" height="25"></dx-button>
+        <dx-button text="Xóa" [width]="100" height="25"></dx-button>
         <dx-button
           text="Thoát"
           type="normal"
@@ -89,7 +105,12 @@
           height="25"
           (onClick)="onClose()"
         ></dx-button>
-        <dx-button text="Thêm quyền" type="normal" [width]="120"     height="25"></dx-button>
+        <dx-button
+          text="Thêm quyền"
+          type="normal"
+          [width]="120"
+          height="25"
+        ></dx-button>
       </div>
     </div>
     <!-- Hàng 3: Bố cục 2 bảng cạnh nhau -->
@@ -100,6 +121,8 @@
           [height]="210"
           [showBorders]="true"
           [width]="'100%'"
+          (onRowClick)="onUserRowClick($event)"
+          [selection]="{ mode: 'single' }"
         >
           <dxi-column
             dataField="username"
@@ -128,10 +151,14 @@
           [wordWrapEnabled]="true"
           [showBorders]="true"
           [expandedRowKeys]="[]"
+          [showRowLines]="true"
+          [autoExpandAll]="true"
+          [selectedRowKeys]="selectedTreeKeys"
+          (onSelectionChanged)="onTreeSelectionChanged($event)"
         >
           <dxo-header-filter [visible]="true"></dxo-header-filter>
           <dxo-scrolling mode="virtual"></dxo-scrolling>
-          <dxo-selection mode="multiple"></dxo-selection>
+          <dxo-selection mode="multiple" [recursive]="true"></dxo-selection>
           <dxi-column dataField="code" caption="Mã"></dxi-column>
           <dxi-column dataField="name" caption="Tên"></dxi-column>
         </dx-tree-list>
@@ -140,16 +167,20 @@
     <!-- Hàng 4: Bảng quyền chiếm toàn bộ chiều ngang -->
     <div style="margin-bottom: 8px">
       <dx-data-grid
-        [dataSource]="permissionList"
-        [height]="180"
-        [showBorders]="true"
-        [width]="'50%'"
-        [selection]="{ mode: 'single' }"
-        (onSelectionChanged)="onPermissionSelectionChanged($event)"
-        (onCellValueChanged)="onPermissionCellValueChanged($event)"
-        (onRowPrepared)="onPermissionRowPrepared($event)"
+  [dataSource]="permissionList"
+  [height]="180"
+  [showBorders]="true"
+  [width]="'50%'"
+  keyExpr="id"
+  [selection]="{ mode: 'single' }"
+  [selectedRowKeys]="getSelectedPermissionKeys()"
+  [focusedRowEnabled]="true"
+  (onSelectionChanged)="onPermissionSelectionChanged($event)"
+  (onCellValueChanged)="onPermissionCellValueChanged($event)"
+  (onRowPrepared)="onPermissionRowPrepared($event)"
       >
         <dxi-column
+          dataField="Chọn"
           dataType="boolean"
           [width]="80"
           [allowEditing]="true"

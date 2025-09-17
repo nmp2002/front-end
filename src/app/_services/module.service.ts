@@ -30,4 +30,12 @@ export class ModuleService {
       httpOptions
     );
   }
+    // Cập nhật vai trò module
+    updateModuleRole(moduleRole: any): Observable<any> {
+      return this.http.put<any>(
+        this.baseURL + 'updateModuleRole',
+        moduleRole,
+        httpOptions
+      );
+    }
 }
