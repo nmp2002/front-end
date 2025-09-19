@@ -13,7 +13,6 @@ import {
   FormGroup,
   Validators,
 } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 
 import { ChangeDetectorRef } from '@angular/core';
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -24,11 +23,7 @@ import { ActivatedRoute } from '@angular/router';
 import { TblNationality } from '../../../model/TblNationality';
 import {
   catchError,
-  debounceTime,
-  distinctUntilChanged,
   of,
-  skipWhile,
-  switchMap,
   tap,
 } from 'rxjs';
 import * as moment from 'moment';
@@ -50,6 +45,7 @@ import { TblVisaType } from 'src/app/model/TblVisaType';
 import { TblVisaOffice } from 'src/app/model/TblVisaOffice';
 import { TblGuests } from 'src/app/model/tblGuests';
 import { TblCurrency } from 'src/app/model/TblCurrency';
+import { Location } from '@angular/common';
 
 @Component({
   selector: 'app-reservation',
@@ -164,12 +160,12 @@ export class ReservationComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private dialog: MatDialog,
     private cdr: ChangeDetectorRef,
     private cdRef: ChangeDetectorRef,
     private roomsService: RoomsService,
     private reservationsService: ReservationsService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {
     this.form = this.fb.group({
       resCode: [''],
@@ -402,7 +398,18 @@ export class ReservationComponent implements OnInit {
       this.previousRoomId = params['roomId'] || '';
     });
   }
+  selectSearchGuest(guest: any) {
+    console.log(guest);
 
+    this.form.patchValue({
+      guestId: guest.id,
+      ...guest,
+      gender: guest.gender == 1 ? 'Nam' : 'Nữ',
+      guest: {
+        ...guest,
+      },
+    });
+  }
   listenToReservationChanges() {
     // Đã chuyển auto-fill sang blur, không còn lắng nghe valueChanges ở đây
 
@@ -1843,8 +1850,8 @@ export class ReservationComponent implements OnInit {
     today.setHours(0, 0, 0, 0);
     const arrival = new Date(arrivalDate);
     arrival.setHours(0, 0, 0, 0);
-  // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
-  return (status === 3 && arrival < today) || arrival > today;
+    // Disable nếu đã check-in (status === 3) và ngày đến < hôm nay
+    return (status === 3 && arrival < today) || arrival > today;
   }
   loadBookingSource(): void {
     this.reservationsService.getBookingSource().subscribe(
@@ -2058,7 +2065,7 @@ export class ReservationComponent implements OnInit {
     );
   }
   onPaymentTypeChanged(e: any) {
-    // console.log('Giá trị được chọn:', e.value); 
+    // console.log('Giá trị được chọn:', e.value);
     this.selectedPaymentType = e.value;
 
     if (this.selectedPaymentType === 9) {
@@ -3326,9 +3333,9 @@ export class ReservationComponent implements OnInit {
       linkGuestRequest,
       rackRateRequest,
     };
-  //  console.log ('arrivalDate được gửi:', reservationRequest.arrivalDate);
-  //   console.log('firstName', guestRequest.firstName);
-  //   console.log('reservationRequest:', reservationRequest);
+    //  console.log ('arrivalDate được gửi:', reservationRequest.arrivalDate);
+    //   console.log('firstName', guestRequest.firstName);
+    //   console.log('reservationRequest:', reservationRequest);
     // Gọi API tạo hoặc cập nhật reservation
 
     this.reservationsService
@@ -3452,8 +3459,9 @@ export class ReservationComponent implements OnInit {
     // console.log('📌 Giá mới cập nhật từ con:', newCost);
     this.cost = newCost;
   }
+
   goToDashboard() {
-    this.router.navigate(['/dashboard']);
+    this.location.back();
   }
   reloadDepositPayments(newData: any[]) {
     this.depositPayments = newData;

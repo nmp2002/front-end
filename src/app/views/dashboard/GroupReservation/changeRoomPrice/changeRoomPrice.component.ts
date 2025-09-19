@@ -87,6 +87,8 @@ export class ChangeRoomPriceComponent implements OnInit {
     this.openDetailDialog(rowData.data);
   }
 
+
+
   // Hàm mở dialog chi tiết (ví dụ)
   openDetailDialog(rowData: any) {
     this.reservationsService

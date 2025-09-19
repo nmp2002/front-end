@@ -54,7 +54,10 @@
                       [height]="25"
                       [width]="175"
                     ></dx-text-box>
-                    <dx-button [width]="125" [height]="25"
+                    <dx-button
+                      [width]="125"
+                      [height]="25"
+                      (onClick)="isFindGroupVisible = true"
                       >Tìm theo mã</dx-button
                     >
                   </div>
@@ -1306,3 +1309,13 @@
   [dataCurrency]="dataCurrency"
   [currencyId]="this.form.get('groupResRequest.currencyId')?.value"
 ></app-deposit-modal>
+<app-find-group-modal
+  *ngIf="isFindGroupVisible"
+  [isFindGroupVisible]="isFindGroupVisible"
+  (close)="closeFindGroupModal()"
+  (select)="onGroupSelected($event)"
+  [dataNationality]="dataNationality"
+  [dataCompanies]="dataCompanies"
+  [roomTypes]="roomTypes"
+  [allRooms]="allRooms"
+></app-find-group-modal>
