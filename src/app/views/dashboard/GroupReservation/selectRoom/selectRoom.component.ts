@@ -211,7 +211,7 @@ export class SelectRoomComponent implements OnInit {
         this.roomData,
         this.groupGuestList
       );
-      // console.log('roomData:', this.roomDataValue);
+      console.log('groupGuestList:', this.groupGuestList);
       this.roomDataValueChange.emit(this.roomData);
       this.groupGuestListChange.emit(this.groupGuestList);
       this.updateTotalSelectedRooms();
@@ -302,7 +302,7 @@ export class SelectRoomComponent implements OnInit {
               price: 0,
               currency: 'VND',
               note: '',
-              id: room.roomId + Date.now(),
+              id: room.id + Date.now(),
               roomId: room.id,
               nightRate: cost.cost ?? 0,
               totalRate: cost.cost * nights,

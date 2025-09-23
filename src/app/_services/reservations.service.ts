@@ -69,6 +69,15 @@ export class ReservationsService {
       .toUpperCase(); // Chuyển toàn bộ thành chữ hoa
   }
 
+  //search guest
+  searchGuests(model: any): Observable<TblGuests[]> {
+    return this.http.put<any>(
+      `${this.baseURL}searchGuests`,
+      model,
+      httpOptions
+    );
+  }
+
   // Lấy danh sách reservations theo arrivalDate và departureDate
   getReservationByArrivalDeparture(
     arrivalDate: Date,
@@ -625,10 +634,10 @@ export class ReservationsService {
       httpOptions
     );
   }
-   searchGuestInvoice(model: any): Observable<TblGuestInvoice[]> {
-      const url = this.baseURL + 'searchCashier';
-      return this.http.post<TblGuestInvoice[]>(url, model, httpOptions);
-    }
+  searchGuestInvoice(model: any): Observable<TblGuestInvoice[]> {
+    const url = this.baseURL + 'searchCashier';
+    return this.http.post<TblGuestInvoice[]>(url, model, httpOptions);
+  }
 
   roomChargeRequest(
     resCode: number,
@@ -644,13 +653,12 @@ export class ReservationsService {
       nights: nights,
       nightRate: nightRate,
       reserList: reserList,
-      currency: currency
+      currency: currency,
     };
     return this.http.put<any>(`${this.baseURL}roomPrice`, request, httpOptions);
   }
-    getMaxInvoice(): Observable<any> {
-      console.log("URL gọi đến:", this.baseURL + 'max-invoice');
-      return this.http.get<any>(this.baseURL + 'max-invoice', httpOptions);
-    }
-
+  getMaxInvoice(): Observable<any> {
+    console.log('URL gọi đến:', this.baseURL + 'max-invoice');
+    return this.http.get<any>(this.baseURL + 'max-invoice', httpOptions);
+  }
 }

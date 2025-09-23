@@ -1,0 +1,28 @@
+.form-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px; // Tạo khoảng cách giữa label và input
+  // margin-bottom: 10px;
+  label {
+    min-width: 80px; // Đặt độ rộng tối thiểu để các label thẳng hàng
+    text-align: right; // Căn phải để label gọn gàng
+    font-weight: 500; // Đậm hơn một chút để dễ nhìn
+    font-size: 12px;
+  }
+
+  dx-text-box,
+  dx-select-box,
+  dx-date-box {
+    flex-grow: 1; // Để các input mở rộng ra hết phần còn lại
+    width: 100%;
+  }
+}
+.findGroup ::ng-deep {
+  .dx-row {
+    height: 30px !important;
+  }
+}
+.modal-body {
+  padding: 20px; // Tăng padding để form thoáng hơn
+}

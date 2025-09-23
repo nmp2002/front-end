@@ -90,6 +90,13 @@ export class GroupReservationsService {
       httpOptions
     );
   }
+  searchGroups(request: any): Observable<any> {
+    return this.http.put<any>(
+      `${this.baseURL}searchGroups`,
+      request,
+      httpOptions
+    );
+  }
   getDeposit(resCode: number): Observable<any> {
     return this.http.get<any>(
       `${this.baseURL}getDeposit?id=${resCode}`,

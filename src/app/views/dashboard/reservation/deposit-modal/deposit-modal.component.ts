@@ -108,7 +108,7 @@ export class DepositModalComponent implements OnInit {
     });
 
     this.loadPaymentOption();
-    console.log('data:', this.depositForm.value);
+    // console.log('data:', this.depositForm.value);
 
     if (this.depositPayments && Array.isArray(this.depositPayments)) {
       this.dataGridData = [...this.depositPayments];
@@ -420,7 +420,7 @@ export class DepositModalComponent implements OnInit {
         }));
         this.depositForm
           .get('paymentId')
-          ?.setValue(data.find((n) => n.isDefault)?.id);
+          ?.setValue(data[0].isDefault);
         // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
@@ -430,14 +430,14 @@ export class DepositModalComponent implements OnInit {
   }
 
   onPaymentTypeChanged(e: any) {
-    console.log('Giá trị được chọn:', e.value);
+    // console.log('Giá trị được chọn:', e.value);
     this.selectedPaymentType = e.value;
 
     if (this.selectedPaymentType === 9) {
-      console.log('Gọi loadCredit()...');
+      // console.log('Gọi loadCredit()...');
       this.loadCredit();
     } else {
-      console.log('Không phải phương thức ID = 9, xóa dataCredit');
+      // console.log('Không phải phương thức ID = 9, xóa dataCredit');
       this.dataCredit = [];
       this.selectedCreditCard = null;
     }
