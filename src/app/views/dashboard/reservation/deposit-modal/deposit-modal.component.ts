@@ -430,14 +430,14 @@ export class DepositModalComponent implements OnInit {
   }
 
   onPaymentTypeChanged(e: any) {
-    console.log('Giá trị được chọn:', e.value);
+    // console.log('Giá trị được chọn:', e.value);
     this.selectedPaymentType = e.value;
 
     if (this.selectedPaymentType === 9) {
-      console.log('Gọi loadCredit()...');
+      // console.log('Gọi loadCredit()...');
       this.loadCredit();
     } else {
-      console.log('Không phải phương thức ID = 9, xóa dataCredit');
+      // console.log('Không phải phương thức ID = 9, xóa dataCredit');
       this.dataCredit = [];
       this.selectedCreditCard = null;
     }

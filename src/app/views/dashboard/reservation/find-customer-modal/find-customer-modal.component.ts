@@ -23,6 +23,7 @@ export class FindCustomerModalComponent {
   @Input() roomTypes: any[] = [];
   @Input() allRooms: any[] = [];
   @Output() close = new EventEmitter<void>(); // Sự kiện để thông báo khi modal đóng
+  @Output() select = new EventEmitter<any>(); // Sự kiện để thông báo khi modal chọn
   constructor(
     public dialog: MatDialog,
     private reservationsService: ReservationsService
@@ -59,6 +60,55 @@ export class FindCustomerModalComponent {
   onClose(): void {
     this.close.emit(); // Phát ra sự kiện khi đóng modal
   }
+  onSelect(): void {
+    let guest = this.customers.find(
+      (customer) => customer.index === this.selectedRowKeys[0]
+    );
+
+    this.select.emit(guest);
+    this.close.emit(); // Đóng modal sau khi chọn
+  }
+
+  onOptionChange(field: keyof typeof this.searchCriteria, value: boolean) {
+    // 👇 phải tự gán lại để searchCriteria cập nhật
+    this.searchCriteria[field] = value;
+
+    const count =
+      +this.searchCriteria.khachDen +
+      +this.searchCriteria.khachDi +
+      +this.searchCriteria.inHouse +
+      +this.searchCriteria.khachDoi;
+    console.log(this.searchCriteria);
+
+    if (count === 4) {
+      setTimeout(() => {
+        this.searchCriteria.khachDen = false;
+        this.searchCriteria.khachDi = false;
+        this.searchCriteria.inHouse = false;
+        this.searchCriteria.khachDoi = false;
+        this.searchCriteria.tatCa = true;
+      });
+    } else if (count === 0) {
+      this.searchCriteria.tatCa = true;
+    } else {
+      this.searchCriteria.tatCa = false;
+    }
+  }
+
+  onTatCaChange(value: boolean) {
+    this.searchCriteria.tatCa = value;
+
+    // Khi thay đổi "Tất cả" -> clear 4 ô con
+    if (!value) {
+      this.searchCriteria.tatCa = true;
+      return;
+    }
+    this.searchCriteria.khachDen = false;
+    this.searchCriteria.khachDi = false;
+    this.searchCriteria.inHouse = false;
+    this.searchCriteria.khachDoi = false;
+  }
+
   onNgayDiChange(e: any): void {
     // Bỏ qua nếu change không phải do user (do code set lại value)
     if (!e.event) return;
@@ -84,7 +134,6 @@ export class FindCustomerModalComponent {
         this.searchCriteria.ngayDi = null; // model
         e.component.option('value', null); // UI
       });
-
     }
   }
   onRoomTypeChange(e: any): void {
@@ -96,7 +145,7 @@ export class FindCustomerModalComponent {
       this.searchCriteria.phongSo = null;
     } else {
       this.roomFilter = this.allRooms.filter(
-        (room) => room.roomTypeId === e.value
+        (room) => room.roomTypeCode === e.value
       );
       this.searchCriteria.phongSo = null;
     }

@@ -1572,6 +1572,7 @@
   *ngIf="isFindCustomerModalOpen"
   [isFindCustomerModalOpen]="isFindCustomerModalOpen"
   (close)="closeFindCustomerModal()"
+  (select)="selectSearchGuest($event)"
   [dataNationality]="dataNationality"
   [dataCompanies]="dataCompanies"
   [roomTypes]="roomTypes"

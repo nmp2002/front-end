@@ -5,7 +5,7 @@
   [closeOnOutsideClick]="false"
   [width]="830"
   [height]="615"
-  title="Find group, guest"
+  title="Tìm kiếm khách"
   (onHiding)="onClose()"
 >
   <div class="findCustomer">
@@ -168,25 +168,35 @@
         <div class="form-group">
           <dx-check-box
             text="Khách đến"
-            [(value)]="searchCriteria.khachDen"
+            [value]="searchCriteria.khachDen"
+            (onValueChanged)="onOptionChange('khachDen', $event.value)"
           ></dx-check-box>
+
           <dx-check-box
             text="Khách đi"
-            [(value)]="searchCriteria.khachDi"
+            [value]="searchCriteria.khachDi"
+            (onValueChanged)="onOptionChange('khachDi', $event.value)"
           ></dx-check-box>
+
           <dx-check-box
             text="In house"
-            [(value)]="searchCriteria.inHouse"
+            [value]="searchCriteria.inHouse"
+            (onValueChanged)="onOptionChange('inHouse', $event.value)"
           ></dx-check-box>
+
           <dx-check-box
             text="Khách đợi"
-            [(value)]="searchCriteria.khachDoi"
+            [value]="searchCriteria.khachDoi"
+            (onValueChanged)="onOptionChange('khachDoi', $event.value)"
           ></dx-check-box>
+
           <dx-check-box
             text="Tất cả"
-            [(value)]="searchCriteria.tatCa"
+            [value]="searchCriteria.tatCa"
+            (onValueChanged)="onTatCaChange($event.value)"
           ></dx-check-box>
         </div>
+
         <div class="form-group">
           <dx-button
             text="Tìm kiếm"
@@ -200,7 +210,7 @@
             type="normal"
             [width]="70"
             [height]="30"
-            (onClick)="onClose()"
+            (onClick)="onSelect()"
           ></dx-button>
           <dx-button
             text="Xóa trắng"
@@ -224,6 +234,9 @@
           keyExpr="index"
           height="370"
           [showBorders]="true"
+          [(selectedRowKeys)]="selectedRowKeys"
+          [hoverStateEnabled]="true"
+          noDataText="Không có dữ liệu để hiển thị"
         >
           <dxo-scrolling mode="virtual"></dxo-scrolling>
           <dxo-selection

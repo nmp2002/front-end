@@ -1,17 +1,5 @@
-import {
-  Component,
-  Inject,
-  OnInit,
-  ViewChild,
-  ViewEncapsulation,
-} from '@angular/core';
-import {
-  FormArray,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  Validators,
-} from '@angular/forms';
+import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 import { ReservationsService } from '../../../_services/reservations.service';
 import { TblMarketSource } from '../../../model/TblMarketSource';
@@ -29,12 +17,13 @@ import { GroupReservationsService } from 'src/app/_services/groupReservations.se
 import { TblBookingSource } from 'src/app/model/TblBookingSource';
 import { TblCompanies } from 'src/app/model/TblCompanies';
 import Swal from 'sweetalert2';
-import { Location } from '@angular/common';
 import { TblGuestType } from 'src/app/model/TblGuestType';
 import { firstValueFrom, Observable } from 'rxjs';
 import { TblCurrency } from 'src/app/model/TblCurrency';
-import { da } from 'date-fns/locale';
+import { Location } from '@angular/common';
 import { TblDepositPayment } from 'src/app/model/TblDepositPayment';
+import { RoomsService } from 'src/app/_services/rooms.service';
+import { group } from 'console';
 
 @Component({
   selector: 'app-group-reservation',
@@ -55,6 +44,7 @@ export class GroupReservationComponent implements OnInit {
   isReadOnly = true;
   isUpdate = false;
   isGroupFormVisible = false;
+  isFindGroupVisible = false;
   groupGuestList: any[] = [];
   groupGuestListUpdate: any[] = [];
   selectedPaymentType: any;
@@ -75,6 +65,8 @@ export class GroupReservationComponent implements OnInit {
   dataRateType: { id: number | undefined; name: string | undefined }[] = [];
   dataBookingSource: { id: number | undefined; name: string | undefined }[] =
     [];
+  roomTypes: any[] = [];
+  allRooms: TblRooms[] = [];
   roomPriceData: any;
   roomCost: any[] = [];
   dataRoomArea: any[] = [];
@@ -100,7 +92,9 @@ export class GroupReservationComponent implements OnInit {
     private route: ActivatedRoute,
     private reservationsService: ReservationsService,
     private groupResService: GroupReservationsService,
-    private router: Router
+    private roomsService: RoomsService,
+    private router: Router,
+    private location: Location
   ) {
     this.form = this.fb.group({
       groupResRequest: this.fb.group({
@@ -224,6 +218,7 @@ export class GroupReservationComponent implements OnInit {
     this.loadRoomCost();
     this.loadRoomTypes();
     this.loadCurrency();
+    this.loadRoomData();
   }
   get someGroupResControl() {
     return this.form.get('groupResRequest') as FormControl;
@@ -278,6 +273,7 @@ export class GroupReservationComponent implements OnInit {
       res.groupResRequest.departureTime = this.secondsToTimeString(
         res.groupResRequest.departureTime
       );
+      this.roomTypes = res.roomTypes;
       this.form.patchValue(res, { emitEvent: false });
       // Đồng bộ kiểu dữ liệu: backend trả 0/1 -> UI checkbox cần boolean
       try {
@@ -356,6 +352,11 @@ export class GroupReservationComponent implements OnInit {
   };
   reloadDepositPayments(newData: any[]) {
     this.depositPayments = newData;
+  }
+  loadRoomData() {
+    this.roomsService.getRooms().subscribe((data) => {
+      this.allRooms = data;
+    });
   }
   loadRoomTypes() {
     this.reservationsService.getRoomType().subscribe((data) => {
@@ -598,6 +599,9 @@ export class GroupReservationComponent implements OnInit {
       });
     }
   }
+  closeFindGroupModal() {
+    this.isFindGroupVisible = false;
+  }
   loadCurrency(): void {
     this.reservationsService.getCurrency().subscribe(
       (data: TblCurrency[]) => {
@@ -659,7 +663,19 @@ export class GroupReservationComponent implements OnInit {
   updateDataField(fieldName: string, value: any): void {
     this.form.get(fieldName)?.setValue(value);
   }
-
+  onGroupSelected(event: any) {
+    console.log(event);
+    
+    if (event && event.id) {
+      this.form.patchValue({
+        groupResRequest: {
+          groupId: event.id,
+          groupCode: event.groupCode,
+          group: { ...event },
+        },
+      });
+    }
+  }
   handleRowUpdated(e: any) {
     const updatedRow = e.data;
     const roomCode = updatedRow.roomCode;
@@ -938,10 +954,27 @@ export class GroupReservationComponent implements OnInit {
           ...this.groupGuestList,
           ...this.groupGuestListUpdate,
         ];
+
         this.changePrice = false;
         this.updatePeoPleAndCost();
         if (linkGuest.resId) {
           this.form.get('deleteLinkGuest')?.value.push(linkGuest);
+        } else {
+          //kiểm tra nếu không còn khách nào trong phòng vừa xóa thì cũng xóa khỏi mảng selectroom
+          if (
+            !this.dataSource.find(
+              (guest) => guest.roomCode === linkGuest.roomCode
+            )
+          ) {
+            this.roomData.forEach((group) => {
+              group.childRooms.forEach((room: any) => {
+                if (room.roomCode === linkGuest.roomCode) {
+                  room.selected = false;
+                  group.selected -= 1;
+                }
+              });
+            });
+          }
         }
       }
     });
@@ -1387,7 +1420,8 @@ export class GroupReservationComponent implements OnInit {
     }
     this.updatePeoPleAndCost();
   }
+
   exit() {
-    this.router.navigate(['/']);
+    this.location.back();
   }
 }
