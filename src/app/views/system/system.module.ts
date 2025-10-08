@@ -46,6 +46,7 @@ import { SystemRoutingModule } from './system-routing.module';
 
 import { NgSelectModule } from '@ng-select/ng-select';
 import { SystemSetupComponent } from './setup/setup.component';
+import { DevExtremeModule } from "devextreme-angular";
 
 
 @NgModule({
@@ -86,8 +87,9 @@ import { SystemSetupComponent } from './setup/setup.component';
     MatDatepickerModule,
     MatNativeDateModule,
     TextMaskModule,
-    NgSelectModule
-  ],
+    NgSelectModule,
+    DevExtremeModule
+],
   declarations:[SystemSetupComponent]
 })
 export class SystemModule { }

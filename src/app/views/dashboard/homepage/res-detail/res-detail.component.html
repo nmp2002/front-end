@@ -20,8 +20,8 @@
           font-family: Tahoma, Arial, sans-serif;
         "
       >
-        <!-- Guest detail: chỉ hiện nếu không có groupResId -->
-        <ng-container *ngIf="!detailReservation.groupResId">
+        <!-- Guest detail: chỉ hiện nếu KHÔNG có group -->
+        <ng-container >
           <div style="display: flex; align-items: center; margin-bottom: 2px">
             <span style="font-weight: bold">Guest detail</span>
             <span
@@ -42,8 +42,8 @@
                     <div>
                       Ngày sinh:
                       {{
-                        guest.birthDate
-                          ? (guest.birthDate | date : "dd/MM/yyyy")
+                        guest.birthday
+                          ? (guest.birthday | date : "dd/MM/yyyy")
                           : ""
                       }}
                     </div>
@@ -54,8 +54,8 @@
           </ng-container>
         </ng-container>
 
-        <!-- Group detail: chỉ hiện nếu có groupResId -->
-        <ng-container *ngIf="detailReservation.groupResId">
+        <!-- Group detail: chỉ hiện nếu CÓ group -->
+        <ng-container *ngIf="groupInfo">
           <div style="display: flex; align-items: center; margin: 6px 0 2px 0">
             <span style="font-weight: bold">Group detail</span>
             <span
@@ -63,29 +63,27 @@
             ></span>
           </div>
           <div style="display: flex; justify-content: space-between">
-            <div>Mã nhóm: {{ detailReservation.groupCode || "" }}</div>
-            <div>Group Rsrv#: {{ detailReservation.groupResId || "" }}</div>
+            <div>Mã nhóm: {{ groupInfo.resCode || "" }}</div>
+            <div>Group Rsrv#: {{ groupInfo.id || "" }}</div>
           </div>
-          <div>Tên nhóm: {{ detailReservation.groupName || "" }}</div>
+          <div>Tên nhóm: {{ groupInfo.name || "" }}</div>
           <div style="display: flex; justify-content: space-between">
-            <div>Tổng số phòng: {{ detailReservation.numRooms || "" }}</div>
+            <div>Tổng số phòng: {{ groupInfo.rooms || "" }}</div>
             <div>
               Tổng số khách:
-              {{
-                detailReservation.numGuests || detailReservation.numGuest || ""
-              }}
+              {{ (groupInfo.adults || 0) + (groupInfo.children || 0) }}
             </div>
           </div>
-          <div>Công ty: {{ detailReservation.company || "" }}</div>
-          <div>Người đặt: {{ detailReservation.booker || "" }}</div>
-          <div>Số điện thoại: {{ detailReservation.bookerPhone || "" }}</div>
-          <div>Email: {{ detailReservation.bookerEmail || "" }}</div>
+          <div>Công ty: {{ groupInfo.company || "" }}</div>
+          <div>Người đặt: {{ groupInfo.booker || "" }}</div>
+          <div>Số điện thoại: {{ groupInfo.bookerPhone || "" }}</div>
+          <div>Email: {{ groupInfo.bookerEmail || "" }}</div>
           <div style="margin: 2px 0 2px 0"><b>Ghi chú:</b></div>
           <div style="white-space: pre-line; color: #b00">
-            {{ detailReservation.note || "" }}
+            {{ groupInfo.note || detailReservation.note || "" }}
           </div>
           <div style="white-space: pre-line; color: #333">
-            {{ detailReservation.groupNote || "" }}
+            {{ groupInfo.groupNote || "" }}
           </div>
         </ng-container>
 

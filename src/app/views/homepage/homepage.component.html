@@ -4,7 +4,7 @@
       class="module-card"
       *ngFor="let module of modules"
       [class.disabled]="module.disabled"
-      (click)="!module.disabled && navigate(module.route!)"
+  (click)="!module.disabled && navigate(module.url!)"
       [attr.aria-disabled]="module.disabled"
       tabindex="0"
     >

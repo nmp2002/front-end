@@ -28,16 +28,46 @@ const routes: Routes = [
         canActivate: [AuthGuardService],
       },
 
+      // Single-token payload route (Base64URL of JSON: {resCode, arrival, departure, roomId?})
+      {
+        path: 'reservation/:payload',
+        component: ReservationComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Thông tin phòng' },
+      },
+
+      {
+        path: 'reservation/:resCode/:arrival/:departure/:roomId',
+        component: ReservationComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Thông tin phòng' },
+      },
+      {
+        path: 'reservation/:resCode/:arrival/:departure',
+        component: ReservationComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Thông tin phòng' },
+      },
+      {
+        path: 'reservation/:resCode',
+        component: ReservationComponent,
+        canActivate: [AuthGuardService],
+        data: {
+          title: 'Thông tin phòng',
+        },
+      },
       {
         path: 'reservation',
         component: ReservationComponent,
+        canActivate: [AuthGuardService],
         data: {
-          title: 'Thông tin sân',
+          title: 'Thông tin phòng',
         },
       },
       {
         path: 'groupReservation',
         component: GroupReservationComponent,
+         canActivate: [AuthGuardService],
         data: {
           title: 'Thông tin sân',
         },
@@ -45,6 +75,7 @@ const routes: Routes = [
       {
         path: 'packages-history',
         component: PackagesHistoryComponent,
+        canActivate: [AuthGuardService],
         data: {
           title: 'Lịch sử dịch vụ',
         },
@@ -52,6 +83,7 @@ const routes: Routes = [
       {
         path: 'folio-history',
         component: FolioHistoryComponent,
+        canActivate: [AuthGuardService],
         data: {
           title: 'Lịch sử dịch vụ',
         },
@@ -59,6 +91,7 @@ const routes: Routes = [
       {
         path: 'account-payment/:guestResId',
         component: AccountPaymentComponent,
+        canActivate: [AuthGuardService],
         data: {
           title: 'Lịch sử dịch vụ',
         },
@@ -67,6 +100,7 @@ const routes: Routes = [
       {
         path: 'cashier-management',
         component: CashierManagementComponent,
+        canActivate: [AuthGuardService],
         data: {
           title: 'Lịch sử dịch vụ',
         },
@@ -74,6 +108,7 @@ const routes: Routes = [
       {
         path: 'cashier-management/deposit-payment',
         component: DepositPaymentListPageComponent,
+        canActivate: [AuthGuardService],
         data: {
           title: 'Lịch sử dịch vụ',
         },
@@ -81,6 +116,7 @@ const routes: Routes = [
         {
         path: 'guest-folio-history',
         component: GuestFolioHistoryComponent,
+        canActivate: [AuthGuardService],
         data: {
           title: 'Lịch sử dịch vụ',
         },

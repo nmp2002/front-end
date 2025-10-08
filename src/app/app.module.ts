@@ -12,7 +12,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { DatePipe, DecimalPipe} from '@angular/common';
-import { DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
+import { DxDataGridModule, DxScrollViewModule, DxTextBoxModule } from 'devextreme-angular';
 import { DxButtonModule } from 'devextreme-angular'; // nếu có dùng button
 import { CommonModule } from '@angular/common'; // Cho *ngIf, *ngFor, ngClass
 

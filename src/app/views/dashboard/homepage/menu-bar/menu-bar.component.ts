@@ -1,6 +1,7 @@
 
 import { Component, Input } from '@angular/core';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TokenStorageService } from 'src/app/_services/token-storage.service';
 
 @Component({
   selector: 'app-menu-bar',
@@ -13,27 +14,29 @@ export class MenuBarComponent {
   isServicePopupVisible = false;
   isFindCustomerModalOpen = false;
   @Input() disabledMenuItems: { [menu: string]: number[] } = {};
-  menuItems1 = [
-    { id: 1, name: 'Lịch sử người dùng' },
-    { id: 2, name: 'Đổi mật khẩu' },
-    { id: 3, name: 'Log off' },
-    { id: 4, name: 'Quản lí người dùng' },
+  public filteredMenuItems1: Array<{ id: number; name: string; code: string }> = [];
+  public filteredMenuItems3: Array<{ id: number; name: string; code: string }> = [];
+  menuItems1: Array<{ id: number; name: string; code: string }> = [
+  { id: 1, name: 'Lịch sử người dùng', code: 'mnuUserLog' },
+  { id: 2, name: 'Đổi mật khẩu', code: '' },
+  { id: 3, name: 'Log off', code: '' },
+  { id: 4, name: 'Quản lí người dùng', code: 'mnuUserManager' },
   ];
   menuItems2 = [
     { id: 1, name: 'Sơ đồ theo giờ' },
     { id: 2, name: 'Sơ đồ theo ngày' },
   ];
-  menuItems3 = [
-    { id: 1, name: 'Tìm phòng rỗi' },
-    { id: 2, name: 'Chỉnh sửa đặt phòng khách lẻ' },
-    { id: 3, name: 'Xoá đặt phòng' },
-    { id: 4, name: 'Huỷ đặt phòng' },
-    { id: 5, name: 'Chỉnh sửa đặt phòng khách đoàn' },
-    { id: 6, name: 'Huỷ đặt phòng khách đoàn' },
-    { id: 7, name: 'Xoá đặt phòng khách đoàn' },
-    { id: 8, name: 'Tạo đặt phòng' },
-    { id: 9, name: 'Tìm kiếm đặt phòng' },
-    { id: 10, name: 'Tìm kiếm đặt phòng huỷ' },
+  menuItems3: Array<{ id: number; name: string; code: string }> = [
+    { id: 1, name: 'Tìm phòng rỗi', code: 'mnuFindRoom' },
+    { id: 2, name: 'Chỉnh sửa đặt phòng khách lẻ', code: 'mnuEditIndividualReservation' },
+    { id: 3, name: 'Xoá đặt phòng', code: 'mnuDeleteReservation' },
+    { id: 4, name: 'Huỷ đặt phòng', code: 'mnuCancelReservation' },
+    { id: 5, name: 'Chỉnh sửa đặt phòng khách đoàn', code: 'mnuEditGroupReservation' },
+    { id: 6, name: 'Huỷ đặt phòng khách đoàn', code: 'mnuCancelGroupReservation' },
+    { id: 7, name: 'Xoá đặt phòng khách đoàn', code: 'mnuDeleteGroupReservation' },
+    { id: 8, name: 'Tạo đặt phòng', code: 'mnuCreateReservation' },
+    { id: 9, name: 'Tìm kiếm đặt phòng', code: 'mnuSearchReservation' },
+    { id: 10, name: 'Tìm kiếm đặt phòng huỷ', code: 'mnuSearchCancelledReservation' },
   ];
   menuItems4 = [
     { id: 1, name: 'Dự kiến khách đến' },
@@ -105,15 +108,32 @@ export class MenuBarComponent {
     { id: 6, name: 'Tìm kiếm hồ sơ công ty' },
   ];
 
-  constructor(private router: Router) { }
+  constructor(private router: Router, public tokenStorage: TokenStorageService, private activatedRoute: ActivatedRoute,) { }
   ngOnInit() {
     this.updateMenu5Disabled();
     this.applyDisabledItems();
+    // Tính toán danh sách menu quản trị theo quyền một lần khi khởi tạo
+    this.filteredMenuItems1 = this.menuItems1.filter(item =>
+      !item.code || this.tokenStorage.isShowButton(item.code, this.activatedRoute)
+    );
+    console.log('[filteredMenuItems1]', this.filteredMenuItems1);
+    // Tính toán danh sách Đặt phòng theo quyền
+    this.filteredMenuItems3 = this.menuItems3.filter(item =>
+      !item.code || this.tokenStorage.isShowButton(item.code, this.activatedRoute)
+    );
   }
 
   ngOnChanges() {
     this.updateMenu5Disabled();
     this.applyDisabledItems();
+    // Cập nhật lại khi có thay đổi input/route
+    this.filteredMenuItems1 = this.menuItems1.filter(item =>
+      !item.code || this.tokenStorage.isShowButton(item.code, this.activatedRoute)
+    );
+    console.log('[filteredMenuItems1]', this.filteredMenuItems1);
+    this.filteredMenuItems3 = this.menuItems3.filter(item =>
+      !item.code || this.tokenStorage.isShowButton(item.code, this.activatedRoute)
+    );
   }
   updateMenu5Disabled() {
     // Chỉ disable nếu chưa check-in
@@ -176,11 +196,12 @@ export class MenuBarComponent {
         break;
     }
   }
-
     onMenu1ItemClick(event: any) {
-    const selectedItemId = event.itemData?.id;
-    if (selectedItemId === 4) {
+    console.log('[onMenu1ItemClick] event:', event);
+    const selectedItemCode = event.itemData?.code;
+    if (selectedItemCode === 'mnuUserManager') {
       this.isVisible = true;
+      console.log('[onMenu1ItemClick] Mở dialog Quản lí người dùng');
     }
     // Xử lý các mục khác nếu cần
   }

@@ -4,5 +4,6 @@ export class TblModules {
     code?: string;
     name?: string;
     description?: string;
-
+    url?: string;
+    icon?: string
 }

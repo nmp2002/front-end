@@ -323,7 +323,7 @@
             >Mã đặt phòng</label
           >
           <dx-text-box
-            [value]="selectedReservation.resCode"
+            [value]="displayResCode"
             [width]="'100%'"
             [height]="'25px'"
           ></dx-text-box>
@@ -912,3 +912,10 @@
   [currentTime]="currentTime"
   (close)="isPaymentExtensionVisible = false"
 ></app-payment-extension>
+
+<change-room-price
+  *ngIf="isOpenChangePrice"
+  [(isOpenChangePrice)]="isOpenChangePrice"
+  [roomPriceData]="roomPriceData"
+  [khoiTao]="khoiTao"
+></change-room-price>

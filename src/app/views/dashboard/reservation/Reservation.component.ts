@@ -320,7 +320,7 @@ export class ReservationComponent implements OnInit {
   }
   ngOnInit(): void {
     this.initForm();
-    this.handleQueryParams();
+    this.handleRouteParamsSafe();
     this.loadMasterData();
     this.listenToReservationChanges();
     this.selectDefaultRepresentative();
@@ -348,6 +348,203 @@ export class ReservationComponent implements OnInit {
     this.loadVisaOffice();
     this.loadVisaType();
     this.loadCurrency();
+  }
+
+  // Prefer path param + sessionStorage hints; fallback to legacy query params
+  handleRouteParamsSafe() {
+    this.route.paramMap.subscribe((paramMap) => {
+      // New single-token payload support
+      const payload = paramMap.get('payload');
+      if (payload) {
+        let decoded: any = null;
+        try {
+          const json = this.base64UrlDecodeToString(payload);
+          decoded = JSON.parse(json);
+        } catch {}
+        if (decoded && (decoded.resCode !== undefined && decoded.resCode !== null)) {
+          const resCode = Number(decoded.resCode);
+          const arrivalDate = decoded.arrival ? new Date(decoded.arrival) : null;
+          const departureDate = decoded.departure ? new Date(decoded.departure) : null;
+          const roomIdFromPath = decoded.roomId ? Number(decoded.roomId) : null;
+
+          this.loadReservationData(resCode).subscribe({
+            next: () => {
+              if (arrivalDate && departureDate) {
+                const nights = this.calculateNights(arrivalDate, departureDate);
+                this.form.patchValue(
+                  {
+                    resCode,
+                    arrivalDate,
+                    departureDate,
+                    roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+                    nights: isNaN(nights) ? 0 : nights,
+                  },
+                  { emitEvent: false }
+                );
+                const guestsArray = this.form.get('guests') as FormArray;
+                if (guestsArray && guestsArray.length > 0) {
+                  guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+                }
+                this.getAvailableRooms(false);
+                this.isTodayArrival = this.checkIfToday(arrivalDate);
+                if (this.form.get('status')?.value === 3) this.isCheckInTicked = true;
+                this.previousArrivalDate = arrivalDate;
+                this.previousDepartureDate = departureDate;
+                this.previousNights = nights;
+                this.previousRoomId = roomIdFromPath || '' as any;
+              } else {
+                this.applyHintsFromSession(resCode);
+              }
+            },
+            error: () => {
+              // If reservation not found (new booking), still apply payload values
+              if (arrivalDate && departureDate) {
+                const nights = this.calculateNights(arrivalDate, departureDate);
+                this.form.patchValue(
+                  {
+                    resCode,
+                    arrivalDate,
+                    departureDate,
+                    roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+                    nights: isNaN(nights) ? 0 : nights,
+                  },
+                  { emitEvent: false }
+                );
+                const guestsArray = this.form.get('guests') as FormArray;
+                if (guestsArray && guestsArray.length > 0) {
+                  guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+                }
+                this.getAvailableRooms(false);
+                this.isTodayArrival = this.checkIfToday(arrivalDate);
+                if (this.form.get('status')?.value === 3) this.isCheckInTicked = true;
+                this.previousArrivalDate = arrivalDate;
+                this.previousDepartureDate = departureDate;
+                this.previousNights = nights;
+                this.previousRoomId = roomIdFromPath || '' as any;
+              } else {
+                this.applyHintsFromSession(resCode);
+              }
+            },
+          });
+          return;
+        }
+      }
+      const code = paramMap.get('resCode');
+      if (code) {
+        // Try decode Base64URL first, fallback to numeric parsing
+        const resCode = this.decodeResCode(code);
+        // Optional: arrival/departure/roomId from path
+        const arrivalParam = paramMap.get('arrival');
+        const departureParam = paramMap.get('departure');
+        const roomParam = paramMap.get('roomId');
+        let arrivalDate: Date | null = null;
+        let departureDate: Date | null = null;
+        let roomIdFromPath: number | null = null;
+        try {
+          if (arrivalParam) arrivalDate = new Date(this.base64UrlDecodeToString(arrivalParam));
+          if (departureParam) departureDate = new Date(this.base64UrlDecodeToString(departureParam));
+          if (roomParam) {
+            const roomStr = this.base64UrlDecodeToString(roomParam);
+            const roomNum = Number(roomStr);
+            if (!isNaN(roomNum)) roomIdFromPath = roomNum;
+          }
+        } catch {}
+
+        // Load authoritative data by resCode
+        this.loadReservationData(resCode).subscribe({
+          next: () => {
+            if (arrivalDate && departureDate) {
+              const nights = this.calculateNights(arrivalDate, departureDate);
+              this.form.patchValue(
+                {
+                  resCode,
+                  arrivalDate,
+                  departureDate,
+                  roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+                  nights: isNaN(nights) ? 0 : nights,
+                },
+                { emitEvent: false }
+              );
+              const guestsArray = this.form.get('guests') as FormArray;
+              if (guestsArray && guestsArray.length > 0) {
+                guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+              }
+              this.getAvailableRooms(false);
+              this.isTodayArrival = this.checkIfToday(arrivalDate);
+              if (this.form.get('status')?.value === 3) this.isCheckInTicked = true;
+              this.previousArrivalDate = arrivalDate;
+              this.previousDepartureDate = departureDate;
+              this.previousNights = nights;
+              this.previousRoomId = roomIdFromPath || '' as any;
+            } else {
+              this.applyHintsFromSession(resCode);
+            }
+          },
+          error: () => {
+            // If reservation not found (new booking), still apply path params or hints
+            if (arrivalDate && departureDate) {
+              const nights = this.calculateNights(arrivalDate, departureDate);
+              this.form.patchValue(
+                {
+                  resCode,
+                  arrivalDate,
+                  departureDate,
+                  roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+                  nights: isNaN(nights) ? 0 : nights,
+                },
+                { emitEvent: false }
+              );
+              const guestsArray = this.form.get('guests') as FormArray;
+              if (guestsArray && guestsArray.length > 0) {
+                guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+              }
+              if (arrivalDate && departureDate) this.getAvailableRooms(false);
+              this.isTodayArrival = this.checkIfToday(arrivalDate);
+              if (this.form.get('status')?.value === 3) this.isCheckInTicked = true;
+              this.previousArrivalDate = arrivalDate;
+              this.previousDepartureDate = departureDate;
+              this.previousNights = nights;
+              this.previousRoomId = roomIdFromPath || '' as any;
+            } else {
+              this.applyHintsFromSession(resCode);
+            }
+          },
+        });
+        return; // do not process legacy params when route param present
+      }
+      // Fallback to legacy
+      this.handleQueryParams();
+    });
+  }
+
+  private decodeResCode(input: string): number {
+    try {
+      const json = this.base64UrlDecodeToString(input);
+      const maybeNum = Number(json);
+      if (!isNaN(maybeNum)) return maybeNum;
+      try {
+        const parsed = JSON.parse(json);
+        const asNum = Number(parsed);
+        if (!isNaN(asNum)) return asNum;
+      } catch {
+        // not JSON, ignore
+      }
+    } catch {
+      // ignore and fallback
+    }
+    // Fallback: try parse as plain number
+    const n = Number(input);
+    return isNaN(n) ? 0 : n;
+  }
+
+  private base64UrlDecodeToString(input: string): string {
+    // Convert Base64URL to Base64 and restore padding
+    let b64 = input.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = (4 - (b64.length % 4)) % 4;
+    if (pad) b64 = b64 + '='.repeat(pad);
+    const binary = atob(b64);
+    // Convert binary string to UTF-8 string
+    return decodeURIComponent(escape(binary));
   }
 
   handleQueryParams() {
@@ -400,16 +597,52 @@ export class ReservationComponent implements OnInit {
   }
   selectSearchGuest(guest: any) {
     console.log(guest);
-
-    this.form.patchValue({
-      guestId: guest.id,
-      ...guest,
-      gender: guest.gender == 1 ? 'Nam' : 'Nữ',
-      guest: {
-        ...guest,
-      },
-    });
   }
+  private applyHintsFromSession(resCode: number) {
+    try {
+      const token = sessionStorage.getItem(`resHints:${resCode}`);
+      if (!token) return;
+      const json = this.base64UrlDecodeToString(token);
+      const hints = JSON.parse(json);
+      const arrivalDate = hints.arrivalDate ? new Date(hints.arrivalDate) : null;
+      const departureDate = hints.departureDate
+        ? new Date(hints.departureDate)
+        : null;
+      const nights = this.calculateNights(arrivalDate, departureDate);
+
+      this.form.patchValue(
+        {
+          resCode,
+          arrivalDate,
+          departureDate,
+          roomId: hints.roomId ?? this.form.get('roomId')?.value,
+          nights: isNaN(nights) ? 0 : nights,
+        },
+        { emitEvent: false }
+      );
+
+      const guestsArray = this.form.get('guests') as FormArray;
+      if (guestsArray && guestsArray.length > 0) {
+        guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+      }
+
+      if (arrivalDate && departureDate) this.getAvailableRooms(false);
+      this.isTodayArrival = this.checkIfToday(arrivalDate);
+      if (this.form.get('status')?.value === 3) {
+        this.isCheckInTicked = true;
+      }
+      this.previousArrivalDate = arrivalDate;
+      this.previousDepartureDate = departureDate;
+      this.previousNights = nights;
+      this.previousRoomId = hints.roomId || '';
+
+  // Keep hints in sessionStorage so they persist across reloads.
+  // If you want to clear them after saving or navigating, we can remove this later explicitly.
+    } catch {
+      // ignore
+    }
+  }
+
   listenToReservationChanges() {
     // Đã chuyển auto-fill sang blur, không còn lắng nghe valueChanges ở đây
 
