@@ -470,6 +470,21 @@ export class UserManagerComponent implements OnInit {
     }
     this.enforceSinglePermissionChoice();
   }
+  // Chỉ cho sửa các quyền mới (id âm). Các quyền cũ: khoá code & name, cho phép (hoặc không) sửa description.
+  onPermissionEditorPreparing(e: any) {
+    if (e.parentType === 'dataRow' && ['code','name','description'].includes(e.dataField)) {
+      const rowData = e.row && e.row.data;
+      if (!rowData) return;
+      const isNewRow = typeof rowData.id === 'number' && rowData.id < 0;
+      if (!isNewRow) {
+        // Option A: khóa luôn cả code, name, description với quyền cũ
+        e.editorOptions.readOnly = true;
+      } else {
+        // Hàng mới: luôn cho sửa
+        e.editorOptions.readOnly = false;
+      }
+    }
+  }
    public resetFormAndSelection(): void {
     this.newUser = {
       username: '',

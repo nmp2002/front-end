@@ -237,8 +237,7 @@
           [rowAlternationEnabled]="true"
           [height]="300"
           [selection]="{ mode: 'single' }"
-          (onRowClick)="onCheckChanged($event)"
-        
+          (onCellClick)="onCheckChanged($event)"
          >
          
        
@@ -250,7 +249,6 @@
       
         <dxi-column caption="Mã" width="30" dataField="code" [allowEditing]="false"></dxi-column>
         <dxi-column caption="Tên" width="120" dataField="name" [allowEditing]="false"></dxi-column>
-      
           <dxi-column caption="Giặt ủi" width="70" dataField="laundry" ></dxi-column>
             <dxi-column caption=" " dataField="selectedLaundry" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
                
@@ -258,12 +256,12 @@
       
           
           <dxi-column caption="Giặt khô" width="70" dataField="dryCleaning"></dxi-column>
-            <dxi-column caption=" " dataField="selectedDryCleaning" [allowEditing]="true" width="30"></dxi-column> 
+            <dxi-column caption=" " dataField="selectedDryCleaning" dataType="boolean" [allowEditing]="true" width="30"></dxi-column> 
                 
            
 
           <dxi-column caption="Ủi" width="70" dataField="iron"></dxi-column>
-            <dxi-column caption=" " dataField="selectedIron" [allowEditing]="true" width="30"></dxi-column>
+            <dxi-column caption=" " dataField="selectedIron" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
               
           
         
