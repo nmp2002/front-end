@@ -85,6 +85,7 @@ import { DepositPaymentListPageComponent } from './cashier-management/deposit-pa
 import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
 import { UserManagerComponent } from 'src/app/views/dashboard/user-manager/user-manager.component';
 import { FindGroupModalComponent } from './GroupReservation/findGroupModal/findGroupModel.component';
+import { LaundryBillComponent } from './event-modal/laundry/laundry-bill-history/laundry-bill-history.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -168,6 +169,7 @@ import { FindGroupModalComponent } from './GroupReservation/findGroupModal/findG
     GuestFolioHistoryComponent,
     UserManagerComponent,
     FindGroupModalComponent,
+    LaundryBillComponent
   ],
 })
 export class DashboardModule {}

@@ -1,0 +1,105 @@
+
+<div class="guest-folio-history-container">
+ 
+ <div class="folio-header">
+  <!-- hàng 1 -->
+  <div class="filter-row filter-row-1">
+    <!-- số phiếu-->
+    <div class="filter-field filter-cell">
+        <label>số phiếu</label>
+        <dx-text-box
+          [(ngModel)]="filter.soPhieu"
+          [width]="'100%'"
+          height="25"
+        ></dx-text-box>
+      </div>
+    <!-- ngày giặt-->
+</div>
+
+<div class="row mb-2 align-items-center">
+  <div class="col-md-1">
+    <label class="col-form-label">Ngày</label>
+  </div>
+  <div class="col-md-2">
+    <dx-date-box [(ngModel)]="filter.date" type="date" displayFormat="dd/MM/yyyy" [width]="'100%'" height="25"></dx-date-box>
+  </div>
+</div>
+
+<div class="row mb-2 align-items-center">
+  <div class="col-md-1">
+    <label class="col-form-label">Giờ</label>
+  </div>
+  <div class="col-md-2">
+    <dx-date-box [(ngModel)]="filter.time" type="time" displayFormat="HH:mm:ss" [width]="'100%'" height="25"></dx-date-box>
+  </div>
+</div>
+
+<div class="row mb-2 align-items-center">
+  <div class="col-md-1">
+    <label class="col-form-label">VAT</label>
+  </div>
+  <div class="col-md-2">
+    <dx-check-box text="" height="25"></dx-check-box>
+  </div>
+</div>
+
+ <!-- hàng 2 -->
+  
+     
+
+     
+
+    
+     
+      <!-- phần các nút lựa chọn 
+      <div>
+        <div #alertBox id="alertBox">!!!</div>
+        <div class="d-flex justify-content-center gap-2 mt-3">
+          <div class="col-auto">
+          <dx-button type="button" text="Hóa đơn" (click)="showAlert('Hóa đơn')"></dx-button>
+          <dx-button type="button" (click)="showAlert('Xóa trắng ')">Xóa trắng</dx-button>
+          </div  <dx-button type="button" (click)="showAlert('In phiếu ')">In phiếu</dx-button>
+          <dx-button type="button" (click)="showAlert('Hủy')">Hủy</dx-button>
+          <dx-button type="button" (click)="showAlert('Xóa')">Xóa</dx-button>
+          <dx-button type="button" (click)="showAlert('Thoát')">Thoát</dx-button>
+          </div>
+        </div>
+      </div>
+    -->
+      <!-- phần bảng 2 
+
+      <dx-select-box name="packageId" [(ngModel)]="searchData.packageId" [dataSource]="dataPackages" [valueExpr]="'id'"
+        displayExpr="name" [searchEnabled]="true" [searchMode]="'startswith'" [placeholder]="''" [height]="25"
+        width="100%">
+      </dx-select-box>
+      <div>
+        <div class="mt-3">
+          <dx-data-grid [dataSource]="dataSource" [remoteOperations]="true" [width]="'100%'" [height]="220"
+            [showBorders]="true">
+            Filter, group, scrolling 
+            <dxo-filter-row [visible]="true"></dxo-filter-row>
+            <dxo-header-filter [visible]="true"></dxo-header-filter>
+            <dxo-group-panel [visible]="true"></dxo-group-panel>
+            <dxo-scrolling mode="virtual"></dxo-scrolling>
+            phần thêm sửa xóa
+            <dxo-editing mode="row" [allowAdding]="true" [allowUpdating]="true" [allowDeleting]="true"></dxo-editing>
+            <dxi-column dataField="name" caption="tên" width="120"></dxi-column>
+            Giặt ủi 
+            <dxi-column caption="Giặt ủi"></dxi-column>
+            <dxi-column [width]="30" [allowEditing]="true" caption="" dataType="boolean">
+            </dxi-column>
+             Giặt khô 
+            <dxi-column caption="Giặt khô"></dxi-column>
+            <dxi-column [width]="30" [allowEditing]="true" caption="" dataType="boolean"></dxi-column>
+            < Ủi 
+            <dxi-column caption="Ủi"></dxi-column>
+             SL 
+            <dxi-column dataField="qty" caption="SL" [width]="60"></dxi-column>
+
+            Thành tiền -->
+            <!--<dxi-column caption="Thành tiền" [allowEditing]="false" [width]="120" [format]="'#,##0'">></dxi-column> -->
+
+            <!-- Ghi chú 
+            <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+          </dx-data-grid>
+        </div> -->
