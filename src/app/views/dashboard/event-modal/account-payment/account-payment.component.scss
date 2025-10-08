@@ -1,3 +1,14 @@
+/* Print overlay tweaks */
+@media print {
+  .print-overlay {
+    position: static !important;
+    inset: auto !important;
+    background: transparent !important;
+  }
+  .print-overlay .toolbar { display: none !important; }
+  .print-overlay .canvas { padding: 0 !important; background: transparent !important; overflow: visible !important; }
+  .print-overlay .scale-wrapper { transform: none !important; }
+}
 ::ng-deep {
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
@@ -114,7 +125,11 @@
   }
 }
 ::ng-deep .dx-data-row {
-  height: 30px !important;
+  height: 25px !important;
+}
+::ng-deep .dx-datagrid-rowsview .dx-row > td {
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
 }
 
 .payment-section .row {

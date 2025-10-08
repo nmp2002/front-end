@@ -55,6 +55,8 @@ export class ServiceComponent implements OnInit {
       currencyId: [null],
       groupResId: [null],
       include: [''],
+      // Tick nhóm thanh toán khi reservation có tranToId
+      isGroupPayment: [false],
       note: [''],
       vat: [null],
       service: [null],
@@ -86,6 +88,32 @@ export class ServiceComponent implements OnInit {
     this.loadCurrency();
     this.loadDiscount();
     this.extractRoomList();
+    // Auto tick Nhóm thanh toán nếu reservation có tranToId
+    try {
+      const tranTo = this.eventData?.reservationData?.tranToId
+        ?? this.eventData?.reservationData?.tranToID
+        ?? this.eventData?.reservationData?.transferToId
+        ?? null;
+      this.packagesForm.get('isGroupPayment')?.setValue(!!tranTo);
+      // Đồng bộ tranToId từ groupResId nếu đang bật nhóm thanh toán mà chưa có tranToId
+      const groupResIdFromRes = this.eventData?.reservationData?.groupResId
+        ?? this.eventData?.reservationData?.resGroupResId
+        ?? null;
+      if (!!tranTo === false && groupResIdFromRes != null) {
+        // Chưa có tranToId nhưng có groupResId: chưa set vội, chờ theo checkbox
+      }
+    } catch {}
+    // Khi user thay đổi checkbox nhóm thanh toán -> cập nhật tranToId tương ứng
+    this.packagesForm.get('isGroupPayment')?.valueChanges.subscribe((isGroup: boolean) => {
+      const groupResIdFromRes = this.eventData?.reservationData?.groupResId
+        ?? this.eventData?.reservationData?.resGroupResId
+        ?? null;
+      if (isGroup && groupResIdFromRes != null) {
+        this.packagesForm.get('tranToId')?.setValue(Number(groupResIdFromRes));
+      } else if (!isGroup) {
+        this.packagesForm.get('tranToId')?.setValue(null);
+      }
+    });
     // Nếu có packageId truyền vào thì patch vào form
     if (this.eventData?.packageId) {
       this.packagesForm.patchValue({
@@ -110,6 +138,9 @@ export class ServiceComponent implements OnInit {
         console.log('[PATCH] patchValue for edit:', patchObj);
         this.packagesForm.patchValue(patchObj);
         console.log('[PATCH] id in form after patchValue:', this.packagesForm.get('id')?.value);
+        // Đồng bộ trạng thái checkbox nhóm thanh toán theo dữ liệu đã lưu
+        const pkgTran = (pkg as any)?.tranToId ?? (pkg as any)?.tranToID ?? (pkg as any)?.transferToId ?? null;
+        this.packagesForm.get('isGroupPayment')?.setValue(!!pkgTran);
       });
     } else {
       this.isEditMode = false;
@@ -326,7 +357,8 @@ export class ServiceComponent implements OnInit {
     this.packagesForm.patchValue({
       vDate: now,
       createTime: now,
-      id: null
+      id: null,
+      isGroupPayment: false
     });
     this.discountPercent = 0;
     this.isManualDiscount = false;
@@ -342,6 +374,16 @@ export class ServiceComponent implements OnInit {
       // Luôn set createTime là giờ hiện tại khi lưu (cả thêm mới và cập nhật)
       this.packagesForm.get('createTime')?.setValue(now);
       console.log('Giờ hiện tại khi lưu:', now);
+      // Trước khi submit, nếu bật nhóm thanh toán thì set tranToId = groupResId của reservation
+      const isGroup = !!this.packagesForm.get('isGroupPayment')?.value;
+      const groupResIdFromRes = this.eventData?.reservationData?.groupResId
+        ?? this.eventData?.reservationData?.resGroupResId
+        ?? null;
+      if (isGroup && groupResIdFromRes != null) {
+        this.packagesForm.get('tranToId')?.setValue(Number(groupResIdFromRes));
+      } else if (!isGroup) {
+        this.packagesForm.get('tranToId')?.setValue(null);
+      }
       const formData = this.packagesForm.value;
       console.log('Giá trị createTime trong form:', formData.createTime);
       console.log('[SUBMIT] id in form:', idInForm, '| isUpdate:', isUpdate);

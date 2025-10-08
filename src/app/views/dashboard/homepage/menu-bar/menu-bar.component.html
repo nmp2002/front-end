@@ -4,11 +4,11 @@
     <dx-drop-down-button
       icon="toolbox"
       text="Quản trị"
-      [items]="menuItems1"
+      [items]="filteredMenuItems1"
       displayExpr="name"
       valueExpr="id"
       [dropDownOptions]="{ width: 150 }"
-       (onItemClick)="onMenu1ItemClick($event)"
+      (onItemClick)="onMenu1ItemClick($event)"
     >
     </dx-drop-down-button>
 
@@ -25,7 +25,7 @@
     <dx-drop-down-button
       icon="event"
       text="Đặt phòng"
-      [items]="menuItems3"
+      [items]="filteredMenuItems3"
       displayExpr="name"
       valueExpr="id"
       [dropDownOptions]="{ width: 250 }"
@@ -49,7 +49,7 @@
       displayExpr="name"
       valueExpr="id"
       [dropDownOptions]="{ width: 250 }"
-        (onItemClick)="onMenu5ItemClick($event)"
+      (onItemClick)="onMenu5ItemClick($event)"
     >
     </dx-drop-down-button>
 

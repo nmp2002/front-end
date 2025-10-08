@@ -19,6 +19,11 @@ export interface GuestInvoiceSaveRequest {
   paymentDetailRequest: TblPaymentDetail[];
 }
 
+// Request chuyên biệt cho lưu hoá đơn đoàn (có thể giống cấu trúc hiện tại nhưng groupResId bắt buộc)
+export interface GroupGuestInvoiceSaveRequest extends GuestInvoiceSaveRequest {
+  // guestInvoiceRequest.groupResId phải có
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -34,6 +39,16 @@ export class GuestInvoiceService {
       httpOptions
     );
   }
+
+  // Lưu hoá đơn đoàn
+  saveGroupInvoice(data: GroupGuestInvoiceSaveRequest): Observable<any> {
+    return this.http.post<any>(
+      this.baseURL + 'save-group-invoice',
+      data,
+      httpOptions
+    );
+  }
+  
   indByItemIdsAndTableNames(
     itemIds: number[],
     tableNames: string[]

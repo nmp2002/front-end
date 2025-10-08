@@ -117,4 +117,10 @@ export class GroupReservationsService {
     const url = this.baseURL + (isUpdate ? 'updateGroupRes' : 'addGroupRes');
     return this.http.put(url, addGroupResRequest, httpOptions);
   }
+  getAccountPaymentByGroup(groupResId: number): Observable<any> {
+    return this.http.get<any>(
+      `${this.baseURL}group-account-payment?groupResId=${groupResId}`,
+      httpOptions
+    );
+  }
 }

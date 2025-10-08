@@ -31,11 +31,13 @@ export class ModuleService {
     );
   }
     // Cập nhật vai trò module
-    updateModuleRole(moduleRole: any): Observable<any> {
-      return this.http.put<any>(
-        this.baseURL + 'updateModuleRole',
-        moduleRole,
-        httpOptions
+    // Accept text/plain or empty body without JSON parse error
+    updateModuleRoles(moduleRoles: any[]): Observable<any> {
+      const opts: any = { ...httpOptions, responseType: 'text' as 'json' };
+      return this.http.put(
+        this.baseURL + 'updateModuleRoles',
+        moduleRoles,
+        opts
       );
     }
 }

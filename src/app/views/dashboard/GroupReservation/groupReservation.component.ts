@@ -239,6 +239,19 @@ export class GroupReservationComponent implements OnInit {
     }
   };
 
+  // Helper: chuyển số (0/1) từ backend -> boolean cho UI
+  private numToBool(v: any): boolean {
+    if (v === true || v === false) return v;
+    if (v === 1 || v === '1') return true;
+    if (v === 0 || v === '0') return false;
+    return !!v;
+  }
+
+  // Helper: chuyển boolean -> số (0/1) cho backend
+  private boolToNum(v: any): number {
+    return v ? 1 : 0;
+  }
+
   ngAfterViewInit(): void {
     this.khoiTao();
     this.listenToFormChanges();
@@ -266,6 +279,13 @@ export class GroupReservationComponent implements OnInit {
         res.groupResRequest.departureTime
       );
       this.form.patchValue(res, { emitEvent: false });
+      // Đồng bộ kiểu dữ liệu: backend trả 0/1 -> UI checkbox cần boolean
+      try {
+        const tr = (res.groupResRequest as any)?.tranferRoom;
+        const ts = (res.groupResRequest as any)?.tranferService;
+        this.form.get('groupResRequest.tranferRoom')?.setValue(this.numToBool(tr), { emitEvent: false });
+        this.form.get('groupResRequest.tranferService')?.setValue(this.numToBool(ts), { emitEvent: false });
+      } catch {}
       this.form.patchValue(
         {
           groupResRequest: {
@@ -1196,6 +1216,11 @@ export class GroupReservationComponent implements OnInit {
       var request = this.form.value;
       request.groupResRequest.arrivalTime = arrivalTime;
       request.groupResRequest.departureTime = departureTime;
+      // Chuyển boolean -> 0/1 theo yêu cầu backend
+      try {
+        request.groupResRequest.tranferRoom = this.boolToNum(this.form.get('groupResRequest.tranferRoom')?.value);
+        request.groupResRequest.tranferService = this.boolToNum(this.form.get('groupResRequest.tranferService')?.value);
+      } catch {}
       // request.groupResRequest.discountPercent = this.discount;
       this.groupResService
         .createOrUpdateGroupReservation(request, this.isUpdate)

@@ -69,13 +69,49 @@ export class TokenStorageService {
     //console.log(activatedRoute?.parent?.parent?.routeConfig);
     //console.log(activatedRoute?.parent?.parent?.routeConfig?.path);
     //console.log(activatedRoute?.routeConfig?.path);
-    const lstBtn = window.sessionStorage.getItem(CURRENT_MENU_BTN);
-    if (lstBtn != null && lstBtn != undefined && lstBtn != '') {
-      if (lstBtn.includes(btnCode)) {
-        return true;
+    // Kiểm tra quyền dựa vào allowFormCode trong từng module của user
+    const userToken = window.sessionStorage.getItem(USER_KEY);
+    if (userToken) {
+      const user = JSON.parse(userToken);
+      if (user.modules && Array.isArray(user.modules)) {
+        for (const module of user.modules) {
+          if (module.allowFormCode && typeof module.allowFormCode === 'string') {
+            const allowCodes = module.allowFormCode.split(',').map((code: string) => code.trim());
+            if (allowCodes.includes(btnCode)) {
+              return true;
+            }
+          }
+        }
       }
     }
     return false;
+  }
+
+  // Trả về true nếu NÊN disable theo form code (ngược với isShowButton)
+  public isDisabledButton(btnCode: string, activatedRoute: ActivatedRoute): boolean {
+    return !this.isShowButton(btnCode, activatedRoute);
+  }
+
+  // Kiểm tra quyền theo module code trong user.modules[].code
+  public isAllowedModule(moduleCode: string | undefined | null): boolean {
+    if (!moduleCode) return false;
+    const userToken = window.sessionStorage.getItem(USER_KEY);
+    if (userToken) {
+      try {
+        const user = JSON.parse(userToken);
+        if (user?.modules && Array.isArray(user.modules)) {
+          return user.modules.some((m: any) => m?.code === moduleCode);
+        }
+      } catch {
+        return false;
+      }
+    }
+    return false;
+  }
+
+  // Trả về true nếu module nên bị disable (không có quyền)
+  public isDisabledModule(moduleCode: string | undefined | null): boolean {
+    return !this.isAllowedModule(moduleCode);
   }
 
   public isShowAction(actionCode: string): boolean {
