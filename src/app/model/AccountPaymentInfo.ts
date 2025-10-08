@@ -17,4 +17,5 @@ export interface AccountPaymentInfo {
   rackrate:TblRackRate[];
   deposit: TblDepositPayment[];
   link: TblLinkPayment;
+  
 }

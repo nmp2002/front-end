@@ -1,0 +1,119 @@
+/* Filter cell: label và text-box cùng hàng */
+.filter-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.filter-cell label {
+  min-width: 80px;
+  margin-bottom: 0;
+  font-size: 12px;
+  color: #0b3350;
+}
+.guest-folio-history-container {
+  font-family: Tahoma, Arial, sans-serif;
+  font-size: 12px;
+  padding: 6px;
+  background: #dfeaf6;
+  color: #08314a;
+}
+
+/* HEADER + columns */
+.folio-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff !important;
+  border: 1px solid #b9cfe0;
+  padding: 6px;
+}
+
+/* 3 cột filter */
+.filter-columns {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+/* mỗi column chứa các field */
+.filter-col-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* kích thước từng column (tùy chỉnh) */
+.left-col { width: 420px; }
+.middle-col { width: 360px; }
+.right-col { width: 180px; }
+
+/* mỗi field: label + control */
+.field label {
+  font-size: 11px;
+  margin-bottom: 2px;
+  color: #0b3350;
+  
+}
+
+
+
+/* date row with equals checkbox */
+.date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.date-left { display:flex; flex-direction: column; }
+.equals-box { display:flex; align-items:center; gap:2px; margin-top: 18px; }
+.eq-text { font-size: 11px; color: #0b3350; }
+
+/* header right button */
+.header-right {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* BOTTOM row - checkboxes and buttons */
+.filter-bottom {
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* left bottom - single checkbox */
+.left-bottom { display:flex; align-items:center; }
+
+/* center bottom - các nút */
+.center-bottom { display:flex; gap:6px; align-items:center; }
+
+/* right bottom - checkboxes */
+.right-bottom { display:flex; gap:8px; align-items:center; }
+
+/* Force DevExtreme controls to fit the sizes above */
+::ng-deep .dx-textbox,
+::ng-deep .dx-selectbox,
+::ng-deep .dx-datebox,
+::ng-deep .dx-button {
+  box-sizing: border-box;
+}
+
+/* ensure inner input heights smaller */
+::ng-deep .dx-texteditor .dx-texteditor-input {
+  height: 20px !important;
+  padding: 2px 6px;
+}
+
+/* tinh chỉnh checkbox text size */
+::ng-deep .dx-checkbox-label {
+  font-size: 12px;
+}
+
+/* tinh chỉnh nút nhỏ */
+::ng-deep .dx-button .dx-button-content {
+  font-size: 12px;
+}
+ 

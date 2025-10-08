@@ -1,0 +1,26 @@
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { API_PATH } from './hvnhconst';
+import { LaundryList } from '../model/LaundryList';
+const httpOptions = {
+  headers: new HttpHeaders({
+    'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    'Access-Control-Allow-Origin': '*',
+  }),
+};
+
+@Injectable({
+  providedIn: 'root',
+})
+export class LaundryListService { 
+      private baseURL = API_PATH + '/laundryList/';
+      constructor(private http: HttpClient) {}
+     getlaundryList(): Observable<LaundryList[]> {
+        return this.http.get<LaundryList[]>(
+          this.baseURL + 'getLaundryList',
+          httpOptions
+        );
+      }
+}
