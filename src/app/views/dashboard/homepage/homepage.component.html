@@ -248,3 +248,7 @@
   [detailReservation]="detailReservation"
   (closeDetailPopup)="closeDetailPopup()"
 ></app-res-detail>
+<app-mini-bar
+  *ngIf="isMiniBarPopupVisible"
+  [isMiniBarPopupVisible]="isMiniBarPopupVisible"
+></app-mini-bar>

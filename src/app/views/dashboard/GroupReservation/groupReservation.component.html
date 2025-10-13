@@ -1243,12 +1243,12 @@
 <div class="action-button">
   <dx-button
     id="update"
-    (onClick)="onSubmit(formGroup)"
+    (onClick)="onSubmit(formGroup, false)"
     class="ms-2 btn-sm"
     text="Cập nhật"
   ></dx-button>
   <dx-button
-    (onClick)="onSubmitAndExit(formGroup)"
+    (onClick)="onSubmit(formGroup, true)"
     class="ms-2 btn-sm"
     text="Cập nhật và thoát"
   ></dx-button>

@@ -1,13 +1,11 @@
 import {
   Component,
-  Inject,
   OnInit,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import {
-  AbstractControl,
   FormArray,
   FormBuilder,
   FormGroup,
@@ -35,7 +33,6 @@ import { TblPaymentOptions } from '../../../model/TblPaymentOptions';
 import { TblCreditCard } from '../../../model/TblCreditCard';
 import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
-import { Router } from '@angular/router';
 import { HorizontalAlignment } from 'devextreme/common';
 import { TblBookingSource } from 'src/app/model/TblBookingSource';
 import { TblRegion } from 'src/app/model/TblRegion';
@@ -45,7 +42,7 @@ import { TblVisaType } from 'src/app/model/TblVisaType';
 import { TblVisaOffice } from 'src/app/model/TblVisaOffice';
 import { TblGuests } from 'src/app/model/tblGuests';
 import { TblCurrency } from 'src/app/model/TblCurrency';
-import { Location } from '@angular/common';
+import { RouterService } from 'src/app/_services/router.service';
 
 @Component({
   selector: 'app-reservation',
@@ -61,7 +58,7 @@ export class ReservationComponent implements OnInit {
   rooms: TblRooms[] = [];
   allRooms: TblRooms[] = [];
   isCheckInTicked = false;
-  isEditGuestModalOpen: boolean = false; // Trạng thái mở modal
+  isEditGuestModalOpen: boolean = false; 
   editGuestForm: FormGroup;
   @ViewChild('grid', { static: false }) grid!: DxDataGridComponent;
   guests: any[] = [];
@@ -164,8 +161,7 @@ export class ReservationComponent implements OnInit {
     private cdRef: ChangeDetectorRef,
     private roomsService: RoomsService,
     private reservationsService: ReservationsService,
-    private router: Router,
-    private location: Location
+    private router: RouterService,
   ) {
     this.form = this.fb.group({
       resCode: [''],
@@ -350,10 +346,8 @@ export class ReservationComponent implements OnInit {
     this.loadCurrency();
   }
 
-  // Prefer path param + sessionStorage hints; fallback to legacy query params
   handleRouteParamsSafe() {
     this.route.paramMap.subscribe((paramMap) => {
-      // New single-token payload support
       const payload = paramMap.get('payload');
       if (payload) {
         let decoded: any = null;
@@ -397,7 +391,6 @@ export class ReservationComponent implements OnInit {
               }
             },
             error: () => {
-              // If reservation not found (new booking), still apply payload values
               if (arrivalDate && departureDate) {
                 const nights = this.calculateNights(arrivalDate, departureDate);
                 this.form.patchValue(
@@ -433,7 +426,6 @@ export class ReservationComponent implements OnInit {
       if (code) {
         // Try decode Base64URL first, fallback to numeric parsing
         const resCode = this.decodeResCode(code);
-        // Optional: arrival/departure/roomId from path
         const arrivalParam = paramMap.get('arrival');
         const departureParam = paramMap.get('departure');
         const roomParam = paramMap.get('roomId');
@@ -450,7 +442,6 @@ export class ReservationComponent implements OnInit {
           }
         } catch {}
 
-        // Load authoritative data by resCode
         this.loadReservationData(resCode).subscribe({
           next: () => {
             if (arrivalDate && departureDate) {
@@ -481,7 +472,7 @@ export class ReservationComponent implements OnInit {
             }
           },
           error: () => {
-            // If reservation not found (new booking), still apply path params or hints
+
             if (arrivalDate && departureDate) {
               const nights = this.calculateNights(arrivalDate, departureDate);
               this.form.patchValue(
@@ -754,8 +745,6 @@ export class ReservationComponent implements OnInit {
       ?.valueChanges.subscribe(() => this.handleFormChange('departureDate'));
     this.form.get('isBreakfast')?.valueChanges.subscribe((checked: boolean) => {
       const noBreakfastControl = this.form.get('noBreakfast');
-
-      // Chuyển boolean thành 0/1 để gửi về backend đúng kiểu Long
       this.form
         .get('isBreakfast')
         ?.setValue(checked ? 1 : 0, { emitEvent: false });
@@ -2262,7 +2251,7 @@ export class ReservationComponent implements OnInit {
         if (!this.isUpdate) {
           // 2. Tìm dòng có id === isDefault (so sánh dưới dạng string để chắc ăn)
           const defaultItem = data.find(
-            (item) => String(item.id) === String(item.isDefault)
+            (item) => item.isDefault == '1'
           );
           if (defaultItem) {
             this.form.get('currencyId')?.setValue(Number(defaultItem.id));
@@ -3625,16 +3614,16 @@ export class ReservationComponent implements OnInit {
                 });
               }
             } else {
-              this.router.navigate(['/dashboard']);
+              this.router.back();
             }
           });
           if (!this.isUpdate) {
             this.isUpdate = true;
           }
           // Chỉ chuyển hướng nếu là "Lưu và thoát"
-          if (redirect) {
-            this.router.navigate(['/dashboard']);
-          }
+          // if (redirect) {
+          //   this.router.go('/');
+          // }
         },
         (error: any) => {
           // console.error('Lỗi khi lưu thông tin:', error);
@@ -3694,7 +3683,7 @@ export class ReservationComponent implements OnInit {
   }
 
   goToDashboard() {
-    this.location.back();
+    this.router.back();
   }
   reloadDepositPayments(newData: any[]) {
     this.depositPayments = newData;

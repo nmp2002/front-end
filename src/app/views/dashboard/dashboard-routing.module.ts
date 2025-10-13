@@ -8,6 +8,7 @@ import { GroupReservationComponent } from './GroupReservation/groupReservation.c
 import { PackagesHistoryComponent } from './event-modal/packages-history/packages-history.component';
 import { FolioHistoryComponent } from './event-modal/folio-history/folio-history.component';
 import { AccountPaymentComponent } from './event-modal/account-payment/acount-payment.component';
+import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice-print-page.component';
 import { CashierManagementComponent } from './cashier-management/cashier-management.component';
 import { DepositPaymentListPageComponent } from './cashier-management/deposit-payment-list/deposit-payment-list-page.component';
 import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
@@ -96,6 +97,12 @@ const routes: Routes = [
           title: 'Lịch sử dịch vụ',
         },
 
+      },
+      {
+        path: 'account-payment/print/:res',
+        component: InvoicePrintPageComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'In hóa đơn' }
       },
       {
         path: 'cashier-management',

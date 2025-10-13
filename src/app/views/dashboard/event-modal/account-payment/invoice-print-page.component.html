@@ -1,0 +1,63 @@
+<div class="viewer-toolbar" *ngIf="invoiceData?.items?.length">
+  <div class="toolbar-section">
+    <div class="group-label">Thu phóng</div>
+    <button class="icon-btn" aria-label="Thu nhỏ" (click)="zoomOut()" [disabled]="zoom <= minZoom" title="Thu nhỏ (Ctrl -)">−</button>
+    <div class="zoom-display" aria-live="polite">{{ (zoom * 100) | number:'1.0-0' }}%</div>
+    <button class="icon-btn" aria-label="Phóng to" (click)="zoomIn()" [disabled]="zoom >= maxZoom" title="Phóng to (Ctrl +)">+</button>
+    <div class="segmented">
+      <button class="seg-btn" [class.active]="fitMode==='none'" (click)="resetZoom()" title="100%">100%</button>
+      <button class="seg-btn" [class.active]="fitMode==='width'" (click)="fitWidth()" title="Vừa chiều ngang">Width</button>
+      <button class="seg-btn" [class.active]="fitMode==='page'" (click)="fitPage()" title="Vừa trang">Page</button>
+    </div>
+  </div>
+  <div class="toolbar-sep" role="separator" aria-hidden="true"></div>
+  <div class="toolbar-section">
+    <div class="group-label">Trang</div>
+    <button class="text-btn" (click)="toggleViewMode()" title="Chuyển chế độ xem">{{ viewMode==='single' ? 'Xem tất cả' : 'Xem 1 trang' }}</button>
+    <ng-container *ngIf="viewMode==='single'">
+      <button class="icon-btn" (click)="firstPage()" [disabled]="currentPageIndex===0" title="Trang đầu">«</button>
+      <button class="icon-btn" (click)="prevPage()" [disabled]="currentPageIndex===0" title="Trang trước">‹</button>
+      <div class="page-display">Trang
+        <input aria-label="Nhảy tới trang" type="number" min="1" [max]="totalPages" [value]="currentPageIndex+1" (change)="onJumpPage($event)" />
+        / {{ totalPages }}</div>
+      <button class="icon-btn" (click)="nextPage()" [disabled]="currentPageIndex>=totalPages-1" title="Trang sau">›</button>
+      <button class="icon-btn" (click)="lastPage()" [disabled]="currentPageIndex>=totalPages-1" title="Trang cuối">»</button>
+    </ng-container>
+  </div>
+  <div class="toolbar-sep" role="separator" aria-hidden="true"></div>
+  <div class="toolbar-section">
+    <div class="group-label">Tác vụ</div>
+    <button class="text-btn primary" (click)="printNative()" title="In (Ctrl+P)">In</button>
+    <button class="text-btn" [routerLink]="['/dashboard/account-payment', encodeRes(reservation?.resCode)]" title="Quay lại thanh toán">Quay lại</button>
+  </div>
+  <div class="toolbar-section status" *ngIf="invoicePayment">
+    <div class="status-pill">Khách: <strong>{{ invoicePayment?.guestFirstName }}</strong></div>
+    <div class="status-pill">Phòng: <strong>{{ invoicePayment?.roomNo }}</strong></div>
+    <div class="status-pill">Mã: <strong>{{ invoicePayment?.resCode }}</strong></div>
+  </div>
+</div>
+<div class="print-container" *ngIf="invoiceData?.items?.length">
+  <div class="pages-scale-wrapper centered" [style.transform]="'scale('+zoom+')'" [style.transformOrigin]="'top center'">
+    <ng-container *ngIf="!isRoomChargeGrouped">
+      <app-invoice-print
+        [invoiceData]="invoiceData"
+        [invoicePayment]="invoicePayment"
+        [invoiceDeposit]="invoiceDeposit"
+        [viewMode]="viewMode"
+        [currentPageIndex]="currentPageIndex"
+        (pagesComputed)="onPagesComputed($event)"
+      ></app-invoice-print>
+    </ng-container>
+    <ng-container *ngIf="isRoomChargeGrouped">
+      <app-invoice-print-grouped
+        [invoiceData]="invoiceDataGrouped"
+        [invoicePayment]="invoicePayment"
+        [invoiceDeposit]="invoiceDeposit"
+        [viewMode]="viewMode"
+        [currentPageIndex]="currentPageIndex"
+        (pagesComputed)="onPagesComputed($event)"
+      ></app-invoice-print-grouped>
+    </ng-container>
+  </div>
+</div>
+<div *ngIf="!invoiceData?.items?.length" class="loading">Đang tải dữ liệu...</div>
