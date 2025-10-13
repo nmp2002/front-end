@@ -1,3 +1,5 @@
+import { TblGroup } from "./TblGroup";
+import { TblGroupReservation } from "./TblGroupReservation";
 import { TblGuestPackage } from "./TblGuestPackage";
 import { TblGuests } from "./tblGuests";
 import { TblLinkGuests } from "./tblLinkGuests";
@@ -10,4 +12,6 @@ export interface ReservationInfoDTO {
   guests: TblGuests[];
   room: TblRooms;
   packages:TblGuestPackage[];
+  groupReservation:TblGroupReservation;
+  group:TblGroup;
 }

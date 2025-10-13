@@ -1,0 +1,145 @@
+<div class="guest-folio-history-container">
+    <div class="folio-header">
+        <!--hàng 1-->
+         <div class="filter-row filter-row-1">
+            <!--từ ngày-->
+            <div class="filter-field filter-cell">
+                <label> Từ Ngày</label>
+                <dx-date-box
+                    type="date"
+                    [acceptCustomValue]="false"
+                    displayFormat="dd/MM/yyyy"
+                    [width]="'200px'"
+                    height="25"
+                ></dx-date-box>
+            </div>
+             
+            <!---đến ngày-->
+              <div class="filter-field filter-cell">
+                <label> Đến Ngày</label>
+                  <dx-date-box
+                    type="date"
+                    [acceptCustomValue]="false"
+                    displayFormat="dd/MM/yyyy"
+                    [width]="'200px'"
+                    height="25"
+                  ></dx-date-box> 
+              </div>
+            
+        </div>
+        <!--hàng 2-->
+        <div class="filter-row filter-row-2">
+            <!--người tạo phiếu-->
+          <div class="filter-field filter-cell">
+            <label>Người tạo phiếu</label>
+            <dx-text-box
+              [width]="'200px'"
+              height="25"
+            ></dx-text-box>
+          </div>
+          <!--số phòng--> 
+          <div class="filter-field filter-cell">
+            <label>Số phòng</label>
+            <dx-text-box
+              [width]="'200px'"
+              height="25"
+            ></dx-text-box>
+          </div>
+        </div>
+
+        <!--hàng 3-->
+        <div class="col-md-3 d-flex flex-column">
+            <dx-radio-group
+                [items]="options"
+                [(value)]="selectedOption"
+                layout="vertical">
+            </dx-radio-group>
+        </div>
+      
+      
+
+
+        <!--hàng 4-->
+
+       <div class="filter-row filter-row-4">
+            <!--In doang thu chi tiết-->
+          <div class="filter-field filter-cell">
+                <dx-button type="button" (click)="showAlert('In doanh thu chi tiết')" text="In doanh thu chi tiết"></dx-button>
+                
+          </div>
+          <br>
+          <span>Tổng Tiền:</span>
+        </div>
+    </div>
+
+            <div class="filter-field eq-box filter-cell">
+                <dx-button type="button" (click)="showAlert('Tìm kiếm')" text="Tìm kiếm"></dx-button>
+                <dx-button type="button" (click)="showAlert('Xóa trắng ')"text="Xóa trắng"></dx-button>
+                <dx-button type="button" (click)="showAlert('Chi tiết ')"text="Chi tiết"></dx-button>
+                <dx-button type="button" (click)="showAlert('In phiếu')"text="In phiếu"></dx-button>
+                <dx-button type="button" (click)="showAlert('In danh sách')"text="In danh sách"></dx-button>
+                <dx-button type="button" (click)="showAlert('Hủy')"text="Hủy"></dx-button>
+                <dx-button type="button" (click)="showAlert('Xóa')"text="Xóa"></dx-button>
+                <dx-button type="button" (click)="showAlert('Nhập mới')"text="Nhập mới"></dx-button>
+                <dx-button type="button" (click)="showAlert('Khôi phục')"text="Khôi phục"></dx-button>
+                <dx-button type="button" (click)="showAlert('Thoát')"text="Thoát"></dx-button>
+          </div>
+   
+          <!--thanh thông báo danh sách-->
+    <div class="detail-strip">Danh sách phiếu giặt là</div>
+
+   
+      <!-- Bảng in phiếu giặt là -->
+        
+        <div class="folio-table">
+                <dx-data-grid
+                    [showBorders]="true"
+                    [columnAutoWidth]="true"
+                    [rowAlternationEnabled]="true"
+                    [height]="250"
+                    >
+            <dxi-column caption="Hủy"width="50"></dxi-column>
+            <dxi-column caption="Ngày giờ"></dxi-column>
+            <dxi-column caption="Người tạo phiếu"></dxi-column>
+            <dxi-column caption="Phòng"></dxi-column> 
+            <dxi-column caption="Tên khách hàng"></dxi-column>
+            <dxi-column caption="SL"></dxi-column>
+            <dxi-column caption="Đơn giá"></dxi-column>
+            <dxi-column caption="Tổng tiền"></dxi-column>
+            <dxi-column caption="Đã trả"></dxi-column>
+            <dxi-column caption="Còn lại"></dxi-column>
+            <dxi-column caption="Tiền tệ"></dxi-column>
+            <dxi-column caption="Thanh toán còn lại"></dxi-column>
+            <dxi-column caption="CO Bill"></dxi-column>
+            <dxi-column caption="Ngày"></dxi-column>
+            <dxi-column caption="Ghi chú"></dxi-column>
+            </dx-data-grid>
+        </div>
+        
+     
+
+    <!--thanh thông báo chi tiết phiếu giặt-->
+        <div class="detail-strip">Chi tiết phiếu giặt là</div>
+
+
+         <div class="folio-table">
+                <dx-data-grid
+                    [showBorders]="true"
+                    [columnAutoWidth]="true"
+                    [rowAlternationEnabled]="true"
+                    [height]="250"
+                    >
+                    <dxi-column caption="Mã"width="50"></dxi-column>
+                    <dxi-column caption="Tên mặt hàng"></dxi-column>
+                    <dxi-column caption="Loại"></dxi-column>
+                    <dxi-column caption="Giặt"></dxi-column> 
+                    <dxi-column caption="Giặt khô"></dxi-column>
+                    <dxi-column caption="Là"></dxi-column>
+                    <dxi-column caption="SL"></dxi-column>
+                    <dxi-column caption="Thành tiền"></dxi-column>
+                    <dxi-column caption="Tiền tệ"></dxi-column>
+                    <dxi-column caption="Ghi chú"></dxi-column>
+                    
+            
+            </dx-data-grid>
+    

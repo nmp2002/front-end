@@ -1,0 +1,334 @@
+
+<div class="guest-folio-history-container">
+ 
+ <div class="folio-header">
+  <!-- hàng 1 -->
+  <div class="filter-row filter-row-1">
+    <!-- số phiếu-->
+    <div class="filter-field filter-cell">
+        <label>Số phiếu</label>
+        <dx-text-box
+          [(ngModel)]="soPhieuText"
+          [width]="'110px'"  
+          height="25"
+        ></dx-text-box>
+
+        <dx-text-box
+          [(ngModel)]="soPhieu"
+          [readOnly]="true"
+          width="110px"
+          height="25"
+        ></dx-text-box>
+      </div>
+    <!-- ngày giặt-->
+     <div class="filter-field filter-cell">
+        <label>Ngày</label>
+        <dx-date-box
+          [(ngModel)]="Date"
+          type="date"
+          [acceptCustomValue]="false"
+          displayFormat="dd/MM/yyyy"
+          [width]="'110px'"
+          height="25"
+        ></dx-date-box>
+      </div>
+      <!-- giờ giặt-->
+      <div class="filter-field filter-cell">
+        <label>Giờ</label>
+        <dx-text-box
+          [(ngModel)]="Time"
+          [readOnly]="true"
+          type="Time"
+          [width]="'110px'"
+          height="25"
+        ></dx-text-box>
+      </div>
+      
+   </div>
+
+<!-- hàng 2-->
+   <div class="filter-row filter-row-2">
+    <!--tổng số tiền-->
+      <div class="filter-field filter-cell">
+        <label>Tổng tiền</label>
+        
+        <dx-text-box
+          
+          [readOnly]="true"
+          [width]="'110px'"
+          height="25"
+        ></dx-text-box>
+          
+        
+        <dx-select-box  
+          [items]="Currencies"
+          displayExpr="text"
+          valueExpr="value"
+          [width]="'110px'"
+          height="25"
+        ></dx-select-box>
+      </div>
+      
+      <!--trả trong ngày hay trả sau-->
+    <div class="filter-field filter-cell">
+          <dx-radio-group
+            [items]="traOptions"
+            [(value)]="traOption"
+            layout="horizontal"
+            (onValueChanged)="onRadioChange($event)"
+            height="25">
+          </dx-radio-group>
+    </div>
+
+      <!--bảng tính chiết khấu-->
+      <div class="filter-field filter-cell">
+        <dx-number-box [(value)]="PhanTram" [readOnly]="!Tratrongngay" [width]="'80px'" ></dx-number-box>
+
+          <div class="">%</div>
+          <div class="">=</div>
+        <input type="number" [(ngModel)]="KetQua" [readOnly]="true" [width]="'110px'" > 
+      </div>
+      
+      <!--tổng cộng số tiền-->
+      <div class="filter-field filter-cell">
+          <label>Tổng cộng</label>
+            <dx-text-box
+              [(ngModel)]="filter.TotalFinal"
+              [readOnly]="true"
+              [width]="'110px'"
+              height="25"
+            ></dx-text-box>
+      </div>
+    </div>
+     
+      
+    
+<!--hàng 3-->
+        <div class="filter-row filter-row-3">
+            <!--người tạo phiếu-->
+          <div class="filter-field filter-cell">
+            <label>Người tạo phiếu</label>
+           <dx-select-box
+              [(ngModel)]="filter.nguoiTaoPhieu"
+              [dataSource]="manager"
+              [width]="'100%'"
+              height="25"
+             ></dx-select-box>
+           
+          </div> 
+          <div class="filter-field filter-cell">
+            <label>Số phòng</label>
+            <dx-select-box
+              [(ngModel)]="soPhong"
+              [items]="Zoom"
+              displayExpr="text"
+              valueExpr="value"
+              [width]="'100%'"
+              height="25"
+            ></dx-select-box>
+          </div>
+          <div class="filter-field filter-cell">
+            <label>Tên khách</label>
+            <dx-text-box
+              [width]="'100%'"
+              height="25"
+            ></dx-text-box>
+          </div>
+        <div class="filter-field filter-cell">
+            <label>Ghi chú</label>
+            <dx-text-box
+              [width]="'100%'"
+              height="50"
+            ></dx-text-box>
+          </div>
+       </div>
+    
+    <!--hàng 4--> 
+       <div class="filter-row filter-row-3">
+            <!--chọn dịch vụ-->
+          <div class="filter-field filter-cell">
+            <label>Dịch vụ</label>
+            <dx-select-box
+              [(ngModel)]="filter.Active"
+              [dataSource]="Service"
+              [width]="'100%'"
+              height="25"
+            ></dx-select-box>
+          </div>
+      </div>
+  </div>  
+  
+    <!--các nút lựa chọn-->
+        <div class="filter-field eq-box filter-cell d-flex justify-content-center">
+       
+          <dx-button type="button" (click)="showAlert('Cập nhật ')">Cập nhật</dx-button>
+          <dx-button type="button" (click)="showAlert('Xóa trắng ')">Xóa trắng</dx-button>
+          <dx-button type="button" (click)="showAlert('In phiếu ')">In phiếu</dx-button>
+          <dx-button type="button" (click)="showAlert('Hủy')">Hủy</dx-button>
+          <dx-button type="button" (click)="showAlert('Xóa')">Xóa</dx-button>
+          <dx-button type="button" (click)="showAlert('Thoát')">Thoát</dx-button>
+        </div>
+        
+    <!-- BẢNG CHỌN 1 -->
+  <div class="folio-table">
+     <dx-data-grid
+      [dataSource]="maleList"
+      [showBorders]="true"
+      [columnAutoWidth]="true"
+      [rowAlternationEnabled]="true"
+      [height]="150"
+     >
+
+        <dxo-paging [enabled]="false"></dxo-paging>
+            <dxo-load-panel [enabled]="true"></dxo-load-panel>
+            <dxo-scrolling mode="virtual"></dxo-scrolling>
+            <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+     
+      <!--mã sản phẩm-->
+      <dxi-column caption="Mã" width="30" [allowEditing]="false"></dxi-column>
+     
+      <!--tên-->
+      <dxi-column caption="tên" width="120" [allowEditing]="false" ></dxi-column>
+       
+      <!--giặt ủi + check box-->
+      <dxi-column caption="Giặt ủi" width="70"></dxi-column>
+         <dxi-column caption=" "dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+    
+
+      <!--giặt khô + check box-->
+      <dxi-column caption="Giặt khô" width="70"></dxi-column>
+        <dxi-column caption=" " dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+
+
+
+      <!--ủi + check box-->
+      <dxi-column caption="Ủi" width="70"></dxi-column>
+        <dxi-column caption=" " dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+
+
+      <!--số lượng-->
+       <dxi-column caption="Số lượng" width="30" ></dxi-column>
+
+      <dxi-column caption="Thành tiền" width="80" ></dxi-column> 
+      <dxi-column caption="Ghi chú" ></dxi-column>
+    </dx-data-grid>
+  </div>
+
+  
+ 
+
+
+     
+  
+<!-- Bảng chọn đồ để thêm vào danh sách-->
+  <div class="row">
+   
+    <!--bảng đồ nam-->
+    <div class="col-md-6">
+     <div class="folio-table"> 
+      <div class="detail-strip d-flex justify-content-between align-items-center">Đồ Nam
+        <dx-button text="Thêm danh sách" type="default"(onClick)="addSelectedItems()"></dx-button></div>
+        
+        <dx-data-grid
+          [dataSource]="maleList"
+          [keyExpr]="'code'"
+          [showBorders]="true"
+          [columnAutoWidth]="true"
+          [rowAlternationEnabled]="true"
+          [height]="300"
+          [selection]="{ mode: 'single' }"
+          (onCellClick)="onCheckChanged($event)"
+         >
+         
+       
+            
+            <dxo-paging [enabled]="false"></dxo-paging>
+            <dxo-load-panel [enabled]="true"></dxo-load-panel>
+            <dxo-scrolling mode="virtual"></dxo-scrolling>
+            <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+      
+        <dxi-column caption="Mã" width="30" dataField="code" [allowEditing]="false"></dxi-column>
+        <dxi-column caption="Tên" width="120" dataField="name" [allowEditing]="false"></dxi-column>
+          <dxi-column caption="Giặt ủi" width="70" dataField="laundry" ></dxi-column>
+            <dxi-column caption=" " dataField="selectedLaundry" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+               
+           
+      
+          
+          <dxi-column caption="Giặt khô" width="70" dataField="dryCleaning"></dxi-column>
+            <dxi-column caption=" " dataField="selectedDryCleaning" dataType="boolean" [allowEditing]="true" width="30"></dxi-column> 
+                
+           
+
+          <dxi-column caption="Ủi" width="70" dataField="iron"></dxi-column>
+            <dxi-column caption=" " dataField="selectedIron" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+              
+          
+        
+
+        <dxi-column caption="SL" width="30"dataField="pos" ></dxi-column>
+        <dxi-column dataField="total" caption="Thành tiền" width="80" ></dxi-column> 
+        <dxi-column caption="Ghi chú" dataField="isDefault" ></dxi-column>
+    </dx-data-grid>
+  </div>
+  </div>
+ 
+
+  <!--bảng đồ nữ-->
+  <div class="col-md-6">
+   <div class="folio-table">
+     <div class="detail-strip d-flex justify-content-between align-items-center">Đồ Nữ 
+        <span class="btn-placeholder"></span></div> <!--tạo nút ảo để cho 2 bảng bằng nhau-->
+     
+      <dx-data-grid
+        [dataSource]="femaleList"
+        [keyExpr]="'code'"
+        [showBorders]="true"
+        [columnAutoWidth]="true"
+        [rowAlternationEnabled]="true"
+        [height]="220"
+      >
+           <dxo-paging [enabled]="false"></dxo-paging>
+            <dxo-load-panel [enabled]="true"></dxo-load-panel>
+            <dxo-scrolling mode="virtual"></dxo-scrolling>
+            <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+
+
+      <dxi-column caption="Mã" width="35"  dataField="code" [allowEditing]="false"></dxi-column>
+      <dxi-column caption="Tên" width="120" dataField="name" [allowEditing]="false"></dxi-column>
+
+      <dxi-column caption="Giặt ủi" width="70" dataField="laundry"></dxi-column>
+           <dxi-column caption=" " dataField="selectedLaundry" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>    
+
+      <dxi-column caption="Giặt khô" width="70" dataField="dryCleaning"></dxi-column>
+           <dxi-column caption=" " dataField="selectedDryCleaning" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+
+      <dxi-column caption="Ủi" width="70" dataField="iron"></dxi-column>
+           <dxi-column caption=" " dataField="selectedIron" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+
+      <dxi-column caption="SL" width="30" dataField="pos" ></dxi-column>
+
+      <dxi-column dataField="total" caption="Thành tiền" width="80"></dxi-column> 
+      <dxi-column caption="Ghi chú" dataField="isDefault"></dxi-column>
+    </dx-data-grid>
+  </div>
+  </div>
+</div>  
+  
+  
+  
+  
+  
+  
+
+  
+  
+  
+
+     
+
+    
+     
+     
+
+  

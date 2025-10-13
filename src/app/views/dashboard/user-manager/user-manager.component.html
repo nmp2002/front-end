@@ -94,9 +94,14 @@
           text="Cập nhật"
           [width]="100"
           height="25"
-          (onClick)="updateUserAndRole()"
+          (onClick)="onClickUpdate()"
         ></dx-button>
-        <dx-button text="Nhập mới" [width]="100" height="25"></dx-button>
+        <dx-button
+          text="Nhập mới"
+          [width]="100"
+          height="25"
+          (onClick)="resetFormAndSelection()"
+        ></dx-button>
         <dx-button text="Xóa" [width]="100" height="25"></dx-button>
         <dx-button
           text="Thoát"
@@ -110,6 +115,7 @@
           type="normal"
           [width]="120"
           height="25"
+          (onClick)="addPermissionRow()"
         ></dx-button>
       </div>
     </div>
@@ -148,6 +154,7 @@
           keyExpr="id"
           parentIdExpr="parentId"
           [columnAutoWidth]="false"
+          [allowColumnResizing]="true"
           [wordWrapEnabled]="true"
           [showBorders]="true"
           [expandedRowKeys]="[]"
@@ -158,7 +165,7 @@
         >
           <dxo-header-filter [visible]="true"></dxo-header-filter>
           <dxo-scrolling mode="virtual"></dxo-scrolling>
-          <dxo-selection mode="multiple" [recursive]="true"></dxo-selection>
+          <dxo-selection mode="multiple" [recursive]="false"></dxo-selection>
           <dxi-column dataField="code" caption="Mã"></dxi-column>
           <dxi-column dataField="name" caption="Tên"></dxi-column>
         </dx-tree-list>
@@ -167,33 +174,44 @@
     <!-- Hàng 4: Bảng quyền chiếm toàn bộ chiều ngang -->
     <div style="margin-bottom: 8px">
       <dx-data-grid
-  [dataSource]="permissionList"
-  [height]="180"
-  [showBorders]="true"
-  [width]="'50%'"
-  keyExpr="id"
-  [selection]="{ mode: 'single' }"
-  [selectedRowKeys]="getSelectedPermissionKeys()"
-  [focusedRowEnabled]="true"
-  (onSelectionChanged)="onPermissionSelectionChanged($event)"
-  (onCellValueChanged)="onPermissionCellValueChanged($event)"
-  (onRowPrepared)="onPermissionRowPrepared($event)"
+        [dataSource]="permissionList"
+        [height]="180"
+        [showBorders]="true"
+        [width]="'50%'"
+        keyExpr="id"
+        [selection]="{ mode: 'single' }"
+        [selectedRowKeys]="getSelectedPermissionKeys()"
+        [focusedRowEnabled]="true"
+        (onSelectionChanged)="onPermissionSelectionChanged($event)"
+        (onCellValueChanged)="onPermissionCellValueChanged($event)"
+        (onRowPrepared)="onPermissionRowPrepared($event)"
+        (onCellClick)="onPermissionCellClick($event)"
+        (onEditorPreparing)="onPermissionEditorPreparing($event)"
       >
+        <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
         <dxi-column
           dataField="Chọn"
           dataType="boolean"
           [width]="80"
-          [allowEditing]="true"
+          [allowEditing]="false"
         ></dxi-column>
         <dxi-column
           dataField="code"
           caption="Mã quyền"
           [width]="80"
+          [allowEditing]="true"
+        ></dxi-column>
+        <dxi-column
+          dataField="name"
+          caption="Tên quyền"
+          [width]="140"
+          [allowEditing]="true"
         ></dxi-column>
         <dxi-column
           dataField="description"
           caption="Miêu tả"
           [width]="180"
+          [allowEditing]="true"
         ></dxi-column>
       </dx-data-grid>
     </div>

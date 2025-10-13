@@ -1,0 +1,23 @@
+export class TblGroup {
+	id?: number; // NUMBER(12,0)
+	groupCode?: string | null; // VARCHAR2(255)
+	groupName?: string | null; // VARCHAR2(255)
+	guestTypeId?: number | null; // NUMBER(5,0)
+	languageId?: number | null; // NUMBER(5,0)
+	contactFirstName?: string | null; // VARCHAR2(255)
+	contactLastName?: string | null; // VARCHAR2(255)
+	postal?: string | null; // VARCHAR2(50)
+	address?: string | null; // VARCHAR2(1000)
+	nationalityId?: number | null; // NUMBER(5,0)
+	countryId?: number | null; // NUMBER(5,0)
+	regionId?: number | null; // NUMBER(5,0)
+	state?: string | null; // VARCHAR2(50)
+	postCode?: string | null; // VARCHAR2(50)
+	phone?: string | null; // VARCHAR2(50)
+	fax?: string | null; // VARCHAR2(50)
+	email?: string | null; // VARCHAR2(255)
+	companyId?: number | null; // NUMBER(12,0)
+	contactPhone?: string | null; // VARCHAR2(20)
+	contactEmail?: string | null; // VARCHAR2(100)
+	contactId?: number | null; // NUMBER
+}

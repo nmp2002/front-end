@@ -2,11 +2,12 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModuleService } from 'src/app/_services/module.service';
+import { TokenStorageService } from 'src/app/_services/token-storage.service';
 
 interface Module {
   name: string;
   icon: string;
-  route: string;
+  url: string;
   disabled: boolean;
   code?: string;
 }
@@ -20,7 +21,7 @@ export class HomepageComponent implements OnInit {
   modules: Module[] = [];
   allowedModuleCodes: string[] = [];
 
-  constructor(private router: Router, private moduleService: ModuleService) {}
+  constructor(private router: Router, private moduleService: ModuleService, private tokenStorage: TokenStorageService) {}
 
   ngOnInit(): void {
     this.loadAllowedModules();
@@ -45,13 +46,17 @@ export class HomepageComponent implements OnInit {
   loadModulesFromApi() {
     this.moduleService.getAllModules().subscribe({
       next: (data: any[]) => {
-        this.modules = data.map((menu: any) => ({
-          name: menu.name,
-          icon: menu.icon || '',
-          route: menu.url?.startsWith('/') ? menu.url : '/' + (menu.url || ''),
-          code: menu.code,
-          disabled: !this.allowedModuleCodes.includes(menu.code)
-        }));
+        this.modules = data.map((menu: any) => {
+
+          return {
+            name: menu.name,
+            icon: menu.icon || '',
+            url: menu.url || '',
+            code: menu.code,
+            disabled: this.tokenStorage.isDisabledModule(menu.code)
+          } as Module;
+        });
+        console.log('[modules]', this.modules);
       },
       error: (err) => {
         console.error('Error loading modules from API', err);
@@ -60,10 +65,12 @@ export class HomepageComponent implements OnInit {
     });
   }
 
-  navigate(route: string) {
-    const targetModule = this.modules.find(m => m.route === route);
+  navigate(url: string) {
+    const targetModule = this.modules.find(m => m.url === url);
     if (targetModule && !targetModule.disabled) {
-      this.router.navigate([route]);
+      // Điều hướng theo yêu cầu: origin + url
+      const full = window.location.origin + (url.startsWith('/') ? url : '/' + url);
+      window.location.href = full;
     } else {
       console.warn('Bạn không có quyền truy cập module này.');
     }

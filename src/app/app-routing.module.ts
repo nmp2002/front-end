@@ -12,7 +12,7 @@ import { HomepageComponent } from './views/homepage/homepage.component';
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'dashboard',
+    redirectTo: 'homepage',
     pathMatch: 'full',
   },
   {
@@ -22,7 +22,9 @@ const routes: Routes = [
     children: [
       {
         path: 'dashboard',
+         canActivateChild: [AuthGuardService],
         loadChildren: () =>
+
           import('./views/dashboard/dashboard.module').then(
             (m) => m.DashboardModule
           )

@@ -18,6 +18,23 @@ export class ResDetailComponent {
   @Output() closeDetailPopup = new EventEmitter<void>();
   isGuestsPopupVisible: boolean = false;
   isRoomRateDetailVisible: boolean = false;
+  // Thông tin nhóm đã chuẩn hóa để template dùng trực tiếp
+  groupInfo: {
+    id: any;
+    resCode: number;
+    rooms :number;
+    name: string | null;
+    numRooms: number | null;
+    numGuests: number | null;
+    adults?: number | null;
+    children?: number | null;
+    company: string | null;
+    booker: string | null;
+    bookerPhone: string | null;
+    bookerEmail: string | null;
+    note: string | null;
+    groupNote: string | null;
+  } | null = null;
   constructor() {
     // In ra detailReservation khi component khởi tạo
     // (chỉ in lần đầu, nếu muốn in mỗi lần popup mở thì dùng ngOnChanges)
@@ -26,6 +43,7 @@ export class ResDetailComponent {
   ngOnChanges() {
     // In ra mỗi khi detailReservation thay đổi (mỗi lần popup mở)
     console.log('detailReservation (ngOnChanges):', this.detailReservation);
+    this.normalizeGroupInfo();
   }
   onClose() {
     this.closeDetailPopup.emit();
@@ -72,5 +90,58 @@ export class ResDetailComponent {
       return guest ? guest.firstName : '';
     }
     return '';
+  }
+
+  private normalizeGroupInfo() {
+    try {
+      const g = this.detailReservation?.groupData || null;
+      const h = this.detailReservation?.groupsInfo || null;
+      const flat = this.detailReservation || {};
+      const toNum = (v: any, d = 0) => {
+        const n = Number(v);
+        return isNaN(n) ? d : n;
+      };
+      const resCode = g?.resCode ?? flat.resCode ?? null;
+      const id = g?.id ?? g?.groupResId ?? flat.groupResId ?? null;
+      const code = g?.groupCode ?? g?.code ?? flat.groupCode ?? flat.code ?? null;
+      const rooms = g?.rooms ?? g?.numRooms ?? flat.rooms ?? flat.numRooms ?? null;
+      const name = h?.groupName ?? h?.name ?? flat.groupName ?? flat.name ?? null;
+      const numRooms = (g?.numRooms ?? g?.noRooms ?? flat.numRooms ?? flat.noRooms) ?? null;
+      const adults = toNum(g?.noAdults ?? g?.adults ?? flat.noAdults ?? flat.adults, 0);
+      const children = toNum(g?.noChildren ?? g?.children ?? flat.noChildren ?? flat.children, 0);
+      const numGuests = adults + children;
+      const company = g?.company ?? g?.companyName ?? flat.company ?? flat.companyName ?? null;
+      const booker = g?.booker ?? g?.bookerName ?? flat.booker ?? flat.bookerName ?? null;
+      const bookerPhone = h?.phone ?? flat.phone ?? null;
+      const bookerEmail = h?.email ?? flat.email ?? null;
+      const note = g?.note ?? flat.note ?? null;
+      const groupNote = g?.groupNote ?? flat.groupNote ?? null;
+
+      if (id || code || name) {
+        this.groupInfo = {
+          id,
+          resCode,
+          name,
+          numRooms,
+          numGuests,
+          rooms,
+          adults,
+          children,
+          company,
+          booker,
+          bookerPhone,
+          bookerEmail,
+          note,
+          groupNote,
+        };
+      } else {
+        this.groupInfo = null;
+      }
+      // Debug nhẹ để xác nhận
+      console.log('groupInfo:', this.groupInfo);
+    } catch (e) {
+      console.warn('normalizeGroupInfo error:', e);
+      this.groupInfo = null;
+    }
   }
 }

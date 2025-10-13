@@ -20,7 +20,13 @@
     "target": "es2020",
     "module": "es2020",
     "lib": ["es2020", "dom"],
-    "strictPropertyInitialization": false
+    "strictPropertyInitialization": false,
+    "skipLibCheck": true,
+    "types": [],
+    "typeRoots": [
+      "./node_modules/@types",
+      "./src/types"
+    ]
   },
   "angularCompilerOptions": {
     "enableI18nLegacyMessageIdFormat": false,
@@ -29,10 +35,9 @@
     "strictTemplates": true,
     "allowSyntheticDefaultImports": true
   },
-  "include": ["src/**/*.ts"],
-  "files": [],
-  "references": [
-    { "path": "tsconfig.app.json" },
-    { "path": "tsconfig.spec.json" }
+  "include": [
+    "src/**/*.ts",
+    "src/typings.d.ts"
   ],
+  "references": [],
 }
