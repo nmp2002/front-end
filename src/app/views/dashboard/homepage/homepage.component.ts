@@ -3,12 +3,12 @@ import { DayPilot } from 'daypilot-pro-angular';
 import { MatDialog } from '@angular/material/dialog';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
-import { Router } from '@angular/router';
 import { ReservationStateService } from '../../../_services/reservationState.service';
 import { ReservationInfoDTO } from 'src/app/model/ReservationInfoDTO';
 import Swal from 'sweetalert2';
 import { TblRoomArea } from 'src/app/model/TblRoomArea';
 import { TblRoomTypes } from 'src/app/model/TblRoomTypes';
+import { RouterService } from 'src/app/_services/router.service';
 interface Floor {
   id: number | string;
   name: string;
@@ -21,6 +21,7 @@ interface Floor {
 })
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
+  isMiniBarPopupVisible = true;
   detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();
@@ -55,11 +56,9 @@ export class HomepageComponent implements AfterViewInit {
   injector: any;
 
   constructor(
-    private dialog: MatDialog,
     private reservationsService: ReservationsService,
     private roomsService: RoomsService,
-    private router: Router,
-    private reservationStateService: ReservationStateService
+    private router: RouterService
   ) {}
 
   ngAfterViewInit(): void {
@@ -186,7 +185,7 @@ export class HomepageComponent implements AfterViewInit {
           }
         }
 
-        console.log('Vùng trống vừa được chọn:', args.start, args.end);
+        // console.log('Vùng trống vừa được chọn:', args.start, args.end);
       },
 
       onEventResized: async (args) => {
@@ -263,7 +262,7 @@ export class HomepageComponent implements AfterViewInit {
       },
 
       onRectangleSelect: (args) => {
-        console.log('Rectangle selection started:', args);
+        // console.log('Rectangle selection started:', args);
         this.dp.multiselect.clear();
       },
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
@@ -645,12 +644,11 @@ export class HomepageComponent implements AfterViewInit {
                 : resCode
                 ? resCode.toString()
                 : 'No resCode';
-                
             }
             return resCode ? resCode.toString() : 'No resCode';
           }
           // ...existing code...
-          
+
           this.allEvents = allEvents;
           this.dp.update({ resources, events: allEvents });
           // console.log('All events:', allEvents);
@@ -765,12 +763,12 @@ export class HomepageComponent implements AfterViewInit {
       }
     }
 
-    console.log('Selected full reservation:', this.selectedReservation);
+    // console.log('Selected full reservation:', this.selectedReservation);
   }
   // Xử lý double click event để mở popup chi tiết
   onReservationDoubleClick(args: any): void {
     const event = args.e.data;
-    console.log('Double click event:', event); // Thêm dòng này để kiểm tra
+    // console.log('Double click event:', event); // Thêm dòng này để kiểm tra
     if (event && event.reservationData) {
       this.detailReservation = {
         ...event.reservationData,
@@ -787,7 +785,7 @@ export class HomepageComponent implements AfterViewInit {
     this.isDetailPopupVisible = false;
   }
   onStatusClick(status: any) {
-    console.log('Đã chọn trạng thái:', status.label);
+    // console.log('Đã chọn trạng thái:', status.label);
     // Gọi API lọc, hoặc cập nhật dữ liệu trong DayPilot tương ứng
   }
 
@@ -813,25 +811,23 @@ export class HomepageComponent implements AfterViewInit {
       }
       arrivalDate.setHours(12, 0, 0, 0); // Check-in 14:00
 
-      this.router.navigate(['/dashboard/reservation'], {
-        queryParams: {
-          resCode: nextResCode,
-          arrivalDate:
-            arrivalDate.getFullYear() +
-            '-' +
-            (arrivalDate.getMonth() + 1).toString().padStart(2, '0') +
-            '-' +
-            arrivalDate.getDate().toString().padStart(2, '0') +
-            'T12:00:00',
-          departureDate:
-            departureDate.getFullYear() +
-            '-' +
-            (departureDate.getMonth() + 1).toString().padStart(2, '0') +
-            '-' +
-            departureDate.getDate().toString().padStart(2, '0') +
-            'T12:00:00',
-          roomId: selectedRoomId,
-        },
+      this.router.navigate('/dashboard/reservation', {
+        resCode: nextResCode,
+        arrivalDate:
+          arrivalDate.getFullYear() +
+          '-' +
+          (arrivalDate.getMonth() + 1).toString().padStart(2, '0') +
+          '-' +
+          arrivalDate.getDate().toString().padStart(2, '0') +
+          'T12:00:00',
+        departureDate:
+          departureDate.getFullYear() +
+          '-' +
+          (departureDate.getMonth() + 1).toString().padStart(2, '0') +
+          '-' +
+          departureDate.getDate().toString().padStart(2, '0') +
+          'T12:00:00',
+        roomId: selectedRoomId,
       });
 
       // Lắng nghe sự kiện trả về
@@ -865,11 +861,9 @@ export class HomepageComponent implements AfterViewInit {
       departureDate.setDate(departureDate.getDate() - 1);
     }
 
-    this.router.navigate(['/dashboard/groupReservation'], {
-      queryParams: {
-        arrivalDate: this.formatDateToISO(arrivalDate),
-        departureDate: this.formatDateToISO(departureDate),
-      },
+    this.router.navigate('/dashboard/groupReservation', {
+      arrivalDate: this.formatDateToISO(arrivalDate),
+      departureDate: this.formatDateToISO(departureDate),
     });
   }
 
@@ -883,17 +877,15 @@ export class HomepageComponent implements AfterViewInit {
     // console.log('End Date:', endDate);
     // console.log('rescode', event.data.resCode);
     // Điều hướng tới trang với query params
-    this.router.navigate(['/dashboard/reservation'], {
-      queryParams: {
-        resCode: event.data.id, // Lấy resCode từ event.data thay vì id
-        arrivalDate: startDate.toISOString(), // Chuyển start date thành ISO string
-        departureDate: endDate.toISOString(), // Chuyển end date thành ISO string
-        roomId: event.data.roomId, // roomId
-      },
+    this.router.go('/dashboard/reservation', {
+      resCode: event.data.id, // Lấy resCode từ event.data thay vì id
+      arrivalDate: startDate.toISOString(), // Chuyển start date thành ISO string
+      departureDate: endDate.toISOString(), // Chuyển end date thành ISO string
+      roomId: event.data.roomId, // roomId
     });
   }
   goHome() {
-    this.router.navigate(['/homepage']);
+    this.router.go('/homepage');
   }
   deleteGroupReservation(event: DayPilot.Event): void {}
   editGroupReservation(event: DayPilot.Event): void {
@@ -902,10 +894,8 @@ export class HomepageComponent implements AfterViewInit {
     // console.log('resCode', resCode);
 
     if (resCode) {
-      this.router.navigate(['/dashboard/groupReservation'], {
-        queryParams: {
-          resCode: resCode,
-        },
+      this.router.go('/dashboard/groupReservation', {
+        resCode: resCode,
       });
     }
   }
@@ -993,7 +983,7 @@ export class HomepageComponent implements AfterViewInit {
         { text: '-' },
         {
           text: 'Minibar',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.openMiniBarPopup(),
         },
         {
           text: 'Danh sách phiếu Minibar',
@@ -1062,13 +1052,14 @@ export class HomepageComponent implements AfterViewInit {
       'reservationData',
       JSON.stringify(this.selectedReservation)
     );
-    console.log('Dữ liệu truyền đi', this.selectedReservation);
-    this.router.navigate(
-      ['/dashboard/account-payment', encodedResCode],
-      {
-        state: { selectedReservation: this.selectedReservation },
-      }
-    );
+    // console.log('Dữ liệu truyền đi', this.selectedReservation);
+    this.router.go(`/dashboard/account-payment/${encodedResCode}`, {
+      selectedReservation: JSON.stringify(this.selectedReservation),
+    });
+  }
+
+  openMiniBarPopup(): void {
+    this.isMiniBarPopupVisible = true;
   }
 
   openServicePopup(): void {
@@ -1076,11 +1067,11 @@ export class HomepageComponent implements AfterViewInit {
       this.isServicePopupVisible = false;
       setTimeout(() => {
         this.isServicePopupVisible = true;
-        console.log('Đã reset và mở lại popup');
+        // console.log('Đã reset và mở lại popup');
       }, 10);
     } else {
       this.isServicePopupVisible = true;
-      console.log('Đã mở popup');
+      // console.log('Đã mở popup');
     }
   }
   // Hàm đóng modal

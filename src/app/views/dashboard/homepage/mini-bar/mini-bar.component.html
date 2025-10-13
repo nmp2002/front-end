@@ -1,0 +1,30 @@
+<dx-popup
+  [(visible)]="isMiniBarPopupVisible"
+  [showTitle]="true"
+  title="Bill create - Mini bar"
+  [width]="1200"
+  [height]="700"
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="false"
+  (onHiding)="onClose()"
+>
+  <div class="row">
+    <div class="col-2">
+      <div class="d-flex">
+        <dx-select-box
+          [dataSource]="serviceTypes"
+          [displayExpr]="'name'"
+          [valueExpr]="'id'"
+          [height]="30"
+        ></dx-select-box>
+        <dx-button
+          text="+"
+          stylingMode="contained"
+          [width]="30"
+          [height]="30"
+        ></dx-button>
+      </div>
+    </div>
+    <div class="col-10"></div>
+  </div>
+</dx-popup>

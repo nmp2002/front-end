@@ -31,6 +31,9 @@ export class GroupReservationsService {
       })
     );
   }
+  systemConfig(): Observable<any> {
+    return this.http.get<any>(`${this.baseURL}systemConfig`, httpOptions);
+  }
   availableDate(
     arrivalDate: Date,
     departureDate: Date,

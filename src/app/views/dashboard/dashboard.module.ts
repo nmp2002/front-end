@@ -85,11 +85,11 @@ import { DepositPaymentListPageComponent } from './cashier-management/deposit-pa
 import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
 import { UserManagerComponent } from 'src/app/views/dashboard/user-manager/user-manager.component';
 import { FindGroupModalComponent } from './GroupReservation/findGroupModal/findGroupModel.component';
+import { MiniBarComponent } from './homepage/mini-bar/mini-bar.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
     CardModule,
-
     NavModule,
     IconModule,
     TabsModule,
@@ -168,6 +168,7 @@ import { FindGroupModalComponent } from './GroupReservation/findGroupModal/findG
     GuestFolioHistoryComponent,
     UserManagerComponent,
     FindGroupModalComponent,
+    MiniBarComponent,
   ],
 })
 export class DashboardModule {}

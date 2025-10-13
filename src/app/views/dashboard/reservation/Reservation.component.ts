@@ -1,13 +1,11 @@
 import {
   Component,
-  Inject,
   OnInit,
   ViewChild,
   ViewEncapsulation,
 } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import {
-  AbstractControl,
   FormArray,
   FormBuilder,
   FormGroup,
@@ -35,7 +33,6 @@ import { TblPaymentOptions } from '../../../model/TblPaymentOptions';
 import { TblCreditCard } from '../../../model/TblCreditCard';
 import { TblRateType } from '../../../model/TblRateType';
 import { TblDiscounts } from '../../../model/tblDiscounts';
-import { Router } from '@angular/router';
 import { HorizontalAlignment } from 'devextreme/common';
 import { TblBookingSource } from 'src/app/model/TblBookingSource';
 import { TblRegion } from 'src/app/model/TblRegion';
@@ -45,7 +42,7 @@ import { TblVisaType } from 'src/app/model/TblVisaType';
 import { TblVisaOffice } from 'src/app/model/TblVisaOffice';
 import { TblGuests } from 'src/app/model/tblGuests';
 import { TblCurrency } from 'src/app/model/TblCurrency';
-import { Location } from '@angular/common';
+import { RouterService } from 'src/app/_services/router.service';
 
 @Component({
   selector: 'app-reservation',
@@ -164,8 +161,7 @@ export class ReservationComponent implements OnInit {
     private cdRef: ChangeDetectorRef,
     private roomsService: RoomsService,
     private reservationsService: ReservationsService,
-    private router: Router,
-    private location: Location
+    private router: RouterService,
   ) {
     this.form = this.fb.group({
       resCode: [''],
@@ -2029,7 +2025,7 @@ export class ReservationComponent implements OnInit {
         if (!this.isUpdate) {
           // 2. Tìm dòng có id === isDefault (so sánh dưới dạng string để chắc ăn)
           const defaultItem = data.find(
-            (item) => String(item.id) === String(item.isDefault)
+            (item) => item.isDefault == '1'
           );
           if (defaultItem) {
             this.form.get('currencyId')?.setValue(Number(defaultItem.id));
@@ -3392,16 +3388,16 @@ export class ReservationComponent implements OnInit {
                 });
               }
             } else {
-              this.router.navigate(['/dashboard']);
+              this.router.back();
             }
           });
           if (!this.isUpdate) {
             this.isUpdate = true;
           }
           // Chỉ chuyển hướng nếu là "Lưu và thoát"
-          if (redirect) {
-            this.router.navigate(['/dashboard']);
-          }
+          // if (redirect) {
+          //   this.router.go('/');
+          // }
         },
         (error: any) => {
           // console.error('Lỗi khi lưu thông tin:', error);
@@ -3461,7 +3457,7 @@ export class ReservationComponent implements OnInit {
   }
 
   goToDashboard() {
-    this.location.back();
+    this.router.back();
   }
   reloadDepositPayments(newData: any[]) {
     this.depositPayments = newData;
