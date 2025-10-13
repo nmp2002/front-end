@@ -192,24 +192,24 @@
        
       <!--giặt ủi + check box-->
       <dxi-column caption="Giặt ủi" width="70"></dxi-column>
-         <dxi-column caption=" "dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+         <dxi-column caption=" "dataType="boolean" [allowEditing]="true" format="#,##0" width="30"></dxi-column>
     
 
       <!--giặt khô + check box-->
       <dxi-column caption="Giặt khô" width="70"></dxi-column>
-        <dxi-column caption=" " dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+        <dxi-column caption=" " dataType="boolean" [allowEditing]="true" format="#,##0" width="30"></dxi-column>
 
 
 
       <!--ủi + check box-->
       <dxi-column caption="Ủi" width="70"></dxi-column>
-        <dxi-column caption=" " dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
+        <dxi-column caption=" " dataType="boolean" [allowEditing]="true" format="#,##0" width="30"></dxi-column>
 
 
       <!--số lượng-->
-       <dxi-column caption="Số lượng" width="30" ></dxi-column>
+       <dxi-column caption="SL" width="40" ></dxi-column>
 
-      <dxi-column caption="Thành tiền" width="80" ></dxi-column> 
+      <dxi-column caption="Thành tiền" format="#,##0" width="80" ></dxi-column> 
       <dxi-column caption="Ghi chú" ></dxi-column>
     </dx-data-grid>
   </div>
@@ -238,6 +238,13 @@
           [height]="300"
           [selection]="{ mode: 'single' }"
           (onCellClick)="onCheckChanged($event)"
+          (onSelectionChanged)="onRowSelected($event)"
+          (onFocusedCellChanged)="onFocusedCellChanged($event)"
+          (onRowUpdated)="onRowUpdated($event)"
+          (onKeyDown)="onGridKeyDown($event)"
+          (onFocusIn)="onGridFocusChange(true)"
+          (onFocusOut)="onGridFocusChange(false)"
+          
          >
          
        
@@ -249,25 +256,18 @@
       
         <dxi-column caption="Mã" width="30" dataField="code" [allowEditing]="false"></dxi-column>
         <dxi-column caption="Tên" width="120" dataField="name" [allowEditing]="false"></dxi-column>
-          <dxi-column caption="Giặt ủi" width="70" dataField="laundry" ></dxi-column>
+          <dxi-column caption="Giặt Ủi" width="70" dataField="laundry" format="#,##0" ></dxi-column>
             <dxi-column caption=" " dataField="selectedLaundry" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
-               
-           
       
-          
-          <dxi-column caption="Giặt khô" width="70" dataField="dryCleaning"></dxi-column>
+          <dxi-column caption="Giặt Khô" width="70" dataField="dryCleaning" format="#,##0"></dxi-column>
             <dxi-column caption=" " dataField="selectedDryCleaning" dataType="boolean" [allowEditing]="true" width="30"></dxi-column> 
                 
-           
-
-          <dxi-column caption="Ủi" width="70" dataField="iron"></dxi-column>
+          <dxi-column caption="Ủi" width="70" dataField="iron" format="#,##0"></dxi-column>
             <dxi-column caption=" " dataField="selectedIron" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
               
           
-        
-
-        <dxi-column caption="SL" width="30"dataField="pos" ></dxi-column>
-        <dxi-column dataField="total" caption="Thành tiền" width="80" ></dxi-column> 
+        <dxi-column caption="SL" width="40"dataField="pos" ></dxi-column>
+        <dxi-column dataField="total" caption="Thành tiền" [allowEditing]="false" format="#,##0" width="80" ></dxi-column> 
         <dxi-column caption="Ghi chú" dataField="isDefault" ></dxi-column>
     </dx-data-grid>
   </div>
@@ -287,6 +287,12 @@
         [columnAutoWidth]="true"
         [rowAlternationEnabled]="true"
         [height]="220"
+        (onCellClick)="onCheckChanged($event)"
+        (onSelectionChanged)="onRowSelected($event)"
+        (onFocusedCellChanged)="onFocusedCellChanged($event)"
+        (onKeyDown)="onGridKeyDown($event)"
+        (onFocusIn)="onGridFocusChange(true)"
+        (onFocusOut)="onGridFocusChange(false)"
       >
            <dxo-paging [enabled]="false"></dxo-paging>
             <dxo-load-panel [enabled]="true"></dxo-load-panel>
@@ -297,18 +303,18 @@
       <dxi-column caption="Mã" width="35"  dataField="code" [allowEditing]="false"></dxi-column>
       <dxi-column caption="Tên" width="120" dataField="name" [allowEditing]="false"></dxi-column>
 
-      <dxi-column caption="Giặt ủi" width="70" dataField="laundry"></dxi-column>
+      <dxi-column caption="Giặt Ủi" width="70" dataField="laundry" format="#,##0"></dxi-column>
            <dxi-column caption=" " dataField="selectedLaundry" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>    
 
-      <dxi-column caption="Giặt khô" width="70" dataField="dryCleaning"></dxi-column>
+      <dxi-column caption="Giặt Khô" width="70" dataField="dryCleaning" format="#,##0"></dxi-column>
            <dxi-column caption=" " dataField="selectedDryCleaning" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
 
-      <dxi-column caption="Ủi" width="70" dataField="iron"></dxi-column>
+      <dxi-column caption="Ủi" width="70" dataField="iron" format="#,##0"></dxi-column>
            <dxi-column caption=" " dataField="selectedIron" dataType="boolean" [allowEditing]="true" width="30"></dxi-column>
 
-      <dxi-column caption="SL" width="30" dataField="pos" ></dxi-column>
+      <dxi-column caption="SL" width="40" dataField="pos" ></dxi-column>
 
-      <dxi-column dataField="total" caption="Thành tiền" width="80"></dxi-column> 
+      <dxi-column dataField="total" caption="Thành tiền" width="80" [allowEditing]="false" format="#,##0"></dxi-column> 
       <dxi-column caption="Ghi chú" dataField="isDefault"></dxi-column>
     </dx-data-grid>
   </div>
