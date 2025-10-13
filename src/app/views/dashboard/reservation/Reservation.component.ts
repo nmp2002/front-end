@@ -58,7 +58,7 @@ export class ReservationComponent implements OnInit {
   rooms: TblRooms[] = [];
   allRooms: TblRooms[] = [];
   isCheckInTicked = false;
-  isEditGuestModalOpen: boolean = false; // Trạng thái mở modal
+  isEditGuestModalOpen: boolean = false; 
   editGuestForm: FormGroup;
   @ViewChild('grid', { static: false }) grid!: DxDataGridComponent;
   guests: any[] = [];
@@ -346,10 +346,8 @@ export class ReservationComponent implements OnInit {
     this.loadCurrency();
   }
 
-  // Prefer path param + sessionStorage hints; fallback to legacy query params
   handleRouteParamsSafe() {
     this.route.paramMap.subscribe((paramMap) => {
-      // New single-token payload support
       const payload = paramMap.get('payload');
       if (payload) {
         let decoded: any = null;
@@ -393,7 +391,6 @@ export class ReservationComponent implements OnInit {
               }
             },
             error: () => {
-              // If reservation not found (new booking), still apply payload values
               if (arrivalDate && departureDate) {
                 const nights = this.calculateNights(arrivalDate, departureDate);
                 this.form.patchValue(
@@ -429,7 +426,6 @@ export class ReservationComponent implements OnInit {
       if (code) {
         // Try decode Base64URL first, fallback to numeric parsing
         const resCode = this.decodeResCode(code);
-        // Optional: arrival/departure/roomId from path
         const arrivalParam = paramMap.get('arrival');
         const departureParam = paramMap.get('departure');
         const roomParam = paramMap.get('roomId');
@@ -446,7 +442,6 @@ export class ReservationComponent implements OnInit {
           }
         } catch {}
 
-        // Load authoritative data by resCode
         this.loadReservationData(resCode).subscribe({
           next: () => {
             if (arrivalDate && departureDate) {
@@ -477,7 +472,7 @@ export class ReservationComponent implements OnInit {
             }
           },
           error: () => {
-            // If reservation not found (new booking), still apply path params or hints
+
             if (arrivalDate && departureDate) {
               const nights = this.calculateNights(arrivalDate, departureDate);
               this.form.patchValue(
@@ -750,8 +745,6 @@ export class ReservationComponent implements OnInit {
       ?.valueChanges.subscribe(() => this.handleFormChange('departureDate'));
     this.form.get('isBreakfast')?.valueChanges.subscribe((checked: boolean) => {
       const noBreakfastControl = this.form.get('noBreakfast');
-
-      // Chuyển boolean thành 0/1 để gửi về backend đúng kiểu Long
       this.form
         .get('isBreakfast')
         ?.setValue(checked ? 1 : 0, { emitEvent: false });

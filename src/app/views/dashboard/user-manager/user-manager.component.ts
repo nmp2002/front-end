@@ -1,11 +1,12 @@
 
-import { Component, Input, OnInit, ViewEncapsulation } from '@angular/core';
+import { Component, Input, OnInit, ViewEncapsulation, OnChanges, SimpleChanges } from '@angular/core';
 import Swal from 'sweetalert2';
 import { TblRolesService } from 'src/app/_services/roles.service';
 import { TblRoleService } from 'src/app/_services/role.service';
 import { ModuleService } from 'src/app/_services/module.service';
 import { TblForms } from 'src/app/model/tblForms';
 import { UsersService } from 'src/app/_services/users.service';
+import { TokenStorageService } from 'src/app/_services/token-storage.service';
 import { log } from 'console';
 
 @Component({
@@ -14,12 +15,14 @@ import { log } from 'console';
   styleUrls: ['./user-manager.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
 })
-export class UserManagerComponent implements OnInit {
+export class UserManagerComponent implements OnInit, OnChanges {
   @Input() isVisible: boolean = false;
   selectedModuleIds: number[] = [];
   selectedFormCodesByModule: { [moduleId: number]: string[] } = {};
   selectedTreeKeys: any[] = [];
   userList: any[] = [];
+  currentUserRowKey: any = null; // dùng để highlight row user đang đăng nhập
+  isNewUserMode: boolean = false; // true khi đang tạo mới
   newUser = {
     username: '',
     password: '',
@@ -35,14 +38,25 @@ export class UserManagerComponent implements OnInit {
   permissionList: any[] = [];
   functionList: any[] = [];
 
+  private didPrefill = false; // tránh prefill lặp lại khi popup đóng/mở nhiều lần
+
   constructor(
-  private tblRolesService: TblRolesService,
-  private tblRoleService: TblRoleService,
+    private tblRolesService: TblRolesService,
+    private tblRoleService: TblRoleService,
     private moduleService: ModuleService,
-    private usersService: UsersService
+    private usersService: UsersService,
+    private tokenStorage: TokenStorageService
   ) {}
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['isVisible'] && this.isVisible) {
+      this.prefillCurrentUser(true); // force mỗi lần mở
+    }
+  }
+
   ngOnInit(): void {
+    // Nếu popup hiển thị ngay từ đầu thì vẫn prefill
+    this.prefillCurrentUser();
     // Lấy danh sách user kèm role cho data-grid
     this.usersService.getAllUsersWithRoles().subscribe((data: any[]) => {
       this.userList = data.map(item => ({
@@ -55,6 +69,8 @@ export class UserManagerComponent implements OnInit {
         note: item.roleInfo?.name ?? ''
       }));
       console.log('userList:', this.userList);
+      // Sau khi có userList cố gắng prefill staff từ đó nếu chưa fill
+      this.tryPrefillStaffFromUserList();
     });
     console.log('userList:', this.userList);
     // Nếu dùng API trả về [[role, moduleRole], ...]
@@ -178,11 +194,16 @@ export class UserManagerComponent implements OnInit {
     });
   }
 
-  // Handler cho nút Cập nhật: tạo quyền mới (nếu có) rồi mới cập nhật user/role
+  // Handler cho nút Cập nhật hoặc Tạo mới tuỳ chế độ
   onClickUpdate(): void {
-    this.saveNewRoleIfAny().then(ok => {
-      if (ok) this.updateUserAndRole();
-    });
+    console.log('[onClickUpdate] isNewUserMode =', this.isNewUserMode);
+    if (this.isNewUserMode) {
+      console.log('[onClickUpdate] -> CREATE flow');
+      this.createNewUser();
+      return;
+    }
+    console.log('[onClickUpdate] -> UPDATE flow');
+    this.saveNewRoleIfAny().then(ok => { if (ok) this.updateUserAndRole(); });
   }
 
   onClose() {
@@ -290,7 +311,7 @@ export class UserManagerComponent implements OnInit {
     console.log('selectedFormCodesByModule:', this.selectedFormCodesByModule);
   }
   updateUserAndRole() {
-    console.log('[updateUserAndRole] called, newUser:', this.newUser);
+    console.log('[updateUserAndRole] START UPDATE. newUser =', this.newUser);
     // Cập nhật thông tin user + staff + role trước, sau đó (nếu có chọn) cập nhật module-roles
     if (!this.newUser.username) {
       Swal.fire({ icon: 'warning', title: 'Thiếu tài khoản', text: 'Vui lòng chọn user để cập nhật!' });
@@ -308,7 +329,7 @@ export class UserManagerComponent implements OnInit {
       .map((id) => Number(id));
     const singleModuleId = selectedModuleIds.length === 1 ? selectedModuleIds[0] : undefined;
 
-    this.usersService.updateUserInfo({
+    const updatePayload = {
       username: this.newUser.username,
       // password: không gửi nếu không đổi
       roleId: roleId,
@@ -318,8 +339,11 @@ export class UserManagerComponent implements OnInit {
       tel: this.newUser.tel,
       // Tuỳ chọn: nếu muốn BE auto cấp toàn bộ form cho module này cho role
       moduleId: singleModuleId,
-    }).subscribe({
+    };
+    console.log('[updateUserAndRole] payload gửi lên =', updatePayload);
+    this.usersService.updateUserInfo(updatePayload).subscribe({
       next: (res) => {
+        console.log('[updateUserAndRole] SUCCESS response =', res);
         // Sau khi cập nhật userInfo xong, nếu có form/module chi tiết đã tick, tiếp tục cập nhật module-roles
         if (selectedModuleIds.length > 0 && roleId !== undefined) {
           this.updateModuleRolesForRole(roleId);
@@ -328,6 +352,7 @@ export class UserManagerComponent implements OnInit {
         }
       },
       error: (err) => {
+        console.error('[updateUserAndRole] ERROR response =', err);
         Swal.fire({ icon: 'error', title: 'Thất bại', text: 'Cập nhật thông tin người dùng thất bại!' });
       }
     });
@@ -335,7 +360,7 @@ export class UserManagerComponent implements OnInit {
 
   // Hàm riêng cho nút 'Nhập mới' (tạo user mới)
   createNewUser() {
-    console.log('[createNewUser] called, newUser:', this.newUser);
+    console.log('[createNewUser] START CREATE. payload (before send) =', this.newUser);
     if (!this.newUser.username || !this.newUser.password) {
       Swal.fire({ icon: 'warning', title: 'Thiếu thông tin', text: 'Vui lòng nhập tên đăng nhập và mật khẩu!' });
       return;
@@ -361,9 +386,9 @@ export class UserManagerComponent implements OnInit {
       })
       .subscribe({
         next: (res) => {
+          console.log('[createNewUser] SUCCESS response =', res);
           Swal.fire({ icon: 'success', title: 'Thành công', text: 'Tạo tài khoản thành công!' });
-          // Sau khi tạo user, cập nhật quyền cho role
-          this.updateModuleRolesForRole(this.newUser.roleId);
+          this.updateModuleRolesForRole(this.newUser.roleId); // cập nhật quyền cho role
           // Reset toàn bộ trạng thái về ban đầu
           this.newUser = {
             username: '',
@@ -385,6 +410,7 @@ export class UserManagerComponent implements OnInit {
           });
         },
         error: (err) => {
+          console.error('[createNewUser] ERROR response =', err);
           Swal.fire({ icon: 'error', title: 'Thất bại', text: 'Tạo tài khoản thất bại!' });
         },
       });
@@ -486,6 +512,7 @@ export class UserManagerComponent implements OnInit {
     }
   }
    public resetFormAndSelection(): void {
+    console.log('[resetFormAndSelection] START create-new sequence');
     this.newUser = {
       username: '',
       password: '',
@@ -497,6 +524,18 @@ export class UserManagerComponent implements OnInit {
       note: '',
       roleId: undefined,
     };
+    this.clearAllSelections();
+    this.didPrefill = false; // reset didPrefill to false
+    this.currentUserRowKey = null; // clear currentUserRowKey
+    this.isNewUserMode = true;
+    console.log('[resetFormAndSelection] isNewUserMode set to', this.isNewUserMode);
+    // Sau khi ấn Nhập mới vẫn muốn biết ai đang tạo? uncomment dòng sau để giữ tên người đăng nhập:
+    // this.prefillCurrentUser(true);
+  }
+  onPermissionRowPrepared(e: any) {
+    if (e.rowType === 'data' && e.data.selected) {
+      e.rowElement.classList.add('highlight-row');
+    }
     this.selectedModuleIds = [];
     this.selectedFormCodesByModule = {};
     this.selectedTreeKeys = [];
@@ -505,11 +544,6 @@ export class UserManagerComponent implements OnInit {
       item['Chọn'] = false;
     });
   }
-  onPermissionRowPrepared(e: any) {
-    if (e.rowType === 'data' && e.data.selected) {
-      e.rowElement.classList.add('highlight-row');
-    }
-  }
   // Tô đậm dòng được tick chọn quyền
   setPermissionRowClass = (row: any) => {
     return row && row.selected ? 'highlight-row' : '';
@@ -517,6 +551,8 @@ export class UserManagerComponent implements OnInit {
    // ...existing code...
   onUserRowClick(event: any): void {
     const selectedUser = event.data;
+    this.isNewUserMode = false;
+    console.log('[onUserRowClick] SELECT user -> UPDATE mode. username =', selectedUser.username);
     // Reset các module và form đã tick trước đó
     this.selectedModuleIds = [];
     this.selectedFormCodesByModule = {};
@@ -536,11 +572,13 @@ export class UserManagerComponent implements OnInit {
       this.permissionList.forEach((item) => (item.selected = false));
       matchedRole.selected = true;
       this.newUser.roleId = matchedRole.id ?? matchedRole.code;
+      console.log('[onUserRowClick] matchedRole =', matchedRole);
       this.onPermissionSelectionChanged({ selectedRowsData: [matchedRole] });
     } else {
       this.permissionList.forEach((item) => (item.selected = false));
       this.newUser.roleId = undefined;
       this.selectedTreeKeys = [];
+      console.log('[onUserRowClick] NO matching role for note =', selectedUser.note);
       this.onPermissionSelectionChanged({ selectedRowsData: [] });
     }
   }
@@ -573,4 +611,70 @@ export class UserManagerComponent implements OnInit {
       }
       return [];
     }
+
+  // ===== Prefill thông tin user đăng nhập =====
+  private prefillCurrentUser(force: boolean = false): void {
+    if (this.didPrefill && !force) return;
+    const raw = this.tokenStorage.getUser();
+    if (!raw || typeof raw !== 'object') {
+      console.warn('[prefillCurrentUser] Không tìm thấy auth-user trong sessionStorage');
+      return;
+    }
+    console.log('[prefillCurrentUser] raw user object =', raw);
+    // Khả năng cấu trúc khác nhau giữa các API → gom về 1 nơi
+    const userName = raw.userName || raw.username || raw.userInfo?.userName || raw.userInfo?.username;
+    const staff = raw.staffInfo || raw.staff || raw.staffDTO || {};
+    const roleInfo = raw.roleInfo || raw.role || {};
+    // Gán trực tiếp luôn (ép fill)
+    this.newUser.username = userName || this.newUser.username;
+    this.newUser.firstName = staff.firstName || staff.firstname || this.newUser.firstName;
+    this.newUser.lastName = staff.lastName || staff.lastname || this.newUser.lastName;
+    this.newUser.email = staff.email || this.newUser.email;
+    this.newUser.tel = staff.phone || staff.tel || this.newUser.tel;
+    if (roleInfo.name) this.newUser.note = roleInfo.name;
+    this.didPrefill = true;
+  // Lưu key để highlight trên grid user nếu trùng username
+  if (this.newUser.username) this.currentUserRowKey = this.newUser.username;
+
+    // Chọn quyền tương ứng nếu danh sách đã có
+    const roleId = roleInfo.id;
+    const roleCode = roleInfo.code || roleInfo.name;
+    if (this.permissionList.length > 0 && (roleId || roleCode)) {
+      let matched = null;
+      if (roleId) matched = this.permissionList.find(r => r.id === roleId);
+      if (!matched && roleCode) matched = this.permissionList.find(r => r.code === roleCode || r.name === roleCode);
+      if (matched) {
+        this.permissionList.forEach(i => { i.selected = false; i['Chọn'] = false; });
+        matched.selected = true;
+        matched['Chọn'] = true;
+        this.newUser.roleId = matched.id ?? matched.code;
+      } else {
+        console.warn('[prefillCurrentUser] Không tìm thấy role tương ứng để tick');
+      }
+    } else {
+      if (roleCode || roleId) console.log('[prefillCurrentUser] Chờ permissionList load để tick role');
+    }
+  }
+
+  private tryPrefillStaffFromUserList(): void {
+    if (!this.newUser.username) return;
+    const found = this.userList.find(u => u.username === this.newUser.username);
+    if (found) {
+      this.newUser.firstName = found.firstName;
+      this.newUser.lastName = found.lastName;
+      this.newUser.email = found.email;
+      this.newUser.tel = found.tel;
+      if (!this.newUser.note) this.newUser.note = found.note;
+    }
+  }
+
+  private clearAllSelections(): void {
+    this.selectedModuleIds = [];
+    this.selectedFormCodesByModule = {};
+    this.selectedTreeKeys = [];
+    (this.permissionList ?? []).forEach((item: any) => {
+      item.selected = false;
+      item['Chọn'] = false;
+    });
+  }
 }

@@ -140,7 +140,6 @@
             [value]="selectedReservation.arrivalDate"
           ></dx-date-box>
           <dx-text-box
-            [value]="'02:34:29'"
             [width]="'80%'"
             [height]="'25px'"
             [value]="selectedReservation.arrivalTime"
@@ -169,7 +168,6 @@
             [value]="selectedReservation.departureDate"
           ></dx-date-box>
           <dx-text-box
-            [value]="'02:34:29'"
             [width]="'80%'"
             [height]="'25px'"
             [value]="selectedReservation.departureTime"
@@ -395,7 +393,6 @@
             ></dxi-column>
             <dxi-column caption="%"></dxi-column>
             <dxi-column
-              dataField="giamGia"
               caption="Giảm giá"
               dataField="discount"
               format="#,##0"
@@ -858,20 +855,57 @@
   [isServicePopupVisible]="isServicePopupVisible"
   (isServicePopupVisibleChange)="isServicePopupVisible = $event"
 ></app-packages>
+<!-- ================= PRINT PREVIEW OVERLAY (Restored toolbar) ================= -->
 <div class="print-section" *ngIf="showInvoice">
-  <app-invoice-print-grouped
-    *ngIf="isRoomChargeGrouped"
-    [invoiceData]="invoiceDataGrouped"
-    [invoicePayment]="invoicePayment"
-    [invoiceDeposit]="invoiceDeposit"
-    [showMultiCurrency]="isMultiCurrencyChecked"
-  ></app-invoice-print-grouped>
-  <app-invoice-print
-    *ngIf="!isRoomChargeGrouped"
-    [invoiceData]="invoiceData"
-    [invoicePayment]="invoicePayment"
-    [invoiceDeposit]="invoiceDeposit"
-  ></app-invoice-print>
+  <!-- Toolbar -->
+  <div class="print-toolbar d-flex align-items-center flex-wrap mb-2 gap-2">
+    <dx-button text="-" stylingMode="outlined" (onClick)="zoomOut()" [width]="32"></dx-button>
+    <dx-button text="+" stylingMode="outlined" (onClick)="zoomIn()" [width]="32"></dx-button>
+    <dx-button text="100%" stylingMode="outlined" (onClick)="resetZoom()"></dx-button>
+    <dx-button text="Fit Width" stylingMode="outlined" (onClick)="fitWidth()"></dx-button>
+    <dx-button text="Fit Page" stylingMode="outlined" (onClick)="fitPage()"></dx-button>
+    <div class="d-flex align-items-center ms-2">
+      <span class="me-1">Zoom:</span>
+  <input type="number" class="form-control form-control-sm" style="width:80px" [value]="(previewZoom * 100) | number:'1.0-0'" (change)="setZoomPercent($any($event.target).value)" />
+    </div>
+    <div class="d-flex align-items-center ms-3">
+      <dx-button
+        [text]="previewViewMode === 'single' ? 'Xem: 1 trang' : 'Xem: tất cả'"
+        stylingMode="outlined"
+        (onClick)="previewViewMode = (previewViewMode === 'single' ? 'all' : 'single')"
+      ></dx-button>
+    </div>
+    <div class="d-flex align-items-center ms-3">
+      <dx-button text="⟲" stylingMode="text" (onClick)="firstPage()" [disabled]="currentPageIndex === 0"></dx-button>
+      <dx-button text="←" stylingMode="text" (onClick)="prevPage()" [disabled]="currentPageIndex === 0"></dx-button>
+      <span class="mx-2">{{ currentPageIndex + 1 }} / {{ totalPages }}</span>
+      <dx-button text="→" stylingMode="text" (onClick)="nextPage()" [disabled]="currentPageIndex >= totalPages - 1"></dx-button>
+      <dx-button text="⟳" stylingMode="text" (onClick)="lastPage()" [disabled]="currentPageIndex >= totalPages - 1"></dx-button>
+  <input type="number" class="form-control form-control-sm ms-2" style="width:70px" [value]="currentPageIndex + 1" (change)="onGotoPage($any($event.target).value)" />
+    </div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <dx-button text="In" type="default" stylingMode="contained" (onClick)="doNativePrint()"></dx-button>
+      <dx-button text="Đóng" type="danger" stylingMode="contained" (onClick)="closePrintPreview()"></dx-button>
+    </div>
+  </div>
+  <!-- Canvas wrapper needed for fitWidth/fitPage calculations -->
+  <div class="canvas" [ngStyle]="{ transform: 'scale(' + previewZoom + ')', transformOrigin: 'top left' }">
+    <div class="page-container">
+      <app-invoice-print-grouped
+        *ngIf="isRoomChargeGrouped"
+        [invoiceData]="invoiceDataGrouped"
+        [invoicePayment]="invoicePayment"
+        [invoiceDeposit]="invoiceDeposit"
+        [showMultiCurrency]="isMultiCurrencyChecked"
+      ></app-invoice-print-grouped>
+      <app-invoice-print
+        *ngIf="!isRoomChargeGrouped"
+        [invoiceData]="invoiceData"
+        [invoicePayment]="invoicePayment"
+        [invoiceDeposit]="invoiceDeposit"
+      ></app-invoice-print>
+    </div>
+  </div>
 </div>
 <app-rackrate
   *ngIf="isRackRatePopupVisible"

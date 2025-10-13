@@ -1,0 +1,44 @@
+/* Layout */
+.print-container { padding: 16px; overflow: auto; height: calc(100vh - 60px); box-sizing: border-box; background: #fff; }
+.loading { padding: 24px; font-style: italic; color:#666; }
+
+/* Toolbar */
+.viewer-toolbar { display: flex; flex-wrap: wrap; align-items: stretch; background: linear-gradient(#fafafa,#f0f0f0); border-bottom:1px solid #d6d6d6; padding:8px 12px; font-size:13px; gap:10px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
+.viewer-toolbar .toolbar-section { display:flex; align-items:center; gap:6px; background:#ffffff; padding:6px 10px; border:1px solid #ddd; border-radius:8px; }
+.viewer-toolbar .toolbar-section.status { flex:1; justify-content: flex-end; font-size:12px; background:transparent; border:none; gap:8px; }
+.viewer-toolbar .toolbar-sep { width:1px; background:#dcdcdc; align-self:stretch; margin:0 2px; }
+.viewer-toolbar .group-label { font-weight:600; margin-right:4px; color:#333; }
+
+/* Buttons */
+.viewer-toolbar button { font-family:inherit; border:1px solid #ccc; background:#f9f9f9; color:#333; padding:4px 10px; border-radius:6px; cursor:pointer; line-height:1.2; transition:.15s background,.15s color, .15s border-color, .15s box-shadow; display:inline-flex; align-items:center; }
+.viewer-toolbar button:hover:not(:disabled) { background:#ececec; }
+.viewer-toolbar button:active:not(:disabled) { background:#e0e0e0; }
+.viewer-toolbar button:disabled { opacity:.45; cursor:not-allowed; }
+.viewer-toolbar .icon-btn { width:30px; justify-content:center; padding:4px 0; }
+.viewer-toolbar .text-btn.primary { background:#007bff; color:#fff; border-color:#0072ee; }
+.viewer-toolbar .text-btn.primary:hover { background:#0069d9; }
+.viewer-toolbar button.active { background:#007bff; color:#fff; border-color:#006fe6; }
+.zoom-display, .page-display { min-width:70px; text-align:center; font-weight:500; font-size:12px; }
+.page-display input { width:50px; text-align:center; margin:0 4px; padding:2px 4px; border:1px solid #bbb; border-radius:4px; font-size:12px; }
+
+/* Segmented control */
+.segmented { display:inline-flex; border:1px solid #ccc; border-radius:8px; overflow:hidden; margin-left:6px; }
+.segmented .seg-btn { border:none; background:#f5f5f5; padding:4px 8px; font-size:12px; cursor:pointer; }
+.segmented .seg-btn + .seg-btn { border-left:1px solid #d2d2d2; }
+.segmented .seg-btn.active { background:#007bff; color:#fff; }
+
+/* Status pills */
+.status-pill { background:#f5f8ff; border:1px solid #d8e4ff; color:#2a4b8d; padding:2px 8px; border-radius:999px; font-size:12px; }
+
+/* Scaling wrapper */
+.pages-scale-wrapper { width:100%; transform-origin: top left; }
+.pages-scale-wrapper.centered { display:flex; justify-content:center; }
+
+/* Print adjustments */
+@media print {
+	.viewer-toolbar { display: none !important; }
+	.print-container { height:auto; overflow: visible; }
+}
+
+/* Focus outlines for accessibility */
+.viewer-toolbar button:focus { outline:2px solid #80bdff; outline-offset:2px; box-shadow:0 0 0 2px rgba(0,123,255,.25); }
