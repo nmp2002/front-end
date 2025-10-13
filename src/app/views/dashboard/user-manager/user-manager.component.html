@@ -129,6 +129,8 @@
           [width]="'100%'"
           (onRowClick)="onUserRowClick($event)"
           [selection]="{ mode: 'single' }"
+          keyExpr="username"
+          [selectedRowKeys]="currentUserRowKey ? [currentUserRowKey] : []"
         >
           <dxi-column
             dataField="username"

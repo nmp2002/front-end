@@ -1,4 +1,3 @@
-
 // ...imports...
 import { Component, Input, OnInit, HostListener } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
@@ -28,10 +27,9 @@ import { GroupReservationsService } from 'src/app/_services/groupReservations.se
 @Component({
   selector: 'app-account-payment',
   templateUrl: './account-payment.component.html',
-  styleUrls: ['./account-payment.component.scss']
+  styleUrls: ['./account-payment.component.scss'],
 })
 export class AccountPaymentComponent implements OnInit {
-
   // Chuyển đổi giây sang chuỗi HH:mm:ss
   secondsToTimeString(seconds: number | string): string {
     const sec = Number(seconds);
@@ -39,9 +37,11 @@ export class AccountPaymentComponent implements OnInit {
     const hrs = Math.floor(sec / 3600);
     const mins = Math.floor((sec % 3600) / 60);
     const secs = sec % 60;
-    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(
+      2,
+      '0'
+    )}:${String(secs).padStart(2, '0')}`;
   }
-
 
   resCode: string | null = null;
   previousPage: string | null = null;
@@ -84,7 +84,7 @@ export class AccountPaymentComponent implements OnInit {
     details: false,
     roomGroup: false,
     groupByService: false,
-    multiCurrency: false
+    multiCurrency: false,
   };
   paymentForm: FormGroup;
   selectedInvoiceType: string = 'Normal'; // hoặc 'VAT' nếu muốn mặc định
@@ -115,12 +115,11 @@ export class AccountPaymentComponent implements OnInit {
   };
 
   // ==== Group payment context fields ====
-  isGroupMode: boolean = false;          // đang ở chế độ thanh toán đoàn
-  groupResId: number | null = null;      // group reservation id
-  groupData: any = null;                 // thông tin groupData
-  groupsInfo: any = null;                // thông tin groupsInfo
-  groupAccountPaymentRaw: any = null;    // dữ liệu thô API group-account-payment
-
+  isGroupMode: boolean = false; // đang ở chế độ thanh toán đoàn
+  groupResId: number | null = null; // group reservation id
+  groupData: any = null; // thông tin groupData
+  groupsInfo: any = null; // thông tin groupsInfo
+  groupAccountPaymentRaw: any = null; // dữ liệu thô API group-account-payment
 
   constructor(
     private fb: FormBuilder,
@@ -133,7 +132,6 @@ export class AccountPaymentComponent implements OnInit {
     private route: ActivatedRoute,
     private groupReservationsService: GroupReservationsService
   ) {
-
     this.paymentForm = this.fb.group({
       datePayment: [''],
       timePayment: [''],
@@ -149,34 +147,36 @@ export class AccountPaymentComponent implements OnInit {
       amount: [null],
       exchangeRate: [null],
       currencyId: [null],
-      note: ['']
+      note: [''],
     });
   }
 
   // ResCode hiển thị: nếu ở chế độ group thì ưu tiên mã đoàn
   get displayResCode(): any {
     if (this.isGroupMode) {
-      const groupCode = this.groupsInfo?.resCode ?? this.groupsInfo?.groupResCode ??
-                       this.groupData?.resCode ?? this.groupData?.groupResCode ??
-                       this.groupResId;
+      const groupCode =
+        this.groupsInfo?.resCode ??
+        this.groupsInfo?.groupResCode ??
+        this.groupData?.resCode ??
+        this.groupData?.groupResCode ??
+        this.groupResId;
       return groupCode ?? this.selectedReservation?.resCode ?? '';
     }
     return this.selectedReservation?.resCode ?? '';
   }
   ngOnInit(): void {
-            // ==== Khởi tạo context thanh toán đoàn ====
-            this.initGroupContext();
-            if (this.isGroupMode && this.groupResId) {
-              this.loadGroupAccountPayment(this.groupResId);
-            }
-            // Log kiểm tra tên và địa chỉ khách hàng
-            console.log('Tên khách hàng:', this.selectedReservation?.guestFirstName);
-            console.log('Địa chỉ khách hàng:', this.selectedReservation?.address);
+    this.initGroupContext();
+    if (this.isGroupMode && this.groupResId) {
+      this.loadGroupAccountPayment(this.groupResId);
+    }
+    // Log kiểm tra tên và địa chỉ khách hàng
+    console.log('Tên khách hàng:', this.selectedReservation?.guestFirstName);
+    console.log('Địa chỉ khách hàng:', this.selectedReservation?.address);
     const his = sessionStorage.getItem('his');
     this.previousPage = his;
     this.currentDate = new Date();
     this.currentTime = this.getCurrentTime();
-  this.guestInvoiceService.getMaxInvoice().subscribe(
+    this.guestInvoiceService.getMaxInvoice().subscribe(
       (max: string) => {
         const maxNumber = Number(max) || 0;
         this.invoiceNumber = String(maxNumber + 1).padStart(6, '0');
@@ -188,9 +188,13 @@ export class AccountPaymentComponent implements OnInit {
     );
 
     // Lấy resCode từ route param (giải mã Base64)
-    this.route.paramMap.subscribe(params => {
+    this.route.paramMap.subscribe((params) => {
       const resCodeParam = params.get('guestResId');
       if (resCodeParam) {
+        // Nếu có tham số khách lẻ, thoát chế độ đoàn ngay để về luồng đơn
+        if (this.isGroupMode) {
+          this.exitGroupMode('[ROUTE] guestResId detected → switch to single');
+        }
         let resCode = resCodeParam;
         try {
           resCode = atob(resCodeParam);
@@ -207,21 +211,31 @@ export class AccountPaymentComponent implements OnInit {
               // Nếu có guestId thì ưu tiên lấy đúng khách
               let guest = reservation.guests[0];
               if (this.selectedReservation?.guestId) {
-                const found = reservation.guests.find(g => g.id === this.selectedReservation.guestId);
+                const found = reservation.guests.find(
+                  (g) => g.id === this.selectedReservation.guestId
+                );
                 if (found) guest = found;
               }
               this.selectedReservation.guestFirstName = guest.firstName;
               this.selectedReservation.address = guest.address;
               this.selectedReservation.gender = guest.gender;
             }
-            console.log('selectedReservation sau khi gán:', this.selectedReservation);
+            console.log(
+              'selectedReservation sau khi gán:',
+              this.selectedReservation
+            );
             // Chuyển đổi arrivalTime, departureTime nếu có
             if (this.selectedReservation) {
               if (this.selectedReservation.arrivalTime != null) {
-                this.selectedReservation.arrivalTime = this.secondsToTimeString(this.selectedReservation.arrivalTime);
+                this.selectedReservation.arrivalTime = this.secondsToTimeString(
+                  this.selectedReservation.arrivalTime
+                );
               }
               if (this.selectedReservation.departureTime != null) {
-                this.selectedReservation.departureTime = this.secondsToTimeString(this.selectedReservation.departureTime);
+                this.selectedReservation.departureTime =
+                  this.secondsToTimeString(
+                    this.selectedReservation.departureTime
+                  );
               }
             }
             // Sau khi có selectedReservation, load các dữ liệu liên quan
@@ -237,10 +251,24 @@ export class AccountPaymentComponent implements OnInit {
           },
           error: (err) => {
             console.error('Lỗi khi lấy reservation:', err);
-          }
+          },
         });
       }
     });
+  }
+
+  // === Exit group-mode explicitly and return to single reservation flow ===
+  exitGroupMode(reason?: string) {
+    try {
+      sessionStorage.removeItem('groupPaymentContext');
+    } catch {}
+    this.isGroupMode = false;
+    this.groupResId = null;
+    console.log('%c[GROUP PAYMENT] EXIT GROUP MODE', 'color:#e91e63', { reason });
+    // If we already have a selectedReservation (from route) then rebuild single grid
+    if (this.selectedReservation?.resCode) {
+      this.processDataGridSource();
+    }
   }
 
   // ========== Keyboard shortcuts for professional viewer ==========
@@ -251,23 +279,67 @@ export class AccountPaymentComponent implements OnInit {
     const key = e.key;
 
     // Navigation
-    if (key === 'PageDown' || key === 'ArrowRight') { this.nextPage(); e.preventDefault(); return; }
-    if (key === 'PageUp' || key === 'ArrowLeft') { this.prevPage(); e.preventDefault(); return; }
-    if (key === 'Home') { this.firstPage(); e.preventDefault(); return; }
-    if (key === 'End') { this.lastPage(); e.preventDefault(); return; }
+    if (key === 'PageDown' || key === 'ArrowRight') {
+      this.nextPage();
+      e.preventDefault();
+      return;
+    }
+    if (key === 'PageUp' || key === 'ArrowLeft') {
+      this.prevPage();
+      e.preventDefault();
+      return;
+    }
+    if (key === 'Home') {
+      this.firstPage();
+      e.preventDefault();
+      return;
+    }
+    if (key === 'End') {
+      this.lastPage();
+      e.preventDefault();
+      return;
+    }
 
     // Zoom controls
-    if (ctrlOrMeta && (key === '+' || key === '=')) { this.zoomIn(); e.preventDefault(); return; }
-    if (ctrlOrMeta && (key === '-')) { this.zoomOut(); e.preventDefault(); return; }
-    if (ctrlOrMeta && (key === '0')) { this.resetZoom(); e.preventDefault(); return; }
+    if (ctrlOrMeta && (key === '+' || key === '=')) {
+      this.zoomIn();
+      e.preventDefault();
+      return;
+    }
+    if (ctrlOrMeta && key === '-') {
+      this.zoomOut();
+      e.preventDefault();
+      return;
+    }
+    if (ctrlOrMeta && key === '0') {
+      this.resetZoom();
+      e.preventDefault();
+      return;
+    }
 
     // Fit modes
-    if (key.toLowerCase() === 'w') { this.fitWidth(); e.preventDefault(); return; }
-    if (key.toLowerCase() === 'f') { this.fitPage(); e.preventDefault(); return; }
+    if (key.toLowerCase() === 'w') {
+      this.fitWidth();
+      e.preventDefault();
+      return;
+    }
+    if (key.toLowerCase() === 'f') {
+      this.fitPage();
+      e.preventDefault();
+      return;
+    }
 
     // Print and close
-    if (ctrlOrMeta && key.toLowerCase() === 'p') { this.doNativePrint(); e.preventDefault(); return; }
-    if (key === 'Escape') { this.closePrintPreview(); e.preventDefault(); return; }
+    if (ctrlOrMeta && key.toLowerCase() === 'p') {
+      this.doNativePrint();
+      e.preventDefault();
+      return;
+    }
+    if (key === 'Escape') {
+      this.closePrintPreview();
+      e.preventDefault();
+      return;
+    }
   }
 
   // Recompute fit zoom when resizing the window
@@ -288,7 +360,12 @@ export class AccountPaymentComponent implements OnInit {
   private initGroupContext(): void {
     // 1. Ưu tiên router state
     let state: any = null;
-    try { state = this.router.getCurrentNavigation()?.extras?.state || history.state || null; } catch {}
+    try {
+      state =
+        this.router.getCurrentNavigation()?.extras?.state ||
+        history.state ||
+        null;
+    } catch {}
     if (state) {
       if (state.groupResId) this.groupResId = Number(state.groupResId);
       if (state.groupData) this.groupData = state.groupData;
@@ -306,9 +383,12 @@ export class AccountPaymentComponent implements OnInit {
         const rawSS = sessionStorage.getItem('groupPaymentContext');
         if (rawSS) {
           const parsed = JSON.parse(rawSS);
-          if (!this.groupResId && parsed.groupResId) this.groupResId = Number(parsed.groupResId);
-          if (!this.groupData && parsed.groupData) this.groupData = parsed.groupData;
-          if (!this.groupsInfo && parsed.groupsInfo) this.groupsInfo = parsed.groupsInfo;
+          if (!this.groupResId && parsed.groupResId)
+            this.groupResId = Number(parsed.groupResId);
+          if (!this.groupData && parsed.groupData)
+            this.groupData = parsed.groupData;
+          if (!this.groupsInfo && parsed.groupsInfo)
+            this.groupsInfo = parsed.groupsInfo;
         }
       } catch (e) {
         console.warn('[GROUP PAYMENT] Parse sessionStorage lỗi:', e);
@@ -316,81 +396,121 @@ export class AccountPaymentComponent implements OnInit {
     }
 
     this.isGroupMode = !!(this.groupResId && this.groupResId > 0);
-    console.log('%c[GROUP PAYMENT] DETECT CONTEXT', 'color:#1976d2;font-weight:bold;', {
-      groupResId: this.groupResId,
-      isGroupMode: this.isGroupMode,
-      groupData: this.groupData,
-      groupsInfo: this.groupsInfo
-    });
+    console.log(
+      '%c[GROUP PAYMENT] DETECT CONTEXT',
+      'color:#1976d2;font-weight:bold;',
+      {
+        groupResId: this.groupResId,
+        isGroupMode: this.isGroupMode,
+        groupData: this.groupData,
+        groupsInfo: this.groupsInfo,
+      }
+    );
 
     // Lưu context vào sessionStorage để F5 trong cùng tab vẫn còn — không lưu localStorage
     if (this.isGroupMode) {
       try {
-        sessionStorage.setItem('groupPaymentContext', JSON.stringify({
-          groupResId: this.groupResId,
-          groupData: this.groupData,
-          groupsInfo: this.groupsInfo,
-          updatedAt: Date.now()
-        }));
+        sessionStorage.setItem(
+          'groupPaymentContext',
+          JSON.stringify({
+            groupResId: this.groupResId,
+            groupData: this.groupData,
+            groupsInfo: this.groupsInfo,
+            updatedAt: Date.now(),
+          })
+        );
       } catch {}
     }
   }
 
   private loadGroupAccountPayment(groupId: number): void {
-    console.log('[GROUP PAYMENT] Gọi API group-account-payment với groupId =', groupId);
+    console.log(
+      '[GROUP PAYMENT] Gọi API group-account-payment với groupId =',
+      groupId
+    );
     this.groupReservationsService.getAccountPaymentByGroup(groupId).subscribe({
       next: (data) => {
         this.groupAccountPaymentRaw = data;
-        console.log('%c[GROUP PAYMENT] RAW API DATA', 'color:green;font-weight:bold;', data);
+        console.log(
+          '%c[GROUP PAYMENT] RAW API DATA',
+          'color:green;font-weight:bold;',
+          data
+        );
         // Nếu đã có packages thì build ngay, nếu chưa sẽ build khi loadPackages xong
-        if (this.isGroupMode && this.dataPackages && this.dataPackages.length > 0) {
+        if (
+          this.isGroupMode &&
+          this.dataPackages &&
+          this.dataPackages.length > 0
+        ) {
           this.buildGroupDataGrid(this.groupAccountPaymentRaw);
         }
         // Hiển thị quick summary nếu có cấu trúc quen thuộc
         try {
           const summary = {
-            totalRooms: (Array.isArray(data) ? data.length : (data?.rooms?.length || data?.roomList?.length || null)),
-            totalRackRate: (data?.rackrate?.length) || (data?.rackRateList?.length) || null,
-            totalPackages: (data?.packages?.length) || (data?.packageList?.length) || null,
-            totalDeposit: (data?.deposit?.reduce((s: number, d: any) => s + (d.amount || 0), 0)) || 0
+            totalRooms: Array.isArray(data)
+              ? data.length
+              : data?.rooms?.length || data?.roomList?.length || null,
+            totalRackRate:
+              data?.rackrate?.length || data?.rackRateList?.length || null,
+            totalPackages:
+              data?.packages?.length || data?.packageList?.length || null,
+            totalDeposit:
+              data?.deposit?.reduce(
+                (s: number, d: any) => s + (d.amount || 0),
+                0
+              ) || 0,
           };
-          console.log('%c[GROUP PAYMENT] SUMMARY', 'color:#009688;font-weight:bold;', summary);
+          console.log(
+            '%c[GROUP PAYMENT] SUMMARY',
+            'color:#009688;font-weight:bold;',
+            summary
+          );
         } catch (e) {
           console.warn('[GROUP PAYMENT] Không thể tạo summary:', e);
         }
       },
       error: (err) => {
-        console.error('[GROUP PAYMENT] Lỗi gọi API group-account-payment:', err);
-      }
+        console.error(
+          '[GROUP PAYMENT] Lỗi gọi API group-account-payment:',
+          err
+        );
+      },
     });
   }
   // ===========================================================
   loadPaymentDetailByResId(resCode: number) {
     this.guestInvoiceService.getPaymentDetailByResId(resCode).subscribe({
       next: (data) => {
-        this.paymentDetailList = data.map(item => {
-          const matchedInvoice = this.invoiceListByNumber.find(inv => inv.id === item.invoiceId);
+        this.paymentDetailList = data.map((item) => {
+          const matchedInvoice = this.invoiceListByNumber.find(
+            (inv) => inv.id === item.invoiceId
+          );
 
           return {
             ...item,
-            datePayment: typeof item.datePayment === 'number' ? new Date(item.datePayment) : item.datePayment,
-            method: this.dataPayment.find(p => p.id === item.paymentId)?.name || '',
-            currency: this.dataCurrency.find(c => c.id === item.currencyId)?.code || '',
-            invoiceNumber: matchedInvoice?.soHoaDon || ''
+            datePayment:
+              typeof item.datePayment === 'number'
+                ? new Date(item.datePayment)
+                : item.datePayment,
+            method:
+              this.dataPayment.find((p) => p.id === item.paymentId)?.name || '',
+            currency:
+              this.dataCurrency.find((c) => c.id === item.currencyId)?.code ||
+              '',
+            invoiceNumber: matchedInvoice?.soHoaDon || '',
           };
         });
       },
       error: (err) => {
         console.error('Lỗi khi lấy danh sách thanh toán cũ:', err);
-      }
+      },
     });
   }
-
 
   loadInvoicesByNumber(guestResId: number): void {
     this.guestInvoiceService.getInvoicesByResId(guestResId).subscribe({
       next: (data) => {
-        console.log("guestResId", guestResId);
+        console.log('guestResId', guestResId);
         console.log('Danh sách hóa đơn:', data);
 
         if (data && data.length > 0) {
@@ -405,36 +525,38 @@ export class AccountPaymentComponent implements OnInit {
           }, {});
 
           // ✅ Tạo danh sách hiển thị
-          this.invoiceListByNumber = Object.keys(grouped).map(invoiceNumber => {
-            const invoices = grouped[invoiceNumber];
-            const totalAmount = invoices.reduce((sum: number, inv: any) => sum + (inv.amount - inv.discount || 0), 0);
+          this.invoiceListByNumber = Object.keys(grouped).map(
+            (invoiceNumber) => {
+              const invoices = grouped[invoiceNumber];
+              const totalAmount = invoices.reduce(
+                (sum: number, inv: any) =>
+                  sum + (inv.amount - inv.discount || 0),
+                0
+              );
 
-            return {
-              id: invoices[0].id,
-              soHoaDon: invoiceNumber,
-              ngay: invoices[0].datePayment,
-              tongTien: totalAmount,
-              tienTe: invoices[0].currencyId === 1 ? 'USD' : 'VND',
-              ghiChu: invoices[0].note || ''
-            };
-          });
+              return {
+                id: invoices[0].id,
+                soHoaDon: invoiceNumber,
+                ngay: invoices[0].datePayment,
+                tongTien: totalAmount,
+                tienTe: invoices[0].currencyId === 1 ? 'USD' : 'VND',
+                ghiChu: invoices[0].note || '',
+              };
+            }
+          );
         } else {
           this.invoiceListByNumber = [];
         }
       },
       error: (err) => {
         console.error('Lỗi khi load danh sách hóa đơn theo guestResId:', err);
-      }
+      },
     });
   }
 
   get allPayments(): any[] {
-    return [
-      ...(this.paymentDetailList || []),
-      ...(this.paymentRows || [])
-    ];
+    return [...(this.paymentDetailList || []), ...(this.paymentRows || [])];
   }
-
 
   onPaymentTypeChanged(e: any): void {
     this.selectedPaymentType = e.value;
@@ -447,7 +569,7 @@ export class AccountPaymentComponent implements OnInit {
         creditCardId: null,
         cardNumber: '',
         expireDate: null,
-        cvv: ''
+        cvv: '',
       });
     }
   }
@@ -480,8 +602,8 @@ export class AccountPaymentComponent implements OnInit {
    * Lấy tỉ giá USD -> VND (giả sử code USD là 'USD', VND là 'VND')
    */
   getUsdToVndRate(): number | null {
-    const usd = this.dataCurrency.find(c => c.code === 'USD');
-    const vnd = this.dataCurrency.find(c => c.code === 'VND');
+    const usd = this.dataCurrency.find((c) => c.code === 'USD');
+    const vnd = this.dataCurrency.find((c) => c.code === 'VND');
     if (usd && vnd && usd.exchangeRate && vnd.exchangeRate) {
       // Nếu USD là 1, VND là 24000 => 1 USD = 24000 VND
       // Nếu exchangeRate là số tiền quy đổi ra VND
@@ -499,9 +621,9 @@ export class AccountPaymentComponent implements OnInit {
         // Sau khi có danh sách tên dịch vụ:
         if (this.isGroupMode) {
           // Rebuild group grid để gắn tên gói dịch vụ chuẩn
-            if (this.groupAccountPaymentRaw) {
-              this.buildGroupDataGrid(this.groupAccountPaymentRaw);
-            }
+          if (this.groupAccountPaymentRaw) {
+            this.buildGroupDataGrid(this.groupAccountPaymentRaw);
+          }
         } else {
           this.processDataGridSource();
         }
@@ -518,7 +640,7 @@ export class AccountPaymentComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-        console.log("Danh sách thẻ tín dụng:", this.dataCredit);
+        console.log('Danh sách thẻ tín dụng:', this.dataCredit);
 
         // ✅ Gán selectedCreditCard sau khi load xong danh sách thẻ
         const creditCardId = this.paymentForm.get('creditCardId')?.value;
@@ -551,7 +673,7 @@ export class AccountPaymentComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
-        console.log("Phương thức thanh toán:", this.dataPayment);
+        console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
         console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
@@ -566,7 +688,7 @@ export class AccountPaymentComponent implements OnInit {
     return `${hours}:${minutes}:${seconds}`;
   }
   getCompanyName(companyId: number): string {
-    const found = this.dataCompanies.find(c => c.id === companyId);
+    const found = this.dataCompanies.find((c) => c.id === companyId);
     return found && found.name ? found.name : '';
   }
   processDataGridSource(): void {
@@ -585,7 +707,7 @@ export class AccountPaymentComponent implements OnInit {
           stt: index + 1,
           id: r.id,
           date: r.nightDate,
-          paid: (r.paid && r.paid > 0) ? (r.paid - (r.discount || 0)) : (r.paid || 0),
+          paid: r.paid && r.paid > 0 ? r.paid - (r.discount || 0) : r.paid || 0,
           discount: r.discount,
           soHoaDon: r.invoiceId || '',
           amount: r.nightRate || 0,
@@ -595,10 +717,11 @@ export class AccountPaymentComponent implements OnInit {
           balance: this.calculateBalance({
             amount: r.nightRate,
             discount: r.discount,
-            paid: (r.paid && r.paid > 0) ? (r.paid - (r.discount || 0)) : (r.paid || 0)
+            paid:
+              r.paid && r.paid > 0 ? r.paid - (r.discount || 0) : r.paid || 0,
           }),
           sourceType: 'TblRackRate',
-          guestInvoiceId: null
+          guestInvoiceId: null,
         }));
 
         const deposits = data.deposit.map((d, index) => ({
@@ -611,17 +734,22 @@ export class AccountPaymentComponent implements OnInit {
           currency: this.getCurrencyCodeById(d.currencyId),
           ghiChu: 'Tiền đặt cọc',
           service: `${roomNo}: Đặt cọc`,
-          sourceType: 'TblDepositPayment'
+          sourceType: 'TblDepositPayment',
         }));
 
         const packages = data.packages.map((p, index) => {
-          const packageName = this.dataPackages.find(dp => dp.id === p.packageId)?.name || 'Dịch vụ khác';
+          const packageName =
+            this.dataPackages.find((dp) => dp.id === p.packageId)?.name ||
+            'Dịch vụ khác';
           return {
             stt: rackrates.length + deposits.length + index + 1,
             id: p.id,
             date: p.vDate,
             soHoaDon: '',
-            paid: (p.totalDue && p.totalDue > 0) ? (p.totalDue - (p.discount || 0)) : (p.totalDue || 0),
+            paid:
+              p.totalDue && p.totalDue > 0
+                ? p.totalDue - (p.discount || 0)
+                : p.totalDue || 0,
             amount: p.amount || 0,
             discount: p.discount || 0,
             currency: this.getCurrencyCodeById(p.currencyId),
@@ -630,10 +758,10 @@ export class AccountPaymentComponent implements OnInit {
             balance: this.calculateBalance({
               amount: p.amount,
               discount: p.discount,
-              paid: p.totalDue
+              paid: p.totalDue,
             }),
             sourceType: 'TblGuestPackage',
-            guestInvoiceId: null
+            guestInvoiceId: null,
           };
         });
         if (data.link) {
@@ -658,50 +786,67 @@ export class AccountPaymentComponent implements OnInit {
         this.dataDeposit = deposits;
         this.dataGridSource = [...rackrates, ...packages];
         this.originalDataGridSource = [...this.dataGridSource];
-        const itemIds = this.dataGridSource.map(item => item.id);
-        const tableNames = this.dataGridSource.map(item => item.sourceType);
-        console.log("datadeposit", this.dataDeposit);
-        this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe((details) => {
-          this.dataGridSource.forEach(item => {
-            const found = details.find(d => d.itemId === item.id && d.tableName === item.sourceType);
-            if (found) {
-              item.invoiceDetailId = found.id;
-              item.guestInvoiceId = found.guestInvoiceId;
-              item.completed = found.completed || 0;
-            }
+        const itemIds = this.dataGridSource.map((item) => item.id);
+        const tableNames = this.dataGridSource.map((item) => item.sourceType);
+        console.log('datadeposit', this.dataDeposit);
+        this.guestInvoiceService
+          .indByItemIdsAndTableNames(itemIds, tableNames)
+          .subscribe((details) => {
+            this.dataGridSource.forEach((item) => {
+              const found = details.find(
+                (d) => d.itemId === item.id && d.tableName === item.sourceType
+              );
+              if (found) {
+                item.invoiceDetailId = found.id;
+                item.guestInvoiceId = found.guestInvoiceId;
+                item.completed = found.completed || 0;
+              }
+            });
+            this.selectedRowKeys = this.dataGridSource.map((item) => item.id);
+            console.log(
+              '✅ DataGridSource sau khi gán guestInvoiceId:',
+              this.dataGridSource
+            );
           });
-          this.selectedRowKeys = this.dataGridSource.map(item => item.id);
-          console.log('✅ DataGridSource sau khi gán guestInvoiceId:', this.dataGridSource);
-        });
         // ✅ Auto select các dòng có balance = 0
         this.selectedRowKeys = this.dataGridSource
-          .filter(item => item.balance === 0)
-          .map(item => item.id);
+          .filter((item) => item.balance === 0)
+          .map((item) => item.id);
         this.selectedDepositRowKeys = this.dataDeposit
-          .filter(row => row.linkInvoiceId != null)
-          .map(row => row.id);
-        console.log("data", this.dataGridSource);
+          .filter((row) => row.linkInvoiceId != null)
+          .map((row) => row.id);
+        console.log('data', this.dataGridSource);
       },
       (error) => {
         console.error('Lỗi khi load account payment:', error);
       }
     );
-
   }
 
   // ================== GROUP MODE DATA BUILD ==================
   private buildGroupDataGrid(groupArray: any[]): void {
     if (!Array.isArray(groupArray)) {
-      console.warn('[GROUP PAYMENT] buildGroupDataGrid: dữ liệu không phải mảng');
+      console.warn(
+        '[GROUP PAYMENT] buildGroupDataGrid: dữ liệu không phải mảng'
+      );
       return;
     }
     const getRoomLabel = (entry: any, res: any, item?: any): string => {
-      const fromEntry = entry?.room?.roomNo || entry?.room?.code || entry?.room?.roomCode;
+      const fromEntry =
+        entry?.room?.roomNo || entry?.room?.code || entry?.room?.roomCode;
       const fromRes = res?.roomNo || res?.roomCode || res?.roomId;
-      const fromItem = item?.roomNo || item?.roomCode || item?.room?.roomNo || item?.room?.code;
+      const fromItem =
+        item?.roomNo ||
+        item?.roomCode ||
+        item?.room?.roomNo ||
+        item?.room?.code;
       const label = fromEntry || fromRes || fromItem;
       if (!label) {
-        console.warn('[GROUP PAYMENT] Missing room label for item', { entry, res, item });
+        console.warn('[GROUP PAYMENT] Missing room label for item', {
+          entry,
+          res,
+          item,
+        });
       }
       return label || '---';
     };
@@ -724,9 +869,16 @@ export class AccountPaymentComponent implements OnInit {
         // Chỉ kiểm tra với groupResId của chính reservation
         const resGroupResId = res?.groupResId ?? null;
         if (this.isGroupMode && resGroupResId != null) {
-          const tranToId = res?.tranToId ?? res?.tranToID ?? res?.transferToId ?? null;
-          const match = tranToId != null && Number(tranToId) === Number(resGroupResId);
-          console.log('[GROUP PAYMENT] tranToId vs groupResId', { resCode, tranToId, groupResId: resGroupResId, match });
+          const tranToId =
+            res?.tranToId ?? res?.tranToID ?? res?.transferToId ?? null;
+          const match =
+            tranToId != null && Number(tranToId) === Number(resGroupResId);
+          console.log('[GROUP PAYMENT] tranToId vs groupResId', {
+            resCode,
+            tranToId,
+            groupResId: resGroupResId,
+            match,
+          });
           if (!match) {
             rackListToUse = [];
           }
@@ -739,23 +891,28 @@ export class AccountPaymentComponent implements OnInit {
       // Rackrates
       rackListToUse.forEach((r: any) => {
         const roomNo = getRoomLabel(entry, res, r);
-        const paidVal = (r.paid && r.paid > 0) ? (r.paid - (r.discount || 0)) : (r.paid || 0);
+        const paidVal =
+          r.paid && r.paid > 0 ? r.paid - (r.discount || 0) : r.paid || 0;
         rackratesCombined.push({
           stt: sttCounter++,
-            id: r.id,
-            date: r.nightDate,
-            paid: paidVal,
+          id: r.id,
+          date: r.nightDate,
+          paid: paidVal,
+          discount: r.discount,
+          soHoaDon: r.invoiceId || '',
+          amount: r.nightRate || 0,
+          currency: this.getCurrencyCodeById(r.currencyId),
+          ghiChu: '',
+          service: `${roomNo || baseRoom}: Tiền phòng / Room charge`,
+          balance: this.calculateBalance({
+            amount: r.nightRate,
             discount: r.discount,
-            soHoaDon: r.invoiceId || '',
-            amount: r.nightRate || 0,
-            currency: this.getCurrencyCodeById(r.currencyId),
-            ghiChu: '',
-            service: `${roomNo || baseRoom}: Tiền phòng / Room charge`,
-            balance: this.calculateBalance({ amount: r.nightRate, discount: r.discount, paid: paidVal }),
-            sourceType: 'TblRackRate',
-            guestInvoiceId: null,
-            resCode: resCode,
-            roomNo: roomNo || baseRoom
+            paid: paidVal,
+          }),
+          sourceType: 'TblRackRate',
+          guestInvoiceId: null,
+          resCode: resCode,
+          roomNo: roomNo || baseRoom,
         });
       });
 
@@ -774,7 +931,7 @@ export class AccountPaymentComponent implements OnInit {
           service: `${roomNo || baseRoom}: Đặt cọc`,
           sourceType: 'TblDepositPayment',
           resCode: resCode,
-          roomNo: roomNo || baseRoom
+          roomNo: roomNo || baseRoom,
         });
       });
 
@@ -783,17 +940,27 @@ export class AccountPaymentComponent implements OnInit {
       try {
         const resGroupResId = res?.groupResId ?? null;
         if (this.isGroupMode && resGroupResId != null) {
-          const tranToId = res?.tranToId ?? res?.tranToID ?? res?.transferToId ?? null;
-          const matchRes = tranToId != null && Number(tranToId) === Number(resGroupResId);
+          const tranToId =
+            res?.tranToId ?? res?.tranToID ?? res?.transferToId ?? null;
+          const matchRes =
+            tranToId != null && Number(tranToId) === Number(resGroupResId);
           if (!matchRes) {
             packageListToUse = [];
           } else {
             packageListToUse = packageList.filter((p: any) => {
-              const itemTran = p?.tranToId ?? p?.tranToID ?? p?.transferToId ?? tranToId;
-              return itemTran != null && Number(itemTran) === Number(resGroupResId);
+              const itemTran =
+                p?.tranToId ?? p?.tranToID ?? p?.transferToId ?? tranToId;
+              return (
+                itemTran != null && Number(itemTran) === Number(resGroupResId)
+              );
             });
           }
-          console.log('[GROUP PAYMENT] package tranToId vs groupResId', { resCode, tranToId, groupResId: resGroupResId, count: packageListToUse.length });
+          console.log('[GROUP PAYMENT] package tranToId vs groupResId', {
+            resCode,
+            tranToId,
+            groupResId: resGroupResId,
+            count: packageListToUse.length,
+          });
         }
       } catch {
         packageListToUse = packageList;
@@ -801,8 +968,13 @@ export class AccountPaymentComponent implements OnInit {
 
       packageListToUse.forEach((p: any) => {
         const roomNo = getRoomLabel(entry, res, p);
-        const packageName = this.dataPackages.find(dp => dp.id === p.packageId)?.name || 'Dịch vụ khác';
-        const paidVal = (p.totalDue && p.totalDue > 0) ? (p.totalDue - (p.discount || 0)) : (p.totalDue || 0);
+        const packageName =
+          this.dataPackages.find((dp) => dp.id === p.packageId)?.name ||
+          'Dịch vụ khác';
+        const paidVal =
+          p.totalDue && p.totalDue > 0
+            ? p.totalDue - (p.discount || 0)
+            : p.totalDue || 0;
         packagesCombined.push({
           stt: sttCounter++,
           id: p.id,
@@ -814,12 +986,16 @@ export class AccountPaymentComponent implements OnInit {
           currency: this.getCurrencyCodeById(p.currencyId),
           ghiChu: p.note || '',
           service: `${roomNo || baseRoom}: ${packageName}`,
-          balance: this.calculateBalance({ amount: p.amount, discount: p.discount, paid: p.totalDue }),
+          balance: this.calculateBalance({
+            amount: p.amount,
+            discount: p.discount,
+            paid: p.totalDue,
+          }),
           sourceType: 'TblGuestPackage',
           guestInvoiceId: null,
           resCode: resCode,
           roomNo: roomNo || baseRoom,
-          packageId: p.packageId
+          packageId: p.packageId,
         });
       });
     });
@@ -830,28 +1006,41 @@ export class AccountPaymentComponent implements OnInit {
     this.originalDataGridSource = [...this.dataGridSource];
 
     // Auto select balance=0
-    this.selectedRowKeys = this.dataGridSource.filter(i => i.balance === 0).map(i => i.id);
-    this.selectedDepositRowKeys = this.dataDeposit.filter(d => d.linkInvoiceId != null).map(d => d.id);
+    this.selectedRowKeys = this.dataGridSource
+      .filter((i) => i.balance === 0)
+      .map((i) => i.id);
+    this.selectedDepositRowKeys = this.dataDeposit
+      .filter((d) => d.linkInvoiceId != null)
+      .map((d) => d.id);
 
-    console.log('%c[GROUP PAYMENT] ĐÃ BUILD dataGridSource (group)', 'color:#4caf50;font-weight:bold;', {
-      rows: this.dataGridSource.length,
-      deposits: this.dataDeposit.length
-    });
+    console.log(
+      '%c[GROUP PAYMENT] ĐÃ BUILD dataGridSource (group)',
+      'color:#4caf50;font-weight:bold;',
+      {
+        rows: this.dataGridSource.length,
+        deposits: this.dataDeposit.length,
+      }
+    );
 
     // Map invoice detail link nếu cần (gọi API indByItemIdsAndTableNames giống đơn)
     try {
-      const itemIds = this.dataGridSource.map(i => i.id);
-      const tableNames = this.dataGridSource.map(i => i.sourceType);
-      this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe(details => {
-        this.dataGridSource.forEach(item => {
-          const found = details.find((d: any) => d.itemId === item.id && d.tableName === item.sourceType);
-          if (found) {
-            item.invoiceDetailId = found.id;
-            item.guestInvoiceId = found.guestInvoiceId;
-            item.completed = found.completed || 0;
-          }
+      const itemIds = this.dataGridSource.map((i) => i.id);
+      const tableNames = this.dataGridSource.map((i) => i.sourceType);
+      this.guestInvoiceService
+        .indByItemIdsAndTableNames(itemIds, tableNames)
+        .subscribe((details) => {
+          this.dataGridSource.forEach((item) => {
+            const found = details.find(
+              (d: any) =>
+                d.itemId === item.id && d.tableName === item.sourceType
+            );
+            if (found) {
+              item.invoiceDetailId = found.id;
+              item.guestInvoiceId = found.guestInvoiceId;
+              item.completed = found.completed || 0;
+            }
+          });
         });
-      });
     } catch (e) {
       console.warn('[GROUP PAYMENT] Không thể map invoice details:', e);
     }
@@ -860,35 +1049,38 @@ export class AccountPaymentComponent implements OnInit {
   onSelectionChanged(e: any) {
     // Dòng có balance = 0 thì luôn giữ selected
     const alwaysSelectedIds = this.dataGridSource
-      .filter(row => row.balance === 0)
-      .map(row => row.id);
+      .filter((row) => row.balance === 0)
+      .map((row) => row.id);
 
     // Gộp lại các id được chọn mới + id phải giữ
-    this.selectedRowKeys = Array.from(new Set([
-      ...e.selectedRowKeys,
-      ...alwaysSelectedIds
-    ]));
+    this.selectedRowKeys = Array.from(
+      new Set([...e.selectedRowKeys, ...alwaysSelectedIds])
+    );
   }
   onCellPrepared(e: any) {
     if (e.rowType === 'data' && e.data.balance === 0) {
       // Áp dụng cho từng cell trong row
       e.cellElement.style.backgroundColor = '#ffffff'; // nền trắng
-      e.cellElement.style.color = 'red';               // chữ đỏ
+      e.cellElement.style.color = 'red'; // chữ đỏ
     }
   }
   showInvoiceDetails() {
     if (this.selectedReservation?.resCode && this.selectedInvoiceNumber) {
-      this.guestInvoiceService.getItemIdsByGuestResIdAndInvoiceNumber(
-        this.selectedReservation.resCode,
-        this.selectedInvoiceNumber
-      ).subscribe({
-        next: (itemIds: number[]) => {
-          this.dataGridSource = this.originalDataGridSource.filter(item => itemIds.includes(item.id));
-        },
-        error: (err) => {
-          console.error('Lỗi khi lấy itemIds:', err);
-        }
-      });
+      this.guestInvoiceService
+        .getItemIdsByGuestResIdAndInvoiceNumber(
+          this.selectedReservation.resCode,
+          this.selectedInvoiceNumber
+        )
+        .subscribe({
+          next: (itemIds: number[]) => {
+            this.dataGridSource = this.originalDataGridSource.filter((item) =>
+              itemIds.includes(item.id)
+            );
+          },
+          error: (err) => {
+            console.error('Lỗi khi lấy itemIds:', err);
+          },
+        });
     }
   }
   onInvoiceSelectionChanged(e: any) {
@@ -897,20 +1089,30 @@ export class AccountPaymentComponent implements OnInit {
   }
 
   calculateRemain = (rowData: any) => {
-    return (rowData.amount || 0) - (rowData.discount || 0) - (rowData.paid || 0);
+    return (
+      (rowData.amount || 0) - (rowData.discount || 0) - (rowData.paid || 0)
+    );
   };
 
   calculateBalance = (rowData: any) => {
-    return (rowData.amount || 0) - (rowData.discount || 0) - (rowData.paid || 0);
+    return (
+      (rowData.amount || 0) - (rowData.discount || 0) - (rowData.paid || 0)
+    );
   };
   getCurrencyCodeById(id: number | undefined): string {
-    return this.dataCurrency.find(c => c.id === id)?.code || '';
+    return this.dataCurrency.find((c) => c.id === id)?.code || '';
   }
   get totalAmount(): number {
-    return this.dataGridSource.reduce((sum, item) => sum + (item.amount || 0), 0);
+    return this.dataGridSource.reduce(
+      (sum, item) => sum + (item.amount || 0),
+      0
+    );
   }
   get totalDiscount(): number {
-    return this.dataGridSource.reduce((sum, item) => sum + (item.discount || 0), 0);
+    return this.dataGridSource.reduce(
+      (sum, item) => sum + (item.discount || 0),
+      0
+    );
   }
   get TotalPaid(): number {
     return this.dataGridSource.reduce((sum, item) => sum + (item.paid || 0), 0);
@@ -923,20 +1125,19 @@ export class AccountPaymentComponent implements OnInit {
   }
   get totalBalance(): number {
     return this.dataGridSource
-      .filter(item => this.selectedRowKeys.includes(item.id))  // chỉ tính các dòng đang tick
+      .filter((item) => this.selectedRowKeys.includes(item.id)) // chỉ tính các dòng đang tick
       .reduce((sum, item) => {
-        const balance = (item.amount || 0) - (item.discount || 0) - (item.paid || 0);
+        const balance =
+          (item.amount || 0) - (item.discount || 0) - (item.paid || 0);
         return sum + balance;
       }, 0);
   }
-
-
 
   // Gọi khi mở popup thanh toán mở rộng
   openPaymentExtension() {
     this.lastPaymentRowsSelection = [...this.selectedRowKeys];
     this.isPaymentExtensionVisible = false;
-    setTimeout(() => this.isPaymentExtensionVisible = true, 0);
+    setTimeout(() => (this.isPaymentExtensionVisible = true), 0);
   }
 
   // Kiểm tra khi ấn Đồng ý trong popup thanh toán mở rộng
@@ -945,10 +1146,10 @@ export class AccountPaymentComponent implements OnInit {
     if (
       !this.isPaymentExtensionVisible &&
       this.lastPaymentRowsSelection.length > 0 &&
-      (
-        this.selectedRowKeys.length !== this.lastPaymentRowsSelection.length ||
-        this.selectedRowKeys.some(id => !this.lastPaymentRowsSelection.includes(id))
-      )
+      (this.selectedRowKeys.length !== this.lastPaymentRowsSelection.length ||
+        this.selectedRowKeys.some(
+          (id) => !this.lastPaymentRowsSelection.includes(id)
+        ))
     ) {
       const result = await Swal.fire({
         icon: 'question',
@@ -956,12 +1157,16 @@ export class AccountPaymentComponent implements OnInit {
         text: 'Bạn vừa tick thêm hoặc bỏ tick dòng thanh toán sau khi thiết lập thanh toán mở rộng. Bạn có muốn tự động thêm khoản thanh toán cho dòng mới với hình thức tiền mặt không?',
         showCancelButton: true,
         confirmButtonText: 'Đồng ý',
-        cancelButtonText: 'Huỷ'
+        cancelButtonText: 'Huỷ',
       });
       if (result.isConfirmed) {
         // Tìm các dòng mới được tick thêm
-        const newIds = this.selectedRowKeys.filter(id => !this.lastPaymentRowsSelection.includes(id));
-        const newRows = this.dataGridSource.filter(item => newIds.includes(item.id));
+        const newIds = this.selectedRowKeys.filter(
+          (id) => !this.lastPaymentRowsSelection.includes(id)
+        );
+        const newRows = this.dataGridSource.filter((item) =>
+          newIds.includes(item.id)
+        );
         for (const item of newRows) {
           // Thêm vào paymentRows 1 dòng với số tiền còn lại, hình thức tiền mặt
           this.paymentRows.push({
@@ -979,7 +1184,10 @@ export class AccountPaymentComponent implements OnInit {
             cvv: '',
             exchangeRate: this.getUsdToVndRate() || 1,
             guestId: item.guestId,
-            paymentId: this.dataPayment.find(p => p.name?.toLowerCase().includes('tiền mặt'))?.id || null,
+            paymentId:
+              this.dataPayment.find((p) =>
+                p.name?.toLowerCase().includes('tiền mặt')
+              )?.id || null,
             paymentNo: 0,
             resId: item.resCode,
             timePayment: new Date().getTime(),
@@ -1011,21 +1219,12 @@ export class AccountPaymentComponent implements OnInit {
         text: 'Bạn có chắc chắn muốn lưu thanh toán không?',
         showCancelButton: true,
         confirmButtonText: 'Đồng ý',
-        cancelButtonText: 'Huỷ'
+        cancelButtonText: 'Huỷ',
       });
       if (confirm.isConfirmed) {
         this.doPayment();
       }
     }
-  }
-  
-  // Fallback tìm paymentId mặc định (ví dụ: Tiền mặt) nếu người dùng chưa chọn
-  private resolveDefaultPaymentId(): number | null {
-    if (this.dataPayment && this.dataPayment.length) {
-      const cash = this.dataPayment.find(p => (p.name || '').toLowerCase().includes('tiền mặt'));
-      return (cash?.id as any) ?? (this.dataPayment[0].id as any) ?? null;
-    }
-    return null;
   }
 
   doPayment() {
@@ -1040,7 +1239,8 @@ export class AccountPaymentComponent implements OnInit {
     let totalAmount = 0;
 
     this.dataGridSource.forEach((item) => {
-      const isSelected = this.selectedRowKeys.includes(item.id) && item.balance > 0;
+      const isSelected =
+        this.selectedRowKeys.includes(item.id) && item.balance > 0;
       if (!isSelected) return;
 
       itemIds.push(item.id);
@@ -1085,24 +1285,17 @@ export class AccountPaymentComponent implements OnInit {
       });
       return;
     }
-   const invoiceDiscount = this.dataGridSource
-  .filter(item =>
-    this.selectedRowKeys.includes(item.id) &&
-    item.balance > 0 // chỉ lấy dòng tick thủ công, loại bỏ auto-tick (balance = 0)
-  )
-  .reduce((sum, item) => sum + (item.discount || 0), 0);
+    const invoiceDiscount = this.dataGridSource
+      .filter(
+        (item) => this.selectedRowKeys.includes(item.id) && item.balance > 0 // chỉ lấy dòng tick thủ công, loại bỏ auto-tick (balance = 0)
+      )
+      .reduce((sum, item) => sum + (item.discount || 0), 0);
     // Số tiền lưu vào amount là giá trị "Còn lại" trên UI (đã trừ tiền đặt trước được tick)
-  const invoiceAmount = this.totalBalance - this.selectedDepositAmountManual;
-    // ==== PHÂN NHÁNH: HOÁ ĐƠN ĐOÀN HAY ĐƠN LẺ ====
-    const selectedDataRows = this.dataGridSource.filter(row => this.selectedRowKeys.includes(row.id) && row.balance > 0);
-    const distinctResCodes = Array.from(new Set(selectedDataRows.map(r => r.resCode).filter(r => r != null)));
-    const isGroupInvoiceFlow = this.isGroupMode && distinctResCodes.length > 1; // nhiều reservation khác nhau => hoá đơn đoàn tổng hợp
-
-    const baseInvoice: TblGuestInvoice = {
+    const invoiceAmount = this.totalBalance - this.selectedDepositAmountManual;
+    const invoice: TblGuestInvoice = {
       id: 0,
       invoiceNumber: '',
-      guestResId: isGroupInvoiceFlow ? 0 : (this.selectedReservation?.resCode || distinctResCodes[0] || 0),
-      groupResId: this.isGroupMode ? (this.groupResId || 0) : 0,
+      guestResId: this.selectedReservation?.resCode || 0,
       datePayment: datePayment,
       timePayment: timePayment,
       amount: invoiceAmount,
@@ -1111,6 +1304,7 @@ export class AccountPaymentComponent implements OnInit {
       vat: 0,
       service: 0,
       currencyId: 2,
+      groupResId: 0,
       staffId: 1,
       note: '',
       tableName: '',
@@ -1131,154 +1325,136 @@ export class AccountPaymentComponent implements OnInit {
       selected: true,
     };
 
-    invoices.push(baseInvoice);
+    invoices.push(invoice);
 
     // ✅ Payment detail
     let paymentDetails: TblPaymentDetail[] = [];
     if (!this.isPaymentExtensionVisible || !this.paymentRows.length) {
-      // Thanh toán đơn giản 1 dòng
-      const rawPaymentId = this.paymentForm.get('paymentId')?.value;
-      const fallbackPaymentId = rawPaymentId ?? this.resolveDefaultPaymentId();
-      if (!fallbackPaymentId) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Thiếu phương thức thanh toán',
-          text: 'Vui lòng chọn loại thanh toán trước khi lưu.'
-        });
-        return;
-      }
-      paymentDetails = [{
-        amount: invoiceAmount,
-        cardNumber: this.paymentForm.get('cardNumber')?.value || '',
-        cashierId: 1,
-        companyId: this.paymentForm.get('companyId')?.value || null,
-        creditCardId: this.paymentForm.get('creditCardId')?.value || null,
-        currencyId: this.paymentForm.get('currencyId')?.value || 1,
-        cvv: this.paymentForm.get('cvv')?.value || '',
-        datePayment: datePayment,
-        exchangeRate: this.paymentForm.get('exchangeRate')?.value || 1,
-        expireDate: this.paymentForm.get('expireDate')?.value || null,
-        guestId: this.paymentForm.get('guestId')?.value || null,
-        id: 0,
-        invoiceId: 0,
-        invoiceType: this.selectedInvoiceType,
-        note: this.paymentForm.get('note')?.value || '',
-        outlet: '',
-        paymentId: fallbackPaymentId,
-        paymentNo: 0,
-        resId: this.selectedReservation?.resCode || 0,
-        timePayment: timePayment
-      }];
-    } else {
-      const fallbackPaymentId = this.resolveDefaultPaymentId();
-      paymentDetails = this.paymentRows.map(row => {
-        const pmId = row.paymentId ?? fallbackPaymentId;
-        return {
-          amount: row.amountUsd > 0 ? row.amountUsd : row.amountVnd,
-          cardNumber: row.cardNumber,
+      // Nếu không phải thanh toán mở rộng, luôn tạo 1 payment detail cho invoice
+      paymentDetails = [
+        {
+          amount: invoiceAmount,
+          cardNumber: this.paymentForm.get('cardNumber')?.value || '',
           cashierId: 1,
-          companyId: row.companyId,
-          creditCardId: row.creditCardId,
-          currencyId: row.amountUsd > 0 ? 2 : 1,
-          cvv: row.cvv,
-          datePayment: row.date,
-          exchangeRate: row.amountUsd > 0 ? row.exchangeRate : 1,
-          expireDate: row.expireDate,
-          guestId: row.guestId,
+          companyId: this.paymentForm.get('companyId')?.value || null,
+          creditCardId: this.paymentForm.get('creditCardId')?.value || null,
+          currencyId: this.paymentForm.get('currencyId')?.value || 1,
+          cvv: this.paymentForm.get('cvv')?.value || '',
+          datePayment: datePayment,
+          exchangeRate: this.paymentForm.get('exchangeRate')?.value || 1,
+          expireDate: this.paymentForm.get('expireDate')?.value || null,
+          guestId: this.paymentForm.get('guestId')?.value || null,
           id: 0,
           invoiceId: 0,
           invoiceType: this.selectedInvoiceType,
-          note: row.note,
+          note: this.paymentForm.get('note')?.value || '',
           outlet: '',
-          paymentId: pmId,
+          paymentId: this.paymentForm.get('paymentId')?.value || null,
           paymentNo: 0,
           resId: this.selectedReservation?.resCode || 0,
-          timePayment: typeof row.timePayment === 'number'
+          timePayment: timePayment,
+        },
+      ];
+    } else {
+      paymentDetails = this.paymentRows.map((row) => ({
+        amount: row.amountUsd > 0 ? row.amountUsd : row.amountVnd,
+        cardNumber: row.cardNumber,
+        cashierId: 1,
+        companyId: row.companyId,
+        creditCardId: row.creditCardId,
+        currencyId: row.amountUsd > 0 ? 2 : 1,
+        cvv: row.cvv,
+        datePayment: row.date,
+        exchangeRate: row.amountUsd > 0 ? row.exchangeRate : 1,
+        expireDate: row.expireDate,
+        guestId: row.guestId,
+        id: 0,
+        invoiceId: 0,
+        invoiceType: this.selectedInvoiceType,
+        note: row.note,
+        outlet: '',
+        paymentId: row.paymentId,
+        paymentNo: 0,
+        resId: this.selectedReservation?.resCode || 0,
+        timePayment:
+          typeof row.timePayment === 'number'
             ? row.timePayment
-            : (row.timePayment ? new Date(row.timePayment).getTime() : new Date().getTime())
-        };
-      }).filter(p => {
-        if (!p.paymentId) {
-          console.warn('[PAYMENT] Bỏ qua payment detail vì thiếu paymentId', p);
-          return false;
-        }
-        return true;
-      });
-      if (!paymentDetails.length) {
-        Swal.fire({
-          icon: 'warning',
-          title: 'Thiếu phương thức thanh toán',
-          text: 'Không có dòng thanh toán hợp lệ (paymentId null). Vui lòng cấu hình lại.'
-        });
-        return;
-      }
+            : row.timePayment
+            ? new Date(row.timePayment).getTime()
+            : new Date().getTime(),
+      }));
     }
 
-    // Log kiểm tra trước khi gửi
-    console.log('[PAYMENT] Payment details gửi lên', paymentDetails);
-
     const requestData = {
-      guestInvoiceRequest: baseInvoice,
+      guestInvoiceRequest: invoice,
       guestInvoiceDetailRequest: invoiceDetails,
-      paymentDetailRequest: paymentDetails
-    } as any;
+      paymentDetailRequest: paymentDetails,
+    };
 
-    const save$ = isGroupInvoiceFlow
-      ? this.guestInvoiceService.saveGroupInvoice(requestData)
-      : this.guestInvoiceService.saveMultipleInvoices(requestData);
-
-    console.log('[PAYMENT] Flow:', isGroupInvoiceFlow ? 'GROUP-INVOICE' : 'SINGLE/RESERVATION INVOICE', {
-      isGroupMode: this.isGroupMode,
-      distinctResCodes,
-      groupResId: this.groupResId,
-      guestResIdUsed: baseInvoice.guestResId
-    });
-
-    save$.subscribe({
+    this.guestInvoiceService.saveMultipleInvoices(requestData).subscribe({
       next: (saveResult: any) => {
         console.log('Lưu thành công');
 
-
-        if (!isGroupInvoiceFlow && this.selectedReservation?.resCode) {
-          // chỉ reload danh sách hoá đơn của reservation khi không phải hoá đơn đoàn
+        // Cập nhật lại danh sách hóa đơn mới nhất trước khi update deposit
+        if (this.selectedReservation?.resCode) {
           this.loadInvoicesByNumber(this.selectedReservation.resCode);
         }
 
-        this.guestInvoiceService.indByItemIdsAndTableNames(itemIds, tableNames).subscribe((details) => {
-          this.dataGridSource.forEach(item => {
-            const found = details.find(d => d.itemId === item.id && d.tableName === item.sourceType);
-            if (found) {
-              item.invoiceDetailId = found.id;
-              item.guestInvoiceId = found.guestInvoiceId;
-              item.completed = found.completed;
-              if (item.completed) {
-                item.paid = item.amount;
-                item.balance = 0;
-              } else {
-                item.balance = this.calculateBalance(item);
+        this.guestInvoiceService
+          .indByItemIdsAndTableNames(itemIds, tableNames)
+          .subscribe((details) => {
+            this.dataGridSource.forEach((item) => {
+              const found = details.find(
+                (d) => d.itemId === item.id && d.tableName === item.sourceType
+              );
+              if (found) {
+                item.invoiceDetailId = found.id;
+                item.guestInvoiceId = found.guestInvoiceId;
+                item.completed = found.completed;
+                if (item.completed) {
+                  item.paid = item.amount;
+                  item.balance = 0;
+                } else {
+                  item.balance = this.calculateBalance(item);
+                }
               }
-            }
+            });
           });
-        });
 
         // Đợi loadInvoicesByNumber xong rồi mới update deposit link
         setTimeout(() => {
-          let invoiceIdToLink = saveResult && saveResult.id ? saveResult.id : 0;
-          if (!invoiceIdToLink && this.invoiceListByNumber && this.invoiceListByNumber.length > 0 && !isGroupInvoiceFlow) {
-            invoiceIdToLink = Math.max(...this.invoiceListByNumber.map(inv => inv.id));
+          let invoiceIdToLink = 0;
+          if (this.invoiceListByNumber && this.invoiceListByNumber.length > 0) {
+            invoiceIdToLink = Math.max(
+              ...this.invoiceListByNumber.map((inv) => inv.id)
+            );
+          } else if (saveResult && saveResult.id) {
+            invoiceIdToLink = saveResult.id;
           }
-          if (invoiceIdToLink && this.selectedDepositRowKeys && this.selectedDepositRowKeys.length > 0) {
-            const depositIds = this.selectedDepositRowKeys.map((row: any) => typeof row === 'object' ? row.id : row);
-            this.guestInvoiceService.updateDepositLinkvoiceId(depositIds, invoiceIdToLink).subscribe({
-              next: () => {
-                console.log('Đã cập nhật linkvoiceid cho deposit:', depositIds, invoiceIdToLink);
-              },
-              error: (err) => {
-                console.error('Lỗi khi cập nhật linkvoiceid:', err);
-              }
-            });
+          if (
+            invoiceIdToLink &&
+            this.selectedDepositRowKeys &&
+            this.selectedDepositRowKeys.length > 0
+          ) {
+            const depositIds = this.selectedDepositRowKeys.map((row: any) =>
+              typeof row === 'object' ? row.id : row
+            );
+            this.guestInvoiceService
+              .updateDepositLinkvoiceId(depositIds, invoiceIdToLink)
+              .subscribe({
+                next: () => {
+                  console.log(
+                    'Đã cập nhật linkvoiceid cho deposit:',
+                    depositIds,
+                    invoiceIdToLink
+                  );
+                },
+                error: (err) => {
+                  console.error('Lỗi khi cập nhật linkvoiceid:', err);
+                },
+              });
           }
-        }, 500);
+        }, 500); // Đợi 0.5s để loadInvoicesByNumber kịp cập nhật
 
         Swal.fire({
           icon: 'success',
@@ -1318,11 +1494,9 @@ export class AccountPaymentComponent implements OnInit {
     if (e.rowType === 'data' && e.data.linkInvoiceId != null) {
       // Áp dụng cho từng cell trong row
       e.cellElement.style.backgroundColor = '#ffffff'; // nền trắng
-      e.cellElement.style.color = 'red';               // chữ đỏ
+      e.cellElement.style.color = 'red'; // chữ đỏ
     }
-  }
-
-
+  };
 
   onContextMenuPreparing(e: any) {
     if (e.row && e.row.rowType === 'data') {
@@ -1333,43 +1507,43 @@ export class AccountPaymentComponent implements OnInit {
         {
           text: 'Sửa đặt phòng',
           onItemClick: () => this.viewDetails(e.row.data),
-          disabled: !isRackRate
+          disabled: !isRackRate,
         },
         {
           text: 'Sửa đặt phòng khách đoàn',
           onItemClick: () => this.editRow(e.row.data),
-          disabled: true
+          disabled: true,
         },
         {
           text: 'Sửa giá phòng',
           onItemClick: () => this.deleteRow(e.row.data),
-          disabled: !isRackRate
+          disabled: !isRackRate,
         },
         {
           text: 'Sửa giá phòng khách đoàn',
           onItemClick: () => this.openGroupChangeRoomPrice(),
-          disabled: !(isRackRate && this.isGroupMode)
+          disabled: !(isRackRate && this.isGroupMode),
         },
         {
           text: 'Thêm dịch vụ',
           onItemClick: () => this.addService(e.row.data),
-          disabled: !(isRackRate || isPackage)
+          disabled: !(isRackRate || isPackage),
         },
         {
           text: 'Sửa dịch vụ',
           onItemClick: () => this.editService(e.row.data),
-          disabled: !isPackage
+          disabled: !isPackage,
         },
         {
           text: 'Xoá dịch vụ',
           onItemClick: () => this.deleteRow(e.row.data),
-          disabled: !isPackage
+          disabled: !isPackage,
         },
         {
           text: 'Chuyển thanh toán',
           onItemClick: () => this.deleteRow(e.row.data),
-          disabled: true
-        }
+          disabled: true,
+        },
       ];
     }
   }
@@ -1379,8 +1553,10 @@ export class AccountPaymentComponent implements OnInit {
     const currencyId = this.selectedReservation?.currencyId || null;
     const currencyCode = currencyId ? this.getCurrencyCodeById(currencyId) : '';
     const groupName =
-      (this.groupData && (this.groupData.groupName || this.groupData?.group?.groupName)) ||
-      (this.groupsInfo && (this.groupsInfo.groupName || this.groupsInfo?.group?.groupName)) ||
+      (this.groupData &&
+        (this.groupData.groupName || this.groupData?.group?.groupName)) ||
+      (this.groupsInfo &&
+        (this.groupsInfo.groupName || this.groupsInfo?.group?.groupName)) ||
       '';
 
     this.roomPriceData = {
@@ -1391,7 +1567,7 @@ export class AccountPaymentComponent implements OnInit {
       nights: this.selectedReservation?.nights || 0,
       currency: currencyCode,
       currencyId: currencyId,
-      rooms: []
+      rooms: [],
     };
     this.isOpenChangePrice = true;
   }
@@ -1404,7 +1580,7 @@ export class AccountPaymentComponent implements OnInit {
       roomNo: this.selectedReservation?.roomNo,
       resCode: this.selectedReservation?.resCode,
       arrivalDate: this.selectedReservation?.arrivalDate,
-      departureDate: this.selectedReservation?.departureDate
+      departureDate: this.selectedReservation?.departureDate,
     };
     this.isServicePopupVisible = true;
   }
@@ -1413,16 +1589,19 @@ export class AccountPaymentComponent implements OnInit {
     if (rowData.sourceType === 'TblRackRate') {
       // Lấy tất cả dòng rackrate và chuyển đổi trường ngày nếu cần
       const allRackRates = this.dataGridSource
-        .filter(item => item.sourceType === 'TblRackRate')
-        .map(item => ({
+        .filter((item) => item.sourceType === 'TblRackRate')
+        .map((item) => ({
           ...item,
           nightDate: item.date
-            ? (typeof item.date === 'string'
+            ? typeof item.date === 'string'
               ? item.date
-              : this.formatDateToSlash(new Date(item.date)))
+              : this.formatDateToSlash(new Date(item.date))
             : '',
           nightRate: item.amount || 0,
-          paid: (item.paid && item.paid > 0) ? (item.paid + item.discount) || 0 : (item.paid || 0),
+          paid:
+            item.paid && item.paid > 0
+              ? item.paid + item.discount || 0
+              : item.paid || 0,
         }));
 
       this.rackRateDialogData = {
@@ -1436,7 +1615,7 @@ export class AccountPaymentComponent implements OnInit {
         customerName: this.selectedReservation.guestFirstName,
         adults: this.selectedReservation.noAdults,
         children: this.selectedReservation.noChildren,
-        rateTypeId: this.selectedReservation.rateTypeId
+        rateTypeId: this.selectedReservation.rateTypeId,
       };
       this.isRackRatePopupVisible = true;
     } else if (rowData.sourceType === 'TblGuestPackage') {
@@ -1455,32 +1634,37 @@ export class AccountPaymentComponent implements OnInit {
       this.isServicePopupVisible = true;
     }
   }
- onDepositSelectionChanged(event: any) {
-  // Luôn giữ các dòng đã đối trừ (linkInvoiceId != null) được chọn
-  const alwaysSelectedIds = this.dataDeposit
-    .filter(row => row.linkInvoiceId != null)
-    .map(row => row.id);
+  onDepositSelectionChanged(event: any) {
+    // Luôn giữ các dòng đã đối trừ (linkInvoiceId != null) được chọn
+    const alwaysSelectedIds = this.dataDeposit
+      .filter((row) => row.linkInvoiceId != null)
+      .map((row) => row.id);
 
-  // Gộp lại các id được chọn mới + id phải giữ
-  this.selectedDepositRowKeys = Array.from(new Set([
-    ...(event.selectedRowKeys || []),
-    ...alwaysSelectedIds
-  ]));
+    // Gộp lại các id được chọn mới + id phải giữ
+    this.selectedDepositRowKeys = Array.from(
+      new Set([...(event.selectedRowKeys || []), ...alwaysSelectedIds])
+    );
 
-  // Tính lại tổng tiền đặt cọc đã chọn
-  if (this.selectedDepositRowKeys.length > 0) {
-    // Chỉ tính các dòng deposit được tick thủ công (không phải auto-tick đỏ)
-    this.selectedDepositAmount = this.dataDeposit
-      .filter(row => this.selectedDepositRowKeys.includes(row.id) && row.balance > 0)
-      .reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
-  } else {
-    this.selectedDepositAmount = 0;
+    // Tính lại tổng tiền đặt cọc đã chọn
+    if (this.selectedDepositRowKeys.length > 0) {
+      // Chỉ tính các dòng deposit được tick thủ công (không phải auto-tick đỏ)
+      this.selectedDepositAmount = this.dataDeposit
+        .filter(
+          (row) =>
+            this.selectedDepositRowKeys.includes(row.id) && row.balance > 0
+        )
+        .reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
+    } else {
+      this.selectedDepositAmount = 0;
+    }
+    // Debug: log các giá trị khi tick đặt cọc
+    console.log('selectedDepositRowKeys:', this.selectedDepositRowKeys);
+    console.log('dataDeposit:', this.dataDeposit);
+    console.log(
+      'selectedDepositAmountManual:',
+      this.selectedDepositAmountManual
+    );
   }
-  // Debug: log các giá trị khi tick đặt cọc
-  console.log('selectedDepositRowKeys:', this.selectedDepositRowKeys);
-  console.log('dataDeposit:', this.dataDeposit);
-  console.log('selectedDepositAmountManual:', this.selectedDepositAmountManual);
-}
 
   // Hàm chuyển đổi ngày về dd/MM/yyyy
   formatDateToSlash(date: Date): string {
@@ -1498,56 +1682,15 @@ export class AccountPaymentComponent implements OnInit {
     console.log('Xóa:', rowData);
   }
   print() {
-    let companyName = '';
-    if (this.selectedReservation?.companyId) {
-      const found = this.dataCompanies.find(c => c.id === this.selectedReservation.companyId);
-      companyName = found?.name || '';
-    }
-    let paymentMethod = '';
-    const paymentId = this.paymentForm.get('paymentId')?.value;
-    if (paymentId) {
-      const foundPayment = this.dataPayment.find(p => p.id === paymentId);
-      paymentMethod = foundPayment?.name || '';
-    }
-    this.invoicePayment = {
-      guestFirstName: this.selectedReservation.guestFirstName,
-      resCode: this.selectedReservation.resCode,
-      NoGuest: this.selectedReservation.noAdults + this.selectedReservation.noChildren,
-      arrivalDate: this.selectedReservation.arrivalDate,
-      departureDate: this.selectedReservation.departureDate,
-      roomNo: this.selectedReservation.roomNo,
-      address: this.selectedReservation.address,
-      company: companyName,
-      paymentMethod: paymentMethod,
-    };
-    this.invoiceDeposit = {
-      totalDeposit: this.TotalDeposit,
-      deposit: this.dataDeposit,
-    };
-    this.invoiceData = {
-      ...this.invoiceData,
-      items: this.dataGridSource // hoặc field phù hợp với template của bạn
-    };
-    if (this.isRoomChargeGrouped) {
-      this.invoiceDataGrouped = {
-        ...this.invoiceData,
-        items: this.groupRoomChargesForPrint()
-      };
-      console.log('Dữ liệu in gộp loại tiền phòng (lúc in):', this.invoiceDataGrouped);
-    }
-    // Open preview overlay instead of immediate print
-    this.previewZoom = 1;
-    this.currentPageIndex = 0;
-    this._previewViewMode = 'single';
-    this.previewFitMode = 'none';
-    this.showInvoice = true;
-
-    // Restore last viewer state if available
-    this.restoreViewerState();
-    // If fit mode was saved, apply after overlay renders
-    setTimeout(() => {
-      if (this.previewFitMode === 'width') this.fitWidth();
-      if (this.previewFitMode === 'page') this.fitPage();
+    if (!this.selectedReservation?.resCode) return;
+    const resCode = this.selectedReservation.resCode;
+    const encoded = btoa(String(resCode));
+    const roomGrouped = this.isRoomChargeGrouped ? '1' : '0';
+    const multiCurrency = this.isMultiCurrencyChecked ? '1' : '0';
+    const viewMode = 'all';
+    this.isPrintOptionsVisible = false;
+    this.router.navigate(['/dashboard/account-payment/print', encoded], {
+      queryParams: { roomGrouped, multiCurrency, viewMode },
     });
   }
 
@@ -1586,12 +1729,23 @@ export class AccountPaymentComponent implements OnInit {
   // Pagination controls
   onPagesComputed(count: number) {
     this.totalPages = Math.max(1, count || 1);
-    this.currentPageIndex = Math.min(this.currentPageIndex, this.totalPages - 1);
+    this.currentPageIndex = Math.min(
+      this.currentPageIndex,
+      this.totalPages - 1
+    );
   }
-  firstPage() { if (this.totalPages > 0) this.currentPageIndex = 0; }
-  prevPage() { if (this.currentPageIndex > 0) this.currentPageIndex--; }
-  nextPage() { if (this.currentPageIndex < this.totalPages - 1) this.currentPageIndex++; }
-  lastPage() { if (this.totalPages > 0) this.currentPageIndex = this.totalPages - 1; }
+  firstPage() {
+    if (this.totalPages > 0) this.currentPageIndex = 0;
+  }
+  prevPage() {
+    if (this.currentPageIndex > 0) this.currentPageIndex--;
+  }
+  nextPage() {
+    if (this.currentPageIndex < this.totalPages - 1) this.currentPageIndex++;
+  }
+  lastPage() {
+    if (this.totalPages > 0) this.currentPageIndex = this.totalPages - 1;
+  }
   onGotoPage(val: any) {
     const n = Number(val) || 1;
     this.currentPageIndex = Math.min(Math.max(0, n - 1), this.totalPages - 1);
@@ -1629,9 +1783,12 @@ export class AccountPaymentComponent implements OnInit {
       const state = {
         zoom: this.previewZoom,
         viewMode: this._previewViewMode,
-        fitMode: this.previewFitMode
+        fitMode: this.previewFitMode,
       };
-      sessionStorage.setItem('accountPayment.printViewer', JSON.stringify(state));
+      sessionStorage.setItem(
+        'accountPayment.printViewer',
+        JSON.stringify(state)
+      );
     } catch {}
   }
   restoreViewerState() {
@@ -1639,9 +1796,16 @@ export class AccountPaymentComponent implements OnInit {
       const raw = sessionStorage.getItem('accountPayment.printViewer');
       if (!raw) return;
       const st = JSON.parse(raw);
-      if (typeof st.zoom === 'number') this.previewZoom = Math.max(0.3, Math.min(3, st.zoom));
-      if (st.viewMode === 'single' || st.viewMode === 'all') this._previewViewMode = st.viewMode;
-      if (st.fitMode === 'none' || st.fitMode === 'width' || st.fitMode === 'page') this.previewFitMode = st.fitMode;
+      if (typeof st.zoom === 'number')
+        this.previewZoom = Math.max(0.3, Math.min(3, st.zoom));
+      if (st.viewMode === 'single' || st.viewMode === 'all')
+        this._previewViewMode = st.viewMode;
+      if (
+        st.fitMode === 'none' ||
+        st.fitMode === 'width' ||
+        st.fitMode === 'page'
+      )
+        this.previewFitMode = st.fitMode;
     } catch {}
   }
 
@@ -1654,8 +1818,9 @@ export class AccountPaymentComponent implements OnInit {
     this.persistViewerState();
   }
   groupRoomCharge() {
-  if (!this.isRoomChargeGrouped) {
-      const isRoomCharge = (item: any) => item.service && item.service.toLowerCase().includes('room charge');
+    if (!this.isRoomChargeGrouped) {
+      const isRoomCharge = (item: any) =>
+        item.service && item.service.toLowerCase().includes('room charge');
       const roomRows = this.dataGridSource.filter(isRoomCharge);
       if (roomRows.length < 2) return;
 
@@ -1663,7 +1828,11 @@ export class AccountPaymentComponent implements OnInit {
       this.originalRoomChargeRows = [...roomRows];
 
       // Gom theo phòng: ưu tiên dùng field roomNo; fallback parse từ service "<room>: Tiền phòng..."
-      const getRoomKey = (row: any) => row.roomNo || (typeof row.service === 'string' ? (row.service.split(':')[0] || '---').trim() : '---');
+      const getRoomKey = (row: any) =>
+        row.roomNo ||
+        (typeof row.service === 'string'
+          ? (row.service.split(':')[0] || '---').trim()
+          : '---');
       const groups: Record<string, any[]> = {};
       for (const r of roomRows) {
         const key = getRoomKey(r);
@@ -1676,12 +1845,18 @@ export class AccountPaymentComponent implements OnInit {
       Object.entries(groups).forEach(([roomKey, rows]) => {
         const totalAmount = rows.reduce((sum, rr) => sum + (rr.amount || 0), 0);
         const totalPaid = rows.reduce((sum, rr) => sum + (rr.paid || 0), 0);
-        const totalDiscount = rows.reduce((sum, rr) => sum + (rr.discount || 0), 0);
-        const totalBalance = rows.reduce((sum, rr) => sum + (rr.balance || 0), 0);
+        const totalDiscount = rows.reduce(
+          (sum, rr) => sum + (rr.discount || 0),
+          0
+        );
+        const totalBalance = rows.reduce(
+          (sum, rr) => sum + (rr.balance || 0),
+          0
+        );
         const totalNights = rows.length;
 
         // Xác định khoảng ngày
-        const dates = rows.map(r => {
+        const dates = rows.map((r) => {
           if (typeof r.date === 'string' && r.date.includes('/')) {
             const [day, month, year] = r.date.split('/');
             return new Date(+year, +month - 1, +day);
@@ -1692,9 +1867,14 @@ export class AccountPaymentComponent implements OnInit {
         const minDate = dates[0];
         const maxDate = dates[dates.length - 1];
         const dateValue = maxDate ? maxDate.getTime() : null;
-        const dateRange = minDate && maxDate && minDate.getTime() !== maxDate.getTime()
-          ? `${minDate.toLocaleDateString('vi-VN')} - ${maxDate.toLocaleDateString('vi-VN')}`
-          : (maxDate ? maxDate.toLocaleDateString('vi-VN') : '');
+        const dateRange =
+          minDate && maxDate && minDate.getTime() !== maxDate.getTime()
+            ? `${minDate.toLocaleDateString(
+                'vi-VN'
+              )} - ${maxDate.toLocaleDateString('vi-VN')}`
+            : maxDate
+            ? maxDate.toLocaleDateString('vi-VN')
+            : '';
 
         const base = rows[0];
         groupedRows.push({
@@ -1713,22 +1893,29 @@ export class AccountPaymentComponent implements OnInit {
 
       // Thay thế toàn bộ dòng tiền phòng bằng các dòng đã gộp theo phòng
       this.dataGridSource = [
-        ...this.dataGridSource.filter(item => !isRoomCharge(item)),
-        ...groupedRows
+        ...this.dataGridSource.filter((item) => !isRoomCharge(item)),
+        ...groupedRows,
       ];
       this.isRoomChargeGrouped = true;
     } else {
       // Lấy lại các id của các dòng tiền phòng gốc
-      const roomChargeIds = this.originalRoomChargeRows.map(item => item.id);
+      const roomChargeIds = this.originalRoomChargeRows.map((item) => item.id);
       this.dataGridSource = [
-        ...this.dataGridSource.filter(item => !(item.service && item.service.toLowerCase().includes('room charge'))),
-        ...this.originalRoomChargeRows
+        ...this.dataGridSource.filter(
+          (item) =>
+            !(
+              item.service && item.service.toLowerCase().includes('room charge')
+            )
+        ),
+        ...this.originalRoomChargeRows,
       ];
       // Tick lại các dòng tiền phòng gốc
-      this.selectedRowKeys = Array.from(new Set([
-        ...this.selectedRowKeys.filter(id => !roomChargeIds.includes(id)),
-        ...roomChargeIds
-      ]));
+      this.selectedRowKeys = Array.from(
+        new Set([
+          ...this.selectedRowKeys.filter((id) => !roomChargeIds.includes(id)),
+          ...roomChargeIds,
+        ])
+      );
       this.isRoomChargeGrouped = false;
     }
   }
@@ -1739,62 +1926,169 @@ export class AccountPaymentComponent implements OnInit {
     const deposit = this.invoiceDeposit?.totalDeposit || 0;
     const totalAmount = items.reduce((sum, i) => sum + (i.amount || 0), 0);
     const totalDiscount = items.reduce((sum, i) => sum + (i.discount || 0), 0);
-    const totalAfterDiscount = items.reduce((sum, i) => sum + ((i.amount || 0) - (i.discount || 0)), 0);
+    const totalAfterDiscount = items.reduce(
+      (sum, i) => sum + ((i.amount || 0) - (i.discount || 0)),
+      0
+    );
     const totalPaid = items.reduce((sum, i) => sum + (i.paid || 0), 0);
     const totalBalance = items.reduce((sum, i) => sum + (i.balance || 0), 0);
 
     const wsData: any[][] = [
       ['ORA HOTEL'],
-      ['Add: Số 5-22-23 - khu đô thị mới Văn Phú - phường Phú La, Hà Nội, Việt Nam'],
+      [
+        'Add: Số 5-22-23 - khu đô thị mới Văn Phú - phường Phú La, Hà Nội, Việt Nam',
+      ],
       ['Tel: +84 936 286 686 Fax:'],
       ['Email: ______ Website: ______'],
       [],
       ['HÓA ĐƠN THANH TOÁN'],
       ['CHECK OUT BILL'],
       [],
-      ['Tên (Name):', info?.guestFirstName || '', '', 'Rsv Code:', info?.resCode || ''],
-      ['Công ty (Company):', info?.company || '', '', 'Ngày đến (Arrival):', info?.arrivalDate ? (new Date(info.arrivalDate)).toLocaleDateString('vi-VN') : ''],
-      ['Địa chỉ (Address):', info?.address || '', '', 'Ngày đi (Departure):', info?.departureDate ? (new Date(info.departureDate)).toLocaleDateString('vi-VN') : ''],
-      ['Số phòng (Room No):', info?.roomNo || '', '', 'Số khách (No. of pax):', info?.NoGuest || ''],
-      ['Thu ngân (Cashier):', '', '', 'Phương thức thanh toán:', info?.paymentMethod || ''],
+      [
+        'Tên (Name):',
+        info?.guestFirstName || '',
+        '',
+        'Rsv Code:',
+        info?.resCode || '',
+      ],
+      [
+        'Công ty (Company):',
+        info?.company || '',
+        '',
+        'Ngày đến (Arrival):',
+        info?.arrivalDate
+          ? new Date(info.arrivalDate).toLocaleDateString('vi-VN')
+          : '',
+      ],
+      [
+        'Địa chỉ (Address):',
+        info?.address || '',
+        '',
+        'Ngày đi (Departure):',
+        info?.departureDate
+          ? new Date(info.departureDate).toLocaleDateString('vi-VN')
+          : '',
+      ],
+      [
+        'Số phòng (Room No):',
+        info?.roomNo || '',
+        '',
+        'Số khách (No. of pax):',
+        info?.NoGuest || '',
+      ],
+      [
+        'Thu ngân (Cashier):',
+        '',
+        '',
+        'Phương thức thanh toán:',
+        info?.paymentMethod || '',
+      ],
       [],
       // Tiêu đề bảng
       [
-        'STT', 'Ngày', 'Số', 'Chi tiết', 'Số tiền', 'Giảm giá', 'Sau giảm giá', 'Phí dịch vụ', 'Thuế VAT', 'Thanh toán', 'Còn lại'
-      ]
+        'STT',
+        'Ngày',
+        'Số',
+        'Chi tiết',
+        'Số tiền',
+        'Giảm giá',
+        'Sau giảm giá',
+        'Phí dịch vụ',
+        'Thuế VAT',
+        'Thanh toán',
+        'Còn lại',
+      ],
     ];
 
     // Thêm dữ liệu từng dòng
     items.forEach((item: any, idx: number) => {
       wsData.push([
         idx + 1,
-        item.date ? (typeof item.date === 'string' ? item.date : (new Date(item.date)).toLocaleDateString('vi-VN')) : '',
+        item.date
+          ? typeof item.date === 'string'
+            ? item.date
+            : new Date(item.date).toLocaleDateString('vi-VN')
+          : '',
         item.refNo || '',
         item.service || '',
         item.amount || '',
         item.discount || '',
         (item.amount || 0) - (item.discount || 0),
         item.serviceCharge || '', // nếu có
-        item.vat || '',           // nếu có
+        item.vat || '', // nếu có
         item.paid || '',
-        item.balance || ''
+        item.balance || '',
       ]);
     });
 
     // Dòng tổng kết
     wsData.push([
-      '', '', '', 'Cộng tiền vnd (Balance due in vnd)', totalAmount, totalDiscount, totalAfterDiscount, '', '', totalPaid, totalBalance
+      '',
+      '',
+      '',
+      'Cộng tiền vnd (Balance due in vnd)',
+      totalAmount,
+      totalDiscount,
+      totalAfterDiscount,
+      '',
+      '',
+      totalPaid,
+      totalBalance,
     ]);
     wsData.push([
-      '', '', '', 'Đặt cọc vnd (Deposit in vnd)', '', '', '', '', '', deposit, ''
+      '',
+      '',
+      '',
+      'Đặt cọc vnd (Deposit in vnd)',
+      '',
+      '',
+      '',
+      '',
+      '',
+      deposit,
+      '',
     ]);
     wsData.push([
-      '', '', '', 'Tổng tiền vnd (Balance due in vnd)', '', '', '', '', '', '', totalBalance
+      '',
+      '',
+      '',
+      'Tổng tiền vnd (Balance due in vnd)',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      totalBalance,
     ]);
     wsData.push([]);
-    wsData.push(['Số tiền bằng chữ (In words):', '', '', '', '', '', '', '', '', '', 'Hai trăm năm mươi nghìn đồng chẵn']);
+    wsData.push([
+      'Số tiền bằng chữ (In words):',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      'Hai trăm năm mươi nghìn đồng chẵn',
+    ]);
     wsData.push([]);
-    wsData.push(['Khách hàng (Customer)', '', '', '', '', '', '', '', '', '', 'Thu ngân (Cashier)']);
+    wsData.push([
+      'Khách hàng (Customer)',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+      'Thu ngân (Cashier)',
+    ]);
 
     // Xuất file
     const ws = XLSX.utils.aoa_to_sheet(wsData);
@@ -1809,7 +2103,7 @@ export class AccountPaymentComponent implements OnInit {
       const printSection = document.getElementById('print-section');
       if (!printSection) return;
 
-      html2canvas(printSection).then(canvas => {
+      html2canvas(printSection).then((canvas) => {
         const imgData = canvas.toDataURL('image/png');
         const pdf = new jsPDF('p', 'mm', 'a4');
         const imgProps = pdf.getImageProperties(imgData);
@@ -1832,10 +2126,18 @@ export class AccountPaymentComponent implements OnInit {
   }
   get selectedDepositAmountManual(): number {
     // Nếu chưa tick đặt cọc nào thì trả về 0
-    if (!this.selectedDepositRowKeys || this.selectedDepositRowKeys.length === 0) return 0;
+    if (
+      !this.selectedDepositRowKeys ||
+      this.selectedDepositRowKeys.length === 0
+    )
+      return 0;
     // Chỉ tính các deposit đang được tick và chưa đối trừ (linkInvoiceId == null)
     return this.dataDeposit
-      .filter(row => this.selectedDepositRowKeys.includes(row.id) && (row.linkInvoiceId == null))
+      .filter(
+        (row) =>
+          this.selectedDepositRowKeys.includes(row.id) &&
+          row.linkInvoiceId == null
+      )
       .reduce((sum: number, row: any) => sum + (row.amount || 0), 0);
   }
 
@@ -1860,7 +2162,7 @@ export class AccountPaymentComponent implements OnInit {
             nightRate: this.selectedReservation?.nightRate || 0,
             amount: 0,
             paid: 0,
-            balance: 0
+            balance: 0,
           };
         }
         groups[type].nights += 1; // Mỗi dòng là 1 đêm
@@ -1877,7 +2179,7 @@ export class AccountPaymentComponent implements OnInit {
     if (checked) {
       this.invoiceDataGrouped = {
         ...this.invoiceData,
-        items: this.groupRoomChargesForPrint()
+        items: this.groupRoomChargesForPrint(),
       };
       console.log('Dữ liệu in gộp loại tiền phòng:', this.invoiceDataGrouped);
     }

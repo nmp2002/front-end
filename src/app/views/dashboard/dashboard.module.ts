@@ -87,6 +87,7 @@ import { UserManagerComponent } from 'src/app/views/dashboard/user-manager/user-
 import { FindGroupModalComponent } from './GroupReservation/findGroupModal/findGroupModel.component';
 import { LaundryBillComponent } from './event-modal/laundry/laundry-bill-history/laundry-bill-history.component';
 import { LaudryBillListComponent } from './event-modal/laudry-bill-list/laudry-bill-list.component';
+import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice-print-page.component';
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -171,6 +172,7 @@ import { LaudryBillListComponent } from './event-modal/laudry-bill-list/laudry-b
     FindGroupModalComponent,
     LaundryBillComponent,
     LaudryBillListComponent
+    ,InvoicePrintPageComponent
   ],
 })
 export class DashboardModule {}
