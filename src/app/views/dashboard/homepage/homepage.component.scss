@@ -142,7 +142,9 @@
   }
 }
 ::ng-deep {
-  
+  .dx-popup-content {
+    padding-top: 0px;
+  }
 }
 .legend {
   display: flex;

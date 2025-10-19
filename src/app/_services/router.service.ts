@@ -2,12 +2,16 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 
+
 @Injectable({ providedIn: 'root' })
 export class RouterService {
-  private history: string[] = ['/'];
+  private history: string[] = ['/']; // khởi tạo với trang chủ
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) {
+    this.push(window.location.pathname);
+    this.histories();
 
+  }
   // Lấy url hiện tại
   current(): string | undefined {
     return this.history[this.history.length - 1];
@@ -35,9 +39,17 @@ export class RouterService {
       this.router.navigateByUrl(url);
     }
     this.history.push(this.buildUrl(url, params));
+    this.histories();
+  }
+  pop(): void {
+    this.history.pop();
+  }
+  push(url: string): void {
+    this.history.push(url);
+  }
+  histories(): void {
     console.log('history:', this.history);
   }
-
   // Quay lại url trước đó
   back(): void {
     if (this.previous()) {
@@ -46,7 +58,7 @@ export class RouterService {
     } else {
       this.router.navigateByUrl('/'); // fallback về trang chủ
     }
-    console.log('history:', this.history);
+    this.histories();
   }
 
   // Helper để build url có query param

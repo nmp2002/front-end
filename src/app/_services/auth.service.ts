@@ -3,22 +3,28 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { JwtHelperService } from '@auth0/angular-jwt';
 import { TokenStorageService } from './token-storage.service';
-import { API_PATH } from "../_services/hvnhconst";
+import { API_PATH } from '../_services/hvnhconst';
 import { Router } from '@angular/router';
 const AUTH_API = API_PATH + '/auth/';
 
 const API_USER_URL = API_PATH + '/user/';
 
 const httpOptions = {
-  headers: new HttpHeaders({ 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Credentials': 'false' })
+  headers: new HttpHeaders({
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Credentials': 'false',
+  }),
 };
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
-  constructor(private http: HttpClient,
+  constructor(
+    private http: HttpClient,
     private tokenStorage: TokenStorageService,
     private router: Router,
-    public jwtHelper: JwtHelperService) { }
+    public jwtHelper: JwtHelperService
+  ) {}
 
   public isAuthenticated(): boolean {
     const token = this.tokenStorage.getToken();
@@ -30,15 +36,19 @@ export class AuthService {
     this.router.navigate(['/login']);
   }
 
- login(username: string, password: string, lang: string): Observable<any> {
-  return this.http.post(AUTH_API + 'signin', {
-    username,
-    password,
-    lang // thêm ngôn ngữ vào body
-  }, httpOptions);
-}
+  login(username: string, password: string, lang: string): Observable<any> {
+    return this.http.post(
+      AUTH_API + 'signin',
+      {
+        username,
+        password,
+        lang, // thêm ngôn ngữ vào body
+      },
+      httpOptions
+    );
+  }
 
-   getUserAllowedModules(): string[] {
+  getUserAllowedModules(): string[] {
     const user = this.tokenStorage.getUser();
 
     if (!user) {
@@ -54,32 +64,53 @@ export class AuthService {
     return [];
   }
   register(username: string, email: string, password: string): Observable<any> {
-    return this.http.post(AUTH_API + 'signup', {
-      username,
-      email,
-      password
-    }, httpOptions);
+    return this.http.post(
+      AUTH_API + 'signup',
+      {
+        username,
+        email,
+        password,
+      },
+      httpOptions
+    );
   }
 
-
-  createOrUpdateUser(id: number, username: string, email: string, password: string, fullname: string, address: string,
-    telephone: string, departmentcode: string, departmentname: string, roleId: number, officecode: string,
-    officename: string, officetype: string, lstPermission: string, isUpdate: boolean): Observable<any> {
-    return this.http.put(API_USER_URL + (isUpdate ? 'updateUser' : 'registerUser'), {
-      id,
-      username,
-      email,
-      password,
-      fullname,
-      address,
-      telephone,
-      departmentcode,
-      departmentname,
-      roleId,
-      officecode,
-      officename,
-      officetype,
-      lstPermission
-    }, httpOptions);
+  createOrUpdateUser(
+    id: number,
+    username: string,
+    email: string,
+    password: string,
+    fullname: string,
+    address: string,
+    telephone: string,
+    departmentcode: string,
+    departmentname: string,
+    roleId: number,
+    officecode: string,
+    officename: string,
+    officetype: string,
+    lstPermission: string,
+    isUpdate: boolean
+  ): Observable<any> {
+    return this.http.put(
+      API_USER_URL + (isUpdate ? 'updateUser' : 'registerUser'),
+      {
+        id,
+        username,
+        email,
+        password,
+        fullname,
+        address,
+        telephone,
+        departmentcode,
+        departmentname,
+        roleId,
+        officecode,
+        officename,
+        officetype,
+        lstPermission,
+      },
+      httpOptions
+    );
   }
 }

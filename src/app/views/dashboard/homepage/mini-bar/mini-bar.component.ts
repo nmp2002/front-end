@@ -15,6 +15,8 @@ import {
 export class MiniBarComponent {
   @Input() isMiniBarPopupVisible: boolean = false;
   serviceTypes: any[];
+  productTypeData: any[];
+  productData: any[];
   @Output() closeDetailPopup = new EventEmitter<void>();
   constructor() {}
   
