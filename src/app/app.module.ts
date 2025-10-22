@@ -83,7 +83,7 @@ import { TranslateHttpLoader } from '@ngx-translate/http-loader';
 import { HttpClient } from '@angular/common/http';
 //import { UserIdleModule } from 'angular-user-idle';
 import { CKEditorModule } from '@ckeditor/ckeditor5-angular';
-import {DayPilotModule} from "daypilot-pro-angular";
+import {DayPilotModule} from "@daypilot/daypilot-lite-angular";
 import { HomepageComponent } from './views/homepage/homepage.component';
 const DEFAULT_PERFECT_SCROLLBAR_CONFIG: PerfectScrollbarConfigInterface = {
   suppressScrollX: true,
