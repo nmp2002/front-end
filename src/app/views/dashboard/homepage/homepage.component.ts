@@ -1,15 +1,12 @@
 import { Component, AfterViewInit, ViewEncapsulation } from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
-import { MatDialog } from '@angular/material/dialog';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
-import { ReservationStateService } from '../../../_services/reservationState.service';
 import { ReservationInfoDTO } from 'src/app/model/ReservationInfoDTO';
 import { TblCompanies } from 'src/app/model/TblCompanies';
 import Swal from 'sweetalert2';
 import { TblRoomArea } from 'src/app/model/TblRoomArea';
 import { TblRoomTypes } from 'src/app/model/TblRoomTypes';
-import { group } from 'console';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { RouterService } from 'src/app/_services/router.service';
 interface Floor {
@@ -24,7 +21,7 @@ interface Floor {
 })
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
-  isMiniBarPopupVisible = true;
+  isMiniBarPopupVisible = false;
   detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();
@@ -64,16 +61,7 @@ export class HomepageComponent implements AfterViewInit {
     private roomsService: RoomsService,
     private router: Router,
     private routerService: RouterService
-  ) {
-    let t0 = 0;
-    this.router.events.subscribe((e) => {
-      if (e instanceof NavigationStart) t0 = performance.now();
-      if (e instanceof NavigationEnd) {
-        const ms = Math.round(performance.now() - t0);
-        console.log(`[NAV] ${e.urlAfterRedirects} in ${ms} ms`);
-      }
-    });
-  }
+  ) {}
 
   // Tên nhóm hiển thị ở ô "Nhóm"
   get groupDisplayName(): string {
@@ -185,11 +173,9 @@ export class HomepageComponent implements AfterViewInit {
       // eventClickHandling: 'Select',
       // rectangleSelectMode: 'Free',
       // rectangleSelectHandling: 'EventSelect',
-      // rowHeaderColumns: [
-      //   { title: 'Room', width: 30 },
-      //   { title: 'Type', width: 30, display: 'type' },
-      //   { title: 'Status', width: 40, display: 'status' },
-      // ],
+      // { title: 'Type', width: 30, display: 'type' },
+      // { title: 'Status', width: 40, display: 'status' },
+
       // eventDoubleClickHandling: 'Enabled',
       // onEventDoubleClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
@@ -200,12 +186,12 @@ export class HomepageComponent implements AfterViewInit {
       //     args.allowed = false;
       //   }
       // },
-      onBeforeRowHeaderRender: (args) => {
-        if (args.row.id === this.selectedRoomId) {
-          args.row.cssClass =
-            (args.row.cssClass || '') + ' dp-resource-selected';
-        }
-      },
+      // onBeforeRowHeaderRender: (args) => {
+      //   if (args.row.id === this.selectedRoomId) {
+      //     args.row.cssClass =
+      //       (args.row.cssClass || '') + ' dp-resource-selected';
+      //   }
+      // },
       // onEventResizing: (args) => {
       //   const yesterday = DayPilot.Date.today().addDays(-1);
       //   lastResizeOldStart = args.e.data.start.toDate();
@@ -333,7 +319,25 @@ export class HomepageComponent implements AfterViewInit {
       //   // console.log('Rectangle selection started:', args);
       //   this.dp.multiselect.clear();
       // },
+      rowHeaderWidth: 159,
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
+      onBeforeRowHeaderRender: (args) => {
+        const r = args.row.data as any;
+
+        args.row.html = `
+  <div class="d-flex align-items-center text-nowrap">
+    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.name}">${
+          r.name
+        }</div>
+    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.type ?? ''}">${
+          r.type ?? ''
+        }</div>
+    <div class="text-truncate text-capitalize" title="${
+      r.status ?? ''
+    }">${r.status ?? ''}</div>
+  </div>
+`;
+      },
 
       onEventClick: (args) => this.onReservationClick(args),
       onBeforeCellRender: (args) => {
@@ -371,13 +375,11 @@ export class HomepageComponent implements AfterViewInit {
         // const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
         // const yesterdayDate = new Date();
         // yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-
         // // Ẩn event nếu ngày kết thúc = hôm qua
         // if (departureDate.toDateString() === yesterdayDate.toDateString()) {
         //   args.data.hidden = true;
         //   return;
         // }
-
         // So sánh ngày (bỏ phần giờ)
         // const isToday = arrivalDate.toDateString() === today.toDateString();
         // const isTodayDeparture =
@@ -419,7 +421,6 @@ export class HomepageComponent implements AfterViewInit {
         //     args.data.backColor = '#e0e0e0';
         //     break;
         // }
-
         // args.data.barHidden = true;
         // // ⭐ Thêm đoạn này vào cuối hàm:
         // if (args.data.id === this.selectedEventId) {

@@ -145,6 +145,12 @@
   .dx-popup-content {
     padding-top: 0px;
   }
+  .scheduler_default_rowheader_inner {
+    padding: 0 !important;
+  }
+  .scheduler_default_rowheader_inner div {
+    height: 35px !important;
+  }
 }
 .legend {
   display: flex;
