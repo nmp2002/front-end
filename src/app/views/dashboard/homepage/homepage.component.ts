@@ -1,4 +1,10 @@
-import { Component, AfterViewInit, ViewEncapsulation } from '@angular/core';
+import {
+  Component,
+  AfterViewInit,
+  ViewEncapsulation,
+  Renderer2,
+  ElementRef,
+} from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
@@ -21,7 +27,7 @@ interface Floor {
 })
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
-  isMiniBarPopupVisible = false;
+  isMiniBarPopupVisible = true;
   detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();
@@ -60,7 +66,9 @@ export class HomepageComponent implements AfterViewInit {
     private reservationsService: ReservationsService,
     private roomsService: RoomsService,
     private router: Router,
-    private routerService: RouterService
+    private routerService: RouterService,
+    private renderer: Renderer2,
+    private el: ElementRef
   ) {}
 
   // Tên nhóm hiển thị ở ô "Nhóm"
@@ -108,6 +116,20 @@ export class HomepageComponent implements AfterViewInit {
     this.loadRoomType();
     this.loadCompanies();
     this.initializeScheduler();
+    const corner = this.el.nativeElement.querySelector(
+      '.scheduler_default_corner_inner'
+    );
+    const div = this.renderer.createElement('a');
+    this.renderer.setProperty(
+      div,
+      'innerHTML',
+      `<div style="margin-top: 44px" class="d-flex align-items-center text-nowrap">
+        <div style="width: 49px; height: 30px" class="d-flex align-items-center px-2 border fw-semibold text-truncate" title="Room">Room</div>
+        <div style="width: 59px; height: 30px" class="d-flex align-items-center px-2 border fw-semibold text-truncate" title="RoomType">RoomType</div>
+        <div style="height: 30px" class="text-truncate flex-fill px-2 border text-capitalize" title="Status"></div>
+      </div>`
+    );
+    this.renderer.appendChild(corner, div);
   }
   loadCompanies(): void {
     this.reservationsService.getCompanies().subscribe(
@@ -175,35 +197,31 @@ export class HomepageComponent implements AfterViewInit {
       // rectangleSelectHandling: 'EventSelect',
       // { title: 'Type', width: 30, display: 'type' },
       // { title: 'Status', width: 40, display: 'status' },
-
       // eventDoubleClickHandling: 'Enabled',
-      // onEventDoubleClick: (args) => this.onReservationDoubleClick(args),
+      // onEventClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
-      // onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
+      onTimeRangeClick: (args) => this.createNewReservation(args),
       // onEventMoving: (args) => {
       //   const yesterday = DayPilot.Date.today().addDays(-1);
       //   if (args.start.getDatePart().toString() === yesterday.toString()) {
       //     args.allowed = false;
       //   }
       // },
-      // onBeforeRowHeaderRender: (args) => {
-      //   if (args.row.id === this.selectedRoomId) {
-      //     args.row.cssClass =
-      //       (args.row.cssClass || '') + ' dp-resource-selected';
-      //   }
-      // },
-      // onEventResizing: (args) => {
-      //   const yesterday = DayPilot.Date.today().addDays(-1);
-      //   lastResizeOldStart = args.e.data.start.toDate();
-      //   lastResizeOldEnd = args.e.data.end.toDate();
 
-      //   if (
-      //     args.start.getDatePart().toString() === yesterday.toString() ||
-      //     args.end.getDatePart().toString() === yesterday.toString()
-      //   ) {
-      //     args.allowed = false;
-      //   }
-      // },
+      onEventResize: (args) => {
+        // console.log("event resize:",args);
+
+        const yesterday = DayPilot.Date.today().addDays(-1);
+        lastResizeOldStart = args.e.data.start.toDate();
+        lastResizeOldEnd = args.e.data.end.toDate();
+
+        if (
+          args.newStart.getDatePart().toString() === yesterday.toString() ||
+          args.newEnd.getDatePart().toString() === yesterday.toString()
+        ) {
+          // args.allowed = false;
+        }
+      },
       onTimeRangeSelected: (args) => {
         const yesterday = DayPilot.Date.today().addDays(-1);
 
@@ -315,10 +333,6 @@ export class HomepageComponent implements AfterViewInit {
         }
       },
 
-      // onRectangleSelect: (args) => {
-      //   // console.log('Rectangle selection started:', args);
-      //   this.dp.multiselect.clear();
-      // },
       rowHeaderWidth: 159,
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
       onBeforeRowHeaderRender: (args) => {
@@ -326,15 +340,15 @@ export class HomepageComponent implements AfterViewInit {
 
         args.row.html = `
   <div class="d-flex align-items-center text-nowrap">
-    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.name}">${
-          r.name
+    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
+      r.name
+    }">${r.name}</div>
+    <div style="width: 60px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
+      r.type ?? ''
+    }">${r.type ?? ''}</div>
+    <div class="text-truncate text-capitalize" title="${r.status ?? ''}">${
+          r.status ?? ''
         }</div>
-    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.type ?? ''}">${
-          r.type ?? ''
-        }</div>
-    <div class="text-truncate text-capitalize" title="${
-      r.status ?? ''
-    }">${r.status ?? ''}</div>
   </div>
 `;
       },
@@ -361,77 +375,95 @@ export class HomepageComponent implements AfterViewInit {
         }
       },
       onBeforeEventRender: (args) => {
-        // const status = args.data['reservationData']?.status;
-        // const isConfirmed = args.data['reservationData']?.isConfirmed;
-        // const depositPaid = args.data['reservationData']?.depositPaid;
-        // const arrivalDate = new Date(args.data['reservationData']?.arrivalDate);
-        // const departureDate = new Date(
-        //   args.data['reservationData']?.departureDate
-        // );
-        // const lateCheckOut = args.data['reservationData']?.lateCheckOut;
-        // const earlyCheckIn = args.data['reservationData']?.earlyCheckIn;
-        // const today = new Date();
-        // const isPastArrival = arrivalDate < today && status === 1;
-        // const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
-        // const yesterdayDate = new Date();
-        // yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-        // // Ẩn event nếu ngày kết thúc = hôm qua
-        // if (departureDate.toDateString() === yesterdayDate.toDateString()) {
-        //   args.data.hidden = true;
-        //   return;
-        // }
-        // So sánh ngày (bỏ phần giờ)
-        // const isToday = arrivalDate.toDateString() === today.toDateString();
-        // const isTodayDeparture =
-        //   departureDate.toDateString() === today.toDateString();
-        // switch (status) {
-        //   case 1:
-        //     if (isToday) {
-        //       args.data.backColor = 'rgb(116, 145, 189)';
-        //       args.data.fontColor = '#000000';
-        //     } else if (isPastArrival) {
-        //       args.data.backColor = 'rgb(85,150,126)';
-        //       args.data.fontColor = '#ffffff';
-        //     } else if (lateCheckOut === '1') {
-        //       args.data.backColor = 'rgb(148,240,7)';
-        //       args.data.fontColor = '#000000';
-        //     } else if (depositPaid > 0) {
-        //       args.data.backColor = 'rgb(189,190,1)';
-        //       args.data.fontColor = '#000000';
-        //     } else if (isConfirmed === '1') {
-        //       args.data.backColor = 'rgb(250,126,2)';
-        //       args.data.fontColor = '#000000';
-        //     } else {
-        //       args.data.backColor = 'rgb(230,203,136)';
-        //       args.data.fontColor = '#666';
-        //     }
-        //     break;
-        //   case 2:
-        //     args.data.backColor = 'rgb(189,190,1)';
-        //     break;
-        //   case 3:
-        //     if (isTodayDeparture) {
-        //       args.data.backColor = 'rgb(148,240,7)';
-        //       args.data.fontColor = '#000000';
-        //     } else {
-        //       args.data.backColor = 'rgb(149,99,194)';
-        //     }
-        //     break;
-        //   default:
-        //     args.data.backColor = '#e0e0e0';
-        //     break;
-        // }
-        // args.data.barHidden = true;
-        // // ⭐ Thêm đoạn này vào cuối hàm:
-        // if (args.data.id === this.selectedEventId) {
-        //   args.data.cssClass =
-        //     (args.data.cssClass || '') + ' selected-event-border';
-        // }
+        const status = (args.data as any)['reservationData']?.status;
+        const isConfirmed = (args.data as any)['reservationData']?.isConfirmed;
+        const depositPaid = (args.data as any)['reservationData']?.depositPaid;
+        const arrivalDate = new Date(
+          (args.data as any)['reservationData']?.arrivalDate
+        );
+        const departureDate = new Date(
+          (args.data as any)['reservationData']?.departureDate
+        );
+        const lateCheckOut = (args.data as any)['reservationData']
+          ?.lateCheckOut;
+        const earlyCheckIn = (args.data as any)['reservationData']
+          ?.earlyCheckIn;
+        const today = new Date();
+        const isPastArrival = arrivalDate < today && status === 1;
+        const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
+        const yesterdayDate = new Date();
+        yesterdayDate.setDate(yesterdayDate.getDate() - 1);
+        if (departureDate.toDateString() === yesterdayDate.toDateString()) {
+          // args.data.hidden = true;
+          return;
+        }
+        const isToday = arrivalDate.toDateString() === today.toDateString();
+        const isTodayDeparture =
+          departureDate.toDateString() === today.toDateString();
+        switch (status) {
+          case 1:
+            if (isToday) {
+              args.data.backColor = 'rgb(116, 145, 189)';
+              args.data.fontColor = '#000000';
+            } else if (isPastArrival) {
+              args.data.backColor = 'rgb(85,150,126)';
+              args.data.fontColor = '#ffffff';
+            } else if (lateCheckOut === '1') {
+              args.data.backColor = 'rgb(148,240,7)';
+              args.data.fontColor = '#000000';
+            } else if (depositPaid > 0) {
+              args.data.backColor = 'rgb(189,190,1)';
+              args.data.fontColor = '#000000';
+            } else if (isConfirmed === '1') {
+              args.data.backColor = 'rgb(250,126,2)';
+              args.data.fontColor = '#000000';
+            } else {
+              args.data.backColor = 'rgb(230,203,136)';
+              args.data.fontColor = '#666';
+            }
+            break;
+          case 2:
+            args.data.backColor = 'rgb(189,190,1)';
+            break;
+          case 3:
+            if (isTodayDeparture) {
+              args.data.backColor = 'rgb(148,240,7)';
+              args.data.fontColor = '#000000';
+            } else {
+              args.data.backColor = 'rgb(149,99,194)';
+            }
+            break;
+          default:
+            args.data.backColor = '#e0e0e0';
+            break;
+        }
+        args.data.barHidden = true;
+        // ⭐ Thêm đoạn này vào cuối hàm:
+        if (args.data.id === this.selectedEventId) {
+          args.data.cssClass =
+            (args.data.cssClass || '') + ' selected-event-border';
+        }
       },
     });
     this.dp.init();
     this.dp.scrollTo(yesterday);
     this.loadSchedulerData();
+  }
+  createNewReservation(args: any): void {
+    const menu = new DayPilot.Menu({
+      items: [
+        {
+          text: 'Tạo đặt phòng khách lẻ',
+          onClick: () => this.openNewEvent(args),
+        },
+        {
+          text: 'Tạo đặt phòng khách đoàn',
+          onClick: () => this.openNewGroupReservation(args),
+        },
+      ],
+    });
+
+    menu.show(args);
   }
   onViewModeChange(e: any) {
     const selectedId = e.itemData.id;
@@ -1061,7 +1093,6 @@ export class HomepageComponent implements AfterViewInit {
       });
     }
   }
-
   onTimeRangeRightClick(args: any): void {
     let suaNhom: number | null = null;
     try {
@@ -1077,19 +1108,6 @@ export class HomepageComponent implements AfterViewInit {
     }
     const menu = new DayPilot.Menu({
       items: [
-        {
-          text: 'Tạo mới',
-          items: [
-            {
-              text: 'Tạo đặt phòng khách lẻ',
-              onClick: () => this.openNewEvent(args),
-            },
-            {
-              text: 'Tạo đặt phòng khách đoàn',
-              onClick: () => this.openNewGroupReservation(args),
-            },
-          ],
-        },
         {
           text: 'Thay đổi',
           items: [

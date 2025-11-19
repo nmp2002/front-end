@@ -1,9 +1,9 @@
 <dx-popup
   [(visible)]="isMiniBarPopupVisible"
   [showTitle]="true"
-  title="Bill create - Mini bar"
+  title="Tạo hóa đơn - Mini bar"
   [width]="1200"
-  [height]="700"
+  [height]="602"
   [dragEnabled]="true"
   [closeOnOutsideClick]="false"
   (onHiding)="onClose()"
@@ -25,7 +25,7 @@
       <label>Loại dịch vụ</label>
       <dx-data-grid
         [dataSource]="productTypeData"
-        [height]="570"
+        [height]="475"
         [width]="300"
         [showBorders]="true"
       >
@@ -149,7 +149,7 @@
       </div>
       <dx-data-grid
         [dataSource]="productData"
-        [height]="350"
+        [height]="254"
         [width]="855"
         [showBorders]="true"
         class="mt-2"
