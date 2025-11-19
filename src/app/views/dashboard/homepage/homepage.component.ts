@@ -1,18 +1,24 @@
-import { Component, AfterViewInit, ViewEncapsulation } from '@angular/core';
-import { DayPilot } from 'daypilot-pro-angular';
-import { MatDialog } from '@angular/material/dialog';
+import {
+  Component,
+  AfterViewInit,
+  ViewEncapsulation,
+  Renderer2,
+  ElementRef,
+} from '@angular/core';
+import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
-import { ReservationStateService } from '../../../_services/reservationState.service';
 import { ReservationInfoDTO } from 'src/app/model/ReservationInfoDTO';
 import { TblCompanies } from 'src/app/model/TblCompanies';
 import Swal from 'sweetalert2';
 import { TblRoomArea } from 'src/app/model/TblRoomArea';
 import { TblRoomTypes } from 'src/app/model/TblRoomTypes';
 import { group } from 'console';
-import { Router } from '@angular/router';
+
 import { CheckoutService } from 'src/app/_services/checkout.service';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { RouterService } from 'src/app/_services/router.service';
+import { ReservationStateService } from 'src/app/_services/reservationState.service';
 interface Floor {
   id: number | string;
   name: string;
@@ -66,7 +72,9 @@ export class HomepageComponent implements AfterViewInit {
     private router: Router,
     private routerService: RouterService,
     private reservationStateService: ReservationStateService,
-    private checkoutService: CheckoutService
+    private checkoutService: CheckoutService,
+    private renderer: Renderer2,
+    private el: ElementRef
   ) {}
 
   // Tên nhóm hiển thị ở ô "Nhóm"
@@ -114,6 +122,20 @@ export class HomepageComponent implements AfterViewInit {
     this.loadRoomType();
     this.loadCompanies();
     this.initializeScheduler();
+    const corner = this.el.nativeElement.querySelector(
+      '.scheduler_default_corner_inner'
+    );
+    const div = this.renderer.createElement('a');
+    this.renderer.setProperty(
+      div,
+      'innerHTML',
+      `<div style="margin-top: 44px" class="d-flex align-items-center text-nowrap">
+        <div style="width: 49px; height: 30px" class="d-flex align-items-center px-2 border fw-semibold text-truncate" title="Room">Room</div>
+        <div style="width: 59px; height: 30px" class="d-flex align-items-center px-2 border fw-semibold text-truncate" title="RoomType">RoomType</div>
+        <div style="height: 30px" class="text-truncate flex-fill px-2 border text-capitalize" title="Status"></div>
+      </div>`
+    );
+    this.renderer.appendChild(corner, div);
   }
   loadCompanies(): void {
     this.reservationsService.getCompanies().subscribe(
@@ -173,43 +195,37 @@ export class HomepageComponent implements AfterViewInit {
       ],
       cellDuration: 720,
       height: 500,
-      treeEnabled: true,
+      // treeEnabled: true,
       scrollDelayCells: 100,
-      eventMovingStartEndEnabled: true,
-      eventClickHandling: 'Select',
-      rectangleSelectMode: 'Free',
-      rectangleSelectHandling: 'EventSelect',
-      rowHeaderColumns: [
-        { title: 'Room', width: 30 },
-        { title: 'Type', width: 30, display: 'type' },
-        { title: 'Status', width: 40, display: 'status' },
-      ],
-      eventDoubleClickHandling: 'Enabled',
-      onEventDoubleClick: (args) => this.onReservationDoubleClick(args),
+      // eventMovingStartEndEnabled: true,
+      // eventClickHandling: 'Select',
+      // rectangleSelectMode: 'Free',
+      // rectangleSelectHandling: 'EventSelect',
+      // { title: 'Type', width: 30, display: 'type' },
+      // { title: 'Status', width: 40, display: 'status' },
+      // eventDoubleClickHandling: 'Enabled',
+      // onEventClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
-      onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
-      onEventMoving: (args) => {
-        const yesterday = DayPilot.Date.today().addDays(-1);
-        if (args.start.getDatePart().toString() === yesterday.toString()) {
-          args.allowed = false;
-        }
-      },
-      onBeforeRowHeaderRender: (args) => {
-        if (args.row.id === this.selectedRoomId) {
-          args.row.cssClass =
-            (args.row.cssClass || '') + ' dp-resource-selected';
-        }
-      },
-      onEventResizing: (args) => {
+      onTimeRangeClick: (args) => this.createNewReservation(args),
+      // onEventMoving: (args) => {
+      //   const yesterday = DayPilot.Date.today().addDays(-1);
+      //   if (args.start.getDatePart().toString() === yesterday.toString()) {
+      //     args.allowed = false;
+      //   }
+      // },
+
+      onEventResize: (args) => {
+        // console.log("event resize:",args);
+
         const yesterday = DayPilot.Date.today().addDays(-1);
         lastResizeOldStart = args.e.data.start.toDate();
         lastResizeOldEnd = args.e.data.end.toDate();
 
         if (
-          args.start.getDatePart().toString() === yesterday.toString() ||
-          args.end.getDatePart().toString() === yesterday.toString()
+          args.newStart.getDatePart().toString() === yesterday.toString() ||
+          args.newEnd.getDatePart().toString() === yesterday.toString()
         ) {
-          args.allowed = false;
+          // args.allowed = false;
         }
       },
       onTimeRangeSelected: (args) => {
@@ -277,16 +293,16 @@ export class HomepageComponent implements AfterViewInit {
               .updateReservationDates(Number(eventId), newStart, newEnd)
               .subscribe(
                 () => {
-                  this.dp.message('Cập nhật thành công!');
+                  // this.dp.message('Cập nhật thành công!');
                   this.loadSchedulerData();
                 },
                 () => {
-                  this.dp.message('Không thể cập nhật ngày đặt phòng!');
+                  // this.dp.message('Không thể cập nhật ngày đặt phòng!');
                   this.loadSchedulerData();
                 }
               );
           } else {
-            this.dp.message('Đã hủy thao tác gia hạn.');
+            // this.dp.message('Đã hủy thao tác gia hạn.');
             this.loadSchedulerData();
           }
         } else if (newStart < oldStart) {
@@ -305,29 +321,43 @@ export class HomepageComponent implements AfterViewInit {
               .updateReservationDates(Number(eventId), newStart, newEnd)
               .subscribe(
                 () => {
-                  this.dp.message('Cập nhật thành công!');
+                  // this.dp.message('Cập nhật thành công!');
                   this.loadSchedulerData();
                 },
                 () => {
-                  this.dp.message('Không thể cập nhật ngày đặt phòng!');
+                  // this.dp.message('Không thể cập nhật ngày đặt phòng!');
                   this.loadSchedulerData();
                 }
               );
           } else {
-            this.dp.message('Đã hủy thao tác thay đổi ngày đến.');
+            // this.dp.message('Đã hủy thao tác thay đổi ngày đến.');
             this.loadSchedulerData();
           }
         } else {
-          this.dp.message('Không có thay đổi hoặc ngày kết thúc không hợp lệ.');
+          // this.dp.message('Không có thay đổi hoặc ngày kết thúc không hợp lệ.');
           this.loadSchedulerData();
         }
       },
 
-      onRectangleSelect: (args) => {
-        // console.log('Rectangle selection started:', args);
-        this.dp.multiselect.clear();
-      },
+      rowHeaderWidth: 159,
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
+      onBeforeRowHeaderRender: (args) => {
+        const r = args.row.data as any;
+
+        args.row.html = `
+  <div class="d-flex align-items-center text-nowrap">
+    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
+      r.name
+    }">${r.name}</div>
+    <div style="width: 60px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
+      r.type ?? ''
+    }">${r.type ?? ''}</div>
+    <div class="text-truncate text-capitalize" title="${r.status ?? ''}">${
+          r.status ?? ''
+        }</div>
+  </div>
+`;
+      },
 
       onEventClick: (args) => this.onReservationClick(args),
       onBeforeCellRender: (args) => {
@@ -351,28 +381,28 @@ export class HomepageComponent implements AfterViewInit {
         }
       },
       onBeforeEventRender: (args) => {
-        const status = args.data['reservationData']?.status;
-        const isConfirmed = args.data['reservationData']?.isConfirmed;
-        const depositPaid = args.data['reservationData']?.depositPaid;
-        const arrivalDate = new Date(args.data['reservationData']?.arrivalDate);
-        const departureDate = new Date(
-          args.data['reservationData']?.departureDate
+        const status = (args.data as any)['reservationData']?.status;
+        const isConfirmed = (args.data as any)['reservationData']?.isConfirmed;
+        const depositPaid = (args.data as any)['reservationData']?.depositPaid;
+        const arrivalDate = new Date(
+          (args.data as any)['reservationData']?.arrivalDate
         );
-        const lateCheckOut = args.data['reservationData']?.lateCheckOut;
-        const earlyCheckIn = args.data['reservationData']?.earlyCheckIn;
+        const departureDate = new Date(
+          (args.data as any)['reservationData']?.departureDate
+        );
+        const lateCheckOut = (args.data as any)['reservationData']
+          ?.lateCheckOut;
+        const earlyCheckIn = (args.data as any)['reservationData']
+          ?.earlyCheckIn;
         const today = new Date();
         const isPastArrival = arrivalDate < today && status === 1;
         const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
         const yesterdayDate = new Date();
         yesterdayDate.setDate(yesterdayDate.getDate() - 1);
-
-        // Ẩn event nếu ngày kết thúc = hôm qua
         if (departureDate.toDateString() === yesterdayDate.toDateString()) {
-          args.data.hidden = true;
+          // args.data.hidden = true;
           return;
         }
-
-        // So sánh ngày (bỏ phần giờ)
         const isToday = arrivalDate.toDateString() === today.toDateString();
         const isTodayDeparture =
           departureDate.toDateString() === today.toDateString();
@@ -413,7 +443,6 @@ export class HomepageComponent implements AfterViewInit {
             args.data.backColor = '#e0e0e0';
             break;
         }
-
         args.data.barHidden = true;
         // ⭐ Thêm đoạn này vào cuối hàm:
         if (args.data.id === this.selectedEventId) {
@@ -425,6 +454,22 @@ export class HomepageComponent implements AfterViewInit {
     this.dp.init();
     this.dp.scrollTo(yesterday);
     this.loadSchedulerData();
+  }
+  createNewReservation(args: any): void {
+    const menu = new DayPilot.Menu({
+      items: [
+        {
+          text: 'Tạo đặt phòng khách lẻ',
+          onClick: () => this.openNewEvent(args),
+        },
+        {
+          text: 'Tạo đặt phòng khách đoàn',
+          onClick: () => this.openNewGroupReservation(args),
+        },
+      ],
+    });
+
+    menu.show(args);
   }
   onViewModeChange(e: any) {
     const selectedId = e.itemData.id;
@@ -518,7 +563,7 @@ export class HomepageComponent implements AfterViewInit {
               const groupsInfo = dto.group;
               let arrival = new Date(reservation.arrivalDate);
               let departure = new Date(reservation.departureDate);
-              
+
               // Nếu là day use (ngày đến = ngày đi)
               if (
                 arrival.toDateString() === departure.toDateString() &&
@@ -561,14 +606,14 @@ export class HomepageComponent implements AfterViewInit {
 
                   events.push({
                     id: reservation.resCode?.toString(),
-                      text:
-                        getGuestName(
-                          guests,
-                          reservation.guestId,
-                          reservation.resCode,
-                          group,
-                          groupsInfo
-                        ) || reservation.resCode,
+                    text:
+                      getGuestName(
+                        guests,
+                        reservation.guestId,
+                        reservation.resCode,
+                        group,
+                        groupsInfo
+                      ) || reservation.resCode,
                     roomId: reservation.roomId,
                     start: new DayPilot.Date(start.toISOString()),
                     end: new DayPilot.Date(end.toISOString()),
@@ -578,7 +623,7 @@ export class HomepageComponent implements AfterViewInit {
                     linkGuestData: linkGuests,
                     roomData: rooms,
                     groupData: group,
-                    groupsInfo: groupsInfo, 
+                    groupsInfo: groupsInfo,
                   });
                 } else if (aHour < 12 && dHour <= 12) {
                   // Chỉ block sáng
@@ -723,17 +768,38 @@ export class HomepageComponent implements AfterViewInit {
             };
           });
 
-          function getGuestName(guests: any[], guestId: any, resCode: any, group?: any, groupsInfo?: any) {
+          function getGuestName(
+            guests: any[],
+            guestId: any,
+            resCode: any,
+            group?: any,
+            groupsInfo?: any
+          ) {
             // Nếu thuộc đoàn: hiển thị "Tên công ty - Tên đoàn"
             const hasGroup = !!(
               (group && (group.id || group.groupResId)) ||
               (groupsInfo && (groupsInfo.id || groupsInfo.groupResId))
             );
             if (hasGroup) {
-              const companyId = group?.companyId ?? groupsInfo?.companyId ?? null;
-              const companyName = companyId != null ? (companyMap.get(Number(companyId)) || '') : (group?.company ?? group?.companyName ?? groupsInfo?.company ?? groupsInfo?.companyName ?? '');
-              const groupName = group?.groupName ?? group?.name ?? groupsInfo?.groupName ?? groupsInfo?.name ?? '';
-              const title = [companyName, groupName].filter(Boolean).join(' - ');
+              const companyId =
+                group?.companyId ?? groupsInfo?.companyId ?? null;
+              const companyName =
+                companyId != null
+                  ? companyMap.get(Number(companyId)) || ''
+                  : group?.company ??
+                    group?.companyName ??
+                    groupsInfo?.company ??
+                    groupsInfo?.companyName ??
+                    '';
+              const groupName =
+                group?.groupName ??
+                group?.name ??
+                groupsInfo?.groupName ??
+                groupsInfo?.name ??
+                '';
+              const title = [companyName, groupName]
+                .filter(Boolean)
+                .join(' - ');
               if (title) return title;
             }
 
@@ -836,7 +902,12 @@ export class HomepageComponent implements AfterViewInit {
       if (!this.selectedReservation.groupResId) {
         const g1 = event.groupsInfo?.id ?? event.groupsInfo?.groupResId;
         const g2 = event.groupData?.id ?? event.groupData?.groupResId;
-        const gid = (g1 && Number(g1) > 0) ? Number(g1) : (g2 && Number(g2) > 0) ? Number(g2) : null;
+        const gid =
+          g1 && Number(g1) > 0
+            ? Number(g1)
+            : g2 && Number(g2) > 0
+            ? Number(g2)
+            : null;
         if (gid) this.selectedReservation.groupResId = gid;
       }
       this.selectedReservation.arrivalDate = new Date(
@@ -925,12 +996,22 @@ export class HomepageComponent implements AfterViewInit {
       arrivalDate.setHours(12, 0, 0, 0); // Check-in 12:00
 
       // Build single-token payload containing all info
-      const arrivalStr = `${arrivalDate.getFullYear()}-${(arrivalDate.getMonth() + 1)
+      const arrivalStr = `${arrivalDate.getFullYear()}-${(
+        arrivalDate.getMonth() + 1
+      )
         .toString()
-        .padStart(2, '0')}-${arrivalDate.getDate().toString().padStart(2, '0')}T12:00:00`;
-      const departureStr = `${departureDate.getFullYear()}-${(departureDate.getMonth() + 1)
+        .padStart(2, '0')}-${arrivalDate
+        .getDate()
         .toString()
-        .padStart(2, '0')}-${departureDate.getDate().toString().padStart(2, '0')}T12:00:00`;
+        .padStart(2, '0')}T12:00:00`;
+      const departureStr = `${departureDate.getFullYear()}-${(
+        departureDate.getMonth() + 1
+      )
+        .toString()
+        .padStart(2, '0')}-${departureDate
+        .getDate()
+        .toString()
+        .padStart(2, '0')}T12:00:00`;
       const payload: any = {
         resCode: nextResCode,
         arrival: arrivalStr,
@@ -950,7 +1031,7 @@ export class HomepageComponent implements AfterViewInit {
             text: newEvent.resCode,
             resource: newEvent.roomId,
           });
-          this.dp.message('Created Booking Success');
+          // this.dp.message('Created Booking Success');
         }
       });
     });
@@ -970,7 +1051,7 @@ export class HomepageComponent implements AfterViewInit {
       // Ngày đến = ngày A, ngày đi = ngày B - 1, giờ đi 12:00
       departureDate.setDate(departureDate.getDate() - 1);
     }
-
+    this.routerService.push('/dashboard');
     this.routerService.navigate('/dashboard/groupReservation', {
       arrivalDate: this.formatDateToISO(arrivalDate),
       departureDate: this.formatDateToISO(departureDate),
@@ -1076,19 +1157,6 @@ export class HomepageComponent implements AfterViewInit {
     const menu = new DayPilot.Menu({
       items: [
         {
-          text: 'Tạo mới',
-          items: [
-            {
-              text: 'Tạo đặt phòng khách lẻ',
-              onClick: () => this.openNewEvent(args),
-            },
-            {
-              text: 'Tạo đặt phòng khách đoàn',
-              onClick: () => this.openNewGroupReservation(args),
-            },
-          ],
-        },
-        {
           text: 'Thay đổi',
           items: [
             {
@@ -1179,7 +1247,7 @@ export class HomepageComponent implements AfterViewInit {
         {
           text: 'Thanh toán đoàn',
           onClick: () => this.navigateToGroupPayment(args.e),
-          disabled: !suaNhom
+          disabled: !suaNhom,
         },
         {
           text: 'Check In',
@@ -1220,9 +1288,22 @@ export class HomepageComponent implements AfterViewInit {
     if (typeof res.groupResId === 'number' && res.groupResId > 0) {
       groupResId = Number(res.groupResId);
     } else {
-      const g1 = eventData?.groupsInfo?.id ?? eventData?.groupsInfo?.groupResId ?? this.selectedReservation?.groupsInfo?.id ?? this.selectedReservation?.groupsInfo?.groupResId;
-      const g2 = eventData?.groupData?.id ?? eventData?.groupData?.groupResId ?? this.selectedReservation?.groupData?.id ?? this.selectedReservation?.groupData?.groupResId;
-      groupResId = (g1 && Number(g1) > 0) ? Number(g1) : (g2 && Number(g2) > 0) ? Number(g2) : null;
+      const g1 =
+        eventData?.groupsInfo?.id ??
+        eventData?.groupsInfo?.groupResId ??
+        this.selectedReservation?.groupsInfo?.id ??
+        this.selectedReservation?.groupsInfo?.groupResId;
+      const g2 =
+        eventData?.groupData?.id ??
+        eventData?.groupData?.groupResId ??
+        this.selectedReservation?.groupData?.id ??
+        this.selectedReservation?.groupData?.groupResId;
+      groupResId =
+        g1 && Number(g1) > 0
+          ? Number(g1)
+          : g2 && Number(g2) > 0
+          ? Number(g2)
+          : null;
     }
 
     // Mã hóa resCode bằng Base64 để khớp route hiện tại
@@ -1234,10 +1315,17 @@ export class HomepageComponent implements AfterViewInit {
     // Truyền state: luôn là chế độ khách lẻ cho nút "Thanh toán" (even if it belongs to a group)
     // Không đặt mode='group' ở đây, để tránh mở nhầm chế độ đoàn
     const state: any = { selectedReservation: res };
-    // Nếu cần biết groupResId phía đích để hiển thị phụ (không chuyển chế độ), có thể gửi kèm nhưng KHÔNG set mode
-    if (groupResId) state.groupResId = groupResId;
-    console.log('Đi đến trang thanh toán', { resCode: res.resCode, groupResId });
-    this.router.navigate(['/dashboard/account-payment', encodedResCode], { state });
+    if (groupResId) {
+      state.mode = 'group';
+      state.groupResId = groupResId;
+    }
+    console.log('Đi đến trang thanh toán', {
+      resCode: res.resCode,
+      groupResId,
+    });
+    this.router.navigate(['/dashboard/account-payment', encodedResCode], {
+      state,
+    });
   }
 
   // Điều hướng thanh toán đoàn từ menu chuột phải
@@ -1249,26 +1337,46 @@ export class HomepageComponent implements AfterViewInit {
     if (typeof res.groupResId === 'number' && res.groupResId > 0) {
       groupResId = Number(res.groupResId);
     } else {
-      const g1 = data?.groupsInfo?.id ?? data?.groupsInfo?.groupResId ?? this.selectedReservation?.groupsInfo?.id ?? this.selectedReservation?.groupsInfo?.groupResId;
-      const g2 = data?.groupData?.id ?? data?.groupData?.groupResId ?? this.selectedReservation?.groupData?.id ?? this.selectedReservation?.groupData?.groupResId;
-      groupResId = (g1 && Number(g1) > 0) ? Number(g1) : (g2 && Number(g2) > 0) ? Number(g2) : null;
+      const g1 =
+        data?.groupsInfo?.id ??
+        data?.groupsInfo?.groupResId ??
+        this.selectedReservation?.groupsInfo?.id ??
+        this.selectedReservation?.groupsInfo?.groupResId;
+      const g2 =
+        data?.groupData?.id ??
+        data?.groupData?.groupResId ??
+        this.selectedReservation?.groupData?.id ??
+        this.selectedReservation?.groupData?.groupResId;
+      groupResId =
+        g1 && Number(g1) > 0
+          ? Number(g1)
+          : g2 && Number(g2) > 0
+          ? Number(g2)
+          : null;
     }
     if (!groupResId) {
       console.warn('Không xác định được groupResId để thanh toán đoàn');
       return;
     }
-    const encodedResCode = btoa(String(res.resCode || res.resCodeFallback || '0'));
+    const encodedResCode = btoa(
+      String(res.resCode || res.resCodeFallback || '0')
+    );
     const state: any = { selectedReservation: res, mode: 'group', groupResId };
     if (data?.groupData) state.groupData = data.groupData;
     if (data?.groupsInfo) state.groupsInfo = data.groupsInfo;
-    sessionStorage.setItem('groupPaymentContext', JSON.stringify({
-      groupResId,
-      groupData: state.groupData || null,
-      groupsInfo: state.groupsInfo || null,
-      resCode: res.resCode,
-      savedAt: Date.now()
-    }));
-    this.router.navigate(['/dashboard/account-payment', encodedResCode], { state });
+    sessionStorage.setItem(
+      'groupPaymentContext',
+      JSON.stringify({
+        groupResId,
+        groupData: state.groupData || null,
+        groupsInfo: state.groupsInfo || null,
+        resCode: res.resCode,
+        savedAt: Date.now(),
+      })
+    );
+    this.router.navigate(['/dashboard/account-payment', encodedResCode], {
+      state,
+    });
   }
 
   // Nút thanh toán đoàn trực tiếp (khi đã chọn 1 phòng thuộc đoàn)
@@ -1282,26 +1390,38 @@ export class HomepageComponent implements AfterViewInit {
     } else {
       const g1 = sr.groupsInfo?.id ?? sr.groupsInfo?.groupResId;
       const g2 = sr.groupData?.id ?? sr.groupData?.groupResId;
-      groupResId = (g1 && Number(g1) > 0) ? Number(g1) : (g2 && Number(g2) > 0) ? Number(g2) : null;
+      groupResId =
+        g1 && Number(g1) > 0
+          ? Number(g1)
+          : g2 && Number(g2) > 0
+          ? Number(g2)
+          : null;
     }
     if (!groupResId) {
       console.warn('Không xác định được groupResId để thanh toán đoàn');
       return;
     }
     // Điều hướng giống navigateToPaymentPage nhưng ép sang chế độ group
-    const encodedResCode = btoa(String(sr.resCode || sr.resCodeFallback || '0'));
+    const encodedResCode = btoa(
+      String(sr.resCode || sr.resCodeFallback || '0')
+    );
     const state: any = { selectedReservation: sr, mode: 'group', groupResId };
     if (sr.groupData) state.groupData = sr.groupData;
     if (sr.groupsInfo) state.groupsInfo = sr.groupsInfo;
     // Lưu ngữ cảnh để reload không mất
-    sessionStorage.setItem('groupPaymentContext', JSON.stringify({
-      groupResId,
-      groupData: state.groupData || null,
-      groupsInfo: state.groupsInfo || null,
-      resCode: sr.resCode,
-      savedAt: Date.now()
-    }));
-    this.router.navigate(['/dashboard/account-payment', encodedResCode], { state });
+    sessionStorage.setItem(
+      'groupPaymentContext',
+      JSON.stringify({
+        groupResId,
+        groupData: state.groupData || null,
+        groupsInfo: state.groupsInfo || null,
+        resCode: sr.resCode,
+        savedAt: Date.now(),
+      })
+    );
+    this.router.navigate(['/dashboard/account-payment', encodedResCode], {
+      state,
+    });
   }
 
   openServicePopup(): void {

@@ -276,8 +276,12 @@ export class GroupReservationComponent implements OnInit {
       try {
         const tr = (res.groupResRequest as any)?.tranferRoom;
         const ts = (res.groupResRequest as any)?.tranferService;
-        this.form.get('groupResRequest.tranferRoom')?.setValue(this.numToBool(tr), { emitEvent: false });
-        this.form.get('groupResRequest.tranferService')?.setValue(this.numToBool(ts), { emitEvent: false });
+        this.form
+          .get('groupResRequest.tranferRoom')
+          ?.setValue(this.numToBool(tr), { emitEvent: false });
+        this.form
+          .get('groupResRequest.tranferService')
+          ?.setValue(this.numToBool(ts), { emitEvent: false });
       } catch {}
       this.form.patchValue(
         {
@@ -305,6 +309,7 @@ export class GroupReservationComponent implements OnInit {
     } else if (params['arrivalDate'] && params['departureDate']) {
       let res = await firstValueFrom(this.groupResService.getMaxResCode());
       res += 1;
+
       let padded = res.toString().padStart(5, '0');
 
       this.form.patchValue(
@@ -1256,8 +1261,12 @@ export class GroupReservationComponent implements OnInit {
       request.groupResRequest.departureTime = departureTime;
       // Chuyển boolean -> 0/1 theo yêu cầu backend
       try {
-        request.groupResRequest.tranferRoom = this.boolToNum(this.form.get('groupResRequest.tranferRoom')?.value);
-        request.groupResRequest.tranferService = this.boolToNum(this.form.get('groupResRequest.tranferService')?.value);
+        request.groupResRequest.tranferRoom = this.boolToNum(
+          this.form.get('groupResRequest.tranferRoom')?.value
+        );
+        request.groupResRequest.tranferService = this.boolToNum(
+          this.form.get('groupResRequest.tranferService')?.value
+        );
       } catch {}
       // request.groupResRequest.discountPercent = this.discount;
       this.groupResService
@@ -1274,15 +1283,15 @@ export class GroupReservationComponent implements OnInit {
               if (exit) {
                 this.router.back();
               }
-            });
-            this.router.go('/dashboard/groupReservation', {
-              resCode: this.form.get('groupResRequest.resCode')?.value,
-            });
+              this.router.go('/dashboard/groupReservation', {
+                resCode: this.form.get('groupResRequest.resCode')?.value,
+              });
 
-            this.khoiTao();
-            this.isUpdate = true;
-            this.changePrice = true;
-            this.roomData = [];
+              this.khoiTao();
+              this.isUpdate = true;
+              this.changePrice = true;
+              this.roomData = [];
+            });
           },
           (error) => {
             if (error.status === 400 && error.error && error.error.id == 0) {

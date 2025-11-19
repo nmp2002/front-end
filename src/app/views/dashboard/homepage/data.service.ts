@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { DayPilot } from 'daypilot-pro-angular';
+import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 

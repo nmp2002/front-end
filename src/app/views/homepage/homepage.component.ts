@@ -2,6 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModuleService } from 'src/app/_services/module.service';
+import { RouterService } from 'src/app/_services/router.service';
 import { TokenStorageService } from 'src/app/_services/token-storage.service';
 
 interface Module {
@@ -21,7 +22,7 @@ export class HomepageComponent implements OnInit {
   modules: Module[] = [];
   allowedModuleCodes: string[] = [];
 
-  constructor(private router: Router, private moduleService: ModuleService, private tokenStorage: TokenStorageService) {}
+  constructor(private router: RouterService, private moduleService: ModuleService, private tokenStorage: TokenStorageService) {}
 
   ngOnInit(): void {
     this.loadAllowedModules();
@@ -66,13 +67,14 @@ export class HomepageComponent implements OnInit {
   }
 
   navigate(url: string) {
-    const targetModule = this.modules.find(m => m.url === url);
-    if (targetModule && !targetModule.disabled) {
+    // const targetModule = this.modules.find(m => m.url === url);
+    // if (targetModule && !targetModule.disabled) {
       // Điều hướng theo yêu cầu: origin + url
-      const full = window.location.origin + (url.startsWith('/') ? url : '/' + url);
-      window.location.href = full;
-    } else {
-      console.warn('Bạn không có quyền truy cập module này.');
-    }
+      const full = (url.startsWith('/') ? url : '/' + url);
+      this.router.go(full);
+      // window.location.href = full;
+    // } else {
+    //   console.warn('Bạn không có quyền truy cập module này.');
+    // }
   }
 }

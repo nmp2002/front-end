@@ -1,127 +1,208 @@
 <!-- Popup -->
-<div *ngIf="isPopupVisible" class="popup" [ngStyle]="{ left: popupLeft + 'px', top: popupTop + 'px' }"
+<div
+  *ngIf="isPopupVisible"
+  class="popup"
+  [ngStyle]="{ left: popupLeft + 'px', top: popupTop + 'px' }"
   (mousedown)="onPopupMouseDown($event)"
-  style="position: absolute; width: 300px; height: 200px; background: #fff; border: 1px solid #ccc; z-index: 1000; cursor: move;">
-  <div style="padding: 10px;">
-
+  style="
+    position: absolute;
+    width: 300px;
+    height: 200px;
+    background: #fff;
+    border: 1px solid #ccc;
+    z-index: 1000;
+    cursor: move;
+  "
+>
+  <div style="padding: 10px">
     <div>
       <div class="container">
         <!-- Thanh tiêu đề -->
-        </div>
-        <div class="main">
-          <!-- Panel trái: Loại mặt hàng -->
-          <div class="left-select">
+      </div>
+      <div class="main">
+        <!-- Panel trái: Loại mặt hàng -->
+        <div class="left-select">
           <label for="loaiMatHangSelect">Loại mặt hàng:</label>
-            <div class="select" style="display: flex; align-items: center;">
+          <div class="select" style="display: flex; align-items: center">
             <select id="loaiMatHangSelect" [(ngModel)]="loaiMatHang">
-              <option *ngFor="let loai of loaiMatHang" [value]="loai.ma">{{ loai.item }}</option>
+              <option *ngFor="let loai of loaiMatHang" [value]="loai.ma">
+                {{ loai.item }}
+              </option>
             </select>
           </div>
-          </div>
-          <div class="">
-             <div class="top-bar">
-          <div>
-            <input type="text" placeholder="Mã" name="maFilter" /><br>
-            <input type="text" placeholder="Tên mặt hàng" name="tenFilter" />
-          </div>
-          <div class="up-button">
-          <button>Thoát</button>
-          <button>Tìm Kiếm</button>
-          <button>Xóa trắng</button>
-          <button>Cập nhập</button>
-
-          </div>
-        </div> </div>
         </div>
-       
-         <!-- Lựa chọn mặt hàng -->
-        
-        <!-- Nội dung chính -->
-        <div class="main">
-          <!-- Panel trái: Loại mặt hàng -->
-          <div class="left-panel">
-            <dx-data-grid [dataSource]="loaiMatHang"
+        <div class="">
+          <div class="top-bar">
+            <div>
+              <input type="text" placeholder="Mã" name="maFilter" /><br />
+              <input type="text" placeholder="Tên mặt hàng" name="tenFilter" />
+            </div>
+            <div class="up-button">
+              <button>Thoát</button>
+              <button>Tìm Kiếm</button>
+              <button>Xóa trắng</button>
+              <button>Cập nhập</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lựa chọn mặt hàng -->
+
+      <!-- Nội dung chính -->
+      <div class="main">
+        <!-- Panel trái: Loại mặt hàng -->
+        <div class="left-panel">
+          <dx-data-grid
+            [dataSource]="loaiMatHang"
             [showBorders]="true"
             [rowAlternationEnabled]="true"
-            [columnAutoWidth]="true" [height]="100">
-              <!-- Cột mã -->
-              <dxi-column dataField="ma" caption="Mã" width="100"></dxi-column>
+            [columnAutoWidth]="true"
+            [height]="100"
+          >
+            <!-- Cột mã -->
+            <dxi-column dataField="ma" caption="Mã" width="100"></dxi-column>
 
-              <!-- Cột tên loại mặt hàng -->
-              <dxi-column dataField="item" caption="Tên loại mặt hàng"></dxi-column>
-            </dx-data-grid>
-          </div>
-            
+            <!-- Cột tên loại mặt hàng -->
+            <dxi-column
+              dataField="item"
+              caption="Tên loại mặt hàng"
+            ></dxi-column>
+          </dx-data-grid>
+        </div>
 
-          <!-- Panel phải: Danh sách mặt hàng -->
-          <div class="right-panel">
-            <dx-data-grid
-              [dataSource]="matHang"
-              [showBorders]="true"
-              [editing]="{ mode: 'cell', allowUpdating: true }"
-              [paging]="{ pageSize: 5 }"
-              [pager]="{
+        <!-- Panel phải: Danh sách mặt hàng -->
+        <div class="right-panel">
+          <dx-data-grid
+            [dataSource]="matHang"
+            [showBorders]="true"
+            [editing]="{ mode: 'cell', allowUpdating: true }"
+            [paging]="{ pageSize: 5 }"
+            [pager]="{
               showPageSizeSelector: true,
               allowedPageSizes: [5, 10, 20],
               showInfo: true
             }"
-              [columnAutoWidth]="true"
+            [columnAutoWidth]="true"
+          >
+            <dxi-column
+              dataField="ma"
+              caption="Mã"
+              dataType="string"
+            ></dxi-column>
+            <dxi-column
+              dataField="ten"
+              caption="Tên mặt hàng"
+              dataType="string"
+            ></dxi-column>
+            <dxi-column
+              dataField="tenTA"
+              caption="Tên tiếng Anh"
+              dataType="string"
+            ></dxi-column>
+            <dxi-column
+              dataField="donViNhap"
+              caption="Đơn vị nhập"
+              [lookup]="{
+                dataSource: donViTinh,
+                valueExpr: 'this',
+                displayExpr: 'this'
+              }"
             >
-              <dxi-column dataField="ma" caption="Mã" dataType="string"></dxi-column>
-              <dxi-column dataField="ten" caption="Tên mặt hàng" dataType="string"></dxi-column>
-              <dxi-column dataField="tenTA" caption="Tên tiếng Anh" dataType="string"></dxi-column>
-              <dxi-column dataField="donViNhap" caption="Đơn vị nhập"
-                [lookup]="{ dataSource: donViTinh, valueExpr: 'this', displayExpr: 'this' }">
-              </dxi-column>
-
-              <dxi-column dataField="giaNhap" caption="Giá nhập" dataType="number"></dxi-column>
-
-              <dxi-column dataField="tiente" caption="Tiền tệ"
-                [lookup]="{ dataSource: tienTe, valueExpr: 'this', displayExpr: 'this' }">
-              </dxi-column>
-
-             <dxi-column dataField="loai" caption="loại"
-              [lookup]="{ dataSource: loaiNguyenLieu, valueExpr: 'item', displayExpr: 'item' }">
             </dxi-column>
 
-              <dxi-column dataField="ghiChu" caption="Ghi chú" dataType="string"></dxi-column>
-            </dx-data-grid>
-          </div>
-        </div>
+            <dxi-column
+              dataField="giaNhap"
+              caption="Giá nhập"
+              dataType="number"
+            ></dxi-column>
 
-        <!-- Thiết đặt đơn vị xuất -->
-        <div class="bottom-panel">
-          <h3>Thiết đặt đơn vị nhập/xuất</h3>
-          <dx-data-grid 
-          [dataSource]="donViXuat" 
-          [showBorders]="true" 
-          [editing]="{ mode: 'cell', allowUpdating: true }"
-          [rowAlternationEnabled]="true" 
-          [columnAutoWidth]="true">
-            <!-- Cột đơn vị xuất (dropdown select) -->
-            <dxi-column dataField="donVi" caption="Đơn vị xuất"
-              [lookup]="{ dataSource: donViTinh, valueExpr: 'this', displayExpr: 'this' }">
+            <dxi-column
+              dataField="tiente"
+              caption="Tiền tệ"
+              [lookup]="{
+                dataSource: tienTe,
+                valueExpr: 'this',
+                displayExpr: 'this'
+              }"
+            >
             </dxi-column>
 
-            <!-- Cột tỉ lệ -->
-            <dxi-column dataField="tiLe" caption="Tỉ lệ" dataType="number"></dxi-column>
+            <dxi-column
+              dataField="loai"
+              caption="loại"
+              [lookup]="{
+                dataSource: loaiNguyenLieu,
+                valueExpr: 'item',
+                displayExpr: 'item'
+              }"
+            >
+            </dxi-column>
 
-            <!-- Checkbox: Pha chế -->
-            <dxi-column dataField="phaChe" caption="Pha chế" dataType="boolean"></dxi-column>
-
-            <!-- Checkbox: Chế biến -->
-            <dxi-column dataField="cheBien" caption="Chế biến" dataType="boolean"></dxi-column>
-
-            <!-- Checkbox: Hàng bán -->
-            <dxi-column dataField="hangBan" caption="Hàng bán" dataType="boolean"></dxi-column>
-
-            <!-- Ghi chú -->
-            <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
-
+            <dxi-column
+              dataField="ghiChu"
+              caption="Ghi chú"
+              dataType="string"
+            ></dxi-column>
           </dx-data-grid>
         </div>
+      </div>
 
+      <!-- Thiết đặt đơn vị xuất -->
+      <div class="bottom-panel">
+        <h3>Thiết đặt đơn vị nhập/xuất</h3>
+        <dx-data-grid
+          [dataSource]="donViXuat"
+          [showBorders]="true"
+          [editing]="{ mode: 'cell', allowUpdating: true }"
+          [rowAlternationEnabled]="true"
+          [columnAutoWidth]="true"
+        >
+          <!-- Cột đơn vị xuất (dropdown select) -->
+          <dxi-column
+            dataField="donVi"
+            caption="Đơn vị xuất"
+            [lookup]="{
+              dataSource: donViTinh,
+              valueExpr: 'this',
+              displayExpr: 'this'
+            }"
+          >
+          </dxi-column>
+
+          <!-- Cột tỉ lệ -->
+          <dxi-column
+            dataField="tiLe"
+            caption="Tỉ lệ"
+            dataType="number"
+          ></dxi-column>
+
+          <!-- Checkbox: Pha chế -->
+          <dxi-column
+            dataField="phaChe"
+            caption="Pha chế"
+            dataType="boolean"
+          ></dxi-column>
+
+          <!-- Checkbox: Chế biến -->
+          <dxi-column
+            dataField="cheBien"
+            caption="Chế biến"
+            dataType="boolean"
+          ></dxi-column>
+
+          <!-- Checkbox: Hàng bán -->
+          <dxi-column
+            dataField="hangBan"
+            caption="Hàng bán"
+            dataType="boolean"
+          ></dxi-column>
+
+          <!-- Ghi chú -->
+          <dxi-column dataField="ghiChu" caption="Ghi chú"></dxi-column>
+        </dx-data-grid>
       </div>
     </div>
   </div>
+</div>
 <button (click)="togglePopup()">text</button>

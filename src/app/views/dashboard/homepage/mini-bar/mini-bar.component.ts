@@ -15,7 +15,9 @@ import {
 export class MiniBarComponent {
   @Input() isMiniBarPopupVisible: boolean = false;
   serviceTypes: any[];
-  @Output() closeDetailPopup = new EventEmitter<void>();
+  productTypeData: any[];
+  productData: any[];
+  @Output() isMiniBarPopupVisibleChange = new EventEmitter<boolean>();
   constructor() {}
   
   ngOnInit(): void {
@@ -26,6 +28,7 @@ export class MiniBarComponent {
   onClose() {
     // emit/close popup
     this.isMiniBarPopupVisible = false;
+    this.isMiniBarPopupVisibleChange.emit(this.isMiniBarPopupVisible);
   }
 
 }

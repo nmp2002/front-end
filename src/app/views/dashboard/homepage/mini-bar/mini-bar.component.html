@@ -1,30 +1,188 @@
 <dx-popup
   [(visible)]="isMiniBarPopupVisible"
   [showTitle]="true"
-  title="Bill create - Mini bar"
+  title="Tạo hóa đơn - Mini bar"
   [width]="1200"
-  [height]="700"
+  [height]="602"
   [dragEnabled]="true"
   [closeOnOutsideClick]="false"
   (onHiding)="onClose()"
 >
-  <div class="row">
-    <div class="col-2">
+  <div class="d-flex mt-2 miniBar">
+    <div class="w-auto">
       <div class="d-flex">
         <dx-select-box
           [dataSource]="serviceTypes"
           [displayExpr]="'name'"
           [valueExpr]="'id'"
           [height]="30"
+          [width]="160"
+          class="me-2"
+          placeholder=""
         ></dx-select-box>
-        <dx-button
-          text="+"
-          stylingMode="contained"
-          [width]="30"
-          [height]="30"
-        ></dx-button>
+        <dx-button [width]="30" [height]="30">+</dx-button>
       </div>
+      <label>Loại dịch vụ</label>
+      <dx-data-grid
+        [dataSource]="productTypeData"
+        [height]="475"
+        [width]="300"
+        [showBorders]="true"
+      >
+        <dxi-column dataField="code" caption="Mã" width="50"></dxi-column>
+        <dxi-column dataField="name" caption="Tên loại mặt hàng"></dxi-column>
+      </dx-data-grid>
     </div>
-    <div class="col-10"></div>
+    <div class="flex-fill ms-1">
+      <div class="row">
+        <div class="col-6">
+          <div class="d-flex">
+            <label style="width: 120px" class="me-1 text-end">Số hóa đơn</label>
+            <dx-text-box [height]="30" [width]="145" class="me-1"></dx-text-box>
+            <dx-text-box [height]="30" [width]="40"></dx-text-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 120px" class="me-1 text-end">Ngày</label>
+            <dx-date-box
+              [width]="145"
+              displayFormat="dd/MM/yyyy"
+              [height]="30"
+              type="date"
+            ></dx-date-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 120px" class="me-1 text-end">Giờ tạo</label>
+            <dx-text-box
+              [focusStateEnabled]="true"
+              [mask]="'00:00:00'"
+              placeholder="HH:mm:ss"
+              [height]="30"
+              [width]="145"
+            ></dx-text-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 120px" class="me-1 text-end">Tổng cộng</label>
+            <dx-text-box [height]="30" [width]="145"></dx-text-box>
+            <dx-check-box class="ms-1" text="Miễn phí?"></dx-check-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 120px" class="me-1 text-end">Giảm giá</label>
+            <dx-text-box [height]="30" [width]="112"></dx-text-box>
+            <dx-button [width]="30" [height]="30" class="ms-1 me-1"
+              >%</dx-button
+            >
+            <dx-text-box [height]="30" [width]="65"></dx-text-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 120px" class="me-1 text-end"
+              >Tổng tiền thanh toán</label
+            >
+            <dx-text-box [height]="30" [width]="112"></dx-text-box>
+            <dx-select-box
+              class="ms-1"
+              [height]="30"
+              [width]="98"
+              placeholder=""
+            ></dx-select-box>
+          </div>
+        </div>
+        <div class="col-6">
+          <div class="d-flex">
+            <label style="width: 110px" class="me-1 text-end"
+              >Người tạo phiếu</label
+            >
+            <dx-select-box
+              [height]="30"
+              [width]="250"
+              placeholder=""
+            ></dx-select-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 110px" class="me-1 text-end">Phòng</label>
+            <dx-select-box
+              [height]="30"
+              [width]="250"
+              placeholder=""
+            ></dx-select-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 110px" class="me-1 text-end">Tên khách</label>
+            <dx-text-box [height]="30" [width]="250"></dx-text-box>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 110px"></label>
+            <div style="width: 250px" class="d-flex justify-content-between">
+              <dx-check-box class="ms-1" text="Đã kiểm tra?"></dx-check-box>
+              <dx-text-box [height]="30" [width]="100"></dx-text-box>
+            </div>
+          </div>
+          <div class="d-flex mt-1">
+            <label style="width: 110px" class="me-1 text-end">Ghi chú</label>
+            <dx-text-area [height]="60" [width]="250"></dx-text-area>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-2">
+        <div class="d-flex justify-content-center">
+          <dx-button [width]="80" [height]="30">Cập nhật</dx-button>
+          <dx-button [width]="80" [height]="30" class="ms-2"
+            >Thêm mới</dx-button
+          >
+          <dx-button [width]="80" [height]="30" class="ms-2"
+            >In phiếu</dx-button
+          >
+          <dx-button [width]="80" [height]="30" class="ms-2">Hủy</dx-button>
+          <dx-button [width]="80" [height]="30" class="ms-2">Xóa</dx-button>
+          <dx-button [width]="80" [height]="30" class="ms-2">Thoát</dx-button>
+        </div>
+      </div>
+      <div class="d-flex mt-2">
+        <label style="width: 120px" class="text-end"
+          ><b>Tìm nhanh mặt hàng</b></label
+        >
+        <dx-text-box
+          [height]="30"
+          [width]="305"
+          class="ms-1 me-2"
+        ></dx-text-box>
+        <dx-check-box text="Có giá bán?"></dx-check-box>
+      </div>
+      <dx-data-grid
+        [dataSource]="productData"
+        [height]="254"
+        [width]="855"
+        [showBorders]="true"
+        class="mt-2"
+      >
+        <dxi-column dataField="code" caption="Mã" width="50"></dxi-column>
+        <dxi-column dataField="name" caption="Tên mặt hàng"></dxi-column>
+        <dxi-column dataField="unit" caption="Đơn vị" width="50"></dxi-column>
+        <dxi-column
+          dataField="price"
+          caption="Đơn giá"
+          width="100"
+          format="currency"
+        ></dxi-column>
+        <dxi-column
+          dataField="price"
+          caption="Tiền tệ"
+          width="100"
+          format="currency"
+        ></dxi-column>
+        
+        <dxi-column
+          dataField="quantity"
+          caption="Số lượng"
+          width="80"
+        ></dxi-column>
+        <dxi-column
+          dataField="total"
+          caption="Thành tiền"
+          width="120"
+          format="currency"
+        ></dxi-column>
+        <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+      </dx-data-grid>
+    </div>
   </div>
 </dx-popup>
