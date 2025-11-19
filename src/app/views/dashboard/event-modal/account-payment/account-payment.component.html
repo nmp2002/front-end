@@ -826,7 +826,7 @@
             </dx-popup>
           </div>
           <div class="col-6 mb-2">
-            <dx-button text="Trả phòng" class="me-2"></dx-button>
+            <dx-button text="Trả phòng" class="me-2" (onClick)="onCheckoutClick()"></dx-button>
           </div>
           <div class="col-6 mb-2">
             <dx-button
@@ -836,7 +836,12 @@
             ></dx-button>
           </div>
           <div class="col-6 mb-2">
-            <dx-button text="Xoá hoá đơn" class="me-2"></dx-button>
+            <dx-button
+              text="Xoá hoá đơn"
+              class="me-2"
+              [disabled]="!(selectedInvoiceRowKeys && selectedInvoiceRowKeys.length) && !selectedInvoiceNumber"
+              (onClick)="onDeleteInvoiceClick()"
+            ></dx-button>
           </div>
           <div class="col-6 mb-2">
             <dx-button

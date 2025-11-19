@@ -661,4 +661,20 @@ export class ReservationsService {
     console.log('URL gọi đến:', this.baseURL + 'max-invoice');
     return this.http.get<any>(this.baseURL + 'max-invoice', httpOptions);
   }
+
+  // Checkout reservation: POST /reservations/checkout/reservation?resId=..&roomId=..
+  checkoutReservation(resId: number, roomId: number): Observable<any> {
+    const url = `${this.baseURL}checkout/reservation`;
+    return this.http.post<any>(
+      url,
+      {},
+      {
+        params: {
+          resId: String(resId),
+          roomId: String(roomId),
+        },
+        ...httpOptions,
+      }
+    );
+  }
 }

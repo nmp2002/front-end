@@ -24,6 +24,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { forkJoin } from 'rxjs';
 import { GroupReservationsService } from 'src/app/_services/groupReservations.service';
+import { CheckoutService } from 'src/app/_services/checkout.service';
 @Component({
   selector: 'app-account-payment',
   templateUrl: './account-payment.component.html',
@@ -130,7 +131,8 @@ export class AccountPaymentComponent implements OnInit {
     private dialog: MatDialog,
     private reservationsService: ReservationsService,
     private route: ActivatedRoute,
-    private groupReservationsService: GroupReservationsService
+    private groupReservationsService: GroupReservationsService,
+    private checkoutService: CheckoutService
   ) {
     this.paymentForm = this.fb.group({
       datePayment: [''],
@@ -191,9 +193,20 @@ export class AccountPaymentComponent implements OnInit {
     this.route.paramMap.subscribe((params) => {
       const resCodeParam = params.get('guestResId');
       if (resCodeParam) {
-        // Nếu có tham số khách lẻ, thoát chế độ đoàn ngay để về luồng đơn
-        if (this.isGroupMode) {
-          this.exitGroupMode('[ROUTE] guestResId detected → switch to single');
+        // Nếu có tham số trên route, chỉ thoát chế độ đoàn khi Ý ĐỊNH ĐIỀU HƯỚNG là KHÁCH LẺ
+        // (không phải khi bấm "Thanh toán đoàn" vì route vẫn chứa guestResId)
+        let wantsGroup = false;
+        try {
+          const st =
+            this.router.getCurrentNavigation()?.extras?.state ||
+            (history && (history as any).state) ||
+            null;
+          wantsGroup = !!(st && st.mode === 'group');
+        } catch {}
+        if (this.isGroupMode && !wantsGroup) {
+          this.exitGroupMode(
+            '[ROUTE] guestResId detected (single intent) → switch to single'
+          );
         }
         let resCode = resCodeParam;
         try {
@@ -367,9 +380,12 @@ export class AccountPaymentComponent implements OnInit {
         null;
     } catch {}
     if (state) {
-      if (state.groupResId) this.groupResId = Number(state.groupResId);
-      if (state.groupData) this.groupData = state.groupData;
-      if (state.groupsInfo) this.groupsInfo = state.groupsInfo;
+      const intendGroup = state.mode === 'group';
+      if (intendGroup) {
+        if (state.groupResId) this.groupResId = Number(state.groupResId);
+        if (state.groupData) this.groupData = state.groupData;
+        if (state.groupsInfo) this.groupsInfo = state.groupsInfo;
+      }
     }
 
     // 2. sessionStorage (legacy)
@@ -420,6 +436,52 @@ export class AccountPaymentComponent implements OnInit {
           })
         );
       } catch {}
+    }
+  }
+
+  // ================== CHECKOUT FROM ACCOUNT PAYMENT ==================
+  async onCheckoutClick() {
+    try {
+      const resId = Number(this.selectedReservation?.resCode || this.selectedReservation?.id);
+      if (!resId) {
+        await Swal.fire({
+          icon: 'info',
+          title: 'Thiếu thông tin',
+          text: 'Không xác định được resId để trả phòng.'
+        });
+        return;
+      }
+
+      const confirm = await Swal.fire({
+        icon: 'question',
+        title: 'Xác nhận trả phòng',
+        text: `Bạn có chắc muốn trả phòng (resCode=${resId}) không?`,
+        showCancelButton: true,
+        confirmButtonText: 'Trả phòng',
+        cancelButtonText: 'Huỷ'
+      });
+      if (!confirm.isConfirmed) return;
+
+      this.checkoutService.checkoutReservation(resId).subscribe({
+        next: async (resp: any) => {
+          const msg = resp?.message || 'Checkout thành công.';
+          await Swal.fire({ icon: 'success', title: 'Thành công', text: msg });
+          // Sau checkout, quay về dashboard hoặc reload dữ liệu nếu cần
+          this.goToDashboard();
+        },
+        error: async (err: any) => {
+          const status = err?.status;
+          const message = err?.error?.message || err?.message || 'Checkout thất bại.';
+          if (status === 409) {
+            await Swal.fire({ icon: 'warning', title: 'Không thể trả phòng', text: message });
+          } else {
+            await Swal.fire({ icon: 'error', title: 'Lỗi', text: message });
+          }
+        }
+      });
+    } catch (e) {
+      console.error('onCheckoutClick error:', e);
+      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi xảy ra khi trả phòng.'});
     }
   }
 
@@ -1086,6 +1148,57 @@ export class AccountPaymentComponent implements OnInit {
   onInvoiceSelectionChanged(e: any) {
     const selectedRow = e.selectedRowsData[0];
     this.selectedInvoiceNumber = selectedRow ? selectedRow.soHoaDon : null;
+  }
+
+  // ================== DELETE INVOICE ==================
+  async onDeleteInvoiceClick() {
+    const idToDelete = this.resolveSelectedInvoiceId();
+    if (!idToDelete) {
+      await Swal.fire({
+        icon: 'info',
+        title: 'Chưa chọn hoá đơn',
+        text: 'Hãy chọn một hoá đơn ở bảng danh sách phía dưới rồi thử lại.'
+      });
+      return;
+    }
+
+    const confirm = await Swal.fire({
+      icon: 'warning',
+      title: 'Xác nhận xoá hoá đơn',
+      text: `Bạn có chắc muốn xoá hoá đơn #${idToDelete}? Dữ liệu sẽ được hoàn nguyên như trước khi xuất hoá đơn.`,
+      showCancelButton: true,
+      confirmButtonText: 'Xoá',
+      cancelButtonText: 'Huỷ'
+    });
+    if (!confirm.isConfirmed) return;
+
+    this.guestInvoiceService.deleteInvoice(idToDelete).subscribe({
+      next: async () => {
+        await Swal.fire({ icon: 'success', title: 'Đã xoá', text: 'Hoá đơn đã được xoá.' });
+        // Refresh invoice list + related UI
+        const resCode = this.selectedReservation?.resCode;
+        if (resCode) {
+          this.loadInvoicesByNumber(resCode);
+          this.loadPaymentDetailByResId(resCode);
+          this.processDataGridSource();
+        }
+        // Clear selection
+        this.selectedInvoiceRowKeys = [];
+        this.selectedInvoiceNumber = null;
+      },
+      error: async (err: any) => {
+        console.error('Xoá hoá đơn lỗi:', err);
+        await Swal.fire({ icon: 'error', title: 'Thất bại', text: 'Không xoá được hoá đơn. Vui lòng thử lại.' });
+      }
+    });
+  }
+
+  private resolveSelectedInvoiceId(): number | null {
+    // Ưu tiên key được chọn trên grid (keyExpr = soHoaDon)
+    const key = (this.selectedInvoiceRowKeys && this.selectedInvoiceRowKeys[0]) || this.selectedInvoiceNumber;
+    if (!key) return null;
+    const row = (this.invoiceListByNumber || []).find((r: any) => r.soHoaDon === key || r.id === key);
+    return row?.id || null;
   }
 
   calculateRemain = (rowData: any) => {

@@ -10,7 +10,7 @@ import { TokenStorageService } from 'src/app/_services/token-storage.service';
 })
 export class MenuBarComponent {
   @Input() selectedReservation: any;
-    isVisible= false;
+  isVisible= false;
   isServicePopupVisible = false;
   isFindCustomerModalOpen = false;
   @Input() disabledMenuItems: { [menu: string]: number[] } = {};
