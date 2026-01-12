@@ -13,8 +13,12 @@ import { TblCompanies } from 'src/app/model/TblCompanies';
 import Swal from 'sweetalert2';
 import { TblRoomArea } from 'src/app/model/TblRoomArea';
 import { TblRoomTypes } from 'src/app/model/TblRoomTypes';
+import { group } from 'console';
+
+import { CheckoutService } from 'src/app/_services/checkout.service';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { RouterService } from 'src/app/_services/router.service';
+import { ReservationStateService } from 'src/app/_services/reservationState.service';
 interface Floor {
   id: number | string;
   name: string;
@@ -67,6 +71,8 @@ export class HomepageComponent implements AfterViewInit {
     private roomsService: RoomsService,
     private router: Router,
     private routerService: RouterService,
+    private reservationStateService: ReservationStateService,
+    private checkoutService: CheckoutService,
     private renderer: Renderer2,
     private el: ElementRef
   ) {}
@@ -1093,6 +1099,48 @@ export class HomepageComponent implements AfterViewInit {
       });
     }
   }
+
+  // Checkout từ menu chuột phải trên lịch
+  async onCheckoutFromHomepage(event: DayPilot.Event) {
+    try {
+      const data = event?.data || {};
+      const res = data.reservationData || this.selectedReservation;
+      const resId = Number(res?.resCode || res?.id);
+      if (!resId) {
+        await Swal.fire({ icon: 'info', title: 'Thiếu thông tin', text: 'Không có resId để checkout.' });
+        return;
+      }
+
+      const confirm = await Swal.fire({
+        icon: 'question',
+        title: 'Xác nhận trả phòng',
+        text: `Bạn có chắc muốn trả phòng (resCode = ${resId}) không?`,
+        showCancelButton: true,
+        confirmButtonText: 'Trả phòng',
+        cancelButtonText: 'Huỷ'
+      });
+      if (!confirm.isConfirmed) return;
+
+      this.checkoutService.checkoutReservation(resId).subscribe({
+        next: async (resp: any) => {
+          await Swal.fire({ icon: 'success', title: 'Thành công', text: resp?.message || 'Checkout thành công.' });
+          this.loadSchedulerData();
+        },
+        error: async (err: any) => {
+          const message = err?.error?.message || err?.message || 'Checkout thất bại.';
+          if (err?.status === 409) {
+            await Swal.fire({ icon: 'warning', title: 'Không thể trả phòng', text: message });
+          } else {
+            await Swal.fire({ icon: 'error', title: 'Lỗi', text: message });
+          }
+        }
+      });
+    } catch (e) {
+      console.error('Checkout error:', e);
+      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi khi checkout.' });
+    }
+  }
+
   onTimeRangeRightClick(args: any): void {
     let suaNhom: number | null = null;
     try {
@@ -1207,7 +1255,7 @@ export class HomepageComponent implements AfterViewInit {
         },
         {
           text: 'Check Out',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.onCheckoutFromHomepage(args.e),
         },
         {
           text: 'Khôi phục check in',
@@ -1264,7 +1312,8 @@ export class HomepageComponent implements AfterViewInit {
     // Lưu phòng đã chọn vào localStorage nếu cần cho trang thanh toán
     localStorage.setItem('reservationData', JSON.stringify(res));
 
-    // Truyền state: nếu có groupResId thì báo chế độ group
+    // Truyền state: luôn là chế độ khách lẻ cho nút "Thanh toán" (even if it belongs to a group)
+    // Không đặt mode='group' ở đây, để tránh mở nhầm chế độ đoàn
     const state: any = { selectedReservation: res };
     if (groupResId) {
       state.mode = 'group';

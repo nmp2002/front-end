@@ -28,7 +28,6 @@ export interface GroupGuestInvoiceSaveRequest extends GuestInvoiceSaveRequest {
   providedIn: 'root',
 })
 export class GuestInvoiceService {
-
   private baseURL = API_PATH + '/guest-invoice/';
 
   constructor(private http: HttpClient) {}
@@ -48,7 +47,7 @@ export class GuestInvoiceService {
       httpOptions
     );
   }
-  
+
   indByItemIdsAndTableNames(
     itemIds: number[],
     tableNames: string[]
@@ -96,14 +95,34 @@ export class GuestInvoiceService {
       httpOptions
     );
   }
-getMaxInvoice(): Observable<string> {
-  console.log("URL gọi đến:", this.baseURL + 'max-invoice');
-  return this.http.get(this.baseURL + 'max-invoice', { responseType: 'text' });
-}
+  getMaxInvoice(): Observable<string> {
+  
+    return this.http.get(this.baseURL + 'max-invoice', {
+      responseType: 'text',
+    });
+  }
   // Thêm hàm cập nhật linkvoiceid cho DepositPayment
-  updateDepositLinkvoiceId(depositIds: number[], linkInvoiceId: number): Observable<any> {
+  updateDepositLinkvoiceId(
+    depositIds: number[],
+    linkInvoiceId: number
+  ): Observable<any> {
     const body = { depositIds, linkInvoiceId };
-    return this.http.post<any>(this.baseURL + 'deposit-payment/update-linkvoiceid', body, httpOptions);
+    return this.http.post<any>(
+      this.baseURL + 'deposit-payment/update-linkvoiceid',
+      body,
+      httpOptions
+    );
   }
 
+  // Xóa hoá đơn và hoàn nguyên dữ liệu ở backend
+  deleteInvoice(invoiceId: number): Observable<any> {
+    return this.http.post<any>(
+      this.baseURL + 'delete-invoice',
+      null,
+      {
+        params: { invoiceId: String(invoiceId) },
+        ...httpOptions,
+      } as any
+    );
+  }
 }
