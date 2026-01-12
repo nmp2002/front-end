@@ -27,7 +27,7 @@ interface Floor {
 })
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
-  isMiniBarPopupVisible = true;
+  isMiniBarPopupVisible = false;
   detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();

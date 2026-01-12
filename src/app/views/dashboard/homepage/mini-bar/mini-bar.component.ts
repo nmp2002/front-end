@@ -6,6 +6,8 @@ import {
   ViewEncapsulation,
 } from '@angular/core';
 
+import { ResItemService } from 'src/app/_services/resItem.service';
+
 @Component({
   selector: 'app-mini-bar',
   templateUrl: './mini-bar.component.html',
@@ -14,16 +16,26 @@ import {
 })
 export class MiniBarComponent {
   @Input() isMiniBarPopupVisible: boolean = false;
-  serviceTypes: any[];
-  productTypeData: any[];
+  resItemTypeKind: any[];
+  resItemType: any[];
   productData: any[];
   @Output() isMiniBarPopupVisibleChange = new EventEmitter<boolean>();
-  constructor() {}
+  constructor(private resItemService : ResItemService) {}
   
   ngOnInit(): void {
+    this.loadResItemTypeKind();
+  }
+  loadResItemTypeKind() {
+    this.resItemService.getResItemTypeKind().subscribe((data => {
+      this.resItemTypeKind = data;
+    }));
   }
 
-  
+  loadResItemType() {
+    this.resItemService.getResitemType().subscribe((data => {
+      this.resItemType = data;
+    }));
+  }
 
   onClose() {
     // emit/close popup
