@@ -29,6 +29,7 @@
         <dx-check-box
           text="Tính VAT?"
           [value]="rackRateDetails.length > 0 && rackRateDetails[0].vat === 1"
+          [disabled]="flgView === 1"
           (onValueChanged)="onVatChanged($event.value)"
         ></dx-check-box>
       </div>
@@ -39,6 +40,7 @@
           [value]="
             rackRateDetails.length > 0 && rackRateDetails[0].service === 1
           "
+          [disabled]="flgView === 1"
           (onValueChanged)="onServiceChanged($event.value)"
         ></dx-check-box>
       </div>
@@ -161,6 +163,7 @@
           [(value)]="newCost"
           (onValueChanged)="onUpdatePrice()"
           (keydown.enter)="onUpdatePrice()"
+          [readOnly]="flgView === 1"
           [height]="30"
         ></dx-number-box>
       </div>
@@ -169,7 +172,7 @@
           text="Cập nhật giá cho các ngày đã chọn"
           (onClick)="onUpdatePrice()"
           type="default"
-          [disabled]="!isUpdate"
+          [disabled]="!isUpdate || flgView === 1"
           [height]="30"
         ></dx-button>
       </div>
@@ -186,7 +189,7 @@
         (onCellPrepared)="onCellPrepared($event)"
         [rowAlternationEnabled]="false"
         [(selectedRowKeys)]="selectedRowKeys"
-        [editing]="{ mode: 'cell', allowUpdating: true }"
+        [editing]="{ mode: 'cell', allowUpdating: flgView !== 1 }"
         [height]="300"
         (onEditingStart)="onEditingStart($event)"
         (onCellValueChanged)="onCellValueChanged($event)"
@@ -251,7 +254,7 @@
       text="Cập nhật"
       type="success"
       (onClick)="onUpdate()"
-      [disabled]="!isUpdate"
+      [disabled]="!isUpdate || flgView === 1"
       [height]="30"
       [width]="80"
     ></dx-button>

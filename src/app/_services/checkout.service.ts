@@ -27,4 +27,11 @@ export class CheckoutService {
       ...httpOptions
     });
   }
+  checkoutGroup(groupId: number): Observable<any> {
+    const url = `${this.baseURL}group`;
+    return this.http.post(url, {}, {
+      params: { groupId: String(groupId) },
+      ...httpOptions
+    });
+  }
 }

@@ -677,4 +677,34 @@ export class ReservationsService {
       }
     );
   }
+
+  // Restore check-in: PUT /reservations/restore-checkin?resCode=..
+  restoreCheckIn(resCode: number): Observable<any> {
+    const url = `${this.baseURL}restore-checkin`;
+    return this.http.put<any>(
+      url,
+      {},
+      {
+        params: {
+          resCode: String(resCode),
+        },
+        ...httpOptions,
+      }
+    );
+  }
+
+  // Unlock reservation for edit: POST /reservations/unlock?resCode=..
+  unlockReservation(resCode: number): Observable<any> {
+    const url = `${this.baseURL}unlock`;
+    return this.http.post<any>(
+      url,
+      {},
+      {
+        params: {
+          resCode: String(resCode),
+        },
+        ...httpOptions,
+      }
+    );
+  }
 }

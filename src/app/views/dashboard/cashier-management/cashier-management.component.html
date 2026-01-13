@@ -14,10 +14,10 @@
     menuItems9: [1, 2, 3, 4, 5, 6]
   }"
 ></app-menu-cashier>
-<div class="cashier-container" style="height: 700px; min-height: 550px; overflow: hidden;">
-  <div class="row g-0" style="height: 100%; overflow: hidden;">
+<div class="cashier-container">
+  <div class="row g-0 cashier-layout flex-nowrap">
     <!-- Cột trái: filter và nút -->
-    <div class="col-2 cashier-sidebar pe-1" style="height: 100%; overflow: hidden;">
+    <div class="col-2 cashier-sidebar pe-1">
       <form #formSearch="ngForm" (ngSubmit)="loadData()" class="filter-panel">
         <div class="row gx-1 gy-1">
           <div class="col-6 filter-field">
@@ -196,7 +196,7 @@
       <app-breakfast-popup [visible]="breakfastPopupVisible" [data]="breakfastData" (close)="breakfastPopupVisible=false"></app-breakfast-popup>
     </div>
     <!-- Cột phải: bảng hóa đơn -->
-    <div class="col-10 cashier-main ps-1" style="height: 100%; overflow: hidden;">
+    <div class="col-10 cashier-main ps-1">
       <dx-data-grid
         [dataSource]="dataSource"
         keyExpr="id"

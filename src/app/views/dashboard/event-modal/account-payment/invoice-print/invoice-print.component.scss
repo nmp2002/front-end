@@ -12,17 +12,20 @@
 
   .header {
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start; /* Đặt về trái để logo sát phần thông tin */
     align-items: flex-start;
+    gap: 8px; /* khoảng cách nhỏ giữa logo và khối thông tin */
     margin-bottom: 5px;
 
     .logo img {
       width: 70px;
+      display: block;
     }
 
     .hotel-info {
       text-align: left;
       font-size: 12px;
+      line-height: 1.3;
     }
 
     .date {

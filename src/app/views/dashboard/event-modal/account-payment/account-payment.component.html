@@ -826,7 +826,7 @@
             </dx-popup>
           </div>
           <div class="col-6 mb-2">
-            <dx-button text="Trả phòng" class="me-2" (onClick)="onCheckoutClick()"></dx-button>
+            <dx-button [text]="isGroupMode ? 'Trả phòng đoàn' : 'Trả phòng'" class="me-2" (onClick)="onCheckoutClick()"></dx-button>
           </div>
           <div class="col-6 mb-2">
             <dx-button
@@ -862,8 +862,8 @@
 ></app-packages>
 <!-- ================= PRINT PREVIEW OVERLAY (Restored toolbar) ================= -->
 <div class="print-section" *ngIf="showInvoice">
-  <!-- Toolbar -->
-  <div class="print-toolbar d-flex align-items-center flex-wrap mb-2 gap-2">
+  <!-- Toolbar (ẩn khi isPrintingMode=true) -->
+  <div class="print-toolbar d-flex align-items-center flex-wrap mb-2 gap-2" *ngIf="!isPrintingMode">
     <dx-button text="-" stylingMode="outlined" (onClick)="zoomOut()" [width]="32"></dx-button>
     <dx-button text="+" stylingMode="outlined" (onClick)="zoomIn()" [width]="32"></dx-button>
     <dx-button text="100%" stylingMode="outlined" (onClick)="resetZoom()"></dx-button>

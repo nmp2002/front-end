@@ -27,6 +27,7 @@ import { timer } from 'rxjs';
 export class DepositModalComponent implements OnInit {
   @Input() roomId!: number;
   @Input() showDepositDialog = false;
+  @Input() flgView: number = 0;
   @Input() cost!: number;
   @Input() depositPayments!: any[];
   @Input() code!: string;
@@ -126,6 +127,14 @@ export class DepositModalComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['flgView']) {
+      if (this.flgView === 1) {
+        this.depositForm.disable({ emitEvent: false });
+      } else {
+        this.depositForm.enable({ emitEvent: false });
+      }
+    }
+
     // Khi popup được mở ra
     if (
       changes['showDepositDialog'] &&
@@ -179,6 +188,15 @@ export class DepositModalComponent implements OnInit {
     this.close.emit();
   }
   onAddDeposit() {
+    if (this.flgView === 1) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Chế độ chỉ xem',
+        text: 'Tab này đang bị khóa để tránh sửa đồng thời. Không thể cập nhật đặt tiền trước.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
     if (this.depositForm.valid) {
       const formData = this.depositForm.value;
 
@@ -281,6 +299,15 @@ export class DepositModalComponent implements OnInit {
   }
 
   onDeleteDeposit(): void {
+    if (this.flgView === 1) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Chế độ chỉ xem',
+        text: 'Tab này đang bị khóa để tránh sửa đồng thời. Không thể xoá đặt tiền trước.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
     const depositNumber = this.depositForm.get('depositNumber')?.value;
 
     if (!depositNumber) {
@@ -324,6 +351,15 @@ export class DepositModalComponent implements OnInit {
   }
 
   onResetForm() {
+    if (this.flgView === 1) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Chế độ chỉ xem',
+        text: 'Tab này đang bị khóa để tránh sửa đồng thời. Không thể thêm mới đặt tiền trước.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
     if (this.depositForm.valid) {
       this.isAdding = false;
       this.editingId = null;
