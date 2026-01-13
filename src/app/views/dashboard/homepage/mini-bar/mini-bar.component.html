@@ -12,7 +12,7 @@
     <div class="w-auto">
       <div class="d-flex">
         <dx-select-box
-          [dataSource]="serviceTypes"
+          [dataSource]="resItemTypeKind"
           [displayExpr]="'name'"
           [valueExpr]="'id'"
           [height]="30"
@@ -24,7 +24,7 @@
       </div>
       <label>Loại dịch vụ</label>
       <dx-data-grid
-        [dataSource]="productTypeData"
+        [dataSource]="resItemType"
         [height]="475"
         [width]="300"
         [showBorders]="true"
