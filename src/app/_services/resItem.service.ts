@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { API_PATH } from './hvnhconst';
 import { TblResItem } from '../model/TblResItem';
+import { TblDiscounts } from '../model/tblDiscounts';
 
 const httpOptions = {
   headers: new HttpHeaders({
@@ -18,7 +19,7 @@ const httpOptions = {
 export class ResItemService {
   private baseURL = API_PATH + '/resItem/';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   getResItemTypeKind(): Observable<TblResItem[]> {
     return this.http.get<TblResItem[]>(
@@ -32,5 +33,50 @@ export class ResItemService {
       this.baseURL + 'getResitemType',
       httpOptions
     );
+  }
+
+  // New methods for Minibar
+  getResItemTypeByKind(kindId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseURL}getResitemTypeByKind?kindId=${kindId}`, httpOptions);
+  }
+
+  getResourceItems(typeId: number, invoiceId?: number): Observable<any[]> {
+    let url = `${this.baseURL}getResourceItems?typeId=${typeId}`;
+    if (invoiceId !== undefined && invoiceId !== null && String(invoiceId) !== 'undefined') url += `&invoiceId=${invoiceId}`;
+    return this.http.get<any[]>(url, httpOptions);
+  }
+
+  savePayoutDetail(payoutDetail: any): Observable<any> {
+    // Assuming a new controller or endpoint for payout
+    return this.http.post<any>(API_PATH + '/payout/savepayoutdetail', payoutDetail, httpOptions);
+  }
+
+  savePayoutDetailList(payoutDetails: any[]): Observable<any> {
+    return this.http.post<any>(API_PATH + '/payout/savepayoutdetaillist', payoutDetails, httpOptions);
+  }
+
+  getUnits(): Observable<any[]> {
+    return this.http.get<any[]>(this.baseURL + 'getUnit', httpOptions);
+  }
+  savePayoutInvoice(payoutInvoice: any): Observable<any> {
+    return this.http.post<any>(API_PATH + '/payout/savepayoutinvoice', payoutInvoice, httpOptions);
+  }
+
+  getPayoutInvoice(resId: number, typeId: number): Observable<any> {
+    return this.http.get<any>(API_PATH + `/payout/getpayoutinvoice?resId=${resId}&typeId=${typeId}`, httpOptions);
+  }
+  getNewInvoiceNumber(): Observable<string> {
+    return this.http.get(API_PATH + '/payout/getNewInvoiceNumber', { ...httpOptions, responseType: 'text' });
+  }
+
+  getDiscount(): Observable<TblDiscounts[]> {
+    return this.http.get<TblDiscounts[]>(
+      API_PATH + '/reservations/getDiscount',
+      httpOptions
+    );
+  }
+
+  searchPayoutInvoices(criteria: any): Observable<any[]> {
+    return this.http.post<any[]>(API_PATH + '/payout/search', criteria, httpOptions);
   }
 }

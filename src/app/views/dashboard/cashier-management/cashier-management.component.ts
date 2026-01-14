@@ -3,6 +3,7 @@ import { Component, OnInit, Renderer2, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
+import { RouterService } from 'src/app/_services/router.service';
 import { TblCurrency } from 'src/app/model/TblCurrency';
 import { TblGuestInvoice } from 'src/app/model/TblGuestInvoice';
 import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
@@ -15,7 +16,7 @@ import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
 
 export class CashierManagementComponent implements OnInit {
   @ViewChild('fromTimeBoxRef') fromTimeBoxRef: any;
-@ViewChild('toTimeBoxRef') toTimeBoxRef: any;
+  @ViewChild('toTimeBoxRef') toTimeBoxRef: any;
   depositPaymentListVisible = false;
   depositPaymentListData: any[] = [];
   depositPaymentListTotalVND: number = 0;
@@ -34,7 +35,7 @@ export class CashierManagementComponent implements OnInit {
   filterInvoice: boolean = false;
   filterGuest: boolean = false;
   filterAll: boolean = true;
-    breakfastPopupVisible = false;
+  breakfastPopupVisible = false;
   breakfastData: any = {};
   fromTime: string = '';
   toTime: string = '';
@@ -91,8 +92,8 @@ export class CashierManagementComponent implements OnInit {
     roomNoFilter: '',
     invoiceNumberFilter: '',
     guestResIdFilter: '',
-    arrivalDateFrom:  null,
-    arrivalDateTo:  null
+    arrivalDateFrom: null,
+    arrivalDateTo: null
   };
 
 
@@ -101,7 +102,8 @@ export class CashierManagementComponent implements OnInit {
     private guestInvoiceService: GuestInvoiceService,
     private reservationService: ReservationsService,
     private router: Router,
-    private renderer: Renderer2
+    private renderer: Renderer2,
+    private routerService: RouterService
   ) { }
   openDepositPaymentList() {
     // Dữ liệu mẫu, sau này lấy từ backend
@@ -175,7 +177,7 @@ export class CashierManagementComponent implements OnInit {
             if (!item.datePayment) return false;
             const date = new Date(item.datePayment).getTime();
             const result = date >= from.getTime() && date <= to.getTime();
-            console.log('Lọc ngày:', {datePayment: item.datePayment, from, to, result});
+            console.log('Lọc ngày:', { datePayment: item.datePayment, from, to, result });
             return result;
           });
         }
@@ -201,7 +203,7 @@ export class CashierManagementComponent implements OnInit {
               // Ca đêm: lớn hơn fromTime hoặc nhỏ hơn toTime
               result = t >= this.fromTime || t <= this.toTime;
             }
-            console.log('Lọc giờ:', {timePayment: item.timePayment, t, fromTime: this.fromTime, toTime: this.toTime, result});
+            console.log('Lọc giờ:', { timePayment: item.timePayment, t, fromTime: this.fromTime, toTime: this.toTime, result });
             return result;
           });
         }
@@ -314,7 +316,7 @@ export class CashierManagementComponent implements OnInit {
     sessionStorage.setItem('his', 'cashier');
     this.router.navigate(['/dashboard/account-payment', guestResId]);
   }
-   // Đảm bảo luôn set selectedRowKey là object, không phải id
+  // Đảm bảo luôn set selectedRowKey là object, không phải id
   onRowSelectionChanged(e: any) {
     console.log('onRowSelectionChanged event:', e);
     if (e && e.selectedRowsData && e.selectedRowsData.length > 0) {
@@ -348,44 +350,44 @@ export class CashierManagementComponent implements OnInit {
   }
 
   onExit() {
-    // Thoát
+    this.routerService.back();
   }
-   onTimeTextBoxChanged(e: any, control: 'fromTime' | 'toTime') {
-  let value = e?.value ?? '';
+  onTimeTextBoxChanged(e: any, control: 'fromTime' | 'toTime') {
+    let value = e?.value ?? '';
 
-  // Nếu nhập đúng 6 số thì tự động thêm dấu :
-  if (/^\d{6}$/.test(value)) {
-    value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
-  }
-
-  // Gán lại giá trị sau format
-  this[control] = value;
-
-  // Kiểm tra hợp lệ: đúng định dạng HH:mm:ss
-  if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
-    const [hh, mm, ss] = value.split(':').map(Number);
-    const isValid = hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
-
-    if (!isValid) {
-      // ❌ Không hợp lệ → reset input
-      this[control] = '';
-
-      // Nếu dùng ViewChild thì reset luôn input trên giao diện:
-      if (control === 'fromTime') {
-        this.fromTimeBoxRef?.instance?.option('value', '');
-      } else {
-        this.toTimeBoxRef?.instance?.option('value', '');
-      }
-
-      console.warn('Thời gian không hợp lệ:', value);
+    // Nếu nhập đúng 6 số thì tự động thêm dấu :
+    if (/^\d{6}$/.test(value)) {
+      value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
     }
 
-    // ✅ Nếu hợp lệ → giữ nguyên (không làm gì)
+    // Gán lại giá trị sau format
+    this[control] = value;
+
+    // Kiểm tra hợp lệ: đúng định dạng HH:mm:ss
+    if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
+      const [hh, mm, ss] = value.split(':').map(Number);
+      const isValid = hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
+
+      if (!isValid) {
+        // ❌ Không hợp lệ → reset input
+        this[control] = '';
+
+        // Nếu dùng ViewChild thì reset luôn input trên giao diện:
+        if (control === 'fromTime') {
+          this.fromTimeBoxRef?.instance?.option('value', '');
+        } else {
+          this.toTimeBoxRef?.instance?.option('value', '');
+        }
+
+        console.warn('Thời gian không hợp lệ:', value);
+      }
+
+      // ✅ Nếu hợp lệ → giữ nguyên (không làm gì)
+    }
   }
-}
 
 
-    goToDepositPaymentListPage() {
+  goToDepositPaymentListPage() {
     // Lưu trạng thái filter, tab, scroll, v.v. trước khi chuyển trang
     sessionStorage.setItem('cashier-session', JSON.stringify({
       fromDate: this.fromDate,
@@ -446,7 +448,7 @@ export class CashierManagementComponent implements OnInit {
         }
       }
       if (typeof options.name === 'string' && options.name.endsWith('USD') && (currencyId === 1 || currencyId === 'USD' || currencyCode === 'USD')) {
-        if (options.name === 'amountUSD' ) total += Number(data.amount) || 0;
+        if (options.name === 'amountUSD') total += Number(data.amount) || 0;
         if (options.name === 'discountUSD') total += Number(data.discount) || 0;
         if (options.name === 'depositUSD') total += Number(data.depositAmount) || 0;
         if (options.name === 'finalUSD') {
@@ -472,7 +474,7 @@ export class CashierManagementComponent implements OnInit {
     return this.calculateTotalAmount(rowData) + (Number(rowData.discount) || 0);
   };
 
- openBreakfastPopup() {
+  openBreakfastPopup() {
     this.breakfastPopupVisible = true;
     // Khởi tạo dữ liệu mẫu nếu cần
     this.breakfastData = {
@@ -487,7 +489,7 @@ export class CashierManagementComponent implements OnInit {
       tableData: []
     };
   }
-    // Hiển thị popup phiếu đặt cọc khi click chuột phải vào dòng hóa đơn
+  // Hiển thị popup phiếu đặt cọc khi click chuột phải vào dòng hóa đơn
   onRowRightClick(e: any) {
     if (e && e.data) {
       this.selectedRowKey = e.data;

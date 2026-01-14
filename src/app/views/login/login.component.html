@@ -7,7 +7,7 @@
 
             <!-- Chọn ngôn ngữ -->
             <div class="d-flex justify-content-end mb-3">
-               <button class="btn btn-sm btn-outline-primary me-2" (click)="switchLanguage('vi')">
+              <button class="btn btn-sm btn-outline-primary me-2" (click)="switchLanguage('vi')">
                 VIE
               </button>
               <button class="btn btn-sm btn-outline-secondary" (click)="switchLanguage('en')">
@@ -17,7 +17,7 @@
             </div>
 
             <!-- Form -->
-            <form *ngIf="!isLoggedIn" name="form" (ngSubmit)="f.form.valid && onSubmit()" #f="ngForm" novalidate>
+            <form name="form" (ngSubmit)="f.form.valid && onSubmit()" #f="ngForm" novalidate>
 
               <!-- Tiêu đề -->
               <h2 class="text-center mb-4 fw-bold">
@@ -29,15 +29,8 @@
                 <label class="form-label fw-semibold">
                   {{ "LOGIN.USERNAME" | translate }}
                 </label>
-                <input
-                  type="text"
-                  class="form-control rounded-pill px-4"
-                  name="username"
-                  [(ngModel)]="form.username"
-                  required
-                  #username="ngModel"
-                  placeholder="{{ 'LOGIN.USERNAME' | translate }}"
-                />
+                <input type="text" class="form-control rounded-pill px-4" name="username" [(ngModel)]="form.username"
+                  required #username="ngModel" placeholder="{{ 'LOGIN.USERNAME' | translate }}" />
                 <div *ngIf="username.errors?.['required'] && f.submitted" class="text-danger small mt-1">
                   {{ "LOGIN.REQUIRED_USERNAME" | translate }}
                 </div>
@@ -48,15 +41,9 @@
                 <label class="form-label fw-semibold">
                   {{ "LOGIN.PASSWORD" | translate }}
                 </label>
-                <input
-                  type="password"
-                  class="form-control rounded-pill px-4"
-                  name="password"
-                  [(ngModel)]="form.password"
-                  required
-                  #password="ngModel"
-                  placeholder="{{ 'LOGIN.PASSWORD' | translate }}"
-                />
+                <input type="password" class="form-control rounded-pill px-4" name="password"
+                  [(ngModel)]="form.password" required #password="ngModel"
+                  placeholder="{{ 'LOGIN.PASSWORD' | translate }}" />
                 <div *ngIf="password.errors?.['required'] && f.submitted" class="text-danger small mt-1">
                   {{ "LOGIN.REQUIRED_PASSWORD" | translate }}
                 </div>

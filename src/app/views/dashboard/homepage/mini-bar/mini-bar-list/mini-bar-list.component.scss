@@ -1,0 +1,32 @@
+/* Minibar List Styles */
+:host {
+    display: block;
+    height: 100%;
+}
+
+.minibar-list {
+    padding: 10px;
+    height: 100%;
+
+    /* Custom Scrollbar Styling for Native Scrolling */
+    ::ng-deep .dx-scrollable-container::-webkit-scrollbar {
+        height: 12px;
+        width: 12px;
+    }
+
+    ::ng-deep .dx-scrollable-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    ::ng-deep .dx-scrollable-container::-webkit-scrollbar-thumb {
+        background: #5c95c5;
+    }
+
+    ::ng-deep .dx-scrollable-container::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+
+    ::ng-deep .dx-scrollable-container {
+        padding-right: 0px !important;
+    }
+}

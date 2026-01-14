@@ -32,6 +32,9 @@ interface Floor {
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
   isMiniBarPopupVisible = false;
+  miniBarRoomName: string = '';
+  miniBarGuestName: string = '';
+  lastClickTime = 0;
   detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();
@@ -75,7 +78,7 @@ export class HomepageComponent implements AfterViewInit {
     private checkoutService: CheckoutService,
     private renderer: Renderer2,
     private el: ElementRef
-  ) {}
+  ) { }
 
   // Tên nhóm hiển thị ở ô "Nhóm"
   get groupDisplayName(): string {
@@ -346,15 +349,12 @@ export class HomepageComponent implements AfterViewInit {
 
         args.row.html = `
   <div class="d-flex align-items-center text-nowrap">
-    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
-      r.name
-    }">${r.name}</div>
-    <div style="width: 60px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
-      r.type ?? ''
-    }">${r.type ?? ''}</div>
-    <div class="text-truncate text-capitalize" title="${r.status ?? ''}">${
-          r.status ?? ''
-        }</div>
+    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.name
+          }">${r.name}</div>
+    <div style="width: 60px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.type ?? ''
+          }">${r.type ?? ''}</div>
+    <div class="text-truncate text-capitalize" title="${r.status ?? ''}">${r.status ?? ''
+          }</div>
   </div>
 `;
       },
@@ -787,10 +787,10 @@ export class HomepageComponent implements AfterViewInit {
                 companyId != null
                   ? companyMap.get(Number(companyId)) || ''
                   : group?.company ??
-                    group?.companyName ??
-                    groupsInfo?.company ??
-                    groupsInfo?.companyName ??
-                    '';
+                  group?.companyName ??
+                  groupsInfo?.company ??
+                  groupsInfo?.companyName ??
+                  '';
               const groupName =
                 group?.groupName ??
                 group?.name ??
@@ -809,8 +809,8 @@ export class HomepageComponent implements AfterViewInit {
               return guestObj
                 ? guestObj.firstName
                 : resCode
-                ? resCode.toString()
-                : 'No resCode';
+                  ? resCode.toString()
+                  : 'No resCode';
             }
             return resCode ? resCode.toString() : 'No resCode';
           }
@@ -906,8 +906,8 @@ export class HomepageComponent implements AfterViewInit {
           g1 && Number(g1) > 0
             ? Number(g1)
             : g2 && Number(g2) > 0
-            ? Number(g2)
-            : null;
+              ? Number(g2)
+              : null;
         if (gid) this.selectedReservation.groupResId = gid;
       }
       this.selectedReservation.arrivalDate = new Date(
@@ -1001,17 +1001,17 @@ export class HomepageComponent implements AfterViewInit {
       )
         .toString()
         .padStart(2, '0')}-${arrivalDate
-        .getDate()
-        .toString()
-        .padStart(2, '0')}T12:00:00`;
+          .getDate()
+          .toString()
+          .padStart(2, '0')}T12:00:00`;
       const departureStr = `${departureDate.getFullYear()}-${(
         departureDate.getMonth() + 1
       )
         .toString()
         .padStart(2, '0')}-${departureDate
-        .getDate()
-        .toString()
-        .padStart(2, '0')}T12:00:00`;
+          .getDate()
+          .toString()
+          .padStart(2, '0')}T12:00:00`;
       const payload: any = {
         resCode: nextResCode,
         arrival: arrivalStr,
@@ -1057,9 +1057,7 @@ export class HomepageComponent implements AfterViewInit {
       departureDate: this.formatDateToISO(departureDate),
     });
   }
-  openMiniBarPopup(): void {
-    this.isMiniBarPopupVisible = true;
-  }
+
   openEditEventDialog(event: DayPilot.Event): void {
     const startDate = new Date(event.data.start);
     const endDate = new Date(event.data.end);
@@ -1087,7 +1085,7 @@ export class HomepageComponent implements AfterViewInit {
   goHome() {
     this.routerService.go('/homepage');
   }
-  deleteGroupReservation(event: DayPilot.Event): void {}
+  deleteGroupReservation(event: DayPilot.Event): void { }
   editGroupReservation(event: DayPilot.Event): void {
     const data = event.data;
     const resCode = data.reservationData?.groupResId;
@@ -1211,11 +1209,11 @@ export class HomepageComponent implements AfterViewInit {
         { text: '-' },
         {
           text: 'Minibar',
-          onClick: () => this.openMiniBarPopup(),
+          onClick: () => this.openMiniBarPopup(args.e),
         },
         {
           text: 'Danh sách phiếu Minibar',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.openMiniBarListPopup(args.e),
         },
         { text: '-' },
         {
@@ -1269,11 +1267,55 @@ export class HomepageComponent implements AfterViewInit {
           text: 'Thống kê theo ngày',
           onClick: () => this.loadSchedulerData(),
         },
+        {
+          text: 'Minibar',
+          onClick: () => this.openMiniBarPopup(args.e),
+        }
       ],
     });
 
     menu.show(args);
   }
+
+  openMiniBarPopup(event: DayPilot.Event): void {
+    this.selectedReservation = event.data.reservationData;
+
+    // Calculate Names to pass to MiniBar
+    const res = this.selectedReservation;
+    if (res) {
+      // Room Name
+      const roomObj = this.roomsList.find(r => r.id === res.roomId);
+      this.miniBarRoomName = roomObj ? roomObj.roomNo.toString() : (res.roomName || res.roomNo || ''); // Fallback
+
+      // Guest Name
+      // Try to construct full name if we have flattened fields, otherwise use what's available
+      if (res.guestFirstName) {
+        this.miniBarGuestName = res.guestFirstName + (res.guestLastName ? ' ' + res.guestLastName : '');
+      } else if (res.guestName) {
+        this.miniBarGuestName = res.guestName;
+      } else if (res.name) {
+        this.miniBarGuestName = res.name;
+      } else if (res.customerName) {
+        this.miniBarGuestName = res.customerName;
+      } else {
+        this.miniBarGuestName = '';
+      }
+    } else {
+      this.miniBarRoomName = '';
+      this.miniBarGuestName = '';
+    }
+
+    this.isMiniBarPopupVisible = true;
+  }
+
+  isMiniBarListPopupVisible: boolean = false;
+  openMiniBarListPopup(event?: DayPilot.Event) {
+    if (event) {
+      this.selectedReservation = event.data.reservationData;
+      this.isMiniBarListPopupVisible = true;
+    }
+  }
+
   navigateToPaymentPage(event?: DayPilot.Event): void {
     // Ưu tiên dùng dữ liệu trực tiếp từ event nếu có (trường hợp click chuột phải mà chưa click chọn trước)
     const eventData = event?.data;
@@ -1302,8 +1344,8 @@ export class HomepageComponent implements AfterViewInit {
         g1 && Number(g1) > 0
           ? Number(g1)
           : g2 && Number(g2) > 0
-          ? Number(g2)
-          : null;
+            ? Number(g2)
+            : null;
     }
 
     // Mã hóa resCode bằng Base64 để khớp route hiện tại
@@ -1351,8 +1393,8 @@ export class HomepageComponent implements AfterViewInit {
         g1 && Number(g1) > 0
           ? Number(g1)
           : g2 && Number(g2) > 0
-          ? Number(g2)
-          : null;
+            ? Number(g2)
+            : null;
     }
     if (!groupResId) {
       console.warn('Không xác định được groupResId để thanh toán đoàn');
@@ -1394,8 +1436,8 @@ export class HomepageComponent implements AfterViewInit {
         g1 && Number(g1) > 0
           ? Number(g1)
           : g2 && Number(g2) > 0
-          ? Number(g2)
-          : null;
+            ? Number(g2)
+            : null;
     }
     if (!groupResId) {
       console.warn('Không xác định được groupResId để thanh toán đoàn');

@@ -35,7 +35,7 @@ export class LoginComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.tokenStorage.getToken()) {
+    if (this.authService.isAuthenticated()) {
       this.isLoggedIn = true;
       this.reloadPage();
     }

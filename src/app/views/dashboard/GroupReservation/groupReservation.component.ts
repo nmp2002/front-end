@@ -249,8 +249,13 @@ export class GroupReservationComponent implements OnInit {
     this.listenToFormChanges();
   }
 
-  khoiTao = async () => {
-    const params = await firstValueFrom(this.route.queryParams);
+  khoiTao = async (resCodeOverride?: any) => {
+    let params: any;
+    if (resCodeOverride) {
+      params = { resCode: resCodeOverride };
+    } else {
+      params = await firstValueFrom(this.route.queryParams);
+    }
     this.changePrice = true;
     if (params['resCode']) {
       const res = await firstValueFrom(
@@ -282,7 +287,7 @@ export class GroupReservationComponent implements OnInit {
         this.form
           .get('groupResRequest.tranferService')
           ?.setValue(this.numToBool(ts), { emitEvent: false });
-      } catch {}
+      } catch { }
       this.form.patchValue(
         {
           groupResRequest: {
@@ -1267,7 +1272,7 @@ export class GroupReservationComponent implements OnInit {
         request.groupResRequest.tranferService = this.boolToNum(
           this.form.get('groupResRequest.tranferService')?.value
         );
-      } catch {}
+      } catch { }
       // request.groupResRequest.discountPercent = this.discount;
       this.groupResService
         .createOrUpdateGroupReservation(request, this.isUpdate)
@@ -1283,11 +1288,12 @@ export class GroupReservationComponent implements OnInit {
               if (exit) {
                 this.router.back();
               }
+              const resCode = this.form.get('groupResRequest.resCode')?.value;
               this.router.go('/dashboard/groupReservation', {
-                resCode: this.form.get('groupResRequest.resCode')?.value,
+                resCode: resCode,
               });
 
-              this.khoiTao();
+              this.khoiTao(resCode);
               this.isUpdate = true;
               this.changePrice = true;
               this.roomData = [];

@@ -6,38 +6,18 @@
       <div class="col-md-2 text-end custom-end-space">
         <div class="form-group">
           <label>Ngày đến</label>
-          <dx-date-box
-            [height]="25"
-            [(value)]="selectedReservation.arrivalDate"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [width]="150"
-            displayFormat="dd/MM/yyyy"
-            [readOnly]="true"
-          ></dx-date-box>
+          <dx-date-box [height]="25" [(value)]="selectedReservation.arrivalDate" id="readonly" [stylingMode]="'filled'"
+            [width]="150" displayFormat="dd/MM/yyyy" [readOnly]="true"></dx-date-box>
         </div>
         <div class="form-group">
           <label>Ngày đi</label>
-          <dx-date-box
-            [height]="25"
-            [(value)]="selectedReservation.departureDate"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [width]="150"
-            displayFormat="dd/MM/yyyy"
-            [readOnly]="true"
-          ></dx-date-box>
+          <dx-date-box [height]="25" [(value)]="selectedReservation.departureDate" id="readonly"
+            [stylingMode]="'filled'" [width]="150" displayFormat="dd/MM/yyyy" [readOnly]="true"></dx-date-box>
         </div>
         <div class="form-group">
           <label>Số đêm</label>
-          <dx-number-box
-            [height]="25"
-            [(value)]="selectedReservation.nights"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [width]="150"
-            [readOnly]="true"
-          ></dx-number-box>
+          <dx-number-box [height]="25" [(value)]="selectedReservation.nights" id="readonly" [stylingMode]="'filled'"
+            [width]="150" [readOnly]="true"></dx-number-box>
         </div>
       </div>
 
@@ -45,54 +25,23 @@
       <div class="col-md-3 text-end custom-end-space">
         <div class="form-group">
           <label>Hạng phòng</label>
-          <dx-text-box
-            [height]="25"
-            [width]="200"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [readOnly]="true"
-            [value]="selectedReservation.roomTypeName"
-          ></dx-text-box>
+          <dx-text-box [height]="25" [width]="200" id="readonly" [stylingMode]="'filled'" [readOnly]="true"
+            [value]="selectedReservation.roomTypeName"></dx-text-box>
         </div>
         <div class="form-group">
           <label>Loại phòng</label>
-          <dx-text-box
-            [height]="25"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [readOnly]="true"
-            [width]="200"
-            [value]="selectedReservation.roomTypeName"
-          ></dx-text-box>
+          <dx-text-box [height]="25" id="readonly" [stylingMode]="'filled'" [readOnly]="true" [width]="200"
+            [value]="selectedReservation.roomTypeName"></dx-text-box>
         </div>
         <div class="form-group">
           <label>Phòng số</label>
-          <dx-select-box
-            [height]="25"
-            [(value)]="selectedReservation.roomId"
-            [focusStateEnabled]="true"
-            [searchMode]="'startswith'"
-            [searchEnabled]="true"
-            [width]="125"
-            [dataSource]="roomsList"
-            displayExpr="roomNo"
-            valueExpr="id"
-            (onValueChanged)="onRoomSelected($event)"
-            [placeholder]="''"
-          ></dx-select-box>
-          <dx-select-box
-            [height]="25"
-            [focusStateEnabled]="true"
-            [searchMode]="'startswith'"
-            [dataSource]="floorList"
-            displayExpr="name"
-            valueExpr="id"
-            [value]="selectedReservation.floor"
-            [searchEnabled]="true"
-            [width]="75"
-            [placeholder]="''"
-            (onValueChanged)="onFloorChanged($event)"
-          ></dx-select-box>
+          <dx-select-box [height]="25" [(value)]="selectedReservation.roomId" [focusStateEnabled]="true"
+            [searchMode]="'startswith'" [searchEnabled]="true" [width]="125" [dataSource]="roomsList"
+            displayExpr="roomNo" valueExpr="id" (onValueChanged)="onRoomSelected($event)"
+            [placeholder]="''"></dx-select-box>
+          <dx-select-box [height]="25" [focusStateEnabled]="true" [searchMode]="'startswith'" [dataSource]="floorList"
+            displayExpr="name" valueExpr="id" [value]="selectedReservation.floor" [searchEnabled]="true" [width]="75"
+            [placeholder]="''" (onValueChanged)="onFloorChanged($event)"></dx-select-box>
         </div>
       </div>
 
@@ -100,36 +49,18 @@
       <div class="col-md-3 text-end">
         <div class="form-group">
           <label>Tên khách</label>
-          <dx-text-box
-            [height]="25"
-            [width]="200"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [value]="selectedReservation.guestFirstName"
-            [readOnly]="true"
-          ></dx-text-box>
+          <dx-text-box [height]="25" [width]="200" id="readonly" [stylingMode]="'filled'"
+            [value]="selectedReservation.guestFirstName" [readOnly]="true"></dx-text-box>
         </div>
         <div class="form-group">
           <label>Nhóm</label>
-          <dx-text-box
-            [height]="25"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [width]="200"
-            [value]="groupDisplayName"
-            [placeholder]="''"
-            [readOnly]="true"
-          ></dx-text-box>
+          <dx-text-box [height]="25" id="readonly" [stylingMode]="'filled'" [width]="200" [value]="groupDisplayName"
+            [placeholder]="''" [readOnly]="true"></dx-text-box>
         </div>
         <div class="form-group">
           <label>Chọn ngày</label>
-          <dx-date-box
-            displayFormat="dd/MM/yyyy"
-            [height]="25"
-            [width]="200"
-            [(value)]="selectedDate"
-            (onValueChanged)="onDateChanged($event)"
-          ></dx-date-box>
+          <dx-date-box displayFormat="dd/MM/yyyy" [height]="25" [width]="200" [(value)]="selectedDate"
+            (onValueChanged)="onDateChanged($event)"></dx-date-box>
         </div>
       </div>
 
@@ -137,14 +68,8 @@
       <div class="col-md-4 text-end">
         <div class="form-group">
           <label>Ghi chú</label>
-          <dx-text-area
-            [height]="80"
-            [width]="300"
-            id="readonly"
-            [stylingMode]="'filled'"
-            [readOnly]="true"
-            [value]="selectedReservation.note"
-          ></dx-text-area>
+          <dx-text-area [height]="80" [width]="300" id="readonly" [stylingMode]="'filled'" [readOnly]="true"
+            [value]="selectedReservation.note"></dx-text-area>
         </div>
       </div>
     </div>
@@ -154,30 +79,14 @@
       <div class="filter-panel">
         <div class="form-group">
           <label for="area">Khu vực</label>
-          <dx-select-box
-            [dataSource]="dataRoomArea"
-            [focusStateEnabled]="true"
-            displayExpr="name"
-            valueExpr="id"
-            [searchMode]="'startswith'"
-            [searchEnabled]="true"
-            [height]="25"
-            [placeholder]="''"
-          ></dx-select-box>
+          <dx-select-box [dataSource]="dataRoomArea" [focusStateEnabled]="true" displayExpr="name" valueExpr="id"
+            [searchMode]="'startswith'" [searchEnabled]="true" [height]="25" [placeholder]="''"></dx-select-box>
         </div>
 
         <div class="form-group">
           <label for="room-type">Loại phòng</label>
-          <dx-select-box
-            [focusStateEnabled]="true"
-            [dataSource]="dataRoomTypes"
-            displayExpr="name"
-            valueExpr="id"
-            [searchMode]="'startswith'"
-            [searchEnabled]="true"
-            [height]="25"
-            [placeholder]="''"
-          ></dx-select-box>
+          <dx-select-box [focusStateEnabled]="true" [dataSource]="dataRoomTypes" displayExpr="name" valueExpr="id"
+            [searchMode]="'startswith'" [searchEnabled]="true" [height]="25" [placeholder]="''"></dx-select-box>
         </div>
 
         <div class="stats">
@@ -217,17 +126,9 @@
     </div>
   </div>
   <div class="legend d-flex flex-wrap mt-2">
-    <div
-      class="legend-item d-flex align-items-center me-3 mb-2"
-      *ngFor="let status of statusList"
-      (click)="onStatusClick(status)"
-    >
-      <div
-        class="legend-color-box"
-        [style.backgroundColor]="status.color"
-        [style.width.px]="20"
-        [style.height.px]="16"
-      >
+    <div class="legend-item d-flex align-items-center me-3 mb-2" *ngFor="let status of statusList"
+      (click)="onStatusClick(status)">
+      <div class="legend-color-box" [style.backgroundColor]="status.color" [style.width.px]="20" [style.height.px]="16">
         {{ status.count || 0 }}
       </div>
       <span class="legend-label ms-2">
@@ -236,19 +137,13 @@
     </div>
   </div>
 </div>
-<app-packages
-  *ngIf="isServicePopupVisible"
-  [isServicePopupVisible]="isServicePopupVisible"
-  [eventData]="selectedEventData"
-  (close)="(closeServicePopup)"
-></app-packages>
+<app-packages *ngIf="isServicePopupVisible" [isServicePopupVisible]="isServicePopupVisible"
+  [eventData]="selectedEventData" (close)="(closeServicePopup)"></app-packages>
 
-<app-res-detail
-  [isDetailPopupVisible]="isDetailPopupVisible"
-  [detailReservation]="detailReservation"
-  (closeDetailPopup)="closeDetailPopup()"
-></app-res-detail>
-<app-mini-bar
-  *ngIf="isMiniBarPopupVisible"
-  [(isMiniBarPopupVisible)]="isMiniBarPopupVisible"
-></app-mini-bar>
+<app-res-detail [isDetailPopupVisible]="isDetailPopupVisible" [detailReservation]="detailReservation"
+  (closeDetailPopup)="closeDetailPopup()"></app-res-detail>
+<app-mini-bar *ngIf="isMiniBarPopupVisible" [(isMiniBarPopupVisible)]="isMiniBarPopupVisible"
+  [selectedReservation]="selectedReservation" [roomNameInput]="miniBarRoomName"
+  [guestNameInput]="miniBarGuestName"></app-mini-bar>
+<app-mini-bar-list *ngIf="isMiniBarListPopupVisible" [(isVisible)]="isMiniBarListPopupVisible"
+  [selectedReservation]="selectedReservation"></app-mini-bar-list>

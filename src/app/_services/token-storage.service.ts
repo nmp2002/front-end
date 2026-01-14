@@ -12,20 +12,20 @@ export class TokenStorageService {
   constructor() { }
 
   signOut(): void {
-    window.sessionStorage.clear();
+    window.localStorage.clear();
   }
 
   public saveToken(token: string): void {
-    window.sessionStorage.removeItem(TOKEN_KEY);
-    window.sessionStorage.setItem(TOKEN_KEY, token);
+    window.localStorage.removeItem(TOKEN_KEY);
+    window.localStorage.setItem(TOKEN_KEY, token);
   }
 
   public getToken(): string | null {
-    return window.sessionStorage.getItem(TOKEN_KEY);
+    return window.localStorage.getItem(TOKEN_KEY);
   }
 
   public getListMenuTree(): any | null {
-    const userToken = window.sessionStorage.getItem(USER_KEY);
+    const userToken = window.localStorage.getItem(USER_KEY);
     if (userToken != null && userToken != undefined) {
       const user = JSON.parse(userToken);
       return (user != null && user != undefined && user.lstMenuTree != null && user.lstMenuTree != undefined) ? user.lstMenuTree : null;
@@ -34,12 +34,12 @@ export class TokenStorageService {
   }
 
   public saveUser(user: any): void {
-    window.sessionStorage.removeItem(USER_KEY);
-    window.sessionStorage.setItem(USER_KEY, JSON.stringify(user));
+    window.localStorage.removeItem(USER_KEY);
+    window.localStorage.setItem(USER_KEY, JSON.stringify(user));
   }
 
   public getUser(): any {
-    const user = window.sessionStorage.getItem(USER_KEY);
+    const user = window.localStorage.getItem(USER_KEY);
     if (user) {
       return JSON.parse(user);
     }
@@ -57,7 +57,7 @@ export class TokenStorageService {
   }
 
   public getListMenuReal(): any | null {
-    const userToken = window.sessionStorage.getItem(USER_KEY);
+    const userToken = window.localStorage.getItem(USER_KEY);
     if (userToken != null && userToken != undefined) {
       const user = JSON.parse(userToken);
       return (user != null && user != undefined && user.lstMenu != null && user.lstMenu != undefined) ? user.lstMenu : null;
@@ -70,7 +70,7 @@ export class TokenStorageService {
     //console.log(activatedRoute?.parent?.parent?.routeConfig?.path);
     //console.log(activatedRoute?.routeConfig?.path);
     // Kiểm tra quyền dựa vào allowFormCode trong từng module của user
-    const userToken = window.sessionStorage.getItem(USER_KEY);
+    const userToken = window.localStorage.getItem(USER_KEY);
     if (userToken) {
       const user = JSON.parse(userToken);
       if (user.modules && Array.isArray(user.modules)) {
@@ -95,7 +95,7 @@ export class TokenStorageService {
   // Kiểm tra quyền theo module code trong user.modules[].code
   public isAllowedModule(moduleCode: string | undefined | null): boolean {
     if (!moduleCode) return false;
-    const userToken = window.sessionStorage.getItem(USER_KEY);
+    const userToken = window.localStorage.getItem(USER_KEY);
     if (userToken) {
       try {
         const user = JSON.parse(userToken);
@@ -127,7 +127,7 @@ export class TokenStorageService {
 
   public getButtonByMenu(currentUrl: string): void {
     if (currentUrl == null || currentUrl == undefined || currentUrl == '' || currentUrl == ' ') {
-      window.sessionStorage.removeItem(CURRENT_MENU_BTN);
+      window.localStorage.removeItem(CURRENT_MENU_BTN);
     } else {
       const lstMenuButton = this.getListMenuReal();
       let menuBtn = null;
@@ -149,11 +149,12 @@ export class TokenStorageService {
       }
       if (isContainMenu) {
         if (menuBtn != null && menuBtn != undefined) {
-          window.sessionStorage.setItem(CURRENT_MENU_BTN, menuBtn);
+          window.localStorage.setItem(CURRENT_MENU_BTN, menuBtn);
         } else {
-          window.sessionStorage.removeItem(CURRENT_MENU_BTN);
+          window.localStorage.removeItem(CURRENT_MENU_BTN);
         }
       }
     }
   }
+
 }

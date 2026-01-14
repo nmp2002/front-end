@@ -1,6 +1,7 @@
 import { Component, OnInit, ViewChild } from '@angular/core';
 import { DepositPaymentService } from 'src/app/_services/depositPayment.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
+import { RouterService } from 'src/app/_services/router.service';
 import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
 
 @Component({
@@ -10,13 +11,13 @@ import { TblPaymentOptions } from 'src/app/model/TblPaymentOptions';
 })
 export class DepositPaymentListPageComponent implements OnInit {
   dataSource: any[] = [];
-   @ViewChild('fromTimeBoxRef') fromTimeBoxRef: any;
+  @ViewChild('fromTimeBoxRef') fromTimeBoxRef: any;
   @ViewChild('toTimeBoxRef') toTimeBoxRef: any;
   totalVND: number = 0;
-    fromDate: string | number | Date = new Date();
+  fromDate: string | number | Date = new Date();
   toDate: string | number | Date = new Date();
   dataPayment: { id: number | undefined; name: string | undefined }[] = [];
-    fromTime: string = '';
+  fromTime: string = '';
   toTime: string = '';
   filterModel: any = {
     depositDate: null,
@@ -31,7 +32,7 @@ export class DepositPaymentListPageComponent implements OnInit {
     stayPeriod: ''
   };
 
-  constructor(private depositPaymentService: DepositPaymentService,private reservationService: ReservationsService) {}
+  constructor(private depositPaymentService: DepositPaymentService, private reservationService: ReservationsService, private routerService: RouterService) { }
 
   ngOnInit() {
     this.onSearch();
@@ -116,68 +117,59 @@ export class DepositPaymentListPageComponent implements OnInit {
     };
     this.onSearch();
   }
-    loadPaymentOption(): void {
-      this.reservationService.getPayment().subscribe(
-        (data: TblPaymentOptions[]) => {
-          this.dataPayment = data.map((source) => ({
-            id: source.id ? Number(source.id) : undefined,
-            name: source.name,
-          }));
-          console.log("Phương thức thanh toán:", this.dataPayment);
-        },
-        (error) => {
-          console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
-        }
-      );
-    }
-    getPaymentMethod = (row: any): string => {
+  loadPaymentOption(): void {
+    this.reservationService.getPayment().subscribe(
+      (data: TblPaymentOptions[]) => {
+        this.dataPayment = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name,
+        }));
+        console.log("Phương thức thanh toán:", this.dataPayment);
+      },
+      (error) => {
+        console.error('Lỗi khi lấy dữ liệu phương thức thanh toán:', error);
+      }
+    );
+  }
+  getPaymentMethod = (row: any): string => {
     if (!row?.paymentId) return '';
     const payment = this.dataPayment.find(c => c.id === Number(row.paymentId));
     return payment?.name || '';
   };
-   onTimeTextBoxChanged(e: any, control: 'fromTime' | 'toTime') {
-  let value = e?.value ?? '';
+  onTimeTextBoxChanged(e: any, control: 'fromTime' | 'toTime') {
+    let value = e?.value ?? '';
 
-  // Nếu nhập đúng 6 số thì tự động thêm dấu :
-  if (/^\d{6}$/.test(value)) {
-    value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
-  }
+    // Nếu nhập đúng 6 số thì tự động thêm dấu :
+    if (/^\d{6}$/.test(value)) {
+      value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
+    }
 
-  // Gán lại giá trị sau format
-  this[control] = value;
+    // Gán lại giá trị sau format
+    this[control] = value;
 
-  // Kiểm tra hợp lệ: đúng định dạng HH:mm:ss
-  if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
-    const [hh, mm, ss] = value.split(':').map(Number);
-    const isValid = hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
+    // Kiểm tra hợp lệ: đúng định dạng HH:mm:ss
+    if (/^\d{2}:\d{2}:\d{2}$/.test(value)) {
+      const [hh, mm, ss] = value.split(':').map(Number);
+      const isValid = hh >= 0 && hh < 24 && mm >= 0 && mm < 60 && ss >= 0 && ss < 60;
 
-    if (!isValid) {
-      // ❌ Không hợp lệ → reset input
-      this[control] = '';
+      if (!isValid) {
+        // ❌ Không hợp lệ → reset input
+        this[control] = '';
 
-      // Nếu dùng ViewChild thì reset luôn input trên giao diện:
-      if (control === 'fromTime') {
-        this.fromTimeBoxRef?.instance?.option('value', '');
-      } else {
-        this.toTimeBoxRef?.instance?.option('value', '');
+        // Nếu dùng ViewChild thì reset luôn input trên giao diện:
+        if (control === 'fromTime') {
+          this.fromTimeBoxRef?.instance?.option('value', '');
+        } else {
+          this.toTimeBoxRef?.instance?.option('value', '');
+        }
+
+        console.warn('Thời gian không hợp lệ:', value);
       }
 
-      console.warn('Thời gian không hợp lệ:', value);
+      // ✅ Nếu hợp lệ → giữ nguyên (không làm gì)
     }
-
-    // ✅ Nếu hợp lệ → giữ nguyên (không làm gì)
   }
-}
   onExit() {
-    // Quay lại cashier và khôi phục session nếu có
-    const session = sessionStorage.getItem('cashier-session');
-    if (session) {
-      // Có thể truyền state qua router nếu cần, hoặc chỉ cần navigate
-      // Xóa session sau khi dùng nếu muốn
-      // sessionStorage.removeItem('cashier-session');
-    }
-    // Điều hướng về cashier
-    window.location.href = '/dashboard/cashier-management';
-    // Nếu dùng router: this.router.navigate(['/dashboard/cashier-management']);
+    this.routerService.back();
   }
 }

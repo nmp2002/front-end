@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { GuestInvoiceService } from 'src/app/_services/guestinvoice.service';
 import { PackagesService } from 'src/app/_services/packages.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
+import { RouterService } from 'src/app/_services/router.service';
 import { AccountPaymentInfo } from 'src/app/model/AccountPaymentInfo';
 import { TblCreditCard } from 'src/app/model/TblCreditCard';
 import { TblCurrency } from 'src/app/model/TblCurrency';
@@ -132,7 +133,8 @@ export class AccountPaymentComponent implements OnInit {
     private reservationsService: ReservationsService,
     private route: ActivatedRoute,
     private groupReservationsService: GroupReservationsService,
-    private checkoutService: CheckoutService
+    private checkoutService: CheckoutService,
+    private routerService: RouterService
   ) {
     this.paymentForm = this.fb.group({
       datePayment: [''],
@@ -202,7 +204,7 @@ export class AccountPaymentComponent implements OnInit {
             (history && (history as any).state) ||
             null;
           wantsGroup = !!(st && st.mode === 'group');
-        } catch {}
+        } catch { }
         if (this.isGroupMode && !wantsGroup) {
           this.exitGroupMode(
             '[ROUTE] guestResId detected (single intent) → switch to single'
@@ -274,7 +276,7 @@ export class AccountPaymentComponent implements OnInit {
   exitGroupMode(reason?: string) {
     try {
       sessionStorage.removeItem('groupPaymentContext');
-    } catch {}
+    } catch { }
     this.isGroupMode = false;
     this.groupResId = null;
     console.log('%c[GROUP PAYMENT] EXIT GROUP MODE', 'color:#e91e63', { reason });
@@ -378,7 +380,7 @@ export class AccountPaymentComponent implements OnInit {
         this.router.getCurrentNavigation()?.extras?.state ||
         history.state ||
         null;
-    } catch {}
+    } catch { }
     if (state) {
       const intendGroup = state.mode === 'group';
       if (intendGroup) {
@@ -435,7 +437,7 @@ export class AccountPaymentComponent implements OnInit {
             updatedAt: Date.now(),
           })
         );
-      } catch {}
+      } catch { }
     }
   }
 
@@ -481,7 +483,7 @@ export class AccountPaymentComponent implements OnInit {
       });
     } catch (e) {
       console.error('onCheckoutClick error:', e);
-      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi xảy ra khi trả phòng.'});
+      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi xảy ra khi trả phòng.' });
     }
   }
 
@@ -1493,8 +1495,8 @@ export class AccountPaymentComponent implements OnInit {
           typeof row.timePayment === 'number'
             ? row.timePayment
             : row.timePayment
-            ? new Date(row.timePayment).getTime()
-            : new Date().getTime(),
+              ? new Date(row.timePayment).getTime()
+              : new Date().getTime(),
       }));
     }
 
@@ -1902,7 +1904,7 @@ export class AccountPaymentComponent implements OnInit {
         'accountPayment.printViewer',
         JSON.stringify(state)
       );
-    } catch {}
+    } catch { }
   }
   restoreViewerState() {
     try {
@@ -1919,7 +1921,7 @@ export class AccountPaymentComponent implements OnInit {
         st.fitMode === 'page'
       )
         this.previewFitMode = st.fitMode;
-    } catch {}
+    } catch { }
   }
 
   // Getter/setter to allow templates to bind and we persist automatically
@@ -1983,11 +1985,11 @@ export class AccountPaymentComponent implements OnInit {
         const dateRange =
           minDate && maxDate && minDate.getTime() !== maxDate.getTime()
             ? `${minDate.toLocaleDateString(
-                'vi-VN'
-              )} - ${maxDate.toLocaleDateString('vi-VN')}`
+              'vi-VN'
+            )} - ${maxDate.toLocaleDateString('vi-VN')}`
             : maxDate
-            ? maxDate.toLocaleDateString('vi-VN')
-            : '';
+              ? maxDate.toLocaleDateString('vi-VN')
+              : '';
 
         const base = rows[0];
         groupedRows.push({
@@ -2300,5 +2302,9 @@ export class AccountPaymentComponent implements OnInit {
 
   onPaymentRowsChange(rows: any[]) {
     this.paymentRows = rows;
+  }
+
+  onExit() {
+    this.routerService.back();
   }
 }

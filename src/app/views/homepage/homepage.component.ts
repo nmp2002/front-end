@@ -22,7 +22,7 @@ export class HomepageComponent implements OnInit {
   modules: Module[] = [];
   allowedModuleCodes: string[] = [];
 
-  constructor(private router: RouterService, private moduleService: ModuleService, private tokenStorage: TokenStorageService) {}
+  constructor(private router: RouterService, private moduleService: ModuleService, private tokenStorage: TokenStorageService) { }
 
   ngOnInit(): void {
     this.loadAllowedModules();
@@ -31,7 +31,7 @@ export class HomepageComponent implements OnInit {
 
   loadAllowedModules() {
     // Lấy danh sách code module được phép từ sessionStorage (auth-user)
-    const authUser = sessionStorage.getItem('auth-user');
+    const authUser = localStorage.getItem('auth-user');
     if (authUser) {
       try {
         const userObj = JSON.parse(authUser);
@@ -69,10 +69,10 @@ export class HomepageComponent implements OnInit {
   navigate(url: string) {
     // const targetModule = this.modules.find(m => m.url === url);
     // if (targetModule && !targetModule.disabled) {
-      // Điều hướng theo yêu cầu: origin + url
-      const full = (url.startsWith('/') ? url : '/' + url);
-      this.router.go(full);
-      // window.location.href = full;
+    // Điều hướng theo yêu cầu: origin + url
+    const full = (url.startsWith('/') ? url : '/' + url);
+    this.router.go(full);
+    // window.location.href = full;
     // } else {
     //   console.warn('Bạn không có quyền truy cập module này.');
     // }
