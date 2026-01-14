@@ -1,9 +1,9 @@
-<dx-popup [width]="'90%'" [height]="'95%'" [showTitle]="true" title="Danh sách hóa đơn Minibar" [dragEnabled]="true"
+<dx-popup [width]="1190" [height]="685" [showTitle]="true" title="Danh sách hóa đơn Minibar" [dragEnabled]="true"
     [closeOnOutsideClick]="false" [(visible)]="isVisible" (onHidden)="closePopup()">
     <div *dxTemplate="let data of 'content'">
         <div class="minibar-list h-100">
             <div class="row h-100">
-                <div class="col-10 h-100 d-flex flex-column pe-0">
+                <div class="col-9 h-100 d-flex flex-column p-0">
                     <!-- Top Grid: Invoices -->
                     <div class="d-flex flex-column" style="flex: 2; margin-bottom: 5px; min-height: 0;">
                         <h6 class="mb-2 flex-shrink-0">Danh sách hóa đơn</h6>
@@ -61,10 +61,10 @@
                     <!-- Bottom Grid: Details -->
                     <div class="d-flex flex-column" style="flex: 1; min-height: 0;">
                         <h6 class="mb-2 flex-shrink-0">Chi tiết hóa đơn</h6>
-                        <dx-data-grid [dataSource]="selectedInvoiceDetails" [showBorders]="true"
-                            style="height: 100%; min-height: 0;" [showRowLines]="true" [showColumnLines]="true">
+                        <dx-data-grid [dataSource]="selectedInvoiceDetails" [showBorders]="true" [height]="200"
+                            [showRowLines]="true" [showColumnLines]="true">
                             <dxi-column dataField="itemCode" caption="Mã" [width]="60"></dxi-column>
-                            <dxi-column dataField="itemName" caption="Tên mặt hàng" [width]="200"></dxi-column>
+                            <dxi-column dataField="itemName" caption="Tên mặt hàng" [width]="210"></dxi-column>
                             <dxi-column dataField="unitName" caption="Đơn vị" [width]="60"></dxi-column>
                             <dxi-column dataField="price" caption="Giá tiền" format="#,##0" [width]="100"></dxi-column>
                             <dxi-column dataField="qty" caption="Số lượng" [width]="60"></dxi-column>
@@ -77,7 +77,7 @@
                 </div>
 
                 <!-- Right Sidebar: Search Filters & Actions -->
-                <div class="col-2 border-start ps-2 d-flex flex-column h-100">
+                <div class="col-3 border-start p-0 ps-2 d-flex flex-column h-100">
                     <!-- Search Section -->
                     <fieldset class="mb-2 border p-2">
                         <legend class="w-auto px-1 h6 mb-0 fw-bold">Tìm kiếm</legend>
@@ -104,7 +104,7 @@
                     </fieldset>
 
                     <!-- Payment Section (Restored & Compact) -->
-                    <fieldset class="mb-2 border p-2">
+                    <fieldset class="border p-2">
                         <legend class="w-auto px-1 h6 mb-0 fw-bold">Thanh toán</legend>
                         <div class="row gx-1 mb-1">
                             <div class="col-12 mb-1">
@@ -139,26 +139,30 @@
                             <dx-check-box text="Đã thanh toán" [disabled]="true"></dx-check-box>
                         </div>
                     </fieldset>
-
-                    <!-- Spacer to push buttons down -->
-                    <div class="flex-grow-1"></div>
-
                     <!-- Action Buttons: 2 Columns, 4 Rows -->
                     <div class="mb-2">
-                        <div class="row g-1">
+                        <div class="d-flex mt-2">
                             <!-- Left Column -->
-                            <div class="col-6 d-grid gap-1">
-                                <dx-button text="In hóa đơn" (onClick)="printInvoice()" [height]="30"></dx-button>
-                                <dx-button text="In danh sách" (onClick)="printList()" [height]="30"></dx-button>
-                                <dx-button text="Excel.." (onClick)="exportExcel()" [height]="30"></dx-button>
-                                <dx-button text="Xóa hóa đơn" (onClick)="deleteInvoice()" [height]="30"></dx-button>
+                            <div class="pe-1">
+                                <dx-button class="mb-2" text="In hóa đơn" width="100%" (onClick)="printInvoice()"
+                                    [height]="30"></dx-button>
+                                <dx-button class="mb-2" text="In danh sách" width="100%" (onClick)="printList()"
+                                    [height]="30"></dx-button>
+                                <dx-button class="mb-2" text="Excel" width="100%" (onClick)="exportExcel()"
+                                    [height]="30"></dx-button>
+                                <dx-button class="mb-2" text="Xóa hóa đơn" width="100%" (onClick)="deleteInvoice()"
+                                    [height]="30"></dx-button>
                             </div>
                             <!-- Right Column -->
-                            <div class="col-6 d-grid gap-1">
-                                <dx-button text="Lập mới" (onClick)="createNew()" [height]="30"></dx-button>
-                                <dx-button text="Sửa hóa đơn" (onClick)="editInvoice()" [height]="30"></dx-button>
-                                <dx-button text="Hủy hóa đơn" (onClick)="cancelInvoice()" [height]="30"></dx-button>
-                                <dx-button text="Thoát" (onClick)="quit()" [height]="30"></dx-button>
+                            <div class="ps-1">
+                                <dx-button class="mb-2" text="Lập mới" width="100%" (onClick)="createNew()"
+                                    [height]="30"></dx-button>
+                                <dx-button class="mb-2" text="Sửa hóa đơn" width="100%" (onClick)="editInvoice()"
+                                    [height]="30"></dx-button>
+                                <dx-button class="mb-2" text="Hủy hóa đơn" width="100%" (onClick)="cancelInvoice()"
+                                    [height]="30"></dx-button>
+                                <dx-button class="mb-2" text="Thoát" width="100%" (onClick)="quit()"
+                                    [height]="30"></dx-button>
                             </div>
                         </div>
                     </div>
