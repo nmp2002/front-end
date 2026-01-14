@@ -13,6 +13,8 @@ export class MiniBarListComponent implements OnInit {
     @Input() selectedReservation: any; // Input from Homepage
     @Output() isVisibleChange = new EventEmitter<boolean>();
     @Output() onClose = new EventEmitter<void>();
+    @Output() onCreateNew = new EventEmitter<void>();
+    @Output() onEditInvoice = new EventEmitter<any>();
 
     @ViewChild('invoiceGrid', { static: false }) invoiceGrid: DxDataGridComponent;
 
@@ -22,6 +24,7 @@ export class MiniBarListComponent implements OnInit {
     invoiceList: any[] = [];
     selectedInvoiceDetails: any[] = [];
     selectedInvoice: any = null;
+    selectedRowKeys: any[] = [];
 
     constructor(private resItemService: ResItemService) {
         const date = new Date();
@@ -59,9 +62,19 @@ export class MiniBarListComponent implements OnInit {
 
         this.resItemService.searchPayoutInvoices(criteria).subscribe(
             (data) => {
-                this.invoiceList = data;
+                if (data && data.length > 0) {
+                    const total = data.length;
+                    this.invoiceList = data.map((item: any, i: number) => ({
+                        ...item,
+                        displayIndex: total - i
+                    }));
+                } else {
+                    this.invoiceList = [];
+                }
                 this.selectedInvoiceDetails = [];
                 this.selectedInvoice = null;
+                this.selectedRowKeys = []; // Reset selection
+                // Removed imperative clearSelection as binding handles it
             },
             (err) => {
                 console.error(err);
@@ -87,10 +100,11 @@ export class MiniBarListComponent implements OnInit {
     }
 
     loadInvoiceDetails(invoiceId: number) {
-        // Assuming TypeId 20 for Minibar. backend getResourceItems joins detail on invoiceId.
-        this.resItemService.getResourceItems(20, invoiceId).subscribe(data => {
-            // Show only items with quantity > 0 (actual sales)
-            this.selectedInvoiceDetails = data.filter((item: any) => item.qty > 0);
+        this.resItemService.getPayoutDetailsByInvoice(invoiceId).subscribe(data => {
+            this.selectedInvoiceDetails = data;
+        }, err => {
+            console.error(err);
+            Notify.failure('Lỗi tải chi tiết hóa đơn');
         });
     }
 
@@ -116,8 +130,8 @@ export class MiniBarListComponent implements OnInit {
     }
 
     createNew() {
-        this.closePopup();
-        // Logic to open create screen
+        this.onCreateNew.emit();
+        // this.closePopup(); // Keep list open
     }
 
     printList() {
@@ -130,7 +144,13 @@ export class MiniBarListComponent implements OnInit {
             return;
         }
         if (confirm('Bạn có chắc chắn muốn hủy hóa đơn này?')) {
-            Notify.info('Chức năng hủy hóa đơn đang phát triển.');
+            this.resItemService.cancelInvoice(this.selectedInvoice.id).subscribe(() => {
+                Notify.success('Đã hủy hóa đơn thành công');
+                this.search();
+            }, err => {
+                console.error(err);
+                Notify.failure('Lỗi khi hủy hóa đơn');
+            });
         }
     }
 
@@ -143,7 +163,7 @@ export class MiniBarListComponent implements OnInit {
             Notify.warning('Vui lòng chọn hóa đơn để sửa.');
             return;
         }
-        Notify.info('Chức năng sửa hóa đơn đang phát triển.');
+        this.onEditInvoice.emit(this.selectedInvoice);
     }
 
     deleteInvoice() {
@@ -152,7 +172,13 @@ export class MiniBarListComponent implements OnInit {
             return;
         }
         if (confirm('Bạn có chắc chắn muốn xóa hóa đơn này?')) {
-            Notify.info('Chức năng xóa hóa đơn đang phát triển.');
+            this.resItemService.deleteInvoice(this.selectedInvoice.id).subscribe(() => {
+                Notify.success('Đã xóa hóa đơn thành công');
+                this.search();
+            }, err => {
+                console.error(err);
+                Notify.failure('Lỗi khi xóa hóa đơn');
+            });
         }
     }
 

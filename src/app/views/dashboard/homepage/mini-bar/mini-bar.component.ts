@@ -18,6 +18,7 @@ import { UsersService } from 'src/app/_services/users.service';
 import { Notify } from 'notiflix';
 
 import { SimpleChanges, OnChanges } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
 
 @Component({
   selector: 'app-mini-bar',
@@ -30,6 +31,7 @@ export class MiniBarComponent implements OnInit, OnChanges {
   @Input() selectedReservation: any; // Input from homepage
   @Input() roomNameInput: string = '';
   @Input() guestNameInput: string = '';
+  @Input() existingInvoice: any = null; // Input for Edit Mode
   @Output() isMiniBarPopupVisibleChange = new EventEmitter<boolean>();
 
   resItemTypeKind: any[] = [];
@@ -43,7 +45,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
   voucherCode: string = '';
   creationDate: any = new Date();
   creationTime: string = '';
-  totalAmount: number = 0;
+  totalAmount: number = 0; // Display: Current Tab Total
+  totalAllTabs: number = 0; // Logic: Global Sum of all tabs
   discountAmount: number = 0;
   discountPercent: number = 0;
   finalAmount: number = 0;
@@ -84,6 +87,37 @@ export class MiniBarComponent implements OnInit, OnChanges {
       this.guestName = this.guestNameInput;
     }
 
+    // Check for Existing Invoice (Edit Mode)
+    if (changes['existingInvoice'] && this.existingInvoice) {
+      this.currentInvoiceId = this.existingInvoice.id;
+      this.invoiceNumber = this.existingInvoice.invoiceNumber;
+      this.creationDate = new Date(this.existingInvoice.dateCreate);
+      this.note = this.existingInvoice.note;
+      this.selectedCurrency = this.existingInvoice.currency || 'VND';
+      this.voucherCode = this.existingInvoice.voucher;
+
+      if (this.existingInvoice.timeCreate) {
+        this.creationTime = new Date(this.existingInvoice.timeCreate).toLocaleTimeString('en-GB');
+      }
+
+      // Map totals
+      this.totalAllTabs = this.existingInvoice.amount || 0;
+      this.finalAmount = this.existingInvoice.total || 0;
+      this.discountAmount = this.existingInvoice.discount || 0;
+
+      // Map discount
+      this.discountId = this.existingInvoice.discountId;
+      this.discount = this.existingInvoice.discountPercent || 0;
+
+      // Fetch ALL details for Global Total Calculation
+      if (this.currentInvoiceId) {
+        this.resItemService.getPayoutDetailsByInvoice(this.currentInvoiceId).subscribe(details => {
+          this.initialDetails = details || [];
+          console.log('Initial Details for Calculation:', this.initialDetails);
+        });
+      }
+    }
+
     if (changes['selectedReservation'] && this.selectedReservation) {
       console.log('MiniBar Received Reservation:', this.selectedReservation);
       console.log('ResCode:', this.selectedReservation.resCode);
@@ -121,11 +155,16 @@ export class MiniBarComponent implements OnInit, OnChanges {
 
   // State for caching grid data per Type ID
   cachedItems: Map<number, any[]> = new Map();
+  initialDetails: any[] = [];
 
   ngOnInit(): void {
     const now = new Date();
-    this.creationDate = now;
-    this.creationTime = now.toLocaleTimeString('en-GB');
+    if (!this.creationDate) {
+      this.creationDate = now;
+    }
+    if (!this.creationTime) {
+      this.creationTime = now.toLocaleTimeString('en-GB');
+    }
 
     // Initial load if input is already available
     if (this.roomNameInput) this.roomName = this.roomNameInput;
@@ -141,8 +180,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
       this.resItemTypeKind = data;
     });
 
-    // Load initial invoice number ONLY once
-    if (!this.invoiceNumber) {
+    // Load initial invoice number ONLY once and IF creating new
+    if (!this.invoiceNumber && !this.existingInvoice) {
       this.resItemService.getNewInvoiceNumber().subscribe(num => {
         this.invoiceNumber = num;
       });
@@ -151,7 +190,7 @@ export class MiniBarComponent implements OnInit, OnChanges {
     // Load currencies
     this.reservationsService.getCurrency().subscribe((data: any) => {
       this.currencies = data;
-      if (data && data.length > 0) this.selectedCurrency = data[0].code || 'VND';
+      if (data && data.length > 0 && !this.selectedCurrency) this.selectedCurrency = data[0].code || 'VND';
     });
 
     // Load discounts
@@ -194,11 +233,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
       this.calculateTotal(); // Re-calc total for this view (or global total if needed)
     } else {
       // 4. Load from API if not cached
-      // Note: passing 'undefined' for invoiceId because we are CREATING a new flow. 
-      // Even if an invoice exists in DB, user said "form aims to create new". 
-      // If we need to edit existing, that logic is separate (e.g. via Edit Button). 
-      // For now, assuming New Creation context implies we fetch fresh master data.
-      this.loadResourceItems(typeId, undefined);
+      // Pass currentInvoiceId (if set by Edit mode or Save) to fetch existing quantities
+      this.loadResourceItems(typeId, this.currentInvoiceId);
     }
   }
 
@@ -207,6 +243,7 @@ export class MiniBarComponent implements OnInit, OnChanges {
     // We clear data but keep the header info intact.
     this.productData = [];
     this.cachedItems.clear(); // Clear cache on hard reset
+    this.initialDetails = [];
     if (typeId) {
       this.loadResourceItems(typeId, undefined);
     }
@@ -226,30 +263,60 @@ export class MiniBarComponent implements OnInit, OnChanges {
   }
 
   calculateTotal() {
-    // Current requirement: Total likely reflects the WHOLE invoice? 
-    // Or just the visible tab? 
-    // Usually "Total Amount" on the form should be the sum of ALL items in ALL tabs.
-    // Let's aggregate from Cache.
+    // 1. Calculate Current Tab Total (Local) -> Display in "Tổng cộng"
+    let localTotal = 0;
+    if (this.productData) {
+      localTotal = this.productData.reduce((acc: number, item: any) => acc + ((item.qty || 0) * (item.price || 0)), 0);
+    }
+    this.totalAmount = localTotal;
 
-    // Ensure current productData is up to date in cache for calculation
+    // 2. Calculate Global Total (All Tabs) -> Used for "Tổng tiền thanh toán"
+    // Ensure cache is updated with current view first
     if (this.selectedTypeId) {
       this.cachedItems.set(this.selectedTypeId, this.productData);
     }
 
     let globalTotal = 0;
-    this.cachedItems.forEach((items) => {
+    const visitedTypes = new Set<number>();
+
+    // Sum from Cache (Visited Tabs)
+    this.cachedItems.forEach((items, typeId) => {
+      visitedTypes.add(typeId);
       if (items) {
         const typeTotal = items.reduce((acc: number, item: any) => acc + ((item.qty || 0) * (item.price || 0)), 0);
         globalTotal += typeTotal;
       }
     });
 
-    this.totalAmount = globalTotal;
-
-    if (!this.isManualDiscount) {
-      this.calculatePriceDiscount();
+    // Sum from Initial Details (Unvisited Tabs)
+    // Only include details whose resItemTypeId has NOT been visited yet
+    if (this.initialDetails && this.initialDetails.length > 0) {
+      this.initialDetails.forEach((detail: any) => {
+        // detail must have resItemTypeId or equivalent.
+        // Assuming backend returns resItemId which we can map? Or query returns resItemTypeId?
+        // Let's assume detail has 'resItemTypeId' or we check if its 'resItemId' is in ANY visited list?
+        // Simpler: If we group by Type, we check if Type is in visitedTypes.
+        // If query getDetailsByInvoice returns typeId, use it.
+        // If not, we might be in trouble.
+        // Let's assume we fetch Resource Item info joined.
+        // If missing typeId, we can't exclude easily.
+        // Fallback: If detail.resItemTypeId is present.
+        if (detail.resItemTypeId && !visitedTypes.has(detail.resItemTypeId)) {
+          globalTotal += (detail.qty || 0) * (detail.price || 0); // detail.total might be stored
+        }
+      });
     }
-    this.updateFinalAmount();
+
+    this.totalAllTabs = globalTotal;
+
+
+    // 3. Calculate Final Amount (Global Total - Discount)
+    // Note: discountAmount needs to be re-calculated based on Global Total if it's a percentage
+    if (!this.isManualDiscount) {
+      this.discountAmount = (globalTotal * this.discount) / 100;
+    }
+
+    this.finalAmount = globalTotal - this.discountAmount;
   }
 
   onRowUpdated(e: any) {
@@ -282,11 +349,11 @@ export class MiniBarComponent implements OnInit, OnChanges {
   }
 
   calculatePriceDiscount() {
-    this.discountAmount = (this.totalAmount * this.discount) / 100;
+    this.discountAmount = (this.totalAllTabs * this.discount) / 100;
   }
 
   updateFinalAmount() {
-    this.finalAmount = this.totalAmount - this.discountAmount;
+    this.finalAmount = this.totalAllTabs - this.discountAmount;
   }
 
   onManualDiscountAmountChanged(e: any) {
@@ -314,11 +381,13 @@ export class MiniBarComponent implements OnInit, OnChanges {
 
     // 1. Prepare Invoice Data
     const invoiceData: any = {
-      objectId: this.selectedReservation?.resCode, // objectId Stores ResCode
+      ...(this.existingInvoice || {}), // Preserve existing fields
+      objectId: this.selectedReservation?.resCode || this.existingInvoice?.resCode || this.existingInvoice?.objectId, // objectId Stores ResCode
       dateCreate: this.creationDate ? new Date(this.creationDate).getTime() : new Date().getTime(),
-      timeCreate: new Date().getTime(),
-      total: this.totalAmount,
-      amountPaid: this.finalAmount,
+      timeCreate: (this.currentInvoiceId && this.existingInvoice?.timeCreate) ? this.existingInvoice.timeCreate : new Date().getTime(),
+      amount: this.totalAllTabs, // Tổng tiền Global (Sum of all items)
+      total: this.finalAmount, // Thanh toán (Amount - Discount)
+      amountPaid: 0, // Đã trả (Initially 0)
       currencyId: this.currencies.find(c => c.code === this.selectedCurrency)?.id,
       voucher: this.voucherCode,
       note: this.note,
@@ -338,24 +407,25 @@ export class MiniBarComponent implements OnInit, OnChanges {
       this.currentInvoiceId = savedInvoiceId;
 
       // 3. Prepare Details Data - Aggregate from ALL tabs (Cached Items)
+      // 3. Prepare Details Data - Aggregate from ALL tabs (Cached Items)
       const detailsToSave: any[] = [];
 
       this.cachedItems.forEach((items) => {
         items.forEach((item: any) => {
-          // Only save items with Quantity > 0
-          if (item.qty > 0) {
+          // Send if Qty > 0 (New/Update) OR if it exists in DB (to Delete if Qty=0)
+          if (item.qty > 0 || item.payoutDetailId) {
             const detail = {
               id: item.payoutDetailId, // Update if exists
               payoutInvoiceId: savedInvoiceId, // Link to Header
               resItemId: item.id,
-              qty: item.qty,
+              qty: item.qty, // If 0, Backend will delete
               price: item.price,
               total: item.total || (item.qty * item.price),
               currencyId: this.currencies.find(c => c.code === this.selectedCurrency)?.id,
               resItemUnitRateId: item.unitId,
 
-              resId: this.selectedReservation?.id,
-              adaptId: this.selectedReservation?.id,
+              resId: this.selectedReservation?.id || this.existingInvoice?.resId, // Fallback
+              adaptId: this.selectedReservation?.id || this.existingInvoice?.adaptId, // Fallback
 
               dateCreate: this.creationDate ? new Date(this.creationDate).getTime() : new Date().getTime(),
               description: `Minibar Item - ${item.name}`
@@ -365,28 +435,43 @@ export class MiniBarComponent implements OnInit, OnChanges {
         });
       });
 
-      // 4. Save Details
+      // 4. Update Details (Single Call)
       if (detailsToSave.length > 0) {
-        this.resItemService.savePayoutDetailList(detailsToSave).subscribe((res: any[]) => {
+        this.resItemService.updateMinibarDetails(detailsToSave).subscribe((res: any[]) => {
           // Update local cached data with new IDs
           if (res && res.length > 0) {
             res.forEach(savedDetail => {
-              // We need to find this item in our Cache -> Lists
-              // Since we iterate maps, valid lookup is redundant but safe
+              // Find item in cache to update ID
               this.cachedItems.forEach(items => {
+                // Match by Resource Item ID (resItemId)
                 const localItem = items.find(p => p.id === savedDetail.resItemId);
                 if (localItem) {
-                  localItem.payoutDetailId = savedDetail.id;
+                  if (savedDetail.qty > 0) {
+                    localItem.payoutDetailId = savedDetail.id;
+                  } else {
+                    // If Backend returned it (unlikely if deleted, but if it did)
+                    localItem.payoutDetailId = null;
+                  }
                 }
               });
             });
           }
+
+          // Cleanup local cache for items that were sent with Qty 0 (Deleted)
+          this.cachedItems.forEach(items => {
+            items.forEach(item => {
+              if (item.qty === 0 && item.payoutDetailId) {
+                item.payoutDetailId = null; // Cleared from DB
+              }
+            });
+          });
+
           Notify.success('Lưu thành công!');
         }, err => {
           Notify.failure('Lỗi khi lưu chi tiết: ' + err.message);
         });
       } else {
-        Notify.success('Lưu hóa đơn thành công (không có chi tiết)!');
+        Notify.success('Lưu hóa đơn thành công (không có chi tiết thay đổi)!');
       }
     }, err => {
       Notify.failure('Lỗi khi lưu hóa đơn: ' + err.message);

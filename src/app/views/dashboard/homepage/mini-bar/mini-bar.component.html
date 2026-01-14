@@ -1,5 +1,6 @@
-<dx-popup [(visible)]="isMiniBarPopupVisible" [showTitle]="true" title="Tạo hóa đơn - Mini bar" [width]="1200"
-  [height]="610" [dragEnabled]="true" [closeOnOutsideClick]="false" (onHiding)="onClose()">
+<dx-popup [(visible)]="isMiniBarPopupVisible" [showTitle]="true"
+  [title]="existingInvoice ? 'Cập nhật hóa đơn - Mini bar' : 'Tạo hóa đơn - Mini bar'" [width]="1200" [height]="610"
+  [dragEnabled]="true" [closeOnOutsideClick]="false" (onHiding)="onClose()">
   <div class="d-flex mt-2 miniBar">
     <div class="w-auto border p-2 me-1" style="border-radius: 4px;">
       <div class="d-flex">
@@ -11,7 +12,7 @@
       <label class="mt-2 fw-bold">Loại dịch vụ</label>
       <dx-data-grid [dataSource]="resItemType" [height]="475" [width]="300" [showBorders]="true"
         (onSelectionChanged)="onServiceTypeChanged($event)" [selection]="{ mode: 'single' }">
-        <dxi-column dataField="code" caption="Mã" width="50"></dxi-column>
+        <dxi-column dataField="code" caption="Mã" width="60"></dxi-column>
         <dxi-column dataField="name" caption="Tên loại mặt hàng"></dxi-column>
       </dx-data-grid>
     </div>
@@ -116,7 +117,7 @@
         <dx-data-grid [dataSource]="productData" [showBorders]="true" [showRowLines]="true" [columnAutoWidth]="true"
           (onRowUpdated)="onRowUpdated($event)" [height]="237">
           <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
-          <dxi-column dataField="code" caption="Mã" width="50" [allowEditing]="false"></dxi-column>
+          <dxi-column dataField="code" caption="Mã" width="60" [allowEditing]="false"></dxi-column>
           <dxi-column dataField="name" caption="Tên hàng" [allowEditing]="false"></dxi-column>
           <dxi-column dataField="unitName" caption="ĐVT" [allowEditing]="false"></dxi-column>
 

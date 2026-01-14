@@ -11,11 +11,12 @@
                             style="height: 100%; min-height: 0;" [showRowLines]="true" [showColumnLines]="true"
                             [focusedRowEnabled]="true" (onSelectionChanged)="onInvoiceSelect($event)"
                             [columnAutoWidth]="false" [allowColumnResizing]="true" [wordWrapEnabled]="true"
-                            [scrolling]="{ showScrollbar: 'always', useNative: true }" keyExpr="id">
+                            [scrolling]="{ showScrollbar: 'always', useNative: true }" keyExpr="id"
+                            [(selectedRowKeys)]="selectedRowKeys">
                             <dxo-selection mode="single"></dxo-selection>
                             <dxo-scrolling mode="virtual" showScrollbar="always" useNative="true"></dxo-scrolling>
 
-                            <dxi-column dataField="id" caption="#" [width]="50" [fixed]="true"></dxi-column>
+                            <dxi-column dataField="displayIndex" caption="#" [width]="50" [fixed]="true"></dxi-column>
                             <dxi-column dataField="invoiceNumber" caption="Số phiếu" [width]="100"
                                 [fixed]="true"></dxi-column>
                             <dxi-column dataField="voucher" caption="" [width]="80" [fixed]="true"></dxi-column>
@@ -67,11 +68,11 @@
                             <dxi-column dataField="itemName" caption="Tên mặt hàng" [width]="210"></dxi-column>
                             <dxi-column dataField="unitName" caption="Đơn vị" [width]="60"></dxi-column>
                             <dxi-column dataField="price" caption="Giá tiền" format="#,##0" [width]="100"></dxi-column>
-                            <dxi-column dataField="qty" caption="Số lượng" [width]="60"></dxi-column>
+                            <dxi-column dataField="qty" caption="Số lượng" [width]="70"></dxi-column>
                             <!-- Calculate total: price * qty -->
                             <dxi-column caption="Thành tiền" [calculateCellValue]="calculateDetailTotal" format="#,##0"
                                 [width]="100"></dxi-column>
-                            <dxi-column dataField="note" caption="Ghi chú" [width]="200"></dxi-column>
+                            <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
                         </dx-data-grid>
                     </div>
                 </div>

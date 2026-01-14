@@ -55,8 +55,16 @@ export class ResItemService {
     return this.http.post<any>(API_PATH + '/payout/savepayoutdetaillist', payoutDetails, httpOptions);
   }
 
+  updateMinibarDetails(payoutDetails: any[]): Observable<any> {
+    return this.http.post<any>(API_PATH + '/payout/updateMinibarDetails', payoutDetails, httpOptions);
+  }
+
   getUnits(): Observable<any[]> {
     return this.http.get<any[]>(this.baseURL + 'getUnit', httpOptions);
+  }
+
+  getPayoutDetailsByInvoice(invoiceId: number): Observable<any[]> {
+    return this.http.get<any[]>(API_PATH + `/payout/getDetailsByInvoice?invoiceId=${invoiceId}`, httpOptions);
   }
   savePayoutInvoice(payoutInvoice: any): Observable<any> {
     return this.http.post<any>(API_PATH + '/payout/savepayoutinvoice', payoutInvoice, httpOptions);
@@ -78,5 +86,17 @@ export class ResItemService {
 
   searchPayoutInvoices(criteria: any): Observable<any[]> {
     return this.http.post<any[]>(API_PATH + '/payout/search', criteria, httpOptions);
+  }
+
+  deleteInvoice(id: number): Observable<any> {
+    return this.http.post<any>(`${API_PATH}/payout/deleteInvoice?id=${id}`, {}, httpOptions);
+  }
+
+  cancelInvoice(id: number): Observable<any> {
+    return this.http.post<any>(`${API_PATH}/payout/cancelInvoice?id=${id}`, {}, httpOptions);
+  }
+
+  deletePayoutDetail(id: number): Observable<any> {
+    return this.http.post<any>(`${API_PATH}/payout/deleteDetail?id=${id}`, {}, httpOptions);
   }
 }

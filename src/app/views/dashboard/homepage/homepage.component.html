@@ -142,8 +142,10 @@
 
 <app-res-detail [isDetailPopupVisible]="isDetailPopupVisible" [detailReservation]="detailReservation"
   (closeDetailPopup)="closeDetailPopup()"></app-res-detail>
-<app-mini-bar *ngIf="isMiniBarPopupVisible" [(isMiniBarPopupVisible)]="isMiniBarPopupVisible"
-  [selectedReservation]="selectedReservation" [roomNameInput]="miniBarRoomName"
-  [guestNameInput]="miniBarGuestName"></app-mini-bar>
+<app-mini-bar *ngIf="isMiniBarPopupVisible" [selectedReservation]="selectedReservation"
+  [isMiniBarPopupVisible]="isMiniBarPopupVisible" (isMiniBarPopupVisibleChange)="onMiniBarPopupClose($event)"
+  [roomNameInput]="miniBarRoomName" [guestNameInput]="miniBarGuestName"
+  [existingInvoice]="miniBarInvoiceData"></app-mini-bar>
 <app-mini-bar-list *ngIf="isMiniBarListPopupVisible" [(isVisible)]="isMiniBarListPopupVisible"
-  [selectedReservation]="selectedReservation"></app-mini-bar-list>
+  [selectedReservation]="selectedReservation" (onCreateNew)="openMiniBarPopupFromList()"
+  (onEditInvoice)="openMiniBarPopupFromList($event)"></app-mini-bar-list>

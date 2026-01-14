@@ -5,6 +5,7 @@ import {
   Renderer2,
   ElementRef,
   HostListener,
+  ViewChild
 } from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -20,6 +21,7 @@ import { CheckoutService } from 'src/app/_services/checkout.service';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { RouterService } from 'src/app/_services/router.service';
 import { ReservationStateService } from 'src/app/_services/reservationState.service';
+import { MiniBarListComponent } from './mini-bar/mini-bar-list/mini-bar-list.component';
 interface Floor {
   id: number | string;
   name: string;
@@ -44,6 +46,9 @@ export class HomepageComponent implements AfterViewInit {
   allEvents: any[] = [];
   roomsList: any[] = [];
   floorList: Floor[] = [];
+  miniBarInvoiceData: any = null; // Data for Minibar Edit Mode
+  @ViewChild(MiniBarListComponent) miniBarListComponent!: MiniBarListComponent;
+
   private lastClickedEventId: string | null = null; // dùng để mô phỏng double click
   private lastClickTime = 0; // thời điểm click trước
   private clickTimer: any = null; // nếu muốn chuyển sang mô hình timeout
@@ -362,15 +367,12 @@ export class HomepageComponent implements AfterViewInit {
 
         args.row.html = `
   <div class="d-flex align-items-center text-nowrap">
-    <div style="box-sizing:border-box; width: ${this.ROOM_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
-      r.name
-    }">${r.name}</div>
-    <div style="box-sizing:border-box; width: ${this.ROOMTYPE_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
-      r.type ?? ''
-    }">${r.type ?? ''}</div>
-    <div style="box-sizing:border-box; width: ${this.STATUS_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate text-capitalize" title="${r.status ?? ''}">${
-          r.status ?? ''
-        }</div>
+    <div style="box-sizing:border-box; width: ${this.ROOM_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.name
+          }">${r.name}</div>
+    <div style="box-sizing:border-box; width: ${this.ROOMTYPE_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.type ?? ''
+          }">${r.type ?? ''}</div>
+    <div style="box-sizing:border-box; width: ${this.STATUS_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate text-capitalize" title="${r.status ?? ''}">${r.status ?? ''
+          }</div>
   </div>
 `;
       },
@@ -1780,5 +1782,21 @@ export class HomepageComponent implements AfterViewInit {
   // Hàm đóng modal
   closeServicePopup(): void {
     this.isServicePopupVisible = false; // Đóng modal
+  }
+
+  openMiniBarPopupFromList(invoiceData: any = null) {
+    this.miniBarInvoiceData = invoiceData;
+    this.isMiniBarPopupVisible = true;
+  }
+
+  onMiniBarPopupClose(isVisible: boolean) {
+    this.isMiniBarPopupVisible = isVisible;
+    if (!isVisible) {
+      this.miniBarInvoiceData = null; // Reset data on close to prevent stale state
+      // Popup closed, refresh list if it's visible
+      if (this.miniBarListComponent) {
+        this.miniBarListComponent.search();
+      }
+    }
   }
 }
