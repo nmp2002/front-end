@@ -57,9 +57,29 @@ export class AuthInterceptor implements HttpInterceptor {
       this.authService.logOut();
       return throwError(null);
     } else if (err.status === 400) {
-      return throwError(err);
+      // Trả lại lỗi gốc nhưng cố gắng lấy thông điệp từ backend (messageResponse)
+      const backend = err?.error;
+      const message = (backend && (backend.messageResponse || backend.message)) || err.message;
+      const enriched = new HttpErrorResponse({
+        error: { ...backend, message },
+        headers: err.headers,
+        status: err.status,
+        statusText: err.statusText,
+        url: err.url ?? undefined
+      });
+      return throwError(enriched);
     } else {
-      return throwError(new HttpErrorResponse({ error: 'Đã có lỗi xảy ra', status: 403 }));
+      // Không tạo lỗi giả 403; giữ nguyên status và surface messageResponse nếu có
+      const backend = err?.error;
+      const message = (backend && (backend.messageResponse || backend.message)) || err.message || 'Đã có lỗi xảy ra';
+      const enriched = new HttpErrorResponse({
+        error: { ...backend, message },
+        headers: err.headers,
+        status: err.status,
+        statusText: err.statusText,
+        url: err.url ?? undefined
+      });
+      return throwError(enriched);
     }
   }
 }

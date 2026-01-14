@@ -1,6 +1,9 @@
 {
   "name": "ttisv_web",
   "version": "4.1.0",
+   "buildCommand": "npm run build",
+  "outputDirectory": "dist/ttisv_web",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }],
   "config": {
     "coreui_library_short_version": "4.1",
     "coreui_library_docs_url": "https://coreui.io/angular/docs/"
@@ -123,4 +126,5 @@
     "node": "^14.15.0 || >=16.10.0",
     "npm": ">= 6"
   }
+  
 }

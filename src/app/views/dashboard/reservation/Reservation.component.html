@@ -1484,11 +1484,13 @@
   <dx-button
     class="ms-2 btn-sm"
     text="Cập nhật"
+    [disabled]="flgView === 1"
     (onClick)="onCapNhat(false)"
   ></dx-button>
   <dx-button
     class="ms-2 btn-sm"
     text="Cập nhật và thoát"
+    [disabled]="flgView === 1"
     (onClick)="onCapNhat(true)"
   >
   </dx-button>
@@ -1534,6 +1536,7 @@
 <app-rackrate
   *ngIf="popupVisible"
   [popupVisible]="popupVisible"
+  [flgView]="flgView"
   [isUpdate]="isUpdate"
   (close)="closeRackRateDialog()"
   (dataUpdated)="onRackRateUpdated($event)"
@@ -1556,6 +1559,7 @@
 <app-deposit-modal
   *ngIf="showDepositDialog"
   [showDepositDialog]="showDepositDialog"
+  [flgView]="flgView"
   [customerName]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.firstName || '' : ''"
   [address]="form.get('guests')?.value?.length ? form.get('guests')?.value?.[0]?.address || '' : ''"
   [roomId]="form.get('roomId')?.value"

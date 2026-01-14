@@ -20,6 +20,7 @@ import Swal from 'sweetalert2';
 })
 export class RackRateComponent implements OnInit {
   @Input() popupVisible = false;
+  @Input() flgView: number = 0;
   @Input() arrivalDate!: Date;
   @Input() rateTypeId!: number;
   @Input() isUpdate: boolean = false;
@@ -264,6 +265,7 @@ export class RackRateComponent implements OnInit {
   }
 
   onVatChanged(checked: boolean) {
+    if (this.flgView === 1) return;
     const vatValue = checked ? 1 : 0;
     this.rackRateForm.get('vat')?.setValue(vatValue);
 
@@ -282,6 +284,7 @@ export class RackRateComponent implements OnInit {
     this.dataUpdated.emit(this.rackRateDetails);
   }
   onServiceChanged(checked: boolean) {
+    if (this.flgView === 1) return;
     const serviceValue = checked ? 1 : 0;
     // Cập nhật toàn bộ bảng
     this.rackRateDetails = this.rackRateDetails.map((row) => ({
@@ -338,6 +341,7 @@ export class RackRateComponent implements OnInit {
 
   // Khi nhấn "Cập nhật giá"
   onUpdatePrice() {
+    if (this.flgView === 1) return;
     const updatedPrice = this.newCost; // Lấy giá mới từ input
     if (!this.selectedRows || this.selectedRows.length === 0) {
       console.warn('⚠️ Chưa chọn dòng nào!');
@@ -386,6 +390,7 @@ export class RackRateComponent implements OnInit {
     // (Tùy chọn) Nếu bạn có các field khác tính theo nightRate thì tính ở đây
   }
   onCellValueChanged(event: any) {
+    if (this.flgView === 1) return;
     const { data, column, value } = event;
 
     if (column.dataField === 'nightRate') {
@@ -479,6 +484,15 @@ export class RackRateComponent implements OnInit {
   }
 
   onUpdate() {
+    if (this.flgView === 1) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Chế độ chỉ xem',
+        text: 'Tab này đang bị khóa để tránh sửa đồng thời. Không thể cập nhật giá phòng.',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
     // console.log('🚀 Cập nhật dữ liệu RackRate:', this.rackRateDetails);
 
     // Tính tổng giá và số đêm

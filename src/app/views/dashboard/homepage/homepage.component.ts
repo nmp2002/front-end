@@ -4,6 +4,7 @@ import {
   ViewEncapsulation,
   Renderer2,
   ElementRef,
+  HostListener,
 } from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -34,7 +35,6 @@ export class HomepageComponent implements AfterViewInit {
   isMiniBarPopupVisible = false;
   miniBarRoomName: string = '';
   miniBarGuestName: string = '';
-  lastClickTime = 0;
   detailReservation: any = {};
   dp: DayPilot.Scheduler;
   selectedDate: string | number | Date = new Date();
@@ -44,6 +44,10 @@ export class HomepageComponent implements AfterViewInit {
   allEvents: any[] = [];
   roomsList: any[] = [];
   floorList: Floor[] = [];
+  private lastClickedEventId: string | null = null; // dùng để mô phỏng double click
+  private lastClickTime = 0; // thời điểm click trước
+  private clickTimer: any = null; // nếu muốn chuyển sang mô hình timeout
+  private readonly DOUBLE_CLICK_DELAY = 300; // ms
   skipRoomSelect = false;
   suppressRoomSelect = false;
   suppressFloorSelect = false; // Thêm biến cờ để ngăn onFloorChanged
@@ -68,6 +72,15 @@ export class HomepageComponent implements AfterViewInit {
     { label: 'Vacant Ready', color: '#ffffff', count: 9 },
   ];
   injector: any;
+
+  // Consistent widths for row header columns
+  // Base widths (Room column reduced from 60px to 40px per request)
+  private readonly ROOM_COL_W = 40; // px (was 60)
+  private readonly ROOMTYPE_COL_W = 50; // px
+  // Status column already shrunk earlier (56px → 38px)
+  private readonly STATUS_COL_W = 38; // px (was 56)
+  // Update aggregate header width accordingly (40 + 56 + 38 = 134)
+  private readonly ROW_HEADER_W = this.ROOM_COL_W + this.ROOMTYPE_COL_W + this.STATUS_COL_W; // 134
 
   constructor(
     private reservationsService: ReservationsService,
@@ -133,9 +146,9 @@ export class HomepageComponent implements AfterViewInit {
       div,
       'innerHTML',
       `<div style="margin-top: 44px" class="d-flex align-items-center text-nowrap">
-        <div style="width: 49px; height: 30px" class="d-flex align-items-center px-2 border fw-semibold text-truncate" title="Room">Room</div>
-        <div style="width: 59px; height: 30px" class="d-flex align-items-center px-2 border fw-semibold text-truncate" title="RoomType">RoomType</div>
-        <div style="height: 30px" class="text-truncate flex-fill px-2 border text-capitalize" title="Status"></div>
+        <div style="box-sizing:border-box; width: ${this.ROOM_COL_W}px; height: 30px" class="d-flex align-items-center px-2 border-end fw-semibold text-truncate" title="R#">R#</div>
+        <div style="box-sizing:border-box; width: ${this.ROOMTYPE_COL_W}px; height: 30px" class="d-flex align-items-center px-2 border-end fw-semibold text-truncate" title="RT">RT</div>
+        <div style="box-sizing:border-box; width: ${this.STATUS_COL_W}px; height: 30px" class="d-flex align-items-center px-2 border-end fw-semibold text-truncate text-capitalize" title="Sts">Sts</div>
       </div>`
     );
     this.renderer.appendChild(corner, div);
@@ -342,19 +355,22 @@ export class HomepageComponent implements AfterViewInit {
         }
       },
 
-      rowHeaderWidth: 159,
+      rowHeaderWidth: this.ROW_HEADER_W,
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
       onBeforeRowHeaderRender: (args) => {
         const r = args.row.data as any;
 
         args.row.html = `
   <div class="d-flex align-items-center text-nowrap">
-    <div style="width: 50px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.name
-          }">${r.name}</div>
-    <div style="width: 60px" class="d-flex align-items-center px-2 border-end text-truncate" title="${r.type ?? ''
-          }">${r.type ?? ''}</div>
-    <div class="text-truncate text-capitalize" title="${r.status ?? ''}">${r.status ?? ''
-          }</div>
+    <div style="box-sizing:border-box; width: ${this.ROOM_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
+      r.name
+    }">${r.name}</div>
+    <div style="box-sizing:border-box; width: ${this.ROOMTYPE_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate" title="${
+      r.type ?? ''
+    }">${r.type ?? ''}</div>
+    <div style="box-sizing:border-box; width: ${this.STATUS_COL_W}px" class="d-flex align-items-center px-2 border-end text-truncate text-capitalize" title="${r.status ?? ''}">${
+          r.status ?? ''
+        }</div>
   </div>
 `;
       },
@@ -946,6 +962,27 @@ export class HomepageComponent implements AfterViewInit {
     }
 
     // console.log('Selected full reservation:', this.selectedReservation);
+
+    // Mô phỏng double click (giữ nguyên tuỳ chọn): click 2 lần nhanh
+    const now = Date.now();
+    if (this.lastClickedEventId === eventId && now - this.lastClickTime < this.DOUBLE_CLICK_DELAY) {
+      this.onReservationDoubleClick(args);
+      this.lastClickedEventId = null;
+    } else {
+      this.lastClickedEventId = eventId;
+      this.lastClickTime = now;
+    }
+  }
+
+  // Bắt phím Enter toàn cục: nếu đã chọn một event thì mở popup chi tiết
+  @HostListener('document:keydown', ['$event'])
+  handleKeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter') {
+      if (this.selectedEventData) {
+        this.onReservationDoubleClick({ e: { data: this.selectedEventData } });
+        event.preventDefault();
+      }
+    }
   }
   // Xử lý double click event để mở popup chi tiết
   onReservationDoubleClick(args: any): void {
@@ -1139,6 +1176,228 @@ export class HomepageComponent implements AfterViewInit {
     }
   }
 
+  // Checkout toàn bộ group (đoàn)
+  async onGroupCheckoutFromHomepage(event: DayPilot.Event) {
+    try {
+      const data = event?.data || {};
+      const res = data.reservationData || this.selectedReservation;
+      // Tìm groupResId từ nhiều nguồn
+      let groupResId: number | null = null;
+      const direct = res?.groupResId;
+      const g1 = data?.groupsInfo?.id ?? data?.groupsInfo?.groupResId ?? res?.groupsInfo?.id ?? res?.groupsInfo?.groupResId;
+      const g2 = data?.groupData?.id ?? data?.groupData?.groupResId ?? res?.groupData?.id ?? res?.groupData?.groupResId;
+      if (typeof direct === 'number' && direct > 0) groupResId = Number(direct);
+      else if (g1 && Number(g1) > 0) groupResId = Number(g1);
+      else if (g2 && Number(g2) > 0) groupResId = Number(g2);
+
+      if (!groupResId) {
+        await Swal.fire({ icon: 'info', title: 'Thiếu thông tin', text: 'Không xác định được groupId để checkout.' });
+        return;
+      }
+
+      const confirm = await Swal.fire({
+        icon: 'question',
+        title: 'Xác nhận trả phòng đoàn',
+        text: `Bạn có chắc muốn checkout toàn bộ group (ID = ${groupResId}) không?`,
+        showCancelButton: true,
+        confirmButtonText: 'Checkout đoàn',
+        cancelButtonText: 'Huỷ'
+      });
+      if (!confirm.isConfirmed) return;
+
+      this.checkoutService.checkoutGroup(groupResId).subscribe({
+        next: async (resp: any) => {
+          await Swal.fire({ icon: 'success', title: 'Thành công', text: resp?.message || 'Checkout group thành công.' });
+          this.loadSchedulerData();
+        },
+        error: async (err: any) => {
+          const message = err?.error?.message || err?.message || 'Checkout group thất bại.';
+          if (err?.status === 409) {
+            await Swal.fire({ icon: 'warning', title: 'Không thể checkout đoàn', text: message });
+          } else {
+            await Swal.fire({ icon: 'error', title: 'Lỗi', text: message });
+          }
+        }
+      });
+    } catch (e) {
+      console.error('Group checkout error:', e);
+      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi khi checkout nhóm.' });
+    }
+  }
+
+  private isHomepageCheckInAllowed(reservation: any): boolean {
+    try {
+      const resCode = Number(reservation?.resCode || reservation?.id);
+      if (!resCode) return false;
+
+      const status = Number(reservation?.status);
+      // Đã In-house thì không cần check-in nữa
+      if (status === 3) return false;
+
+      const arrivalDateRaw = reservation?.arrivalDate;
+      if (!arrivalDateRaw) return false;
+
+      const arrival = new Date(arrivalDateRaw);
+      if (isNaN(arrival.getTime())) return false;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      arrival.setHours(0, 0, 0, 0);
+
+      // Logic giống Reservation: không cho check-in khi ngày đến > hôm nay
+      return arrival.getTime() <= today.getTime();
+    } catch {
+      return false;
+    }
+  }
+
+  private isHomepagePaymentAllowed(reservation: any): boolean {
+    try {
+      const resCode = Number(reservation?.resCode || reservation?.id);
+      if (!resCode) return false;
+      // Chỉ cho thanh toán khi đã check-in (In House)
+      return Number(reservation?.status) === 3;
+    } catch {
+      return false;
+    }
+  }
+
+  private isHomepageRestoreCheckInAllowed(reservation: any): boolean {
+    try {
+      const resCode = Number(reservation?.resCode || reservation?.id);
+      if (!resCode) return false;
+
+      const status = Number(reservation?.status);
+      // Phải đang ở trạng thái In House (status = 3)
+      if (status !== 3) return false;
+
+      const arrivalDateRaw = reservation?.arrivalDate;
+      if (!arrivalDateRaw) return false;
+
+      const arrival = new Date(arrivalDateRaw);
+      if (isNaN(arrival.getTime())) return false;
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      arrival.setHours(0, 0, 0, 0);
+
+      // Chỉ cho khôi phục khi chưa qua ngày đến (tức là hôm nay <= ngày đến)
+      return today.getTime() <= arrival.getTime();
+    } catch {
+      return false;
+    }
+  }
+
+  // Check-in từ menu chuột phải (làm tương tự Reservation: tick check-in + Cập nhật)
+  async onCheckInFromHomepage(event: DayPilot.Event) {
+    try {
+      const data: any = event?.data || {};
+      const res: any = data.reservationData || this.selectedReservation;
+      const resCode = Number(res?.resCode || res?.id || data?.id);
+
+      if (!resCode) {
+        await Swal.fire({
+          icon: 'info',
+          title: 'Thiếu thông tin',
+          text: 'Không có resCode để check-in.',
+        });
+        return;
+      }
+
+      if (!this.isHomepageCheckInAllowed(res)) {
+        await Swal.fire({
+          icon: 'info',
+          title: 'Không thể check-in',
+          text: 'Chỉ check-in khi ngày đến không lớn hơn hôm nay và reservation chưa ở trạng thái In House (status = 3).',
+        });
+        return;
+      }
+
+      const confirm = await Swal.fire({
+        icon: 'question',
+        title: 'Xác nhận check-in',
+        text: `Bạn có chắc muốn check-in (resCode = ${resCode}) không?`,
+        showCancelButton: true,
+        confirmButtonText: 'Check-in',
+        cancelButtonText: 'Huỷ',
+      });
+      if (!confirm.isConfirmed) return;
+
+      // Điều hướng sang màn Reservation và auto thực hiện check-in bằng đúng flow (tick + Cập nhật)
+      const payload: any = {
+        resCode,
+        action: 'checkin',
+      };
+      if (res?.arrivalDate) payload.arrival = new Date(res.arrivalDate).toISOString();
+      if (res?.departureDate) payload.departure = new Date(res.departureDate).toISOString();
+      if (res?.roomId) payload.roomId = String(res.roomId);
+      const token = this.encodeHintsToBase64Url(payload);
+      this.router.navigate(['/dashboard/reservation', token]);
+    } catch (e) {
+      console.error('Check-in error:', e);
+      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi khi check-in.' });
+    }
+  }
+
+  // Khôi phục check-in (chỉ áp dụng khi status = 3 và chưa qua ngày đến)
+  async onRestoreCheckInFromHomepage(event: DayPilot.Event) {
+    try {
+      const data: any = event?.data || {};
+      const res: any = data.reservationData || this.selectedReservation;
+      const resCode = Number(res?.resCode || res?.id || data?.id);
+
+      if (!resCode) {
+        await Swal.fire({
+          icon: 'info',
+          title: 'Thiếu thông tin',
+          text: 'Không có resCode để khôi phục check-in.',
+        });
+        return;
+      }
+
+      if (!this.isHomepageRestoreCheckInAllowed(res)) {
+        await Swal.fire({
+          icon: 'info',
+          title: 'Không thể khôi phục',
+          text: 'Chỉ khôi phục check-in khi reservation đang ở trạng thái In House (status = 3) và chưa qua ngày đến.',
+        });
+        return;
+      }
+
+      const confirm = await Swal.fire({
+        icon: 'question',
+        title: 'Xác nhận khôi phục check-in',
+        text: `Bạn có chắc muốn khôi phục check-in (resCode = ${resCode}) không?`,
+        showCancelButton: true,
+        confirmButtonText: 'Khôi phục',
+        cancelButtonText: 'Huỷ',
+      });
+      if (!confirm.isConfirmed) return;
+
+      this.reservationsService.restoreCheckIn(resCode).subscribe({
+        next: async (resp: any) => {
+          await Swal.fire({
+            icon: 'success',
+            title: 'Thành công',
+            text: resp?.message || 'Khôi phục check-in thành công.',
+          });
+          this.loadSchedulerData();
+        },
+        error: async (err: any) => {
+          const message = err?.error?.message || err?.message || 'Khôi phục check-in thất bại.';
+          if (err?.status === 404) {
+            await Swal.fire({ icon: 'warning', title: 'Không tìm thấy', text: message });
+          } else {
+            await Swal.fire({ icon: 'error', title: 'Lỗi', text: message });
+          }
+        },
+      });
+    } catch (e) {
+      console.error('Restore check-in error:', e);
+      await Swal.fire({ icon: 'error', title: 'Lỗi', text: 'Có lỗi khi khôi phục check-in.' });
+    }
+  }
+
   onTimeRangeRightClick(args: any): void {
     let suaNhom: number | null = null;
     try {
@@ -1241,23 +1500,33 @@ export class HomepageComponent implements AfterViewInit {
         {
           text: 'Thanh toán',
           onClick: () => this.navigateToPaymentPage(args.e),
+          disabled: !this.isHomepagePaymentAllowed(args?.e?.data?.reservationData),
         },
         {
           text: 'Thanh toán đoàn',
           onClick: () => this.navigateToGroupPayment(args.e),
-          disabled: !suaNhom,
+          disabled:
+            !suaNhom ||
+            !this.isHomepagePaymentAllowed(args?.e?.data?.reservationData),
         },
         {
           text: 'Check In',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.onCheckInFromHomepage(args.e),
+          disabled: !this.isHomepageCheckInAllowed(args?.e?.data?.reservationData),
         },
         {
           text: 'Check Out',
           onClick: () => this.onCheckoutFromHomepage(args.e),
         },
         {
+          text: 'Check Out Group',
+          onClick: () => this.onGroupCheckoutFromHomepage(args.e),
+          disabled: !suaNhom,
+        },
+        {
           text: 'Khôi phục check in',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.onRestoreCheckInFromHomepage(args.e),
+          disabled: !this.isHomepageRestoreCheckInAllowed(args?.e?.data?.reservationData),
         },
         {
           text: 'Thống kê trong ngày',
@@ -1325,6 +1594,16 @@ export class HomepageComponent implements AfterViewInit {
       return;
     }
 
+    if (!this.isHomepagePaymentAllowed(res)) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Chưa check-in',
+        text: 'Chỉ được thanh toán khi reservation đã check-in (status = 3).',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
+
     // Xác định groupResId nếu là đoàn
     let groupResId: number | null = null;
     if (typeof res.groupResId === 'number' && res.groupResId > 0) {
@@ -1375,6 +1654,16 @@ export class HomepageComponent implements AfterViewInit {
     const data = event?.data;
     const res = data?.reservationData || this.selectedReservation;
     if (!res) return;
+
+    if (!this.isHomepagePaymentAllowed(res)) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Chưa check-in',
+        text: 'Chỉ được thanh toán đoàn khi reservation đã check-in (status = 3).',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
     let groupResId: number | null = null;
     if (typeof res.groupResId === 'number' && res.groupResId > 0) {
       groupResId = Number(res.groupResId);
@@ -1424,6 +1713,16 @@ export class HomepageComponent implements AfterViewInit {
   // Nút thanh toán đoàn trực tiếp (khi đã chọn 1 phòng thuộc đoàn)
   onGroupPaymentClick(): void {
     if (!this.selectedReservation) return;
+
+    if (!this.isHomepagePaymentAllowed(this.selectedReservation)) {
+      Swal.fire({
+        icon: 'info',
+        title: 'Chưa check-in',
+        text: 'Chỉ được thanh toán đoàn khi reservation đã check-in (status = 3).',
+        confirmButtonText: 'OK',
+      });
+      return;
+    }
     // Cố gắng xác định groupResId từ các nguồn đã gắn lên selectedReservation
     let groupResId: number | null = null;
     const sr = this.selectedReservation;

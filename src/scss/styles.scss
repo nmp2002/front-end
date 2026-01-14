@@ -47,6 +47,11 @@ body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+/* Ẩn thanh công cụ khi in phòng trường hợp điều kiện *ngIf chưa áp dụng kịp */
+@media print {
+  .print-toolbar { display: none !important; }
+}
 .dx-datagrid-headers {
   padding-right: 15px !important;
 }
