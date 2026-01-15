@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angu
 import { ResItemService } from 'src/app/_services/resItem.service';
 import { Notify } from 'notiflix';
 import { DxDataGridComponent } from 'devextreme-angular';
+import Swal from 'sweetalert2';
 
 @Component({
     selector: 'app-mini-bar-list',
@@ -134,26 +135,6 @@ export class MiniBarListComponent implements OnInit {
         // this.closePopup(); // Keep list open
     }
 
-    printList() {
-        Notify.info('Chức năng in danh sách đang phát triển.');
-    }
-
-    cancelInvoice() {
-        if (!this.selectedInvoice) {
-            Notify.warning('Vui lòng chọn hóa đơn để hủy.');
-            return;
-        }
-        if (confirm('Bạn có chắc chắn muốn hủy hóa đơn này?')) {
-            this.resItemService.cancelInvoice(this.selectedInvoice.id).subscribe(() => {
-                Notify.success('Đã hủy hóa đơn thành công');
-                this.search();
-            }, err => {
-                console.error(err);
-                Notify.failure('Lỗi khi hủy hóa đơn');
-            });
-        }
-    }
-
     exportExcel() {
         Notify.info('Chức năng xuất Excel đang phát triển.');
     }
@@ -166,20 +147,72 @@ export class MiniBarListComponent implements OnInit {
         this.onEditInvoice.emit(this.selectedInvoice);
     }
 
+    printList() {
+        Notify.info('Chức năng in danh sách đang phát triển.');
+    }
+
+    cancelInvoice() {
+        if (!this.selectedInvoice) {
+            Notify.warning('Vui lòng chọn hóa đơn để hủy.');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn hủy?',
+            text: "Hóa đơn này sẽ được đánh dấu là đã hủy!",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Đồng ý',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.resItemService.cancelInvoice(this.selectedInvoice.id).subscribe(() => {
+                    Swal.fire(
+                        'Đã hủy!',
+                        'Hóa đơn đã được hủy thành công.',
+                        'success'
+                    );
+                    this.search();
+                }, err => {
+                    console.error(err);
+                    Notify.failure('Lỗi khi hủy hóa đơn');
+                });
+            }
+        });
+    }
+
     deleteInvoice() {
         if (!this.selectedInvoice) {
             Notify.warning('Vui lòng chọn hóa đơn để xóa.');
             return;
         }
-        if (confirm('Bạn có chắc chắn muốn xóa hóa đơn này?')) {
-            this.resItemService.deleteInvoice(this.selectedInvoice.id).subscribe(() => {
-                Notify.success('Đã xóa hóa đơn thành công');
-                this.search();
-            }, err => {
-                console.error(err);
-                Notify.failure('Lỗi khi xóa hóa đơn');
-            });
-        }
+
+        Swal.fire({
+            title: 'Bạn có chắc chắn muốn xóa?',
+            text: "Hóa đơn và toàn bộ chi tiết sẽ bị xóa vĩnh viễn! Hành động này không thể hoàn tác.",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33', // Red for delete
+            cancelButtonColor: '#3085d6',
+            confirmButtonText: 'Xóa ngay',
+            cancelButtonText: 'Hủy'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                this.resItemService.deleteInvoice(this.selectedInvoice.id).subscribe(() => {
+                    Swal.fire(
+                        'Đã xóa!',
+                        'Hóa đơn đã được xóa thành công.',
+                        'success'
+                    );
+                    this.search();
+                }, err => {
+                    console.error(err);
+                    Notify.failure('Lỗi khi xóa hóa đơn');
+                });
+            }
+        });
     }
 
     quit() {

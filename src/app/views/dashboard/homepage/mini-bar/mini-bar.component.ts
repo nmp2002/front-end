@@ -466,6 +466,22 @@ export class MiniBarComponent implements OnInit, OnChanges {
             });
           });
 
+          // REFRESH DATA FROM BACKEND FOR CONSISTENCY
+          this.cachedItems.clear(); // Clear all Dirty Cache
+
+          // 1. Reload ID mapping (Initial Details)
+          if (savedInvoiceId) {
+            this.resItemService.getPayoutDetailsByInvoice(savedInvoiceId).subscribe(details => {
+              this.initialDetails = details || [];
+              this.calculateTotal(); // Recalculate Global
+            });
+
+            // 2. Reload Current Tab
+            if (this.selectedTypeId) {
+              this.loadResourceItems(this.selectedTypeId, savedInvoiceId);
+            }
+          }
+
           Notify.success('Lưu thành công!');
         }, err => {
           Notify.failure('Lỗi khi lưu chi tiết: ' + err.message);
