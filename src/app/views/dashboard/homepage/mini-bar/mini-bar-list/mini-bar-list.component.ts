@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild } from '@angular/core';
 import { ResItemService } from 'src/app/_services/resItem.service';
+import { ReservationsService } from 'src/app/_services/reservations.service';
 import { Notify } from 'notiflix';
 import { DxDataGridComponent } from 'devextreme-angular';
 import Swal from 'sweetalert2';
@@ -27,16 +28,38 @@ export class MiniBarListComponent implements OnInit {
     selectedInvoice: any = null;
     selectedRowKeys: any[] = [];
 
-    constructor(private resItemService: ResItemService) {
+    // Payment Filter Variables
+    showPaymentFilter: boolean = false;
+    paymentFromDate: any = null;
+    paymentToDate: any = null;
+    filterCurrency: any = null;
+    filterTotal: any = null;
+    filterPayable: any = null;
+    filterPaid: any = false;
+    currencies: any[] = [];
+
+    constructor(
+        private resItemService: ResItemService,
+        private reservationsService: ReservationsService
+    ) {
         const date = new Date();
         this.fromDate = new Date(date.getFullYear(), date.getMonth(), 1);
         this.toDate = new Date();
     }
 
     ngOnInit() {
+        this.loadCurrencies();
         // Initial search if visible
-        this.loadRoomCode()
+        this.loadRoomCode(); // Note: logic from original ngOnInit
         if (this.isVisible) this.search();
+    }
+
+    loadCurrencies() {
+        this.reservationsService.getCurrency().subscribe(data => {
+            this.currencies = data;
+        }, err => {
+            console.error('Error loading currencies', err);
+        });
     }
 
     loadRoomCode() {
@@ -45,7 +68,6 @@ export class MiniBarListComponent implements OnInit {
             console.log('Selected Reservation in List:', this.selectedReservation);
             this.roomNo = this.selectedReservation.roomCode || this.selectedReservation.roomNo || this.selectedReservation.roomId || this.selectedReservation.roomName || '';
         }
-        this.search();
     }
 
     closePopup() {
@@ -58,7 +80,13 @@ export class MiniBarListComponent implements OnInit {
         const criteria = {
             fromDate: this.formatDate(this.fromDate),
             toDate: this.formatDate(this.toDate),
-            roomNo: this.roomNo
+            roomNo: this.roomNo,
+            paymentFromDate: this.formatDate(this.paymentFromDate),
+            paymentToDate: this.formatDate(this.paymentToDate),
+            currency: this.filterCurrency,
+            amount: this.filterTotal,
+            total: this.filterPayable,
+            paid: this.filterPaid
         };
 
         this.resItemService.searchPayoutInvoices(criteria).subscribe(
@@ -75,7 +103,6 @@ export class MiniBarListComponent implements OnInit {
                 this.selectedInvoiceDetails = [];
                 this.selectedInvoice = null;
                 this.selectedRowKeys = []; // Reset selection
-                // Removed imperative clearSelection as binding handles it
             },
             (err) => {
                 console.error(err);
@@ -110,12 +137,25 @@ export class MiniBarListComponent implements OnInit {
     }
 
     onClear() {
+        // Reset Search Filters
         this.roomNo = '';
         const date = new Date();
         this.fromDate = new Date(date.getFullYear(), date.getMonth(), 1);
         this.toDate = new Date();
+
+        // Reset Payment Filters
+        this.paymentFromDate = null;
+        this.paymentToDate = null;
+        this.filterCurrency = null;
+        this.filterTotal = null;
+        this.filterPayable = null;
+        this.filterPaid = false;
+
+        // Clear Results
         this.invoiceList = [];
         this.selectedInvoiceDetails = [];
+        this.selectedInvoice = null;
+        this.selectedRowKeys = [];
     }
 
     calculateDetailTotal(rowData: any) {
@@ -169,11 +209,7 @@ export class MiniBarListComponent implements OnInit {
         }).then((result) => {
             if (result.isConfirmed) {
                 this.resItemService.cancelInvoice(this.selectedInvoice.id).subscribe(() => {
-                    Swal.fire(
-                        'Đã hủy!',
-                        'Hóa đơn đã được hủy thành công.',
-                        'success'
-                    );
+                    Notify.success('Hóa đơn đã được hủy thành công.');
                     this.search();
                 }, err => {
                     console.error(err);
@@ -201,11 +237,7 @@ export class MiniBarListComponent implements OnInit {
         }).then((result) => {
             if (result.isConfirmed) {
                 this.resItemService.deleteInvoice(this.selectedInvoice.id).subscribe(() => {
-                    Swal.fire(
-                        'Đã xóa!',
-                        'Hóa đơn đã được xóa thành công.',
-                        'success'
-                    );
+                    Notify.success('Hóa đơn đã được xóa thành công.');
                     this.search();
                 }, err => {
                     console.error(err);
@@ -213,6 +245,16 @@ export class MiniBarListComponent implements OnInit {
                 });
             }
         });
+    }
+
+    togglePaymentFilter() {
+        this.showPaymentFilter = !this.showPaymentFilter;
+    }
+
+    onCellPrepared(e: any) {
+        if (e.rowType === 'data' && (e.value !== null && e.value !== undefined)) {
+            e.cellElement.title = e.value;
+        }
     }
 
     quit() {
