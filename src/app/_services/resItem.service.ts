@@ -40,9 +40,12 @@ export class ResItemService {
     return this.http.get<any[]>(`${this.baseURL}getResitemTypeByKind?kindId=${kindId}`, httpOptions);
   }
 
-  getResourceItems(typeId: number, invoiceId?: number): Observable<any[]> {
-    let url = `${this.baseURL}getResourceItems?typeId=${typeId}`;
-    if (invoiceId !== undefined && invoiceId !== null && String(invoiceId) !== 'undefined') url += `&invoiceId=${invoiceId}`;
+  getResourceItems(typeId?: number, kindId?: number, invoiceId?: number, searchText?: string): Observable<any[]> {
+    let url = `${this.baseURL}getResourceItems?`;
+    if (typeId != null) url += `typeId=${typeId}&`;
+    if (kindId != null) url += `kindId=${kindId}&`;
+    if (invoiceId != null && String(invoiceId) !== 'undefined') url += `invoiceId=${invoiceId}&`;
+    if (searchText) url += `searchText=${encodeURIComponent(searchText)}&`;
     return this.http.get<any[]>(url, httpOptions);
   }
 

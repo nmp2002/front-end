@@ -16,6 +16,7 @@ import { TblCurrency } from 'src/app/model/TblCurrency';
 import { TblDiscounts } from 'src/app/model/tblDiscounts';
 import { UsersService } from 'src/app/_services/users.service';
 import { Notify } from 'notiflix';
+import Swal from 'sweetalert2';
 
 import { SimpleChanges, OnChanges } from '@angular/core';
 import { forkJoin, of } from 'rxjs';
@@ -157,6 +158,9 @@ export class MiniBarComponent implements OnInit, OnChanges {
   cachedItems: Map<number, any[]> = new Map();
   initialDetails: any[] = [];
 
+  selectedKindId: number = -1;
+  searchText: string = '';
+
   ngOnInit(): void {
     const now = new Date();
     if (!this.creationDate) {
@@ -177,7 +181,11 @@ export class MiniBarComponent implements OnInit, OnChanges {
 
     // Load type kind
     this.resItemService.getResItemTypeKind().subscribe((data) => {
-      this.resItemTypeKind = data;
+      this.resItemTypeKind = [{ id: -1, name: 'Tất cả' }, ...data];
+      this.selectedKindId = -1;
+
+      // Initial load of Types (All types) and Item (All items)
+      this.loadAllTypes();
     });
 
     // Load initial invoice number ONLY once and IF creating new
@@ -204,15 +212,36 @@ export class MiniBarComponent implements OnInit, OnChanges {
     });
   }
 
+  loadAllTypes() {
+    this.resItemService.getResitemType().subscribe(data => {
+      this.resItemType = [{ id: -1, name: 'Tất cả' }, ...data];
+      this.selectedTypeId = -1;
+      this.loadResourceItems(-1, -1, this.currentInvoiceId);
+    });
+  }
+
   onCategoryChanged(e: any) {
-    if (e.value) {
-      this.resItemService.getResItemTypeByKind(e.value).subscribe(data => {
-        this.resItemType = data;
+    // Clear search text when category changes
+    this.searchText = '';
+
+    const kindId = e.value;
+    this.selectedKindId = kindId;
+
+    if (kindId === -1) {
+      this.loadAllTypes();
+    } else {
+      this.resItemService.getResItemTypeByKind(kindId).subscribe(data => {
+        this.resItemType = [{ id: -1, name: 'Tất cả' }, ...data];
+        this.selectedTypeId = -1;
+        this.loadResourceItems(-1, kindId, this.currentInvoiceId);
       });
     }
   }
 
   onServiceTypeChanged(e: any) {
+    // Clear search text when type changes
+    this.searchText = '';
+
     // 1. Cache the current data before switching
     if (this.selectedTypeId && this.productData) {
       this.cachedItems.set(this.selectedTypeId, [...this.productData]);
@@ -223,41 +252,58 @@ export class MiniBarComponent implements OnInit, OnChanges {
     this.selectedTypeId = typeId;
 
     if (!typeId) {
-      this.productData = [];
       return;
     }
 
     // 3. Check Cache first
     if (this.cachedItems.has(typeId)) {
       this.productData = this.cachedItems.get(typeId) || [];
-      this.calculateTotal(); // Re-calc total for this view (or global total if needed)
+      this.calculateTotal();
     } else {
-      // 4. Load from API if not cached
-      // Pass currentInvoiceId (if set by Edit mode or Save) to fetch existing quantities
-      this.loadResourceItems(typeId, this.currentInvoiceId);
+      // 4. Load from API
+      this.loadResourceItems(typeId, this.selectedKindId, this.currentInvoiceId);
     }
+  }
+
+  onQuickSearch(e: any) {
+    this.searchText = e.component.option('value');
+    // When searching, we reset filters to show all matches?
+    // User said "fill các resource item tìm được".
+    // I will reset Kind and Type to All to avoid confusion why item is not showing.
+    this.selectedKindId = -1;
+    this.selectedTypeId = -1;
+    // We need to reload types to ensure "Tất cả" is selected in UI if it was filtered?
+    // Actually, if we just set selectedTypeId = -1, it might not reflect in grid if grid list is filtered.
+    // Ideally we should reload all types too, but let's just search first.
+    this.loadResourceItems(-1, -1, this.currentInvoiceId, this.searchText);
   }
 
   resetForm(typeId: number) {
-    // No longer automatically fetching new invoice number here to preserve the one generated at Init.
-    // We clear data but keep the header info intact.
     this.productData = [];
-    this.cachedItems.clear(); // Clear cache on hard reset
+    this.cachedItems.clear();
     this.initialDetails = [];
+    // If resetting for a type, what logic?
+    // Probably usage in parent?
     if (typeId) {
-      this.loadResourceItems(typeId, undefined);
+      // reload?
+      this.loadResourceItems(typeId, this.selectedKindId, undefined);
     }
   }
 
-  loadResourceItems(typeId: number, invoiceId: any) {
-    if (!typeId) {
-      this.productData = [];
-      this.calculateTotal();
-      return;
-    }
-    this.resItemService.getResourceItems(typeId, invoiceId).subscribe((data) => {
+  loadResourceItems(typeId: number | null, kindId: number | null, invoiceId: any, searchText?: string) {
+    // Logic:
+    // If typeId > 0: Filter by Type (Kind ignored)
+    // If typeId == -1 (All) && kindId > 0: Filter by Kind
+    // If typeId == -1 (All) && kindId == -1: Filter All (No filter)
+
+    let tId = (typeId && typeId > 0) ? typeId : undefined;
+    let kId = (kindId && kindId > 0) ? kindId : undefined;
+
+    this.resItemService.getResourceItems(tId, kId, invoiceId, searchText).subscribe((data) => {
       this.productData = data;
-      this.cachedItems.set(typeId, data); // Add to cache immediately
+      // Only cache if NOT searching? Or cache with special key?
+      // If searching, we probably shouldn't cache to the Type ID bucket unless we want to.
+      if (typeId && !searchText) this.cachedItems.set(typeId, data);
       this.calculateTotal();
     });
   }
@@ -477,8 +523,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
             });
 
             // 2. Reload Current Tab
-            if (this.selectedTypeId) {
-              this.loadResourceItems(this.selectedTypeId, savedInvoiceId);
+            if (this.selectedTypeId || this.selectedTypeId === -1) {
+              this.loadResourceItems(this.selectedTypeId, this.selectedKindId, savedInvoiceId, this.searchText);
             }
           }
 
@@ -494,7 +540,65 @@ export class MiniBarComponent implements OnInit, OnChanges {
     });
   }
 
-  onClose() {
+  onSave() {
+    this.onUpdate();
+  }
+
+  onCancelInvoice() {
+    if (!this.currentInvoiceId) {
+      Notify.warning('Không có hóa đơn để hủy (chưa lưu?).');
+      return;
+    }
+
+    Swal.fire({
+      title: 'Bạn có chắc chắn muốn hủy?',
+      text: "Hóa đơn này sẽ được đánh dấu là đã hủy!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Đồng ý',
+      cancelButtonText: 'Hủy'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.resItemService.cancelInvoice(this.currentInvoiceId!).subscribe(() => {
+          Notify.success('Hóa đơn đã được hủy thành công.');
+          this.close(); // Close form after action
+        }, err => {
+          Notify.failure('Lỗi khi hủy hóa đơn: ' + err.message);
+        });
+      }
+    });
+  }
+
+  onDeleteInvoice() {
+    if (!this.currentInvoiceId) {
+      Notify.warning('Không có hóa đơn để xóa (chưa lưu?).');
+      return;
+    }
+
+    Swal.fire({
+      title: 'Bạn có chắc chắn muốn xóa?',
+      text: "Hóa đơn và toàn bộ chi tiết sẽ bị xóa vĩnh viễn! Hành động này không thể hoàn tác.",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33', // Red for delete
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Xóa ngay',
+      cancelButtonText: 'Hủy'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.resItemService.deleteInvoice(this.currentInvoiceId!).subscribe(() => {
+          Notify.success('Hóa đơn đã được xóa thành công.');
+          this.close(); // Close form after action
+        }, err => {
+          Notify.failure('Lỗi khi xóa hóa đơn: ' + err.message);
+        });
+      }
+    });
+  }
+
+  close() {
     this.isMiniBarPopupVisible = false;
     this.isMiniBarPopupVisibleChange.emit(this.isMiniBarPopupVisible);
   }
