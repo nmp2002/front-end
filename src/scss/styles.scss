@@ -6,6 +6,7 @@
   background: transparent !important;
   padding: 0 !important;
 }
+
 // @import '~@syncfusion/ej2-material-theme/material.css';
 /* You can add global styles to this file, and also import other style files */
 // If you want to override variables do it here
@@ -50,17 +51,27 @@ body {
 
 /* Ẩn thanh công cụ khi in phòng trường hợp điều kiện *ngIf chưa áp dụng kịp */
 @media print {
-  .print-toolbar { display: none !important; }
+  .print-toolbar {
+    display: none !important;
+  }
 }
+
 .dx-datagrid-headers {
   padding-right: 15px !important;
 }
+
 .dx-scrollable-container {
   padding-right: 15px !important;
 }
+
 .dx-scrollable-scroll {
   width: 15px !important;
 }
+
 .dx-scrollable-scroll-content {
   background-color: #5c95c5 !important;
+}
+
+.dx-datagrid-rowsview .dx-row>td {
+  border: 1px solid #ccc;
 }

@@ -86,7 +86,8 @@ export class MiniBarListComponent implements OnInit {
             currency: this.filterCurrency,
             amount: this.filterTotal,
             total: this.filterPayable,
-            paid: this.filterPaid
+            paid: this.filterPaid,
+            objectId: this.selectedReservation ? this.selectedReservation.resCode : null
         };
 
         this.resItemService.searchPayoutInvoices(criteria).subscribe(

@@ -99,7 +99,7 @@
         <div class="row mt-2 pb-1 text-center">
           <div class="col-12">
             <dx-button [width]="80" [height]="30" (onClick)="onUpdate()">Cập nhật</dx-button>
-            <dx-button [width]="80" [height]="30" class="ms-2">Thêm mới</dx-button>
+            <dx-button [width]="80" [height]="30" class="ms-2" (onClick)="onAddNew()">Thêm mới</dx-button>
             <dx-button [width]="80" [height]="30" class="ms-2">In phiếu</dx-button>
             <dx-button [width]="80" [height]="30" class="ms-2" (onClick)="onCancelInvoice()"
               [disabled]="!currentInvoiceId">Hủy</dx-button>

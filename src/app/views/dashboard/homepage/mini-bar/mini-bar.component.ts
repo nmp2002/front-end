@@ -598,6 +598,38 @@ export class MiniBarComponent implements OnInit, OnChanges {
     });
   }
 
+  onAddNew() {
+    this.currentInvoiceId = null;
+    this.existingInvoice = null;
+    this.voucherCode = '';
+    this.note = '';
+    this.discountId = null;
+    this.discount = 0;
+    this.discountAmount = 0;
+    this.isManualDiscount = false;
+    this.invoiceNumber = '';
+    this.productData = [];
+    this.cachedItems.clear();
+    this.initialDetails = [];
+    this.totalAllTabs = 0;
+    this.totalAmount = 0;
+    this.finalAmount = 0;
+
+    // Reset date/time to now
+    this.updateTime();
+
+    // Fetch new invoice number
+    this.resItemService.getNewInvoiceNumber().subscribe(num => {
+      this.invoiceNumber = num;
+    });
+
+    // Reload resources (reset quantities)
+    // Use -1 for type and kind to reload default view if needed, or keep current filter
+    this.loadResourceItems(this.selectedTypeId, this.selectedKindId, undefined, this.searchText);
+
+    Notify.success('Đã làm mới form nhập liệu.');
+  }
+
   close() {
     this.isMiniBarPopupVisible = false;
     this.isMiniBarPopupVisibleChange.emit(this.isMiniBarPopupVisible);

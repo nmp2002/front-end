@@ -1,62 +1,6 @@
-::ng-deep {
-  .groupMember .action-template {
-    position: relative;
-    display: flex;
-    justify-content: flex-end;
-  }
 
-  .groupMember .icon-button {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 5px; /* Giảm kích thước */
-    height: 5px; /* Giảm kích thước */
-  }
-  .groupMember .dx-button-has-icon .dx-button-content {
-    padding: 0px;
-  }
-  .groupMember .dx-data-row.dx-row-focused {
-    background-color: #e0e0e0 !important; /* Xám nhạt */
-  }
-}
-::ng-deep .groupMember .icon-blue .dx-icon {
-  color: #2196f3; /* Xanh da trời – bạn có thể đổi mã màu nếu muốn nhạt hơn (#64b5f6, #90caf9, v.v.) */
-}
-::ng-deep .groupMember .action-template-grid {
-  display: grid;
-  grid-template-columns: 1fr auto; // Tên khách chiếm hết, nút giữ kích thước
-  align-items: center;
-  gap: 4px;
-}
-
-::ng-deep .groupMember .guest-name-text {
-  padding-left: 5px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-::ng-deep .groupMember .guest-find-button .dx-icon {
-  color: #64b5f6; // Xanh da trời nhạt
-}
-
-::ng-deep {
-  .groupMember .left-tools {
-    display: flex;
-    align-items: center;
-
-    .dx-button,
-    .dx-numberbox {
-      margin-right: 10px;
-    }
-  }
-
-  .groupMember .dx-numberbox {
-    font-size: 13px;
-
-    input {
-      text-align: right;
-    }
+.dialog-content ::ng-deep {
+  .dx-datagrid-rowsview .dx-row>td {
+    padding: 1px 2px;
   }
 }

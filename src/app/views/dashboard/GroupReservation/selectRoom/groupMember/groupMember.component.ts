@@ -44,9 +44,9 @@ export class GroupMemberComponent implements OnInit {
     id: number | undefined;
     name: string | undefined;
   }[] = [];
-  constructor(private excelImportService: ExcelImportService) {}
+  constructor(private excelImportService: ExcelImportService) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (
@@ -343,6 +343,16 @@ export class GroupMemberComponent implements OnInit {
         }
         return item;
       });
+    }
+  }
+  onGuestSelected(guest: any) {
+    if (this.selectedRowData && guest) {
+      this.selectedRowData.firstName = guest.firstName;
+      if (guest.birthday) this.selectedRowData.birthday = guest.birthday;
+      if (guest.nationalityId)
+        this.selectedRowData.nationalityId = guest.nationalityId;
+
+      this.dataSource = [...this.dataSource];
     }
   }
 }

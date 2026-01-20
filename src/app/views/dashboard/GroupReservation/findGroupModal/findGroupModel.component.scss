@@ -3,6 +3,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 10px; // Tạo khoảng cách giữa label và input
+
   // margin-bottom: 10px;
   label {
     min-width: 80px; // Đặt độ rộng tối thiểu để các label thẳng hàng
@@ -18,11 +19,19 @@
     width: 100%;
   }
 }
+
 .findGroup ::ng-deep {
   .dx-row {
     height: 30px !important;
   }
 }
+
 .modal-body {
   padding: 20px; // Tăng padding để form thoáng hơn
+}
+
+.findGroup ::ng-deep {
+  .dx-button-has-text .dx-button-content {
+    padding: 10px 5px;
+  }
 }
