@@ -5,6 +5,7 @@ import {
   Output,
   OnInit,
   ViewEncapsulation,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { ReservationsService } from 'src/app/_services/reservations.service';
 import { parse } from 'date-fns';
@@ -39,17 +40,20 @@ export class ChangeRoomPriceComponent implements OnInit {
   noti: string = '';
   startDay: Date;
   nightsOfApi: number = 0;
-  currencyId: number = 0; 
+  currencyId: number = 0;
   constructor(
     private reservationsService: ReservationsService,
-    private groupResService: GroupReservationsService
-  ) {}
+    private groupResService: GroupReservationsService,
+    private cdr: ChangeDetectorRef // Injected
+  ) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
   ngOnChanges() {
-    this.startDay = this.roomPriceData.arrivalDate;
-    this.nightsOfApi = this.roomPriceData.nights;
-    this.getAllRoomOfGroup();
+    this.startDay = this.roomPriceData?.arrivalDate;
+    this.nightsOfApi = this.roomPriceData?.nights;
+    if (this.roomPriceData?.resCode) {
+      this.getAllRoomOfGroup();
+    }
   }
 
   selectedRowKeys: string[] = []; // chứa các roomCode đã chọn
@@ -63,9 +67,9 @@ export class ChangeRoomPriceComponent implements OnInit {
 
   filterByRoomType() {
     if (!this.selectedRoomTypeId || this.selectedRoomTypeId === 'All') {
-      this.filteredRoomsData = [...this.roomPriceData.roomsData]; // hiển thị tất cả
+      this.filteredRoomsData = [...(this.roomPriceData?.roomsData || [])]; // hiển thị tất cả
     } else {
-      this.filteredRoomsData = this.roomPriceData.roomsData.filter(
+      this.filteredRoomsData = (this.roomPriceData?.roomsData || []).filter(
         (room: any) => room.roomTypeCode === this.selectedRoomTypeId
       );
     }
@@ -75,10 +79,13 @@ export class ChangeRoomPriceComponent implements OnInit {
     this.groupResService
       .getAllRoomOfGroupReservation(this.roomPriceData.resCode)
       .subscribe((rooms) => {
-        this.roomPriceData.roomsData = rooms.rackrate;
-        this.roomPriceData.roomTypes = rooms.roomTypes;
-        this.filteredRoomsData = [...this.roomPriceData.roomsData];
-        this.filterByRoomType();
+        if (this.roomPriceData) {
+          this.roomPriceData.roomsData = rooms.rackrate;
+          this.roomPriceData.roomTypes = rooms.roomTypes;
+          this.filteredRoomsData = [...this.roomPriceData.roomsData];
+          this.filterByRoomType();
+          this.cdr.markForCheck(); // Update UI
+        }
       });
   };
   // Hàm xử lý khi click vào cột action
@@ -87,10 +94,11 @@ export class ChangeRoomPriceComponent implements OnInit {
     this.openDetailDialog(rowData.data);
   }
 
-
-
   // Hàm mở dialog chi tiết (ví dụ)
   openDetailDialog(rowData: any) {
+    this.popupRackRate = false; // Reset first
+    this.rackRateData = [];
+
     this.reservationsService
       .getRackRateOfReservation(rowData.resCode)
       .subscribe((data) => {
@@ -115,8 +123,8 @@ export class ChangeRoomPriceComponent implements OnInit {
           this.resCode = rowData.resCode;
           this.popupRackRate = true;
           this.currencyId = data[0].currencyId ? data[0].currencyId : this.roomPriceData.currencyId;
-          // console.log('Currency ID:', this.currencyId);
-          
+
+          this.cdr.markForCheck(); // Update UI
         }
       });
   }

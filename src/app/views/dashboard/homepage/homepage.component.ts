@@ -5,7 +5,8 @@ import {
   Renderer2,
   ElementRef,
   HostListener,
-  ViewChild
+  ViewChild,
+  NgZone
 } from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -53,6 +54,7 @@ export class HomepageComponent implements AfterViewInit {
   private lastClickTime = 0; // thời điểm click trước
   private clickTimer: any = null; // nếu muốn chuyển sang mô hình timeout
   private readonly DOUBLE_CLICK_DELAY = 300; // ms
+  private lastLoadTime = 0; // Throttle for infinite scroll
   skipRoomSelect = false;
   suppressRoomSelect = false;
   suppressFloorSelect = false; // Thêm biến cờ để ngăn onFloorChanged
@@ -95,7 +97,8 @@ export class HomepageComponent implements AfterViewInit {
     private reservationStateService: ReservationStateService,
     private checkoutService: CheckoutService,
     private renderer: Renderer2,
-    private el: ElementRef
+    private el: ElementRef,
+    private zone: NgZone
   ) { }
 
   // Tên nhóm hiển thị ở ô "Nhóm"
@@ -157,6 +160,36 @@ export class HomepageComponent implements AfterViewInit {
       </div>`
     );
     this.renderer.appendChild(corner, div);
+
+    // Infinite Scroll Logic
+    setTimeout(() => {
+      const schedulerContainer = this.el.nativeElement.querySelector('.scheduler_default_scrollable');
+      if (schedulerContainer) {
+        this.renderer.listen(schedulerContainer, 'scroll', () => {
+          if (this.dp && (this.dp.days as number) < 365) {
+            const scrollLeft = schedulerContainer.scrollLeft;
+            const scrollWidth = schedulerContainer.scrollWidth;
+            const clientWidth = schedulerContainer.clientWidth;
+
+            if (scrollWidth - scrollLeft - clientWidth < 200) {
+              // Simple debounce/throttle could be good, but for now:
+              // Extend by 30 days
+              // Verify we are not already at max or recently updated?
+              // Since dp.days increments, we check current val.
+              // We need to avoid rapid firing.
+              // Let's use a simple timestamp check
+              const now = Date.now();
+              if (now - (this as any).lastLoadTime < 1000) return;
+              (this as any).lastLoadTime = now;
+
+              this.dp.days = (this.dp.days as number) + 31;
+              this.dp.update();
+              this.loadSchedulerData();
+            }
+          }
+        });
+      }
+    }, 1000); // Delay wait for render
   }
   loadCompanies(): void {
     this.reservationsService.getCompanies().subscribe(
@@ -207,7 +240,7 @@ export class HomepageComponent implements AfterViewInit {
     let lastResizeOldEnd: Date | null = null;
     this.dp = new DayPilot.Scheduler('dp', {
       startDate: yesterday,
-      days: 365,
+      days: 31, // Reduce initial days for performance
       scale: 'CellDuration',
       timeHeaders: [
         { groupBy: 'Month', format: 'MMMM yyyy' },
@@ -216,28 +249,11 @@ export class HomepageComponent implements AfterViewInit {
       ],
       cellDuration: 720,
       height: 500,
-      // treeEnabled: true,
       scrollDelayCells: 100,
-      // eventMovingStartEndEnabled: true,
-      // eventClickHandling: 'Select',
-      // rectangleSelectMode: 'Free',
-      // rectangleSelectHandling: 'EventSelect',
-      // { title: 'Type', width: 30, display: 'type' },
-      // { title: 'Status', width: 40, display: 'status' },
-      // eventDoubleClickHandling: 'Enabled',
-      // onEventClick: (args) => this.onReservationDoubleClick(args),
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
       onTimeRangeClick: (args) => this.createNewReservation(args),
-      // onEventMoving: (args) => {
-      //   const yesterday = DayPilot.Date.today().addDays(-1);
-      //   if (args.start.getDatePart().toString() === yesterday.toString()) {
-      //     args.allowed = false;
-      //   }
-      // },
 
       onEventResize: (args) => {
-        // console.log("event resize:",args);
-
         const yesterday = DayPilot.Date.today().addDays(-1);
         lastResizeOldStart = args.e.data.start.toDate();
         lastResizeOldEnd = args.e.data.end.toDate();
@@ -267,14 +283,9 @@ export class HomepageComponent implements AfterViewInit {
           this.dp.clearSelection();
           return;
         }
-        // Lưu id của event được chọn trước đó
         const previouslySelectedId = this.selectedEventId;
-
-        // Reset selected
         this.selectedEventId = null;
         this.selectedReservation = {};
-
-        // Nếu có event đã được chọn trước, gọi update riêng cho nó
         if (previouslySelectedId) {
           const previousEvent = this.dp.events.list.find(
             (e) => e.id === previouslySelectedId
@@ -283,8 +294,6 @@ export class HomepageComponent implements AfterViewInit {
             this.dp.events.update(previousEvent);
           }
         }
-
-        // console.log('Vùng trống vừa được chọn:', args.start, args.end);
       },
 
       onEventResized: async (args) => {
@@ -293,13 +302,7 @@ export class HomepageComponent implements AfterViewInit {
         const newEnd = args.newEnd.toDate();
         const oldStart = lastResizeOldStart ?? newStart;
         const oldEnd = lastResizeOldEnd ?? newEnd;
-        // console.log('Event ID:', eventId);
-        // console.log('Old Start:', oldStart);
-        // console.log('Old End:', oldEnd);
-        // console.log('New Start:', newStart);
-        // console.log('New End:', newEnd);
         if (newEnd > oldEnd) {
-          // Kéo phải: Gia hạn ngày đi
           const result = await Swal.fire({
             icon: 'question',
             title: 'Gia hạn phòng',
@@ -314,20 +317,16 @@ export class HomepageComponent implements AfterViewInit {
               .updateReservationDates(Number(eventId), newStart, newEnd)
               .subscribe(
                 () => {
-                  // this.dp.message('Cập nhật thành công!');
                   this.loadSchedulerData();
                 },
                 () => {
-                  // this.dp.message('Không thể cập nhật ngày đặt phòng!');
                   this.loadSchedulerData();
                 }
               );
           } else {
-            // this.dp.message('Đã hủy thao tác gia hạn.');
             this.loadSchedulerData();
           }
         } else if (newStart < oldStart) {
-          // Kéo trái: Thay đổi ngày đến
           const result = await Swal.fire({
             icon: 'question',
             title: 'Thay đổi ngày đến',
@@ -342,20 +341,16 @@ export class HomepageComponent implements AfterViewInit {
               .updateReservationDates(Number(eventId), newStart, newEnd)
               .subscribe(
                 () => {
-                  // this.dp.message('Cập nhật thành công!');
                   this.loadSchedulerData();
                 },
                 () => {
-                  // this.dp.message('Không thể cập nhật ngày đặt phòng!');
                   this.loadSchedulerData();
                 }
               );
           } else {
-            // this.dp.message('Đã hủy thao tác thay đổi ngày đến.');
             this.loadSchedulerData();
           }
         } else {
-          // this.dp.message('Không có thay đổi hoặc ngày kết thúc không hợp lệ.');
           this.loadSchedulerData();
         }
       },
@@ -385,7 +380,6 @@ export class HomepageComponent implements AfterViewInit {
           .addDays(-1)
           .toString('yyyy-MM-dd');
 
-        // Màu trắng cho cuối tuần
         if (
           cell.start.getDayOfWeek() === 6 ||
           cell.start.getDayOfWeek() === 0
@@ -393,9 +387,8 @@ export class HomepageComponent implements AfterViewInit {
           (cell as any).backColor = 'white';
         }
 
-        // Màu xám cho ngày hôm qua
         if (cellDateStr === yesterdayStr) {
-          (cell as any).backColor = '#d3d3d3'; // xám nhạt
+          (cell as any).backColor = '#d3d3d3';
         }
       },
       onBeforeEventRender: (args) => {
@@ -414,7 +407,7 @@ export class HomepageComponent implements AfterViewInit {
           ?.earlyCheckIn;
         const today = new Date();
         const isPastArrival = arrivalDate < today && status === 1;
-        const endDate = new Date(args.data.end as string | number | Date); // Ép kiểu rõ ràng
+        const endDate = new Date(args.data.end as string | number | Date);
         const yesterdayDate = new Date();
         yesterdayDate.setDate(yesterdayDate.getDate() - 1);
         if (departureDate.toDateString() === yesterdayDate.toDateString()) {
@@ -462,7 +455,6 @@ export class HomepageComponent implements AfterViewInit {
             break;
         }
         args.data.barHidden = true;
-        // ⭐ Thêm đoạn này vào cuối hàm:
         if (args.data.id === this.selectedEventId) {
           args.data.cssClass =
             (args.data.cssClass || '') + ' selected-event-border';
@@ -497,7 +489,6 @@ export class HomepageComponent implements AfterViewInit {
     const headerDate = args.header.start.toDate();
     const dayOfWeek = headerDate.getDay(); // 0: Chủ Nhật, 6: Thứ Bảy
 
-    // Chỉ áp dụng cho nhóm Day (dòng có số ngày)
     if (args.header.level === 1) {
       if (dayOfWeek === 0 || dayOfWeek === 6) {
         args.header.html = `<span style="color: red;">${headerDate.getDate()}</span>`;
@@ -506,7 +497,6 @@ export class HomepageComponent implements AfterViewInit {
       }
     }
     if (args.header.level === 2) {
-      // "Cell" level
       const cellStart = new Date(args.header.start.value);
 
       const dayStart = new Date(cellStart);
@@ -516,7 +506,6 @@ export class HomepageComponent implements AfterViewInit {
       dayEnd.setHours(23, 59, 59, 999);
 
       const totalRooms = this.roomsList.length;
-      // Tập hợp các phòng đã được đặt trong ngày
       const occupiedRooms = new Set<string>();
       for (const event of this.allEvents) {
         const start = new Date(event.start);
@@ -534,7 +523,6 @@ export class HomepageComponent implements AfterViewInit {
           ? Math.round((totalOccupiedRooms / totalRooms) * 100)
           : 0;
 
-      // Xác định ô cell là ô đầu tiên hay thứ hai trong ngày
       const cellHour = cellStart.getHours();
       if (cellHour === 0) {
         args.header.html = `<div style="text-align:center; font-weight:bold;">${count}</div>`;
@@ -544,7 +532,15 @@ export class HomepageComponent implements AfterViewInit {
     }
   }
 
+
+
   loadSchedulerData(): void {
+    if (!this.dp) return;
+    const startDate = new DayPilot.Date(this.dp.startDate).toDate();
+    const days = this.dp.days as number;
+    const endDate = new Date(startDate);
+    endDate.setDate(endDate.getDate() + days);
+
     this.roomsService.getRooms().subscribe((rooms: any[]) => {
       if (!rooms || rooms.length === 0) return;
       this.roomsList = rooms;
@@ -559,7 +555,7 @@ export class HomepageComponent implements AfterViewInit {
       }));
 
       this.reservationsService
-        .getAllReservation()
+        .getReservationByDateRange(startDate, endDate)
         .subscribe((dtos: ReservationInfoDTO[]) => {
           // ...existing code...
           const today = new Date();
@@ -1549,8 +1545,64 @@ export class HomepageComponent implements AfterViewInit {
   }
 
   openMiniBarPopup(event: DayPilot.Event): void {
-    this.selectedReservation = event.data.reservationData;
+    if (this.zone) {
+      this.zone.run(() => {
+        this._selectReservationFromEvent(event.data);
+        this._openMiniBarPopupLogic();
+      });
+    } else {
+      this._selectReservationFromEvent(event.data);
+      this._openMiniBarPopupLogic();
+    }
+  }
 
+  private _selectReservationFromEvent(event: any): void {
+    if (event && event.reservationData) {
+      this.selectedReservation = { ...event.reservationData };
+      this.selectedEventData = event;
+      // Gắn thêm dữ liệu group vào selectedReservation để dùng cho các hành động 1-click
+      this.selectedReservation.groupData = event.groupData || null;
+      this.selectedReservation.groupsInfo = event.groupsInfo || null;
+      // Chuẩn hóa groupResId nếu chưa có trong reservationData
+      if (!this.selectedReservation.groupResId) {
+        const g1 = event.groupsInfo?.id ?? event.groupsInfo?.groupResId;
+        const g2 = event.groupData?.id ?? event.groupData?.groupResId;
+        const gid =
+          g1 && Number(g1) > 0
+            ? Number(g1)
+            : g2 && Number(g2) > 0
+              ? Number(g2)
+              : null;
+        if (gid) this.selectedReservation.groupResId = gid;
+      }
+      this.selectedReservation.arrivalDate = new Date(this.selectedReservation.arrivalDate);
+      this.selectedReservation.departureDate = new Date(this.selectedReservation.departureDate);
+
+      // Lấy tên khách từ guestData
+      let guestFirstName = '';
+      let address = '';
+      let gender = 1;
+      if (Array.isArray(event.guestData)) {
+        const guestObj = event.guestData.find(
+          (g: { id: any }) => g.id === this.selectedReservation.guestId
+        );
+        guestFirstName = guestObj ? guestObj.firstName : '';
+        address = guestObj ? guestObj.address : '';
+        gender = guestObj ? guestObj.gender : 1; // Mặc định là 1 nếu không tìm thấy
+      }
+      this.selectedReservation.guestFirstName = guestFirstName;
+      this.selectedReservation.roomTypeName = event.roomData.roomTypeName;
+      this.selectedReservation.floor = event.roomData.floor;
+      this.selectedReservation.address = address;
+      this.selectedReservation.gender = gender;
+      // Ngăn onRoomSelected và onFloorChanged chạy
+      this.suppressRoomSelect = true;
+      this.suppressFloorSelect = true;
+      this.selectedRoomId = event.roomId?.toString();
+    }
+  }
+
+  private _openMiniBarPopupLogic() {
     // Calculate Names to pass to MiniBar
     const res = this.selectedReservation;
     if (res) {
@@ -1582,8 +1634,15 @@ export class HomepageComponent implements AfterViewInit {
   isMiniBarListPopupVisible: boolean = false;
   openMiniBarListPopup(event?: DayPilot.Event) {
     if (event) {
-      this.selectedReservation = event.data.reservationData;
-      this.isMiniBarListPopupVisible = true;
+      if (this.zone) {
+        this.zone.run(() => {
+          this._selectReservationFromEvent(event.data);
+          this.isMiniBarListPopupVisible = true;
+        });
+      } else {
+        this._selectReservationFromEvent(event.data);
+        this.isMiniBarListPopupVisible = true;
+      }
     }
   }
 

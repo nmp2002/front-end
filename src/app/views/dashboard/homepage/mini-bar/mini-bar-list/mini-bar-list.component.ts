@@ -50,8 +50,37 @@ export class MiniBarListComponent implements OnInit {
     ngOnInit() {
         this.loadCurrencies();
         // Initial search if visible
-        this.loadRoomCode(); // Note: logic from original ngOnInit
-        if (this.isVisible) this.search();
+        this.loadRoomCode();
+    }
+
+    ngOnChanges(changes: any) {
+        // Log changes for debugging
+        if (changes.isVisible || changes.selectedReservation) {
+            console.log('MiniBarListComponent ngOnChanges', {
+                isVisible: this.isVisible,
+                selectedReservation: this.selectedReservation,
+                changes
+            });
+        }
+
+        const isVisibleChanged = changes.isVisible && changes.isVisible.currentValue === true;
+        const reservationChanged = changes.selectedReservation && changes.selectedReservation.currentValue;
+        const isVisible = this.isVisible;
+
+        // Trigger search OR reload room code if necessary
+        // Condition: Component IS visible (or just became visible) AND (became visible OR reservation changed)
+        if (isVisible && (isVisibleChanged || reservationChanged)) {
+            this.loadRoomCode();
+            if (this.selectedReservation) {
+                // Defer search to prevent ExpressionChangedAfterItHasBeenCheckedError
+                setTimeout(() => {
+                    this.search();
+                }, 0);
+            } else {
+                // Clear list if reservation is null
+                this.onClear();
+            }
+        }
     }
 
     loadCurrencies() {
@@ -87,8 +116,15 @@ export class MiniBarListComponent implements OnInit {
             amount: this.filterTotal,
             total: this.filterPayable,
             paid: this.filterPaid,
-            objectId: this.selectedReservation ? this.selectedReservation.resCode : null
+            objectId: this.selectedReservation ? (this.selectedReservation.resCode || this.selectedReservation.id) : null
         };
+
+        console.log('Search Minibar List, criteria:', criteria);
+
+        if (!criteria.objectId) {
+            console.warn('Skipping search: No objectId (resCode) found in selectedReservation', this.selectedReservation);
+            return;
+        }
 
         this.resItemService.searchPayoutInvoices(criteria).subscribe(
             (data) => {
