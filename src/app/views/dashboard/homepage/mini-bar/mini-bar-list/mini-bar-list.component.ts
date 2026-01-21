@@ -116,7 +116,7 @@ export class MiniBarListComponent implements OnInit {
             amount: this.filterTotal,
             total: this.filterPayable,
             paid: this.filterPaid,
-            objectId: this.selectedReservation ? (this.selectedReservation.resCode || this.selectedReservation.id) : null
+            objectId: this.selectedReservation ? (this.selectedReservation.id || this.selectedReservation.resCode) : null
         };
 
         console.log('Search Minibar List, criteria:', criteria);

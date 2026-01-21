@@ -4,7 +4,10 @@ import {
   Input,
   Output,
   OnInit,
+  OnChanges,
+  SimpleChanges,
   ViewEncapsulation,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { FormBuilder, FormGroup } from '@angular/forms';
 import { ReservationsService } from '../../../../_services/reservations.service';
@@ -18,7 +21,7 @@ import Swal from 'sweetalert2';
   styleUrls: ['./rackrate.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
 })
-export class RackRateComponent implements OnInit {
+export class RackRateComponent implements OnInit, OnChanges {
   @Input() popupVisible = false;
   @Input() flgView: number = 0;
   @Input() arrivalDate!: Date;
@@ -54,7 +57,8 @@ export class RackRateComponent implements OnInit {
   @Output() totalPaidChange = new EventEmitter<number>();
   constructor(
     private fb: FormBuilder,
-    private reservationsService: ReservationsService
+    private reservationsService: ReservationsService,
+    private cdr: ChangeDetectorRef
   ) {
     this.rackRateForm = this.fb.group({
       id: [''],
@@ -76,6 +80,38 @@ export class RackRateComponent implements OnInit {
     });
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['popupVisible'] && changes['popupVisible'].currentValue === true) {
+      if (!this.dataRateType || this.dataRateType.length === 0) {
+        this.loadRateType();
+      }
+      if (!this.dataCurrency || this.dataCurrency.length === 0) {
+        this.loadCurrency();
+      }
+    }
+
+    if (changes['rateTypeId'] && changes['rateTypeId'].currentValue) {
+      this.rackRateForm.patchValue({
+        rateTypeId: Number(this.rateTypeId)
+      });
+    }
+    if (changes['currencyId'] && changes['currencyId'].currentValue) {
+      this.rackRateForm.patchValue({
+        currencyId: Number(this.currencyId)
+      });
+    }
+    if (changes['arrivalDate'] && changes['arrivalDate'].currentValue) {
+      this.rackRateForm.patchValue({
+        arrivalDate: this.arrivalDate
+      });
+    }
+    if (changes['departureDate'] && changes['departureDate'].currentValue) {
+      this.rackRateForm.patchValue({
+        departureDate: this.departureDate
+      });
+    }
+  }
+
   ngOnInit(): void {
     // console.log('rate:', this.roomId);
     this.loadRateType();
@@ -84,11 +120,11 @@ export class RackRateComponent implements OnInit {
 
     this.rackRateForm.patchValue({
       arrivalDate: this.arrivalDate,
-      rateTypeId: this.rateTypeId,
+      rateTypeId: this.rateTypeId ? Number(this.rateTypeId) : null,
       departureDate: this.departureDate,
       roomCode: this.roomId,
       averagePrice: this.cost,
-      currencyId: this.currencyId,
+      currencyId: this.currencyId ? Number(this.currencyId) : 2,
       nightRate: [0],
       customerName: this.customerName,
       adults: this.adults || 0,
@@ -160,6 +196,26 @@ export class RackRateComponent implements OnInit {
     const regex = /^\d{2}\/\d{2}\/\d{4}$/; // Kiểm tra định dạng dd/MM/yyyy
     return regex.test(date);
   }
+
+  loadRateType(): void {
+    this.reservationsService.getRateType().subscribe(
+      (data: TblRateType[]) => {
+        this.dataRateType = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          name: source.name ?? undefined,
+        }));
+        // Cập nhật lại giá trị form nếu có
+        if (this.rateTypeId) {
+          this.rackRateForm.patchValue({ rateTypeId: Number(this.rateTypeId) });
+        }
+        this.cdr.detectChanges();
+      },
+      (error: any) => {
+        console.error('Lỗi khi lấy danh sách loại giá:', error);
+      }
+    );
+  }
+
   loadCurrency(): void {
     this.reservationsService.getCurrency().subscribe(
       (data: TblCurrency[]) => {
@@ -168,6 +224,12 @@ export class RackRateComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           code: source.code ?? undefined,
         }));
+
+        // Cập nhật lại giá trị form nếu có
+        if (this.currencyId) {
+          this.rackRateForm.patchValue({ currencyId: Number(this.currencyId) });
+        }
+        this.cdr.detectChanges();
       },
       (error: any) => {
         console.error('Lỗi khi lấy danh sách tiền tệ:', error);
@@ -246,7 +308,7 @@ export class RackRateComponent implements OnInit {
       if (this.isGroup) {
         this.reservationsService
           .updateRackRates(this.rackRateDetails)
-          .subscribe(() => {});
+          .subscribe(() => { });
       } else {
         this.dataUpdated.emit(this.rackRateDetails);
       }
@@ -412,19 +474,7 @@ export class RackRateComponent implements OnInit {
     }
   }
 
-  loadRateType(): void {
-    this.reservationsService.getRateType().subscribe(
-      (data: TblRateType[]) => {
-        this.dataRateType = data.map((source) => ({
-          id: source.id ? Number(source.id) : undefined,
-          name: source.name,
-        }));
-      },
-      (error: any) => {
-        console.error('Lỗi khi lấy mệnh giá:', error);
-      }
-    );
-  }
+
 
   // Hàm tính số đêm giữa 2 ngày
   calculateNights(arrival: any, departure: any): number {
@@ -507,7 +557,7 @@ export class RackRateComponent implements OnInit {
     this.cost = newAveragePrice;
     if (this.isGroup) {
       this.reservationsService
-        .updateRackRatesPrice(this.groupResId,this.rackRateDetails, this.resCode, this.cost)
+        .updateRackRatesPrice(this.groupResId, this.rackRateDetails, this.resCode, this.cost)
         .subscribe(
           (res) => {
             const message = res?.message;

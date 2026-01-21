@@ -3,13 +3,13 @@
   [dragEnabled]="true"
   [closeOnOutsideClick]="false"
   [width]="820"
-  [height]="450"
+  height="auto"
   [showTitle]="true"
   title="Tạo dịch vụ"
   (onHiding)="onClose()"
 >
   <form [formGroup]="packagesForm">
-    <div class="mb-2" style="margin-left: 90px">
+    <div class="mb-2 mt-2" style="margin-left: 90px">
       <dx-check-box text="Nhóm thanh toán?" formControlName="isGroupPayment"></dx-check-box>
     </div>
 
@@ -63,7 +63,7 @@
     <!-- Dịch vụ - Tiền tệ -->
     <div class="row mb-2 text-end">
       <div class="col-md-8 d-flex align-items-center">
-        <label class="me-2 mb-0" style="width: 105px">Dịch vụ</label>
+        <label class="me-2 mb-0" style="width: 107px">Dịch vụ</label>
         <dx-select-box
           formControlName="packageId"
           [dataSource]="dataPackages"

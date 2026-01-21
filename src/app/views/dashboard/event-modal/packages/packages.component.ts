@@ -102,7 +102,7 @@ export class ServiceComponent implements OnInit {
       if (!!tranTo === false && groupResIdFromRes != null) {
         // Chưa có tranToId nhưng có groupResId: chưa set vội, chờ theo checkbox
       }
-    } catch {}
+    } catch { }
     // Khi user thay đổi checkbox nhóm thanh toán -> cập nhật tranToId tương ứng
     this.packagesForm.get('isGroupPayment')?.valueChanges.subscribe((isGroup: boolean) => {
       const groupResIdFromRes = this.eventData?.reservationData?.groupResId
@@ -120,30 +120,41 @@ export class ServiceComponent implements OnInit {
         packageId: this.eventData.packageId
       });
     }
-      this.packagesForm.get('amount')?.valueChanges.subscribe(() => {
-    if (!this.isManualDiscount) {
-      this.calculatePriceDiscount();
-    }
-  });
+    this.packagesForm.get('amount')?.valueChanges.subscribe(() => {
+      if (!this.isManualDiscount) {
+        this.calculatePriceDiscount();
+      }
+    });
   }
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['eventData'] && this.eventData?.guestPackageId) {
-      this.isEditMode = true;
-      this.packagesService.findGuestPackageById(this.eventData.guestPackageId).subscribe(pkg => {
-        // Đảm bảo luôn gán đúng id vào form khi sửa
-        const patchObj = {
-          ...pkg,
-          id: pkg.id ?? this.eventData.guestPackageId
-        };
-        console.log('[PATCH] patchValue for edit:', patchObj);
-        this.packagesForm.patchValue(patchObj);
-        console.log('[PATCH] id in form after patchValue:', this.packagesForm.get('id')?.value);
-        // Đồng bộ trạng thái checkbox nhóm thanh toán theo dữ liệu đã lưu
-        const pkgTran = (pkg as any)?.tranToId ?? (pkg as any)?.tranToID ?? (pkg as any)?.transferToId ?? null;
-        this.packagesForm.get('isGroupPayment')?.setValue(!!pkgTran);
-      });
-    } else {
-      this.isEditMode = false;
+    if (changes['eventData']) {
+      // Luôn cập nhật danh sách phòng khi data thay đổi
+      this.extractRoomList();
+
+      if (this.eventData?.guestPackageId) {
+        this.isEditMode = true;
+        this.packagesService.findGuestPackageById(this.eventData.guestPackageId).subscribe(pkg => {
+          // Đảm bảo luôn gán đúng id vào form khi sửa
+          const patchObj = {
+            ...pkg,
+            id: pkg.id ?? this.eventData.guestPackageId
+          };
+          console.log('[PATCH] patchValue for edit:', patchObj);
+          this.packagesForm.patchValue(patchObj);
+          // Đồng bộ trạng thái checkbox nhóm thanh toán theo dữ liệu đã lưu
+          const pkgTran = (pkg as any)?.tranToId ?? (pkg as any)?.tranToID ?? (pkg as any)?.transferToId ?? null;
+          this.packagesForm.get('isGroupPayment')?.setValue(!!pkgTran);
+        });
+      } else {
+        this.isEditMode = false;
+        // Reset form khi tạo mới, giữ lại Date/Time hiện tại nếu muốn (hoặc để form reset hết)
+        // this.packagesForm.reset(); // Filter reset logic might be needed
+
+        // Auto-select first guest for new entry
+        if (this.roomList.length > 0) {
+          this.packagesForm.get('linkGuestId')?.setValue(this.roomList[0].linkGuestId);
+        }
+      }
     }
   }
   loadPackages() {
@@ -234,12 +245,12 @@ export class ServiceComponent implements OnInit {
     }
   }
   calculatePriceDiscount(): void {
-  const amount = this.packagesForm.get('amount')?.value || 0;
-  const percent = this.discountPercent || 0;
-  const discountAmount = Math.round((amount * percent) / 100);
+    const amount = this.packagesForm.get('amount')?.value || 0;
+    const percent = this.discountPercent || 0;
+    const discountAmount = Math.round((amount * percent) / 100);
 
-  this.packagesForm.get('discount')?.setValue(discountAmount, { emitEvent: false });
-}
+    this.packagesForm.get('discount')?.setValue(discountAmount, { emitEvent: false });
+  }
 
   patchGuestPackageIfExists(packageId: number): void {
     const reservationId = this.eventData?.reservationData?.resCode;
@@ -327,26 +338,26 @@ export class ServiceComponent implements OnInit {
     });
   }
 
- loadCurrency(): void {
-  this.reservationsService.getCurrency().subscribe(
-    (data: TblCurrency[]) => {
-      // 1. Map dữ liệu để hiển thị
-      this.dataCurrency = data.map((source) => ({
-        id: source.id ? Number(source.id) : undefined,
-        code: source.code ?? undefined,
-      }));
+  loadCurrency(): void {
+    this.reservationsService.getCurrency().subscribe(
+      (data: TblCurrency[]) => {
+        // 1. Map dữ liệu để hiển thị
+        this.dataCurrency = data.map((source) => ({
+          id: source.id ? Number(source.id) : undefined,
+          code: source.code ?? undefined,
+        }));
 
-      // 2. Tìm dòng có id === isDefault (so sánh dưới dạng string để chắc ăn)
-      const defaultItem = data.find(item => String(item.id) === String(item.isDefault));
-      if (defaultItem) {
-        this.packagesForm.get('currencyId')?.setValue(Number(defaultItem.id));
+        // 2. Tìm dòng có id === isDefault (so sánh dưới dạng string để chắc ăn)
+        const defaultItem = data.find(item => String(item.id) === String(item.isDefault));
+        if (defaultItem) {
+          this.packagesForm.get('currencyId')?.setValue(Number(defaultItem.id));
+        }
+      },
+      (error) => {
+        console.error('Lỗi khi lấy danh sách tiền tệ:', error);
       }
-    },
-    (error) => {
-      console.error('Lỗi khi lấy danh sách tiền tệ:', error);
-    }
-  );
-}
+    );
+  }
 
   onClose() {
     this.isServicePopupVisible = false;
@@ -446,14 +457,14 @@ export class ServiceComponent implements OnInit {
           console.error('Lỗi khi lưu dịch vụ:', err);
         }
       });
-  } else {
-    Swal.fire({
-      icon: 'warning',
-      title: 'Chưa hợp lệ',
-      text: 'Vui lòng kiểm tra lại dữ liệu nhập.',
-    });
-    console.warn('packagesForm chưa hợp lệ!');
-  }
+    } else {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Chưa hợp lệ',
+        text: 'Vui lòng kiểm tra lại dữ liệu nhập.',
+      });
+      console.warn('packagesForm chưa hợp lệ!');
+    }
     // ...existing code...
     // Reset các trường nhập liệu khi chọn package mới
     this.packagesForm.get('packageId')?.valueChanges.subscribe(() => {
@@ -502,7 +513,7 @@ export class ServiceComponent implements OnInit {
       this.isManualDiscount = false;
       this.lastPackageId = currentPackageId;
     });
-}
+  }
   get tongTien(): number {
     const amount = this.packagesForm.get('amount')?.value || 0;
     const discount = this.packagesForm.get('discount')?.value || 0;

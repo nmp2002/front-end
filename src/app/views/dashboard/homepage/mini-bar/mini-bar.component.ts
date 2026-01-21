@@ -437,7 +437,7 @@ export class MiniBarComponent implements OnInit, OnChanges {
     // 1. Prepare Invoice Data
     const invoiceData: any = {
       ...(this.existingInvoice || {}), // Preserve existing fields
-      objectId: this.selectedReservation?.resCode || this.existingInvoice?.resCode || this.existingInvoice?.objectId, // objectId Stores ResCode
+      objectId: this.selectedReservation?.id || this.existingInvoice?.objectId, // objectId Stores Reservation ID
       dateCreate: this.creationDate ? new Date(this.creationDate).getTime() : new Date().getTime(),
       timeCreate: (this.currentInvoiceId && this.existingInvoice?.timeCreate) ? this.existingInvoice.timeCreate : new Date().getTime(),
       amount: this.totalAllTabs, // Tổng tiền Global (Sum of all items)

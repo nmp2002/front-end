@@ -1467,7 +1467,7 @@ export class HomepageComponent implements AfterViewInit {
         },
         {
           text: 'Dùng dịch vụ',
-          onClick: () => this.openServicePopup(),
+          onClick: () => this.openServicePopup(args.e),
         },
         { text: '-' },
         {
@@ -1833,7 +1833,10 @@ export class HomepageComponent implements AfterViewInit {
     });
   }
 
-  openServicePopup(): void {
+  openServicePopup(event?: DayPilot.Event): void {
+    if (event) {
+      this._selectReservationFromEvent(event.data);
+    }
     if (this.isServicePopupVisible) {
       this.isServicePopupVisible = false;
       setTimeout(() => {
