@@ -1308,7 +1308,7 @@ export class GroupReservationComponent implements OnInit {
               showConfirmButton: false,
             }).then(() => {
               if (exit) {
-                this.router.back();
+                this.router.go('/dashboard');
                 return; // Prevent continuing to router.go
               }
               const resCode = this.form.get('groupResRequest.resCode')?.value;
@@ -1465,6 +1465,6 @@ export class GroupReservationComponent implements OnInit {
   }
 
   exit() {
-    this.router.back();
+    this.router.go('/dashboard');
   }
 }

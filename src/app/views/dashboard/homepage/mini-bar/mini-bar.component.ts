@@ -317,6 +317,15 @@ export class MiniBarComponent implements OnInit, OnChanges {
     this.totalAmount = localTotal;
 
     // 2. Calculate Global Total (All Tabs) -> Used for "Tổng tiền thanh toán"
+
+    // FIX: If viewing "All Types" (id = -1), the Local Total IS the Global Total (cache contains everything)
+    if (this.selectedTypeId === -1) {
+      this.totalAllTabs = localTotal;
+      this.calculatePriceDiscount(); // Update discount based on new total
+      this.updateFinalAmount();
+      return;
+    }
+
     // Ensure cache is updated with current view first
     if (this.selectedTypeId) {
       this.cachedItems.set(this.selectedTypeId, this.productData);
@@ -454,31 +463,39 @@ export class MiniBarComponent implements OnInit, OnChanges {
 
       // 3. Prepare Details Data - Aggregate from ALL tabs (Cached Items)
       // 3. Prepare Details Data - Aggregate from ALL tabs (Cached Items)
-      const detailsToSave: any[] = [];
+      const detailsMap = new Map<number, any>();
 
+      // Use a Map to deduplicate items (e.g. edited in 'All' and then in 'Specific Type')
       this.cachedItems.forEach((items) => {
         items.forEach((item: any) => {
-          // Send if Qty > 0 (New/Update) OR if it exists in DB (to Delete if Qty=0)
+          // Key by resItemId (item.id) to ensure uniqueness
+          const key = item.id;
+          // Only process if Qty > 0 or it exists in DB (to delete)
           if (item.qty > 0 || item.payoutDetailId) {
-            const detail = {
-              id: item.payoutDetailId, // Update if exists
-              payoutInvoiceId: savedInvoiceId, // Link to Header
-              resItemId: item.id,
-              qty: item.qty, // If 0, Backend will delete
-              price: item.price,
-              total: item.total || (item.qty * item.price),
-              currencyId: this.currencies.find(c => c.code === this.selectedCurrency)?.id,
-              resItemUnitRateId: item.unitId,
-
-              resId: this.selectedReservation?.id || this.existingInvoice?.resId, // Fallback
-              adaptId: this.selectedReservation?.id || this.existingInvoice?.adaptId, // Fallback
-
-              dateCreate: this.creationDate ? new Date(this.creationDate).getTime() : new Date().getTime(),
-              description: `Minibar Item - ${item.name}`
-            };
-            detailsToSave.push(detail);
+            detailsMap.set(key, item);
           }
         });
+      });
+
+      const detailsToSave: any[] = [];
+      detailsMap.forEach((item: any) => {
+        const detail = {
+          id: item.payoutDetailId, // Update if exists
+          payoutInvoiceId: savedInvoiceId, // Link to Header
+          resItemId: item.id,
+          qty: item.qty, // If 0, Backend will delete
+          price: item.price,
+          total: item.total || (item.qty * item.price),
+          currencyId: this.currencies.find(c => c.code === this.selectedCurrency)?.id,
+          resItemUnitRateId: item.unitId,
+
+          resId: this.selectedReservation?.id || this.existingInvoice?.resId, // Fallback
+          adaptId: this.selectedReservation?.id || this.existingInvoice?.adaptId, // Fallback
+
+          dateCreate: this.creationDate ? new Date(this.creationDate).getTime() : new Date().getTime(),
+          description: `Minibar Item - ${item.name}`
+        };
+        detailsToSave.push(detail);
       });
 
       // 4. Update Details (Single Call)
@@ -535,8 +552,23 @@ export class MiniBarComponent implements OnInit, OnChanges {
       } else {
         Notify.success('Lưu hóa đơn thành công (không có chi tiết thay đổi)!');
       }
-    }, err => {
-      Notify.failure('Lỗi khi lưu hóa đơn: ' + err.message);
+    }, (err: any) => {
+      if (err.status === 409) {
+        Swal.fire({
+          title: 'Hóa đơn đã tồn tại!',
+          text: 'Số hóa đơn ' + this.invoiceNumber + ' đã tồn tại. Hệ thống sẽ tự động lấy số mới.',
+          icon: 'warning',
+          confirmButtonText: 'Đồng ý'
+        }).then(() => {
+          this.resItemService.getNewInvoiceNumber().subscribe(num => {
+            this.invoiceNumber = num;
+            // Optional: You could auto-save again here if desired, but user asked to "update again" (implies manual)
+            Notify.info('Đã cập nhật số hóa đơn mới: ' + num);
+          });
+        });
+      } else {
+        Notify.failure('Lỗi khi lưu hóa đơn: ' + (err.error || err.message));
+      }
     });
   }
 

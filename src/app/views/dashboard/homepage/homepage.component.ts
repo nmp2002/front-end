@@ -36,6 +36,7 @@ interface Floor {
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
   isMiniBarPopupVisible = false;
+  activeContextMenu: any = null;
   miniBarRoomName: string = '';
   miniBarGuestName: string = '';
   detailReservation: any = {};
@@ -466,6 +467,10 @@ export class HomepageComponent implements AfterViewInit {
     this.loadSchedulerData();
   }
   createNewReservation(args: any): void {
+    if (this.activeContextMenu) {
+      this.activeContextMenu.hide();
+      this.activeContextMenu = null;
+    }
     const menu = new DayPilot.Menu({
       items: [
         {
@@ -902,6 +907,10 @@ export class HomepageComponent implements AfterViewInit {
     }
   }
   onReservationClick(args: any): void {
+    if (this.activeContextMenu) {
+      this.activeContextMenu.hide();
+      this.activeContextMenu = null;
+    }
     const eventId = args.e.id();
     this.selectedEventId = eventId;
     const event = args.e.data;
@@ -973,15 +982,7 @@ export class HomepageComponent implements AfterViewInit {
   }
 
   // Bắt phím Enter toàn cục: nếu đã chọn một event thì mở popup chi tiết
-  @HostListener('document:keydown', ['$event'])
-  handleKeydown(event: KeyboardEvent) {
-    if (event.key === 'Enter') {
-      if (this.selectedEventData) {
-        this.onReservationDoubleClick({ e: { data: this.selectedEventData } });
-        event.preventDefault();
-      }
-    }
-  }
+
   // Xử lý double click event để mở popup chi tiết
   onReservationDoubleClick(args: any): void {
     const event = args.e.data;
@@ -1409,6 +1410,11 @@ export class HomepageComponent implements AfterViewInit {
     } catch (err) {
       resCode = null;
     }
+
+    if (this.activeContextMenu) {
+      this.activeContextMenu.hide();
+      this.activeContextMenu = null;
+    }
     const menu = new DayPilot.Menu({
       items: [
         {
@@ -1541,6 +1547,7 @@ export class HomepageComponent implements AfterViewInit {
       ],
     });
 
+    this.activeContextMenu = menu;
     menu.show(args);
   }
 

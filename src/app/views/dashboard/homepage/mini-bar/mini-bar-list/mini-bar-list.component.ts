@@ -174,25 +174,13 @@ export class MiniBarListComponent implements OnInit {
     }
 
     onClear() {
-        // Reset Search Filters
-        this.roomNo = '';
-        const date = new Date();
-        this.fromDate = new Date(date.getFullYear(), date.getMonth(), 1);
-        this.toDate = new Date();
-
-        // Reset Payment Filters
+        // Only Reset Payment Filters (Advanced Search) as requested
         this.paymentFromDate = null;
         this.paymentToDate = null;
         this.filterCurrency = null;
         this.filterTotal = null;
         this.filterPayable = null;
         this.filterPaid = false;
-
-        // Clear Results
-        this.invoiceList = [];
-        this.selectedInvoiceDetails = [];
-        this.selectedInvoice = null;
-        this.selectedRowKeys = [];
     }
 
     calculateDetailTotal(rowData: any) {
