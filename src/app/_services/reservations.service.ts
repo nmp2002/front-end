@@ -46,7 +46,7 @@ export class ReservationsService {
   }
   private baseURL = API_PATH + '/reservations/';
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
@@ -78,7 +78,7 @@ export class ReservationsService {
     );
   }
 
-  // Lấy danh sách reservations theo arrivalDate và departureDate
+  // Lấy danh sách reservations theo arrivalDate và departureDate (POST - Existing)
   getReservationByArrivalDeparture(
     arrivalDate: Date,
     departureDate: Date
@@ -97,6 +97,19 @@ export class ReservationsService {
     return this.http.post<any>(
       `${this.baseURL}getReservations`,
       reservationRequest,
+      httpOptions
+    );
+  }
+
+  // New method for Pagination/Lazy Loading (GET params)
+  getReservationByDateRange(
+    fromDate: Date,
+    toDate: Date
+  ): Observable<ReservationInfoDTO[]> {
+    const fromStr = this.formatDateToDDMMMYY(fromDate);
+    const toStr = this.formatDateToDDMMMYY(toDate);
+    return this.http.get<ReservationInfoDTO[]>(
+      `${this.baseURL}getReservations?fromDate=${fromStr}&toDate=${toStr}`,
       httpOptions
     );
   }

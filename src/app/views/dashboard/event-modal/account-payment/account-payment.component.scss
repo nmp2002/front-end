@@ -5,31 +5,47 @@
     inset: auto !important;
     background: transparent !important;
   }
-  .print-overlay .toolbar { display: none !important; }
-  .print-overlay .canvas { padding: 0 !important; background: transparent !important; overflow: visible !important; }
-  .print-overlay .scale-wrapper { transform: none !important; }
+
+  .print-overlay .toolbar {
+    display: none !important;
+  }
+
+  .print-overlay .canvas {
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+  }
+
+  .print-overlay .scale-wrapper {
+    transform: none !important;
+  }
 }
-::ng-deep {
+
+.packages-payment-form ::ng-deep {
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
+
   @media print {
-  body * {
-    visibility: hidden; /* Ẩn toàn bộ */
-  }
+    body * {
+      visibility: hidden;
+      /* Ẩn toàn bộ */
+    }
 
-  .print-section, .print-section * {
-    visibility: visible; /* Chỉ hiển thị phần cần in */
-  }
+    .print-section,
+    .print-section * {
+      visibility: visible;
+      /* Chỉ hiển thị phần cần in */
+    }
 
-  .print-section {
-    position: absolute;
-    top: 0;
-    left: 0;
-    height: 100%;
-    width: 100%;
+    .print-section {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 100%;
+    }
   }
-}
 
   .dx-datagrid-headers .dx-row>td:not(.dx-command-select),
   .dx-datagrid-headers .dx-row>th:not(.dx-command-select) {
@@ -55,16 +71,7 @@
     text-align: center;
   }
 
-  // Nền đậm cho summary
-  .dx-datagrid-total-footer {
-    background: #b7c9e9 !important;
-    font-weight: bold;
-  }
 
-  .dx-datagrid-total-footer td {
-    border: 1px solid #a29a9a;
-    background: inherit !important;
-  }
 
   /* Điều chỉnh hàng dữ liệu */
   .dx-datagrid-rowsview .dx-row>td {
@@ -72,11 +79,6 @@
     font-size: 12px;
     height: 4px;
     border: 1px solid #ccc;
-  }
-
-  .dx-datagrid-total-footer>.dx-datagrid-content {
-    padding-top: 0px;
-    padding-bottom: 0px;
   }
 
   .dx-datagrid .dx-row>td,
@@ -124,10 +126,12 @@
     vertical-align: middle;
   }
 }
-::ng-deep .dx-data-row {
+
+.packages-payment-form ::ng-deep .dx-data-row {
   height: 25px !important;
 }
-::ng-deep .dx-datagrid-rowsview .dx-row > td {
+
+.packages-payment-form ::ng-deep .dx-datagrid-rowsview .dx-row>td {
   padding-top: 2px !important;
   padding-bottom: 2px !important;
 }
@@ -186,7 +190,7 @@
   }
 }
 
-::ng-deep .dx-tabpanel {
+.packages-payment-form ::ng-deep .dx-tabpanel {
   font-size: 13px;
   border: 1px solid #dcdcdc;
   border-radius: 4px;
@@ -221,8 +225,8 @@
   }
 }
 
-::ng-deep {
-#readonly .dx-texteditor-input {
+.packages-payment-form ::ng-deep {
+  #readonly .dx-texteditor-input {
     background-color: rgba(255, 255, 255, 0.141);
     /* Giữ màu nền của input */
     color: #000;

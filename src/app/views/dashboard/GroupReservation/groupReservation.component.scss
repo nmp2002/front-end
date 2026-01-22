@@ -2,18 +2,24 @@
   .right-align .dx-texteditor-input {
     text-align: right;
   }
+
   .dx-popup-content {
     padding-top: 0px;
   }
+
   .dx-datagrid-headers {
-    color: #000000; /* chữ đen */
+    color: #000000;
+    /* chữ đen */
   }
+
   .dx-widget {
     font-size: 12px;
   }
+
   .dx-selectbox .dx-texteditor-input {
     background-color: white !important;
   }
+
   .readonly .dx-texteditor-input {
     background-color: #f1f1f1;
     border-radius: 1px solid #ccc;
@@ -23,45 +29,65 @@
   .form-container {
     display: flex;
   }
+
   .column {
     display: flex;
-    flex-direction: column; /* Các phần tử trong cột sẽ xếp theo chiều dọc */
+    flex-direction: column;
+    /* Các phần tử trong cột sẽ xếp theo chiều dọc */
   }
+
   .reservation .dx-popup-content {
     padding: 0px !important;
   }
+
   .checkboxes dx-check-box {
-    margin-bottom: 5px; /* Khoảng cách giữa các checkbox */
+    margin-bottom: 5px;
+    /* Khoảng cách giữa các checkbox */
   }
+
   .checkboxes label {
-    margin-bottom: 8px; /* Khoảng cách giữa các checkbox */
+    margin-bottom: 8px;
+    /* Khoảng cách giữa các checkbox */
     text-align: right;
   }
+
   .small-list {
-    border: 1px solid #ccc; /* Thêm viền */
-    border-radius: 5px; /* Bo góc */
-    background-color: #f9f9f9; /* Màu nền nhẹ */
+    border: 1px solid #ccc;
+    /* Thêm viền */
+    border-radius: 5px;
+    /* Bo góc */
+    background-color: #f9f9f9;
+    /* Màu nền nhẹ */
     padding: 5px;
-    width: 200px; /* Điều chỉnh chiều rộng */
-    max-height: 150px; /* Giới hạn chiều cao */
-    overflow-y: auto; /* Bật cuộn khi quá dài */
+    width: 200px;
+    /* Điều chỉnh chiều rộng */
+    max-height: 150px;
+    /* Giới hạn chiều cao */
+    overflow-y: auto;
+    /* Bật cuộn khi quá dài */
     margin-left: 90px;
   }
 
   .small-list .dx-list-item {
-    font-size: 12px; /* Giảm kích thước chữ */
+    font-size: 12px;
+    /* Giảm kích thước chữ */
     line-height: 4px;
-    min-height: 10px; /* Điều chỉnh chiều cao */
-    border-bottom: 1px solid #ddd; /* Viền dưới cho từng item */
+    min-height: 10px;
+    /* Điều chỉnh chiều cao */
+    border-bottom: 1px solid #ddd;
+    /* Viền dưới cho từng item */
   }
 
   .small-list .dx-list-item:last-child {
-    border-bottom: none; /* Bỏ viền dưới của item cuối */
+    border-bottom: none;
+    /* Bỏ viền dưới của item cuối */
   }
 
   .small-list .dx-checkbox {
-    transform: scale(0.4); /* Thu nhỏ checkbox */
-    margin-left: 10px; /* Căn chỉnh checkbox */
+    transform: scale(0.4);
+    /* Thu nhỏ checkbox */
+    margin-left: 10px;
+    /* Căn chỉnh checkbox */
   }
 
   .dx-list .dx-empty-message,
@@ -76,6 +102,7 @@
     border-radius: 5px;
     max-width: 2000px;
     background-color: #f5f5f5;
+
     .form-group {
       padding: 0 3px 2px;
       flex: 1 1 0;
@@ -95,14 +122,17 @@
     .dx-placeholder::before {
       padding: 0px 4px 8px;
     }
+
     .dx-texteditor-input {
       padding: 0px 4px 1px;
       caret-color: black;
     }
 
     .dx-texteditor-input::selection {
-      transform: scale(0.1); /* Điều chỉnh kích thước con trỏ */
+      transform: scale(0.1);
+      /* Điều chỉnh kích thước con trỏ */
     }
+
     .dx-radiobutton-icon::before {
       width: 18px;
       height: 18px;
@@ -115,26 +145,117 @@
       border: 1px solid #ddd;
       background-color: #fff;
     }
+
     .custom-text-area {
       height: 150px;
     }
   }
+
+  .action-buttons {
+    display: flex;
+    justify-content: flex-end;
+    /* Căn nút sát bên phải */
+    gap: 0.4px;
+    /* Khoảng cách giữa các nút */
+    margin-top: 3px;
+
+    .btn-sm {
+      padding: 0px 4px 1px;
+      font-size: 12px;
+      height: 27px;
+    }
+
+    button[mat-button] {
+      background-color: #cccccc;
+      border: 1px solid #999999;
+      color: #333333;
+      padding: 3px 6px; // Giảm padding
+      font-size: 9px; // Giảm kích thước font button
+      height: 24px; // Giảm chiều cao button
+      cursor: pointer;
+    }
+  }
+
+  .mt-3 {
+    margin-top: 3px !important;
+  }
+
+  .tab-panel-container {
+    position: relative;
+  }
+
+  .custom-tab-panel {
+    padding-top: 20px;
+    /* Điều chỉnh khoảng cách phía trên tab panel để chừa chỗ cho các nút */
+  }
+
+  .action-button {
+    position: absolute;
+    top: 30px;
+    /* Điều chỉnh vị trí từ trên */
+    right: 20px;
+    /* Điều chỉnh vị trí từ bên phải */
+    display: flex;
+    gap: 0.4px;
+    /* Khoảng cách giữa các nút */
+
+    .btn-sm {
+      padding: 0px 4px 1px;
+      font-size: 12px;
+      height: 27px;
+    }
+
+    button[mat-button] {
+      background-color: #cccccc;
+      border: 1px solid #999999;
+      color: #333333;
+      padding: 3px 6px; // Giảm padding
+      font-size: 9px; // Giảm kích thước font button
+      height: 24px; // Giảm chiều cao button
+      cursor: pointer;
+    }
+  }
+
+  .popup-container {
+    display: flex; // Chia layout thành 2 cột
+    gap: 20px; // Khoảng cách giữa các cột
+
+    .column {
+      flex: 1; // Mỗi cột chiếm 50% chiều rộng
+      display: flex;
+      flex-direction: column;
+      gap: 10px; // Khoảng cách giữa các dòng trong cột
+    }
+
+    .form-group {
+      display: flex;
+      align-items: center;
+
+      .form-label {
+        width: 40%; // Độ rộng nhãn
+      }
+    }
+  }
 }
+
 .btn-sm {
   padding: 0px 4px 1px;
   font-size: 12px;
   height: 27px;
 }
+
 :host {
   display: block;
   width: 100%;
   height: 100vh;
 }
+
 .guestList ::ng-deep {
   .dx-datagrid-rowsview .dx-datagrid-content {
     height: 180px !important;
   }
 }
+
 button[mat-button] {
   background-color: #cccccc;
   border: 1px solid #999999;
@@ -169,48 +290,8 @@ button[mat-button]:hover {
 }
 
 ::ng-deep {
-  /* Điều chỉnh header */
-  .dx-datagrid-headers .dx-header-row .dx-cell {
-    padding: 1px 2px; /* Giảm padding tối đa */
-    font-size: 12px; /* Thu nhỏ font chữ */
-    height: 4px; /* Giảm chiều cao */
-    border: 1px solid #a29a9a;
-  }
-
-  /* Điều chỉnh hàng dữ liệu */
-  .dx-datagrid-rowsview .dx-row > td {
-    padding: 1px 2px;
-    font-size: 12px;
-    height: 4px;
-    border: 1px solid #ccc;
-  }
-
-  .dx-datagrid .dx-datagrid-table .dx-header-row > td {
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-  /* Điều chỉnh phần nội dung dữ liệu */
-  .dx-datagrid .dx-datagrid-content .dx-cell {
-    padding: 1px 2px; /* Giảm padding nội dung */
-    font-size: 12px; /* Thu nhỏ font chữ */
-    border-right: 1px solid #9a9595;
-  }
-
-  /* Màu nền cho hàng được chọn */
-  .dx-datagrid .dx-row.dx-selection {
-    background-color: #19a1eb;
-  }
-
-  /* Điều chỉnh nút "Delete" */
-  .dx-datagrid .dx-command-edit .dx-button {
-    padding: 1px 3px;
-    font-size: 12px;
-  }
-  .dx-button-has-text .dx-button-content {
-    padding: 10px 5px;
-  }
-  .dx-datagrid-content .dx-datagrid-table .dx-row > td,
-  .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
+  .dx-datagrid-content .dx-datagrid-table .dx-row>td,
+  .dx-datagrid-content .dx-datagrid-table .dx-row>tr>td {
     vertical-align: middle;
   }
 
@@ -227,117 +308,55 @@ button[mat-button]:hover {
   .dx-tab-panel {
     .dx-item {
       margin: 0;
-      padding: 5px; /* Giảm padding để làm cho tab nhỏ hơn */
-      background-color: #f9f9f9; /* Màu nền nhẹ nhàng */
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Đổ bóng nhẹ cho tab */
+      padding: 5px;
+      /* Giảm padding để làm cho tab nhỏ hơn */
+      background-color: #f9f9f9;
+      /* Màu nền nhẹ nhàng */
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      /* Đổ bóng nhẹ cho tab */
 
       &.dx-item-selected {
-        background-color: #e0e0e0; /* Màu nền khác khi tab được chọn */
+        background-color: #e0e0e0;
+        /* Màu nền khác khi tab được chọn */
         border-bottom-left-radius: 0;
         border-bottom-right-radius: 0;
       }
     }
+
     .dx-item-content {
       padding: 5px;
       border-radius: 5px;
-      background-color: #ffffff; /* Màu nền nội dung tab */
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Đổ bóng nhẹ cho nội dung tab */
+      background-color: #ffffff;
+      /* Màu nền nội dung tab */
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      /* Đổ bóng nhẹ cho nội dung tab */
     }
 
     .dx-tab {
-      min-width: unset; /* Loại bỏ giới hạn chiều rộng tối thiểu */
-      padding: 5px; /* Giảm padding của tab */
-      border-radius: 50px; /* Bo góc các tab */
+      min-width: unset;
+      /* Loại bỏ giới hạn chiều rộng tối thiểu */
+      padding: 5px;
+      /* Giảm padding của tab */
+      border-radius: 50px;
+      /* Bo góc các tab */
     }
 
     .dx-tab-selected {
-      background-color: #e0e0e0; /* Màu nền khi tab được chọn */
+      background-color: #e0e0e0;
+      /* Màu nền khi tab được chọn */
     }
   }
-  .dx-tabpanel > .dx-tabpanel-tabs .dx-tab {
+
+  .dx-tabpanel>.dx-tabpanel-tabs .dx-tab {
     padding: 3px 10px 3px 10px;
   }
-  .dx-tabpanel > .dx-tabpanel-tabs .dx-tab.dx-tab-selected {
+
+  .dx-tabpanel>.dx-tabpanel-tabs .dx-tab.dx-tab-selected {
     border-radius: 4px;
   }
-  .action-buttons {
-    display: flex;
-    justify-content: flex-end; /* Căn nút sát bên phải */
-    gap: 0.4px; /* Khoảng cách giữa các nút */
-    margin-top: 3px;
 
-    .btn-sm {
-      padding: 0px 4px 1px;
-      font-size: 12px;
-      height: 27px;
-    }
-
-    button[mat-button] {
-      background-color: #cccccc;
-      border: 1px solid #999999;
-      color: #333333;
-      padding: 3px 6px; // Giảm padding
-      font-size: 9px; // Giảm kích thước font button
-      height: 24px; // Giảm chiều cao button
-      cursor: pointer;
-    }
-  }
-  .mt-3 {
-    margin-top: 3px !important;
-  }
-
-  .tab-panel-container {
-    position: relative;
-  }
-
-  .custom-tab-panel {
-    padding-top: 20px; /* Điều chỉnh khoảng cách phía trên tab panel để chừa chỗ cho các nút */
-  }
-
-  .action-button {
-    position: absolute;
-    top: 30px; /* Điều chỉnh vị trí từ trên */
-    right: 20px; /* Điều chỉnh vị trí từ bên phải */
-    display: flex;
-    gap: 0.4px; /* Khoảng cách giữa các nút */
-
-    .btn-sm {
-      padding: 0px 4px 1px;
-      font-size: 12px;
-      height: 27px;
-    }
-
-    button[mat-button] {
-      background-color: #cccccc;
-      border: 1px solid #999999;
-      color: #333333;
-      padding: 3px 6px; // Giảm padding
-      font-size: 9px; // Giảm kích thước font button
-      height: 24px; // Giảm chiều cao button
-      cursor: pointer;
-    }
-  }
-  .popup-container {
-    display: flex; // Chia layout thành 2 cột
-    gap: 20px; // Khoảng cách giữa các cột
-
-    .column {
-      flex: 1; // Mỗi cột chiếm 50% chiều rộng
-      display: flex;
-      flex-direction: column;
-      gap: 10px; // Khoảng cách giữa các dòng trong cột
-    }
-
-    .form-group {
-      display: flex;
-      align-items: center;
-
-      .form-label {
-        width: 40%; // Độ rộng nhãn
-      }
-    }
-  }
 }
+
 ::ng-deep .highlight-current-room {
   font-weight: bold;
   background-color: #e6f7ff; // hoặc màu khác cho nổi bật

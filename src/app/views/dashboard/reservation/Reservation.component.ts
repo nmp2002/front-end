@@ -5,6 +5,7 @@ import {
   OnInit,
   ViewChild,
   ViewEncapsulation,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { EventEmitter, Output } from '@angular/core';
 import { FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
@@ -43,6 +44,7 @@ import { RouterService } from 'src/app/_services/router.service';
   styleUrls: ['.../../../GroupReservation/groupReservation.component.scss'],
   // styleUrls: ['./Reservation.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ReservationComponent implements OnInit, OnDestroy {
   [x: string]: any;
@@ -115,10 +117,10 @@ export class ReservationComponent implements OnInit, OnDestroy {
     cvv: string;
     expireDate: Date | null;
   } = {
-    cardNumber: '',
-    cvv: '',
-    expireDate: null,
-  };
+      cardNumber: '',
+      cvv: '',
+      expireDate: null,
+    };
 
   private handleAutoActionFromPayload(decoded: any) {
     try {
@@ -395,7 +397,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
     try {
       this.stopReservationLockHeartbeat();
       this.refreshReservationLock();
-    } catch {}
+    } catch { }
   }
 
   initForm() {
@@ -428,7 +430,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
         try {
           const json = this.base64UrlDecodeToString(payload);
           decoded = JSON.parse(json);
-        } catch {}
+        } catch { }
         if (
           decoded &&
           decoded.resCode !== undefined &&
@@ -532,7 +534,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
             const roomNum = Number(roomStr);
             if (!isNaN(roomNum)) roomIdFromPath = roomNum;
           }
-        } catch {}
+        } catch { }
 
         this.loadReservationData(resCode).subscribe({
           next: () => {
@@ -592,12 +594,14 @@ export class ReservationComponent implements OnInit, OnDestroy {
             } else {
               this.applyHintsFromSession(resCode);
             }
+            this.cdr.markForCheck();
           },
         });
         return; // do not process legacy params when route param present
       }
       // Fallback to legacy
       this.handleQueryParams();
+      this.cdr.markForCheck();
     });
   }
 
@@ -677,6 +681,9 @@ export class ReservationComponent implements OnInit, OnDestroy {
       this.previousDepartureDate = departureDate;
       this.previousNights = nights;
       this.previousRoomId = params['roomId'] || '';
+      this.previousNights = nights;
+      this.previousRoomId = params['roomId'] || '';
+      this.cdr.markForCheck();
     });
   }
   selectSearchGuest(guest: any) {
@@ -738,6 +745,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       if (!this.rooms || this.rooms.length === 0) {
         this.rooms = [...this.allRooms];
       }
+      this.cdr.markForCheck();
     });
 
     this.form.get('roomId')?.valueChanges.subscribe((value) => {
@@ -970,8 +978,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
                   guest.gender === 1
                     ? 'Nam'
                     : guest.gender === 2
-                    ? 'Nữ'
-                    : 'Không xác định',
+                      ? 'Nữ'
+                      : 'Không xác định',
                 daiDien: linkGuest && linkGuest.manager == 1,
                 visaFromDate: linkGuest ? linkGuest.visaFromDate : null,
                 xncNo: linkGuest ? linkGuest.xncNo : null,
@@ -1519,12 +1527,12 @@ export class ReservationComponent implements OnInit, OnDestroy {
             identifyRegionId: selectedGuest.identifyRegionId || '',
             visaFromDate:
               selectedGuest.visaFromDate &&
-              !isNaN(Date.parse(selectedGuest.visaFromDate))
+                !isNaN(Date.parse(selectedGuest.visaFromDate))
                 ? new Date(selectedGuest.visaFromDate)
                 : null,
             visaToDate:
               selectedGuest.visaToDate &&
-              !isNaN(Date.parse(selectedGuest.visaToDate))
+                !isNaN(Date.parse(selectedGuest.visaToDate))
                 ? new Date(selectedGuest.visaToDate)
                 : null,
             xncNo: selectedGuest.xncNo || '',
@@ -1555,7 +1563,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
     let value = e.value;
 
     // Nếu nhập đủ 6 số mà không có dấu :, tự động thêm vào
-    if (/^\d{6}$/.test(value)) {
+    if (/^\d{ 6 } $ /.test(value)) {
       value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
     }
 
@@ -1798,6 +1806,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
       // Đóng modal
       this.closeEditGuestModal();
+      this.cdr.markForCheck();
     }
   }
   updateGuestForm(event: any): void {
@@ -1846,6 +1855,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
     // console.log('Updated Guests:', guestsArray.value); // Kiểm tra log xem dữ liệu có cập nhật không
     // console.log('Updated LinkGuests:', linkGuestsArray.value); // Kiểm tra log xem dữ liệu có cập nhật không
+    this.cdr.markForCheck();
   }
   // Hàm tạo khách mới
   createGuest(initialData: any = {}): FormGroup {
@@ -1988,17 +1998,12 @@ export class ReservationComponent implements OnInit, OnDestroy {
           visaToDate: newGuest.visaToDate
             ? new Date(newGuest.visaToDate)
             : null,
-          xncNo: newGuest.xncNo || '',
-          inVietnamToDate: newGuest.inVietnamToDate || '',
-          identifyNo: newGuest.identifyNo || '',
-          personType: newGuest.personType || 'Người lớn',
-          arrivalDate: newGuest.arrivalDate,
-          departureDate: newGuest.departureDate,
         },
         dob: newGuest.dob ? new Date(newGuest.dob) : null,
       },
       { emitEvent: false }
     );
+    this.cdr.markForCheck();
 
     // Cập nhật lại DataGrid
     this.refreshGuestList();
@@ -2567,6 +2572,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
     const diffTime = endDate.getTime() - startDate.getTime();
     return Math.ceil(diffTime / (1000 * 3600 * 24));
   }
+
   async updateDates(changedField: string) {
     let arrivalDate = this.form.get('arrivalDate')!.value;
     let nights = this.form.get('nights')!.value;
@@ -2823,11 +2829,12 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
     return parsed.isValid() ? parsed.startOf('day').toDate() : new Date(0);
   }
+
   get linkGuestsArray(): FormArray {
     return this.form.get('linkGuests') as FormArray;
   }
 
-  async checkCurrentRoomAvailability(
+  checkCurrentRoomAvailability(
     roomId: number,
     previousDepartureDate: Date,
     newDepartureDate: Date
@@ -3175,7 +3182,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
     let value = e.value;
 
     // Nếu nhập đủ 8 số mà không có dấu gạch chéo, tự động thêm vào
-    if (/^\d{8}$/.test(value)) {
+    if (/^\d{ 8 } $ /.test(value)) {
       value = `${value.slice(0, 2)}/${value.slice(2, 4)}/${value.slice(4)}`;
     }
 
@@ -3822,11 +3829,13 @@ export class ReservationComponent implements OnInit, OnDestroy {
   onRackRateUpdated(updatedData: any[]) {
     // console.log('📌 Dữ liệu rack rate nhận từ con:', updatedData);
     this.rackRateData = updatedData;
+    this.cdr.markForCheck();
   }
 
   onCostUpdated(newCost: number) {
     // console.log('📌 Giá mới cập nhật từ con:', newCost);
     this.cost = newCost;
+    this.cdr.markForCheck();
   }
 
   goToDashboard() {
@@ -3834,6 +3843,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
   }
   reloadDepositPayments(newData: any[]) {
     this.depositPayments = newData;
+    this.cdr.markForCheck();
   }
 
   private getReservationLockKey(resCode: number): string {
@@ -3938,10 +3948,10 @@ export class ReservationComponent implements OnInit, OnDestroy {
       // Best-effort unlock on backend (for cross-browser/session edit lock)
       try {
         this.reservationsService.unlockReservation(resCode).subscribe({
-          next: () => {},
-          error: () => {},
+          next: () => { },
+          error: () => { },
         });
-      } catch {}
+      } catch { }
     }
     this.setReservationEditOverride(resCode, false);
     this.lockResCode = null;
@@ -3958,6 +3968,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       }
       return;
     }
+    this.cdr.markForCheck();
 
     if (this.disabledByViewMode) {
       this.form.enable({ emitEvent: false });
@@ -3966,7 +3977,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       // Khôi phục các disable/enable đặc thù sau khi bật lại form
       try {
         this.form.get('departureDate')?.enable({ emitEvent: false });
-      } catch {}
+      } catch { }
     }
   }
 

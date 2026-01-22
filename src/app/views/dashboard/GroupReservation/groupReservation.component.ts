@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewEncapsulation, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -28,6 +28,7 @@ import { RouterService } from 'src/app/_services/router.service';
   templateUrl: './groupReservation.component.html',
   styleUrls: ['./groupReservation.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GroupReservationComponent implements OnInit {
   form: FormGroup;
@@ -91,7 +92,8 @@ export class GroupReservationComponent implements OnInit {
     private reservationsService: ReservationsService,
     private groupResService: GroupReservationsService,
     private roomsService: RoomsService,
-    private router: RouterService
+    private router: RouterService,
+    private cdr: ChangeDetectorRef
   ) {
     this.form = this.fb.group({
       groupResRequest: this.fb.group({
@@ -220,6 +222,10 @@ export class GroupReservationComponent implements OnInit {
   get someGroupResControl() {
     return this.form.get('groupResRequest') as FormControl;
   }
+  get isGroupStatusLocked(): boolean {
+    const status = this.form.get('groupResRequest.status')?.value;
+    return status == 3 || status == 4;
+  }
   calculateConNo = (rowData: any): number => {
     const a = rowData.totalRate; // ví dụ: tổng tiền
     const b = rowData.credit; // ví dụ: đã thanh toán
@@ -347,6 +353,7 @@ export class GroupReservationComponent implements OnInit {
     } else {
       this.router.go('/');
     }
+    this.cdr.markForCheck();
   };
   loadDepositPayments = async (resCode: number) => {
     this.groupResService.getDeposit(resCode).subscribe((data) => {
@@ -355,6 +362,7 @@ export class GroupReservationComponent implements OnInit {
         (sum, p) => sum + (p.amount || 0),
         0
       );
+      this.cdr.markForCheck();
     });
   };
   reloadDepositPayments(newData: any[]) {
@@ -363,6 +371,7 @@ export class GroupReservationComponent implements OnInit {
   loadRoomData() {
     this.roomsService.getRooms().subscribe((data) => {
       this.allRooms = data;
+      this.cdr.markForCheck();
     });
   }
   loadRoomTypes() {
@@ -371,6 +380,7 @@ export class GroupReservationComponent implements OnInit {
         id: source.id ? Number(source.id) : undefined,
         name: source.code,
       }));
+      this.cdr.markForCheck();
     });
   }
   onCheckInChange(e: any) {
@@ -397,6 +407,7 @@ export class GroupReservationComponent implements OnInit {
         if (defaultCompanies) {
           this.form.get('companyId')?.setValue(1);
         }
+        this.cdr.markForCheck();
       },
       (error) => {
         console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
@@ -627,6 +638,7 @@ export class GroupReservationComponent implements OnInit {
               ?.setValue(Number(defaultItem.id));
           }
         }
+        this.cdr.markForCheck();
       },
       (error) => {
         console.error('Lỗi khi lấy danh sách tiền tệ:', error);
@@ -663,6 +675,7 @@ export class GroupReservationComponent implements OnInit {
     });
     this.dataSource = [...this.groupGuestList, ...this.groupGuestListUpdate];
     this.updatePeoPleAndCost();
+    this.cdr.markForCheck();
   }
 
   updateDataField(fieldName: string, value: any): void {
@@ -715,6 +728,7 @@ export class GroupReservationComponent implements OnInit {
 
     this.dataSource = [...this.dataSource];
     this.groupGuestList = this.dataSource;
+    this.cdr.markForCheck();
   }
 
   onNationalityChange(event: any) {
@@ -735,12 +749,14 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu market source:', error);
       }
     );
   }
+
   loadGuestType(): void {
     this.reservationsService.getGuestType().subscribe(
       (data: TblGuestType[]) => {
@@ -748,12 +764,14 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
+
   loadNationality(): void {
     this.reservationsService.getNationality().subscribe(
       (data: TblNationality[]) => {
@@ -761,6 +779,7 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu guest type:', error);
@@ -775,12 +794,14 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
+
   loadPaymentOption(): void {
     this.reservationsService.getPayment().subscribe(
       (data: TblPaymentOptions[]) => {
@@ -793,6 +814,7 @@ export class GroupReservationComponent implements OnInit {
             .get('groupResRequest.linkPayment.paymentId')
             ?.setValue(data[0].isDefault);
         }
+        this.cdr.markForCheck();
         // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
@@ -1286,7 +1308,8 @@ export class GroupReservationComponent implements OnInit {
               showConfirmButton: false,
             }).then(() => {
               if (exit) {
-                this.router.back();
+                this.router.go('/dashboard');
+                return; // Prevent continuing to router.go
               }
               const resCode = this.form.get('groupResRequest.resCode')?.value;
               this.router.go('/dashboard/groupReservation', {
@@ -1358,7 +1381,7 @@ export class GroupReservationComponent implements OnInit {
     let value = String(e?.value ?? '');
     // console.log('Time value:', value);
 
-    if (/^\d{6}$/.test(value)) {
+    if (/^\d{ 6 } $ /.test(value)) {
       value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
     }
 
@@ -1442,6 +1465,6 @@ export class GroupReservationComponent implements OnInit {
   }
 
   exit() {
-    this.router.back();
+    this.router.go('/dashboard');
   }
 }

@@ -5,12 +5,15 @@ import {
   Output,
   OnInit,
   SimpleChanges,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { ExcelImportService } from '../../../../../_services/excel.service';
 @Component({
   selector: 'app-group-member',
   templateUrl: './groupMember.component.html',
   styleUrls: ['./groupMember.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GroupMemberComponent implements OnInit {
   @Input() isGroupFormVisible = false;
@@ -44,9 +47,12 @@ export class GroupMemberComponent implements OnInit {
     id: number | undefined;
     name: string | undefined;
   }[] = [];
-  constructor(private excelImportService: ExcelImportService) {}
+  constructor(
+    private excelImportService: ExcelImportService,
+    private cdr: ChangeDetectorRef
+  ) { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (
@@ -320,6 +326,7 @@ export class GroupMemberComponent implements OnInit {
 
     this.dataSource = [...this.dataSource];
     this.updatePeopleCount();
+    this.cdr.markForCheck();
   }
   cancleAll() {
     this.close.emit();
@@ -343,6 +350,18 @@ export class GroupMemberComponent implements OnInit {
         }
         return item;
       });
+      this.cdr.markForCheck();
+    }
+  }
+  onGuestSelected(guest: any) {
+    if (this.selectedRowData && guest) {
+      this.selectedRowData.firstName = guest.firstName;
+      if (guest.birthday) this.selectedRowData.birthday = guest.birthday;
+      if (guest.nationalityId)
+        this.selectedRowData.nationalityId = guest.nationalityId;
+
+      this.dataSource = [...this.dataSource];
+      this.cdr.markForCheck();
     }
   }
 }

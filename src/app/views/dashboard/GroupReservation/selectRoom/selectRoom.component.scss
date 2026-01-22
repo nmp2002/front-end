@@ -3,15 +3,23 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    // padding: 10px 0;
     border-bottom: 1px solid #ddd;
   }
 
   .dx-datagrid-rowsview .dx-datagrid-content {
+    padding: 1px 2px;
     height: 200px !important;
   }
 
+  .dx-datagrid-rowsview .dx-row>td {
+    padding: 1px 2px;
+    font-size: 12px;
+    height: 4px;
+    border: 1px solid #ccc;
+  }
+
   .dx-row {
-    height: 20px !important; /* hoặc giá trị bạn muốn */
+    height: 20px !important;
+    /* hoặc giá trị bạn muốn */
   }
 }

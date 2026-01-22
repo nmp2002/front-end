@@ -55,11 +55,13 @@
                             </div>
                             <div style="width: 110px;">
                                 <label class="mb-1 small">Tổng tiền</label>
-                                <dx-number-box [(value)]="filterTotal" format="#,##0" [height]="30"></dx-number-box>
+                                <dx-number-box [(value)]="filterTotal" format="#,##0" [height]="30"
+                                    [showClearButton]="true"></dx-number-box>
                             </div>
                             <div style="width: 110px;">
                                 <label class="mb-1 small">Phải thanh toán</label>
-                                <dx-number-box [(value)]="filterPayable" format="#,##0" [height]="30"></dx-number-box>
+                                <dx-number-box [(value)]="filterPayable" format="#,##0" [height]="30"
+                                    [showClearButton]="true"></dx-number-box>
                             </div>
                             <div style="padding-bottom: 5px;">
                                 <dx-check-box text="Đã thanh toán" [(value)]="filterPaid"></dx-check-box>

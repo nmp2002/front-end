@@ -1,6 +1,6 @@
 
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes } from '@angular/router';
+import { RouterModule, Routes, PreloadAllModules } from '@angular/router';
 
 import { AuthGuardService } from './_services/auth-guard.service';
 import { DefaultLayoutComponent } from './containers';
@@ -22,7 +22,7 @@ const routes: Routes = [
     children: [
       {
         path: 'dashboard',
-         canActivateChild: [AuthGuardService],
+        canActivateChild: [AuthGuardService],
         loadChildren: () =>
 
           import('./views/dashboard/dashboard.module').then(
@@ -131,7 +131,7 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  imports: [RouterModule.forRoot(routes)],
+  imports: [RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })],
   exports: [RouterModule],
 })
 export class AppRoutingModule { }
