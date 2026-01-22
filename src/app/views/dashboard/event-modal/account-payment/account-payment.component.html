@@ -199,7 +199,8 @@
             [allowColumnResizing]="true" [columnResizingMode]="'widget'" [allowColumnReordering]="true" [height]="300"
             [selection]="{ mode: 'multiple', showCheckBoxesMode: 'always' }" [(selectedRowKeys)]="selectedRowKeys"
             (onContextMenuPreparing)="onContextMenuPreparing($event)" (onSelectionChanged)="onSelectionChanged($event)"
-            (onCellPrepared)="onCellPrepared($event)" [scrolling]="{ mode: 'standard' }" [paging]="{ enabled: false }">
+            (onCellPrepared)="onCellPrepared($event)" [scrolling]="{ mode: 'standard', showScrollbar: 'always' }"
+            [paging]="{ enabled: false }">
             <dxi-column caption="Ngày?" dataField="date" dataType="date" [format]="'dd/MM/yyyy'"></dxi-column>
             <dxi-column caption="Khoản thanh toán?" dataField="service"></dxi-column>
             <dxi-column dataField="amount" caption="Tổng tiền" format="#,##0"></dxi-column>
@@ -406,7 +407,8 @@
             </dx-popup>
           </div>
           <div class="col-6 mb-2">
-            <dx-button [text]="isGroupMode ? 'Trả phòng đoàn' : 'Trả phòng'" class="me-2" (onClick)="onCheckoutClick()"></dx-button>
+            <dx-button [text]="isGroupMode ? 'Trả phòng đoàn' : 'Trả phòng'" class="me-2"
+              (onClick)="onCheckoutClick()"></dx-button>
           </div>
           <div class="col-6 mb-2">
             <dx-button text="Thoát" class="me-2" (onClick)="onExit()"></dx-button>

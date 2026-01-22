@@ -253,7 +253,7 @@ export class ServiceComponent implements OnInit {
   }
 
   patchGuestPackageIfExists(packageId: number): void {
-    const reservationId = this.eventData?.reservationData?.resCode;
+    const reservationId = this.eventData?.reservationData?.id;
 
     if (!packageId || !reservationId) {
       console.warn('Thiếu packageId hoặc reservationId');
@@ -409,7 +409,7 @@ export class ServiceComponent implements OnInit {
         guestPackage = {
           ...formData,
           id: undefined,
-          reservationId: this.eventData?.reservationData?.resCode ?? null,
+          reservationId: this.eventData?.reservationData?.id ?? null,
           linkGuestId: this.eventData?.linkGuestData?.[0]?.id ?? null,
           timeCreate: nowInSeconds
         };
