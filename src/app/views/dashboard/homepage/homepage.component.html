@@ -149,3 +149,7 @@
 <app-mini-bar-list *ngIf="isMiniBarListPopupVisible" [(isVisible)]="isMiniBarListPopupVisible"
   [selectedReservation]="selectedReservation" (onCreateNew)="openMiniBarPopupFromList()"
   (onEditInvoice)="openMiniBarPopupFromList($event)"></app-mini-bar-list>
+<app-damage-bill-list [(isVisible)]="isDamageBillListPopupVisible" [selectedReservation]="selectedReservation"
+  (onCreateNew)="isDamageBillPopupVisible = true" (onEditBill)="onEditDamageBill($event)"></app-damage-bill-list>
+<app-damage-bill [(isVisible)]="isDamageBillPopupVisible" [selectedReservation]="selectedReservation"
+  [roomsList]="roomsList" [editBillData]="editBillData" (onSaved)="onDamageBillSaved($event)"></app-damage-bill>

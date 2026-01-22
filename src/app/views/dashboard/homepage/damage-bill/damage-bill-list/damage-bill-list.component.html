@@ -1,0 +1,120 @@
+<dx-popup [fullScreen]="true" [showTitle]="true" title="Danh mục phiếu hỏng đồ" [dragEnabled]="false"
+    [closeOnOutsideClick]="false" [(visible)]="isVisible" (onHidden)="closePopup()">
+    <div *dxTemplate="let data of 'content'" class="damage-bill-list-content"
+        style="background-color: #ffffff; height: 100vh; display: flex; flex-direction: column;">
+
+        <div class="row p-2 pt-1" style="flex: 0 0 auto;">
+            <div class="col-md-9">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                    <div class="d-flex align-items-center gap-1">
+                        <label class="mb-0 small fw-bold text-nowrap" style="width: 60px;">Từ ngày</label>
+                        <dx-date-box [(value)]="fromDate" type="date" displayFormat="dd/MM/yyyy" [height]="25"
+                            [width]="110"></dx-date-box>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 ms-3">
+                        <label class="mb-0 small fw-bold text-nowrap">Người tạo phiếu</label>
+                        <dx-select-box [items]="['Quan Tri', 'Le Tan']" [(value)]="creator" [height]="25"
+                            [width]="150"></dx-select-box>
+                    </div>
+
+                    <div class="d-flex flex-column gap-0 ms-4 border p-1 rounded bg-white" style="height: auto;">
+                        <div class="form-check m-0 p-0 d-flex align-items-center">
+                            <input class="form-check-input m-0 me-1" type="radio" name="statusFilter" id="listBill"
+                                value="bill" [(ngModel)]="searchMode" (ngModelChange)="search()">
+                            <label class="form-check-label small fw-bold" for="listBill">Danh sách phiếu</label>
+                        </div>
+                        <div class="form-check m-0 p-0 d-flex align-items-center">
+                            <input class="form-check-input m-0 me-1" type="radio" name="statusFilter" id="listCancel"
+                                value="cancel" [(ngModel)]="searchMode" (ngModelChange)="search()">
+                            <label class="form-check-label small fw-bold" for="listCancel">Danh sách hủy</label>
+                        </div>
+                        <div class="form-check m-0 p-0 d-flex align-items-center">
+                            <input class="form-check-input m-0 me-1" type="radio" name="statusFilter" id="listAll"
+                                value="all" [(ngModel)]="searchMode" (ngModelChange)="search()">
+                            <label class="form-check-label small fw-bold" for="listAll">Tất cả</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                    <div class="d-flex align-items-center gap-1">
+                        <label class="mb-0 small fw-bold text-nowrap" style="width: 60px;">Đến ngày</label>
+                        <dx-date-box [(value)]="toDate" type="date" displayFormat="dd/MM/yyyy" [height]="25"
+                            [width]="110"></dx-date-box>
+                    </div>
+                    <div class="d-flex align-items-center gap-1 ms-3">
+                        <label class="mb-0 small fw-bold text-nowrap text-end" style="width: 95px;">Phòng</label>
+                        <dx-text-box [(value)]="roomNo" [height]="25" [width]="150"></dx-text-box>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3 position-relative">
+                <div class="position-absolute end-0 top-0">
+                    <dx-button text="In báo cáo" (onClick)="printReport()" [height]="25" [width]="100"></dx-button>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-1 p-1 border-top border-bottom bg-light">
+            <dx-button text="Tìm kiếm" (onClick)="search()" [height]="25" [width]="110"></dx-button>
+            <dx-button text="Xóa trắng" (onClick)="onClear()" [height]="25" [width]="110"></dx-button>
+            <dx-button text="Chi tiết" (onClick)="detail()" [height]="25" [width]="80"></dx-button>
+            <dx-button text="In phiếu" (onClick)="printBill()" [height]="25" [width]="110"></dx-button>
+            <dx-button text="Hủy" (onClick)="cancel()" [height]="25" [width]="80"></dx-button>
+            <dx-button text="Xóa" (onClick)="delete()" [height]="25" [width]="80"></dx-button>
+            <dx-button text="Nhập mới" (onClick)="createNew()" [height]="25" [width]="110"></dx-button>
+            <dx-button text="Khôi phục" (onClick)="restore()" [height]="25" [width]="110"></dx-button>
+            <dx-button text="Thoát" (onClick)="quit()" [height]="25" [width]="80"></dx-button>
+        </div>
+
+        <div class="flex-grow-1 p-1" style="background-color: #ffffff;">
+            <div class="d-flex justify-content-between align-items-center px-1 mb-1">
+                <span class="fw-bold small">Danh sách phiếu hỏng đồ</span>
+                <span class="fw-bold small">Tổng: {{totalListAmount | number:'1.0-0'}} VND</span>
+            </div>
+
+            <dx-data-grid [dataSource]="damageList" [showBorders]="true" [height]="'100%'" [width]="'100%'"
+                [showRowLines]="true" [showColumnLines]="true" [focusedRowEnabled]="true"
+                (onSelectionChanged)="onDamageSelect($event)" keyExpr="id" [(selectedRowKeys)]="selectedRowKeys">
+
+                <dxo-selection mode="single" showCheckBoxesMode="always" [allowSelectAll]="false"></dxo-selection>
+                <dxo-scrolling mode="virtual"></dxo-scrolling>
+
+                <dxi-column dataField="id" caption="#" [width]="30"></dxi-column>
+                <dxi-column dataField="billNo" caption="Số phiếu" [width]="80"></dxi-column>
+                <dxi-column dataField="date" caption="Ngày giờ" dataType="date" format="dd/MM/yyyy HH:mm:ss"
+                    [width]="140"></dxi-column>
+                <dxi-column dataField="creator" caption="Người tạo phiếu" [width]="140"></dxi-column>
+                <dxi-column dataField="roomNo" caption="Phòng" [width]="80"></dxi-column>
+                <dxi-column dataField="customerName" caption="Tên khách hàng"></dxi-column>
+                <dxi-column dataField="total" caption="Tổng tiền" format="#,##0" [width]="90"></dxi-column>
+                <dxi-column dataField="paid" caption="Đã trả" format="#,##0" [width]="80"></dxi-column>
+                <dxi-column dataField="remaining" caption="Còn lại" format="#,##0" [width]="90"></dxi-column>
+                <dxi-column dataField="currency" caption="Tiền tệ" [width]="60"></dxi-column>
+                <dxi-column dataField="paymentLoc" caption="Thanh toán tại" [width]="100"></dxi-column>
+                <dxi-column dataField="coBill" caption="CO Bill" [width]="70"></dxi-column>
+                <dxi-column dataField="date" caption="Ngày" dataType="date" format="dd/MM" [width]="50"></dxi-column>
+                <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+            </dx-data-grid>
+        </div>
+
+        <div class="p-1" style="height: 300px; background-color: #ffffff;">
+            <div class="fw-bold small mb-1">Chi tiết phiếu</div>
+            <dx-data-grid [dataSource]="selectedDamageDetails" [showBorders]="true" [height]="'100%'"
+                [showRowLines]="true" [showColumnLines]="true">
+
+                <dxi-column dataField="code" caption="Số phiếu" [width]="80"></dxi-column>
+                <dxi-column dataField="name" caption="Đồ dùng, tài sản" [width]="200"></dxi-column>
+                <dxi-column dataField="damageTotal" caption="Hư, hỏng toàn bộ" format="#,##0"
+                    [width]="120"></dxi-column>
+                <dxi-column dataField="damageFixable" caption="Hư, hỏng có thể sửa" format="#,##0"
+                    [width]="150"></dxi-column>
+                <dxi-column dataField="qty" caption="Số lượng" [width]="70"></dxi-column>
+                <dxi-column dataField="total" caption="Thành tiền" format="#,##0" [width]="100"></dxi-column>
+                <dxi-column dataField="currency" caption="Tiền tệ" [width]="60"></dxi-column>
+                <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+            </dx-data-grid>
+        </div>
+    </div>
+</dx-popup>
