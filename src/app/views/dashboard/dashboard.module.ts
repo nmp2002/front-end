@@ -90,6 +90,8 @@ import { LaundryBillComponent } from './event-modal/laundry/laundry-bill-history
 import { LaudryBillListComponent } from './event-modal/laudry-bill-list/laudry-bill-list.component';
 import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice-print-page.component';
 import { MiniBarListComponent } from './homepage/mini-bar/mini-bar-list/mini-bar-list.component';
+import { DamageBillListComponent } from './homepage/damage-bill/damage-bill-list/damage-bill-list.component';
+import { DamageBillComponent } from './homepage/damage-bill/damage-bill-create/damage-bill.component';
 
 @NgModule({
   imports: [
@@ -176,7 +178,9 @@ import { MiniBarListComponent } from './homepage/mini-bar/mini-bar-list/mini-bar
     LaundryBillComponent,
     LaudryBillListComponent,
     InvoicePrintPageComponent,
-    MiniBarListComponent
+    MiniBarListComponent,
+    DamageBillListComponent,
+    DamageBillComponent
   ],
 })
 export class DashboardModule { }

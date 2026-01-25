@@ -23,6 +23,7 @@ import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { RouterService } from 'src/app/_services/router.service';
 import { ReservationStateService } from 'src/app/_services/reservationState.service';
 import { MiniBarListComponent } from './mini-bar/mini-bar-list/mini-bar-list.component';
+import { DamageBillListComponent } from './damage-bill/damage-bill-list/damage-bill-list.component';
 interface Floor {
   id: number | string;
   name: string;
@@ -36,6 +37,8 @@ interface Floor {
 export class HomepageComponent implements AfterViewInit {
   isDetailPopupVisible = false;
   isMiniBarPopupVisible = false;
+  isDamageBillPopupVisible = false;
+  isDamageBillListPopupVisible = false;
   activeContextMenu: any = null;
   miniBarRoomName: string = '';
   miniBarGuestName: string = '';
@@ -1490,11 +1493,11 @@ export class HomepageComponent implements AfterViewInit {
         { text: '-' },
         {
           text: 'Tạo phiếu hỏng đồ',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.openCreateDamageBillPopup(args.e),
         },
         {
           text: 'Danh sách phiếu hỏng đồ',
-          onClick: () => this.loadSchedulerData(),
+          onClick: () => this.openDamageBillListPopup(args.e),
         },
         { text: '-' },
         {
@@ -1651,6 +1654,41 @@ export class HomepageComponent implements AfterViewInit {
         this.isMiniBarListPopupVisible = true;
       }
     }
+  }
+
+  openDamageBillListPopup(event?: DayPilot.Event) {
+    if (event) {
+      this.selectedReservation = event.data.reservationData;
+      this.isDamageBillListPopupVisible = true;
+    }
+  }
+
+  @ViewChild(DamageBillListComponent) damageBillListComponent!: DamageBillListComponent;
+
+  openCreateDamageBillPopup(event?: DayPilot.Event) {
+    if (event) {
+      this.selectedReservation = event.data.reservationData;
+      this.isDamageBillPopupVisible = true;
+    }
+  }
+
+  onDamageBillSaved(billData: any) {
+    this.isDamageBillPopupVisible = false;
+    this.isDamageBillListPopupVisible = true;
+
+    // Slight delay to ensure list component is initialized/visible if it wasn't before
+    setTimeout(() => {
+      if (this.damageBillListComponent) {
+        this.damageBillListComponent.search();
+      }
+    }, 100);
+  }
+
+  editBillData: any = null;
+
+  onEditDamageBill(billData: any) {
+    this.editBillData = billData;
+    this.isDamageBillPopupVisible = true;
   }
 
   navigateToPaymentPage(event?: DayPilot.Event): void {

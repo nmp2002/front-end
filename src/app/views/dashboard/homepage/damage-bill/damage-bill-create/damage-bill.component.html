@@ -1,0 +1,117 @@
+<dx-popup [(visible)]="isVisible" [showTitle]="true" title="Damage bill" [width]="1100" [height]="600"
+    [dragEnabled]="true" [closeOnOutsideClick]="false" (onHiding)="close()">
+    <div class="damage-bill-content p-2" style="background-color: #ffffff;">
+        <div class="row mb-2">
+            <!-- Column 1 -->
+            <div class="col-md-4">
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Số phiếu</label>
+                    <div class="d-flex gap-1" style="width: 200px;">
+                        <dx-text-box [value]="invoiceNumber" [readOnly]="false" [height]="25"
+                            [width]="120"></dx-text-box>
+                        <dx-text-box value="2" [readOnly]="true" [height]="25" [width]="75"></dx-text-box>
+                    </div>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Ngày</label>
+                    <dx-date-box [(value)]="creationDate" type="date" displayFormat="dd/MM/yyyy" [height]="25"
+                        [width]="200"></dx-date-box>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Giờ</label>
+                    <dx-date-box [(value)]="creationTime" type="time" displayFormat="HH:mm:ss" [height]="25"
+                        [width]="200"></dx-date-box>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Thành tiền</label>
+                    <div class="d-flex gap-1" style="width: 200px;">
+                        <dx-number-box [value]="totalAmount" [readOnly]="false" format="#,##0" [height]="25"
+                            [width]="130"></dx-number-box>
+                        <dx-select-box [items]="['VND', 'USD']" value="VND" [height]="25" [width]="65"></dx-select-box>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Column 2 -->
+            <div class="col-md-4">
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Người tạo phiếu</label>
+                    <dx-select-box [items]="['Quan Tri', 'Le Tan']" [(value)]="creator" [height]="25"
+                        [width]="200"></dx-select-box>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Số phòng</label>
+                    <dx-select-box [items]="roomsList" displayExpr="roomNo" valueExpr="roomNo" [(value)]="roomName"
+                        [searchEnabled]="true" [height]="25" [width]="120" placeholder="Chọn phòng"></dx-select-box>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Tên khách</label>
+                    <dx-text-box [(value)]="guestName" [readOnly]="false" [height]="25" [width]="200"></dx-text-box>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Ghi chú</label>
+                    <dx-text-area [(value)]="note" [height]="55" [width]="200"></dx-text-area>
+                </div>
+            </div>
+
+            <!-- Column 3 -->
+            <div class="col-md-4">
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Tại kho</label>
+                    <dx-select-box [items]="['Buồng phòng', 'Kho tổng']" [(value)]="warehouse" [height]="25"
+                        [width]="200"></dx-select-box>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                    <label class="label-fixed">Dịch vụ</label>
+                    <dx-select-box [items]="['Room Facility Damage', 'Other']" [(value)]="service" [height]="25"
+                        [width]="200"></dx-select-box>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-center gap-2 mb-2">
+            <dx-button text="Cập nhật" (onClick)="onSave()" [height]="25" [width]="100"></dx-button>
+            <dx-button text="Thêm mới" (onClick)="onAddNew()" [height]="25" [width]="100"></dx-button>
+            <dx-button text="In phiếu" (onClick)="onPrint()" [height]="25" [width]="100"></dx-button>
+            <dx-button text="Hủy" (onClick)="onCancel()" [height]="25" [width]="100"></dx-button>
+            <dx-button text="Xóa" (onClick)="onDelete()" [height]="25" [width]="100"></dx-button>
+            <dx-button text="Xóa trắng" (onClick)="onClear()" [height]="25" [width]="100"></dx-button>
+            <dx-button text="Thoát" (onClick)="close()" [height]="25" [width]="100"></dx-button>
+        </div>
+
+        <div class="grid-section border p-0">
+            <div class="fw-bold small px-2 py-1 bg-light border-bottom">+ Danh sách đồ dùng trong phòng:</div>
+            <dx-data-grid [dataSource]="productData" [showBorders]="true" [height]="300" [showRowLines]="true"
+                [showColumnLines]="true" keyExpr="id" (onRowUpdated)="onRowUpdated($event)">
+
+                <dxo-editing mode="cell" [allowUpdating]="true"></dxo-editing>
+
+                <dxi-column dataField="name" caption="Chi tiết" [allowEditing]="false"></dxi-column>
+                <dxi-column dataField="stockQty" caption="Số lượng" [width]="80" [allowEditing]="false"></dxi-column>
+                <dxi-column dataField="price" caption="Giá mua về" format="#,##0" [width]="90"
+                    [allowEditing]="false"></dxi-column>
+
+                <!-- Hư hỏng toàn bộ -->
+                <dxi-column caption="Hư hỏng toàn bộ" alignment="center">
+                    <dxi-column dataField="totalDamagePrice" caption="Giá" format="#,##0" [width]="90"
+                        [allowEditing]="false"></dxi-column>
+                    <dxi-column dataField="isTotalDamage" caption="☑" dataType="boolean" [width]="40"
+                        [allowEditing]="true"></dxi-column>
+                </dxi-column>
+
+                <!-- Hư hỏng có thể sửa -->
+                <dxi-column caption="Hư hỏng có thể sửa" alignment="center">
+                    <dxi-column dataField="fixableDamagePrice" caption="Giá" format="#,##0" [width]="90"
+                        [allowEditing]="false"></dxi-column>
+                    <dxi-column dataField="isFixableDamage" caption="☑" dataType="boolean" [width]="40"
+                        [allowEditing]="true"></dxi-column>
+                </dxi-column>
+
+                <dxi-column dataField="qty" caption="Số lượng" [width]="80" [allowEditing]="true"></dxi-column>
+                <dxi-column dataField="total" caption="Thành tiền" format="#,##0" [width]="100"
+                    [allowEditing]="false"></dxi-column>
+                <dxi-column dataField="note" caption="Ghi chú" [allowEditing]="true"></dxi-column>
+            </dx-data-grid>
+        </div>
+    </div>
+</dx-popup>
