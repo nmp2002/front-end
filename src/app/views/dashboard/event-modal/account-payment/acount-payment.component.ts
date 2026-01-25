@@ -285,7 +285,6 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
     this.clearGroupPaymentContext();
     this.isGroupMode = false;
     this.groupId = null;
-    console.log('%c[GROUP PAYMENT] EXIT GROUP MODE', 'color:#e91e63', { reason });
     // If we already have a selectedReservation (from route) then rebuild single grid
     if (this.selectedReservation?.resCode) {
       this.processDataGridSource();
@@ -430,21 +429,10 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
             this.groupsInfo = parsed.groupsInfo;
         }
       } catch (e) {
-        console.warn('[GROUP PAYMENT] Parse sessionStorage lỗi:', e);
       }
     }
 
     this.isGroupMode = !!(this.groupId && this.groupId > 0);
-    console.log(
-      '%c[GROUP PAYMENT] DETECT CONTEXT',
-      'color:#1976d2;font-weight:bold;',
-      {
-        groupId: this.groupId,
-        isGroupMode: this.isGroupMode,
-        groupData: this.groupData,
-        groupsInfo: this.groupsInfo,
-      }
-    );
 
     // Lưu context vào sessionStorage để F5 trong cùng tab vẫn còn — không lưu localStorage
     if (this.isGroupMode) {
@@ -472,7 +460,6 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
       if (this.isGroupMode && canonicalGroupId) {
         // Thu thập toàn bộ resCode thuộc group để log phục vụ kiểm tra
         const resCodes = this.extractGroupResCodes();
-        console.log('[GROUP CHECKOUT] resCodes trong group cần checkout:', resCodes);
         const confirm = await Swal.fire({
           icon: 'question',
           title: 'Xác nhận trả phòng đoàn',
