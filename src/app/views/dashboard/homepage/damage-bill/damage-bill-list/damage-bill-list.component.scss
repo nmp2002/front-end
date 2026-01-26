@@ -2,7 +2,7 @@
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
-::ng-deep .dx-datagrid-headers {
+.damage-bill-list-content ::ng-deep .dx-datagrid-headers {
     color: #333;
     background-color: #e6e6e6;
     font-weight: bold;
@@ -12,6 +12,6 @@ label {
     margin-bottom: 0;
 }
 
-::ng-deep .damage-bill-list-content .dx-datagrid-headers .dx-command-select .dx-select-checkbox {
+.damage-bill-list-content ::ng-deep .damage-bill-list-content .dx-datagrid-headers .dx-command-select .dx-select-checkbox {
     display: none !important;
 }

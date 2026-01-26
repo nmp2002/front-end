@@ -21,15 +21,19 @@ const httpOptions = {
 export class GroupReservationsService {
   private baseURL = API_PATH + '/groupReservation/';
 
-  constructor(private http: HttpClient, private router: Router) {}
+  constructor(private http: HttpClient, private router: Router) { }
 
   // Tìm kiếm theo ID
-  findById(id: number): Observable<any> {
-    return this.http.get<any>(`${this.baseURL}find?id=${id}`, httpOptions).pipe(
+  findById(id: number, lock: boolean = true): Observable<any> {
+    return this.http.get<any>(`${this.baseURL}find?id=${id}&lock=${lock}`, httpOptions).pipe(
       catchError((error) => {
         return of(null); // Trả về Observable null để không làm subscribe bị lỗi
       })
     );
+  }
+
+  unlockReservation(id: number): Observable<any> {
+    return this.http.put<any>(`${this.baseURL}unlock?resCode=${id}`, {}, httpOptions);
   }
   systemConfig(): Observable<any> {
     return this.http.get<any>(`${this.baseURL}systemConfig`, httpOptions);

@@ -1,4 +1,4 @@
-::ng-deep {
+.folio-history-container ::ng-deep {
   .dx-widget {
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
@@ -12,63 +12,64 @@
     text-align: right !important;
   }
 
-  .folio-history-container {
-    display: flex;
-    flex-direction: column;
-    padding: 12px;
-    font-size: 12px;
+}
 
-    .filter-bar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-      align-items: center;
+.folio-history-container {
+  display: flex;
+  flex-direction: column;
+  padding: 12px;
+  font-size: 12px;
+
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+
+  .folio-content {
+    display: flex;
+    height: 600px;
+    overflow: auto;
+
+    .tree-container {
+      padding-right: 3px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      background-color: white;
+      width: 240px;
+      height: 100%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
 
-    .folio-content {
-      display: flex;
-      height: 600px;
-      overflow: auto;
+    dx-tree-view {
+      width: 300px !important;
+      min-width: 300px;
+      max-width: none;
+      flex-shrink: 0;
+    }
 
-      .tree-container {
-        padding-right: 3px;
-        border: 1px solid #ccc;
-        border-radius: 4px;
-        background-color: white;
-        width: 240px;
-        height: 100%;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-      }
+    .dx-treeview-item {
+      display: block;
+      cursor: pointer;
+      padding: 5px 1px;
+      min-height: 32px;
+    }
 
-      dx-tree-view {
-        width: 300px !important;
-        min-width: 300px;
-        max-width: none;
-        flex-shrink: 0;
-      }
+    .folio-grid {
+      flex: 1;
+    }
 
-      .dx-treeview-item {
-        display: block;
-        cursor: pointer;
-        padding: 5px 1px;
-        min-height: 32px;
-      }
-
-      .folio-grid {
-        flex: 1;
-      }
-
-      .folio-footer {
-        margin-top: 10px;
-        font-weight: bold;
-      }
+    .folio-footer {
+      margin-top: 10px;
+      font-weight: bold;
     }
   }
 }
-::ng-deep tr.footer-summary-row,
-::ng-deep tr.footer-summary-row.dx-selection,
-::ng-deep tr.footer-summary-row.selected,
-::ng-deep tr.footer-summary-row[aria-selected="true"] {
+.folio-history-container ::ng-deep tr.footer-summary-row,
+.folio-history-container ::ng-deep tr.footer-summary-row.dx-selection,
+.folio-history-container ::ng-deep tr.footer-summary-row.selected,
+.folio-history-container ::ng-deep tr.footer-summary-row[aria-selected="true"] {
   background: #fff !important;
   color: #222 !important;
   pointer-events: none !important;
@@ -76,23 +77,24 @@
   outline: none !important;
 }
 
-::ng-deep tr.footer-summary-row td {
-  background: #fff!important;
+.folio-history-container ::ng-deep tr.footer-summary-row td {
+  background: #fff !important;
   color: #222 !important;
   border: none !important;
 }
 
-::ng-deep tbody.dx-selection tr.footer-summary-row,
-::ng-deep tbody[aria-selected="true"] tr.footer-summary-row {
+.folio-history-container ::ng-deep tbody.dx-selection tr.footer-summary-row,
+.folio-history-container ::ng-deep tbody[aria-selected="true"] tr.footer-summary-row {
   background: #fff !important;
 }
 
-::ng-deep .dx-data-grid .footer-summary-row,
-::ng-deep .dx-data-grid .footer-summary-row.dx-selection,
-::ng-deep .dx-data-grid .footer-summary-row.selected {
+.folio-history-container ::ng-deep .dx-data-grid .footer-summary-row,
+.folio-history-container ::ng-deep .dx-data-grid .footer-summary-row.dx-selection,
+.folio-history-container ::ng-deep .dx-data-grid .footer-summary-row.selected {
   background: #fff !important;
 }
-::ng-deep {
+
+.folio-history-container ::ng-deep {
 
   /* Điều chỉnh header */
   .dx-datagrid-headers .dx-header-row .dx-cell {
@@ -170,7 +172,7 @@
   }
 }
 
-::ng-deep {
+.folio-history-container ::ng-deep {
 
   // Áp dụng cho dòng tùy chỉnh (main-row trong dataRowTemplate)
   .dx-data-grid .main-row td {
@@ -199,13 +201,15 @@
   }
 
 }
-::ng-deep .footer-summary-row {
+
+.folio-history-container ::ng-deep .footer-summary-row {
   pointer-events: none;
   user-select: none;
-  background-color: white; /* hoặc màu nền tương đồng với DataGrid */
+  background-color: white;
+  /* hoặc màu nền tương đồng với DataGrid */
 }
 
-::ng-deep .footer-summary-row td {
+.folio-history-container ::ng-deep .footer-summary-row td {
   border: none !important;
   padding: 4px 8px;
 }

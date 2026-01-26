@@ -2,6 +2,7 @@
 import { Component, OnInit } from '@angular/core';
 import { PackagesService } from 'src/app/_services/packages.service';
 import { ReservationsService } from 'src/app/_services/reservations.service';
+import { RouterService } from 'src/app/_services/router.service';
 import { TblDiscounts } from 'src/app/model/tblDiscounts';
 import { TblPackages } from 'src/app/model/tblPackages';
 
@@ -63,11 +64,15 @@ export class PackagesHistoryComponent implements OnInit {
     guestName: '',
     roomNo: null,
     fromArrivalDate: null as Date | null,
-  toArrivalDate: null as Date | null,
+    toArrivalDate: null as Date | null,
 
   };
 
-  constructor(private packagesService: PackagesService, private reservationsService: ReservationsService) { }
+  constructor(
+    private packagesService: PackagesService,
+    private reservationsService: ReservationsService,
+    private routerService: RouterService
+  ) { }
   serviceTypes = ['ALL', 'MINIBAR', 'SPA', 'LAUNDRY', 'SEE OFF CAR'];
   agencies = ['ALL', 'AGODA', 'BOOKING.COM', 'EXPEDIA'];
   dataSource: any[] = [];
@@ -106,7 +111,7 @@ export class PackagesHistoryComponent implements OnInit {
             const fromTime = from ? from.getTime() : -Infinity;
             const toTime = to ? to.getTime() : Infinity;
             const result = vDate.getTime() >= fromTime && vDate.getTime() <= toTime;
-            console.log('Lọc ngày:', {vDate: row.vDate, from, to, result});
+            console.log('Lọc ngày:', { vDate: row.vDate, from, to, result });
             return result;
           });
         }
@@ -198,5 +203,9 @@ export class PackagesHistoryComponent implements OnInit {
 
   viewPayment() {
     // TODO: Mở popup xem chi tiết thanh toán
+  }
+
+  onExit() {
+    this.routerService.go('/dashboard');
   }
 }

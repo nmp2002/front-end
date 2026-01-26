@@ -1,13 +1,5 @@
-<dx-popup
-  [(visible)]="isServicePopupVisible"
-  [dragEnabled]="true"
-  [closeOnOutsideClick]="false"
-  [width]="820"
-  height="auto"
-  [showTitle]="true"
-  title="Tạo dịch vụ"
-  (onHiding)="onClose()"
->
+<dx-popup [(visible)]="isServicePopupVisible" [dragEnabled]="true" [closeOnOutsideClick]="false" [width]="820"
+  height="auto" [showTitle]="true" title="Tạo dịch vụ" (onHiding)="onClose()">
   <form [formGroup]="packagesForm">
     <div class="mb-2 mt-2" style="margin-left: 90px">
       <dx-check-box text="Nhóm thanh toán?" formControlName="isGroupPayment"></dx-check-box>
@@ -17,17 +9,9 @@
     <div class="row mb-2 text-end">
       <div class="col-md-12 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 100px">Phòng</label>
-        <dx-select-box
-          formControlName="linkGuestId"
-          [dataSource]="roomList"
-          displayExpr="guestName"
-          valueExpr="linkGuestId"
-          [searchMode]="'startswith'"
-          [searchEnabled]="true"
-          [height]="25"
-          width="100%"
-          [placeholder]="''"
-        ></dx-select-box>
+        <dx-select-box formControlName="linkGuestId" [dataSource]="roomList" displayExpr="guestName"
+          valueExpr="linkGuestId" [searchMode]="'startswith'" [searchEnabled]="true" [height]="25" width="100%"
+          [placeholder]="''"></dx-select-box>
       </div>
     </div>
 
@@ -35,28 +19,15 @@
     <div class="row mb-2 text-end">
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 120px">Ngày</label>
-        <dx-date-box
-          formControlName="vDate"
-          displayFormat="dd/MM/yyyy"
-          [height]="25"
-        ></dx-date-box>
+        <dx-date-box formControlName="vDate" displayFormat="dd/MM/yyyy" [height]="25"></dx-date-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 100px">Giờ tạo</label>
-        <dx-date-box
-          formControlName="createTime"
-          type="time"
-          displayFormat="HH:mm:ss"
-          [height]="25"
-        ></dx-date-box>
+        <dx-date-box formControlName="createTime" type="time" displayFormat="HH:mm:ss" [height]="25"></dx-date-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 100px">Số phiếu</label>
-        <dx-text-box
-          formControlName="refNumber"
-          [height]="25"
-
-        ></dx-text-box>
+        <dx-text-box formControlName="refNumber" [height]="25"></dx-text-box>
       </div>
     </div>
 
@@ -64,31 +35,14 @@
     <div class="row mb-2 text-end">
       <div class="col-md-8 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 107px">Dịch vụ</label>
-        <dx-select-box
-          formControlName="packageId"
-          [dataSource]="dataPackages"
-          [searchMode]="'startswith'"
-          [searchEnabled]="true"
-          displayExpr="name"
-          valueExpr="id"
-          [height]="25"
-          width="100%"
-          [placeholder]="''"
-
-        ></dx-select-box>
+        <dx-select-box formControlName="packageId" [dataSource]="dataPackages" [searchMode]="'startswith'"
+          [searchEnabled]="true" displayExpr="name" valueExpr="id" [height]="25" width="100%"
+          [placeholder]="''"></dx-select-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 120px">Tiền tệ</label>
-        <dx-select-box
-          [dataSource]="dataCurrency"
-          valueExpr="id"
-          formControlName="currencyId"
-          displayExpr="code"
-          [searchMode]="'startswith'"
-          [searchEnabled]="true"
-          [placeholder]="''"
-          [height]="25"
-        ></dx-select-box>
+        <dx-select-box [dataSource]="dataCurrency" valueExpr="id" formControlName="currencyId" displayExpr="code"
+          [searchMode]="'startswith'" [searchEnabled]="true" [placeholder]="''" [height]="25"></dx-select-box>
       </div>
     </div>
 
@@ -104,13 +58,8 @@
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 100px">Thành tiền</label>
-        <dx-number-box
-          formControlName="amount"
-          [format]="'#,##0'"
-          stylingMode="outlined"
-          [min]="0"
-          [height]="25"
-        ></dx-number-box>
+        <dx-number-box formControlName="amount" [format]="'#,##0'" stylingMode="outlined" [min]="0"
+          [height]="25"></dx-number-box>
       </div>
     </div>
 
@@ -118,42 +67,18 @@
     <div class="row mb-2 text-end">
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 140px"></label>
-        <dx-select-box
-          [dataSource]="dataDiscount"
-          formControlName="discountId"
-          displayExpr="name"
-          valueExpr="id"
-          [height]="25"
-          width="100%"
-          [placeholder]="''"
-          (onValueChanged)="onDiscountChanged($event)"
-        ></dx-select-box>
+        <dx-select-box [dataSource]="dataDiscount" formControlName="discountId" displayExpr="name" valueExpr="id"
+          [height]="25" width="100%" [placeholder]="''" (onValueChanged)="onDiscountChanged($event)"></dx-select-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 135px"></label>
-        <dx-number-box
-          [value]="discountPercent"
-          id="discountPercent"
-          formControlName="discountPercent"
-          class="right-align"
-          [height]="25"
-          width="100%"
-          [readOnly]="true"
-          [stylingMode]="'filled'"
-        ></dx-number-box>
+        <dx-number-box [value]="discountPercent" id="discountPercent" formControlName="discountPercent"
+          class="right-align" [height]="25" width="100%" [readOnly]="true" [stylingMode]="'filled'"></dx-number-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
-        <label class="me-2 mb-0" style="width: 100px" for="discount"
-          >Giảm giá</label
-        >
-        <dx-number-box
-          [format]="'#,##0'"
-          class="right-align"
-          formControlName="discount"
-          [readOnly]="!isManualDiscount"
-          id="discount"
-          [height]="25"
-        ></dx-number-box>
+        <label class="me-2 mb-0" style="width: 100px" for="discount">Giảm giá</label>
+        <dx-number-box [format]="'#,##0'" class="right-align" formControlName="discount" [readOnly]="!isManualDiscount"
+          id="discount" [height]="25"></dx-number-box>
       </div>
     </div>
 
@@ -161,24 +86,13 @@
     <div class="row mb-2 text-end">
       <div class="col-md-8 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 105px">Nhà cung cấp</label>
-        <dx-select-box
-          formControlName="service"
-          [searchMode]="'startswith'"
-          [searchEnabled]="true"
-          displayExpr="serviceName"
-          valueExpr="serviceCode"
-          [height]="25"
-          width="100%"
-          [placeholder]="''"
-        ></dx-select-box>
+        <dx-select-box formControlName="service" [searchMode]="'startswith'" [searchEnabled]="true"
+          displayExpr="serviceName" valueExpr="serviceCode" [height]="25" width="100%"
+          [placeholder]="''"></dx-select-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 130px">Ngày đi</label>
-        <dx-date-box
-          formControlName="fromDate"
-          displayFormat="dd/MM/yyyy"
-          [height]="25"
-        ></dx-date-box>
+        <dx-date-box formControlName="fromDate" displayFormat="dd/MM/yyyy" [height]="25"></dx-date-box>
       </div>
     </div>
 
@@ -193,16 +107,9 @@
         <dx-check-box text="Service?"></dx-check-box>
       </div>
       <div class="col-md-4 d-flex align-items-center">
-        <label class="me-2 mb-0" style="width: 100px" for="amount"
-          >Tổng tiền</label
-        >
-        <dx-number-box
-          [value]="tongTien"
-          [format]="'#,##0'"
-          [disabled]="true"
-          stylingMode="outlined"
-          [height]="25"
-        ></dx-number-box>
+        <label class="me-2 mb-0" style="width: 100px" for="amount">Tổng tiền</label>
+        <dx-number-box [value]="tongTien" [format]="'#,##0'" [disabled]="true" stylingMode="outlined"
+          [height]="25"></dx-number-box>
       </div>
     </div>
 
@@ -210,43 +117,20 @@
     <div class="row mb-2 text-end">
       <div class="col-md-12 d-flex align-items-center">
         <label class="me-2 mb-0" style="width: 90px">Ghi chú</label>
-        <dx-text-area
-          formControlName="note"
-          [height]="75"
-          style="flex: 1"
-        ></dx-text-area>
+        <dx-text-area formControlName="note" [height]="75" style="flex: 1"></dx-text-area>
       </div>
     </div>
 
     <!-- Nút hành động -->
     <div class="text-end mt-3">
-      <dx-button
-        text="Cập nhật"
-        icon="save"
-        stylingMode="outlined"
-        class="small-button me-2"
-        (onClick)="onSubmit()"
-        [height]="30"
-      ></dx-button>
+      <dx-button text="Cập nhật" icon="save" stylingMode="outlined" class="small-button me-2" (onClick)="onSubmit()"
+        [height]="30"></dx-button>
 
-      <dx-button
-        text="Thanh toán"
-        icon="money"
-        stylingMode="outlined"
-        class="small-button me-2"
-        (onClick)="onPayment()"
-        [height]="30"
-      ></dx-button>
+      <dx-button text="Thanh toán" icon="money" stylingMode="outlined" class="small-button me-2" (onClick)="onPayment()"
+        [height]="30"></dx-button>
 
-      <dx-button
-        text="Thoát"
-        type="normal"
-        icon="close"
-        stylingMode="outlined"
-        class="small-button"
-        [height]="30"
-        (onClick)="onClose()"
-      ></dx-button>
+      <dx-button text="Thoát" type="normal" icon="close" stylingMode="outlined" class="small-button" [height]="30"
+        (onClick)="onClose()"></dx-button>
     </div>
   </form>
 </dx-popup>

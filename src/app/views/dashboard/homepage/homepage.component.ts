@@ -6,7 +6,8 @@ import {
   ElementRef,
   HostListener,
   ViewChild,
-  NgZone
+  NgZone,
+  OnDestroy
 } from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -34,7 +35,7 @@ interface Floor {
   styleUrls: ['./homepage.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
 })
-export class HomepageComponent implements AfterViewInit {
+export class HomepageComponent implements AfterViewInit, OnDestroy {
   isDetailPopupVisible = false;
   isMiniBarPopupVisible = false;
   isDamageBillPopupVisible = false;
@@ -145,6 +146,20 @@ export class HomepageComponent implements AfterViewInit {
     }
   }
 
+  ngOnDestroy(): void {
+    if (this.dp) {
+      const scrollable = this.el.nativeElement.querySelector(
+        '.scheduler_default_scrollable'
+      );
+      const state = {
+        startDate: this.dp.startDate,
+        scrollTop: scrollable ? scrollable.scrollTop : 0,
+        scrollLeft: scrollable ? scrollable.scrollLeft : 0,
+      };
+      this.reservationStateService.setState(state);
+    }
+  }
+
   ngAfterViewInit(): void {
     this.loadArea();
     this.loadRoomType();
@@ -238,12 +253,17 @@ export class HomepageComponent implements AfterViewInit {
     );
   }
   initializeScheduler(): void {
+    const savedState = this.reservationStateService.getState();
     const today = DayPilot.Date.today();
     const yesterday = today.addDays(-1);
+
+    // Use saved startDate if available, otherwise default to yesterday
+    const startDate = savedState?.startDate ? savedState.startDate : yesterday;
+
     let lastResizeOldStart: Date | null = null;
     let lastResizeOldEnd: Date | null = null;
     this.dp = new DayPilot.Scheduler('dp', {
-      startDate: yesterday,
+      startDate: startDate,
       days: 31, // Reduce initial days for performance
       scale: 'CellDuration',
       timeHeaders: [
@@ -466,7 +486,19 @@ export class HomepageComponent implements AfterViewInit {
       },
     });
     this.dp.init();
-    this.dp.scrollTo(yesterday);
+
+    if (savedState) {
+      // Restore scroll position after a slight delay to ensure rendering
+      setTimeout(() => {
+        const scrollable = this.el.nativeElement.querySelector('.scheduler_default_scrollable');
+        if (scrollable) {
+          scrollable.scrollTop = savedState.scrollTop;
+          scrollable.scrollLeft = savedState.scrollLeft;
+        }
+      }, 0);
+    } else {
+      this.dp.scrollTo(yesterday);
+    }
     this.loadSchedulerData();
   }
   createNewReservation(args: any): void {
@@ -1091,9 +1123,16 @@ export class HomepageComponent implements AfterViewInit {
       departureDate.setDate(departureDate.getDate() - 1);
     }
     this.routerService.push('/dashboard');
+
+    // Encrypt payload for Group Reservation
+    const payload: any = {
+      arrival: this.formatDateToISO(arrivalDate),
+      departure: this.formatDateToISO(departureDate)
+    };
+    const token = this.encodeHintsToBase64Url(payload);
+
     this.routerService.navigate('/dashboard/groupReservation', {
-      arrivalDate: this.formatDateToISO(arrivalDate),
-      departureDate: this.formatDateToISO(departureDate),
+      payload: token
     });
   }
 
@@ -1131,8 +1170,14 @@ export class HomepageComponent implements AfterViewInit {
     // console.log('resCode', resCode);
 
     if (resCode) {
+      // Encrypt payload for Group Reservation Edit
+      const payload: any = {
+        resCode: resCode
+      };
+      const token = this.encodeHintsToBase64Url(payload);
+
       this.routerService.go('/dashboard/groupReservation', {
-        resCode: resCode,
+        payload: token
       });
     }
   }
