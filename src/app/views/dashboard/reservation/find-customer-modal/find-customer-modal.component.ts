@@ -4,6 +4,7 @@ import {
   Input,
   Output,
   ViewEncapsulation,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { TblNationality } from '../../../../model/TblNationality';
@@ -26,8 +27,9 @@ export class FindCustomerModalComponent {
   @Output() select = new EventEmitter<any>(); // Sự kiện để thông báo khi modal chọn
   constructor(
     public dialog: MatDialog,
-    private reservationsService: ReservationsService
-  ) {}
+    private reservationsService: ReservationsService,
+    private cdr: ChangeDetectorRef
+  ) { }
   searchCriteria: any = {
     tenKhach: null,
     gioiTinh: 'Cả hai',
@@ -157,6 +159,7 @@ export class FindCustomerModalComponent {
     this.reservationsService.searchGuests(this.searchCriteria).subscribe(
       (response: any) => {
         this.customers = response;
+        this.cdr.markForCheck();
         // console.log('Kết quả tìm kiếm:', this.customers);
       },
       (error) => {

@@ -267,24 +267,29 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
 
   khoiTao = async (resCodeOverride?: any) => {
     let params: any;
-    // Check encoded payload first (like ReservationComponent)
-    const paramMap = this.route.snapshot.queryParamMap;
-    const payload = paramMap.get('payload');
-    if (payload) {
-      try {
-        const json = this.base64UrlDecodeToString(payload);
-        const decoded = JSON.parse(json);
-        if (decoded) {
-          params = {};
-          if (decoded.resCode) {
-            params.resCode = decoded.resCode;
-            this.currentResCode = String(decoded.resCode);
+
+    // Ưu tiên lock/resCode truyền vào trực tiếp (từ onSubmit)
+    if (resCodeOverride) {
+      params = { resCode: resCodeOverride };
+    } else {
+      // Check encoded payload params
+      const paramMap = this.route.snapshot.queryParamMap;
+      const payload = paramMap.get('payload');
+      if (payload) {
+        try {
+          const json = this.base64UrlDecodeToString(payload);
+          const decoded = JSON.parse(json);
+          if (decoded) {
+            params = {};
+            if (decoded.resCode) {
+              params.resCode = decoded.resCode;
+              this.currentResCode = String(decoded.resCode);
+            }
+            if (decoded.arrival) params.arrivalDate = decoded.arrival;
+            if (decoded.departure) params.departureDate = decoded.departure;
           }
-          // Map payload keys (arrival/departure) to params keys (arrivalDate/departureDate)
-          if (decoded.arrival) params.arrivalDate = decoded.arrival;
-          if (decoded.departure) params.departureDate = decoded.departure;
-        }
-      } catch { }
+        } catch { }
+      }
     }
 
     if (!params) {
@@ -560,20 +565,76 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
           .get('groupResRequest.departureDate')
           ?.setValue(newDepartureDate, { emitEvent: false });
 
-        this.availableDate().subscribe((res) => {
+        this.availableDate().subscribe(
+          (res) => {
+            if (res) {
+              this.previousValues.arrivalDate = arrivalDate;
+              this.previousValues.departureDate = newDepartureDate;
+              this.updateNight();
+              this.previousValues.nights = this.form.get(
+                'groupResRequest.nights'
+              )?.value;
+              this.isTodayArrival = this.checkIfToday(
+                this.form.get('groupResRequest.arrivalDate')?.value
+              );
+              this.updateDataSource();
+            } else {
+              this.isPatching = true; // ✅ ngăn loop
+              this.changePrice = true;
+              this.form.patchValue({
+                groupResRequest: {
+                  arrivalDate: this.previousValues.arrivalDate,
+                  departureDate: this.previousValues.departureDate,
+                  nights: this.previousValues.nights,
+                },
+              });
+              setTimeout(() => {
+                this.isPatching = false; // ✅ cho phép xử lý lại sau 1 "tick"
+              }, 0);
+            }
+          },
+          (error) => {
+            // Lấy message lỗi an toàn
+            const msg = error?.error?.message || error?.message || 'Không thể cập nhật ngày!';
+            Swal.fire({
+              icon: 'warning',
+              title: 'Không thể thay đổi ngày',
+              text: msg,
+              confirmButtonText: 'OK',
+            });
+
+            // Revert logic
+            this.isPatching = true;
+            this.changePrice = true;
+            this.form.patchValue({
+              groupResRequest: {
+                arrivalDate: this.previousValues.arrivalDate,
+                departureDate: this.previousValues.departureDate,
+                nights: this.previousValues.nights,
+              },
+            });
+            setTimeout(() => {
+              this.isPatching = false;
+            }, 0);
+          }
+        );
+      }
+    } else if (field == 'departureDate') {
+      const departureDate = new Date(
+        this.form.get('groupResRequest.departureDate')?.value
+      );
+      const newNights = this.calculateNights(arrivalDate, departureDate);
+      this.form.get('groupResRequest.nights')?.setValue(newNights, {
+        emitEvent: false,
+      });
+      this.availableDate().subscribe(
+        (res) => {
           if (res) {
-            this.previousValues.arrivalDate = arrivalDate;
-            this.previousValues.departureDate = newDepartureDate;
-            this.updateNight();
-            this.previousValues.nights = this.form.get(
-              'groupResRequest.nights'
-            )?.value;
-            this.isTodayArrival = this.checkIfToday(
-              this.form.get('groupResRequest.arrivalDate')?.value
-            );
+            this.previousValues.departureDate = departureDate;
+            this.previousValues.nights = newNights;
             this.updateDataSource();
           } else {
-            this.isPatching = true; // ✅ ngăn loop
+            this.isPatching = true;
             this.changePrice = true;
             this.form.patchValue({
               groupResRequest: {
@@ -586,22 +647,16 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
               this.isPatching = false; // ✅ cho phép xử lý lại sau 1 "tick"
             }, 0);
           }
-        });
-      }
-    } else if (field == 'departureDate') {
-      const departureDate = new Date(
-        this.form.get('groupResRequest.departureDate')?.value
-      );
-      const newNights = this.calculateNights(arrivalDate, departureDate);
-      this.form.get('groupResRequest.nights')?.setValue(newNights, {
-        emitEvent: false,
-      });
-      this.availableDate().subscribe((res) => {
-        if (res) {
-          this.previousValues.departureDate = departureDate;
-          this.previousValues.nights = newNights;
-          this.updateDataSource();
-        } else {
+        },
+        (error) => {
+          const msg = error?.error?.message || error?.message || 'Không thể cập nhật ngày!';
+          Swal.fire({
+            icon: 'warning',
+            title: 'Không thể thay đổi ngày',
+            text: msg,
+            confirmButtonText: 'OK',
+          });
+
           this.isPatching = true;
           this.changePrice = true;
           this.form.patchValue({
@@ -615,7 +670,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
             this.isPatching = false; // ✅ cho phép xử lý lại sau 1 "tick"
           }, 0);
         }
-      });
+      );
     } else if (field === 'nights') {
       this.onNightsChange();
     }
@@ -1164,16 +1219,38 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     this.form
       .get('groupResRequest.departureDate')
       ?.setValue(departureDate, { emitEvent: false });
-    this.availableDate().subscribe((res) => {
-      if (res) {
-        this.previousValues.departureDate = this.form.get(
-          'groupResRequest.departureDate'
-        )?.value;
-        this.previousValues.nights = this.form.get(
-          'groupResRequest.nights'
-        )?.value;
-        this.updateDataSource();
-      } else {
+    this.availableDate().subscribe(
+      (res) => {
+        if (res) {
+          this.previousValues.departureDate = this.form.get(
+            'groupResRequest.departureDate'
+          )?.value;
+          this.previousValues.nights = this.form.get(
+            'groupResRequest.nights'
+          )?.value;
+          this.updateDataSource();
+        } else {
+          this.changePrice = true;
+          this.form.patchValue(
+            {
+              groupResRequest: {
+                departureDate: this.previousValues.departureDate,
+                nights: this.previousValues.nights,
+              },
+            },
+            { emitEvent: false }
+          );
+        }
+      },
+      (error) => {
+        const msg = error?.error?.message || error?.message || 'Không thể cập nhật ngày!';
+        Swal.fire({
+          icon: 'warning',
+          title: 'Không thể thay đổi ngày',
+          text: msg,
+          confirmButtonText: 'OK',
+        });
+
         this.changePrice = true;
         this.form.patchValue(
           {
@@ -1185,7 +1262,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
           { emitEvent: false }
         );
       }
-    });
+    );
   }
 
   formatDateToCustom(dateStr: Date): string {
@@ -1380,11 +1457,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
                 payload: token
               });
 
-
-              this.khoiTao(resCode);
               this.isUpdate = true;
               this.changePrice = true;
               this.roomData = [];
+
+              this.khoiTao(resCode);
             });
           },
           (error) => {
