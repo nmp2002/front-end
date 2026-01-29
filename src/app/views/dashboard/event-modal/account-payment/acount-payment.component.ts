@@ -964,27 +964,23 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
             this.dataPackages.find((dp) => dp.id === p.packageId)?.name ||
             'Dịch vụ khác';
           // paid hiển thị đã trừ discount nếu có
-          const paidVal =
-            p.totalDue && p.totalDue > 0
-              ? p.totalDue - (p.discount || 0)
-              : p.totalDue || 0;
+          // const paidVal =
+          //   p.totalDue && p.totalDue > 0
+          //     ? p.totalDue - (p.discount || 0)
+          //     : p.totalDue || 0;
           return {
             stt: rackrates.length + deposits.length + index + 1,
             id: p.id,
             date: p.vDate,
             soHoaDon: '',
-            paid: paidVal,
+            paid: p.credit,
             amount: p.amount || 0,
             discount: p.discount || 0,
             currency: this.getCurrencyCodeById(p.currencyId),
             ghiChu: p.note || '',
             service: `${roomNo}: ${packageName}`,
             // Balance = amount - discount - paid (đã trừ discount) => hết âm
-            balance: this.calculateBalance({
-              amount: p.amount,
-              discount: p.discount,
-              paid: paidVal,
-            }),
+            balance: (p.totalDue || 0) - (p.credit || 0),
             sourceType: 'TblGuestPackage',
             guestInvoiceId: null,
           };

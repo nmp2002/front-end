@@ -51,7 +51,7 @@ export class ChangeRoomPriceComponent implements OnInit {
   ngOnChanges() {
     this.startDay = this.roomPriceData?.arrivalDate;
     this.nightsOfApi = this.roomPriceData?.nights;
-    if (this.roomPriceData?.resCode) {
+    if (this.roomPriceData?.id && this.roomPriceData?.resCode) {
       this.getAllRoomOfGroup();
     }
   }
@@ -77,7 +77,7 @@ export class ChangeRoomPriceComponent implements OnInit {
   getAllRoomOfGroup = () => {
     // console.log('lấy dữ liệu mới nè');
     this.groupResService
-      .getAllRoomOfGroupReservation(this.roomPriceData.resCode)
+      .getAllRoomOfGroupReservation(this.roomPriceData.id)
       .subscribe((rooms) => {
         if (this.roomPriceData) {
           this.roomPriceData.roomsData = rooms.rackrate;
@@ -100,7 +100,7 @@ export class ChangeRoomPriceComponent implements OnInit {
     this.rackRateData = [];
 
     this.reservationsService
-      .getRackRateOfReservation(rowData.resCode)
+      .getRackRateOfReservation(rowData.id)
       .subscribe((data) => {
         if (data && data.length > 0) {
           this.rackRateData = data;
@@ -140,7 +140,7 @@ export class ChangeRoomPriceComponent implements OnInit {
     if (this.newNightRate > 0 && this.selectedRooms.length > 0) {
       this.reservationsService
         .roomChargeRequest(
-          this.roomPriceData.resCode,
+          this.roomPriceData.id,
           this.startDay,
           this.nightsOfApi,
           this.newNightRate,

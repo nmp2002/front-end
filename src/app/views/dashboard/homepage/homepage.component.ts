@@ -48,6 +48,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
   selectedDate: string | number | Date = new Date();
   isServicePopupVisible = false;
   selectedEventId: string | null = null;
+  pendingScrollState: any = null;
   selectedRoomId: string | null = null;
   allEvents: any[] = [];
   roomsList: any[] = [];
@@ -488,14 +489,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
     this.dp.init();
 
     if (savedState) {
-      // Restore scroll position after a slight delay to ensure rendering
-      setTimeout(() => {
-        const scrollable = this.el.nativeElement.querySelector('.scheduler_default_scrollable');
-        if (scrollable) {
-          scrollable.scrollTop = savedState.scrollTop;
-          scrollable.scrollLeft = savedState.scrollLeft;
-        }
-      }, 0);
+      this.pendingScrollState = savedState;
     } else {
       this.dp.scrollTo(yesterday);
     }
@@ -872,6 +866,17 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
 
           this.allEvents = allEvents;
           this.dp.update({ resources, events: allEvents });
+
+          if (this.pendingScrollState) {
+            setTimeout(() => {
+              const scrollable = this.el.nativeElement.querySelector('.scheduler_default_scrollable');
+              if (scrollable) {
+                scrollable.scrollTop = this.pendingScrollState.scrollTop;
+                scrollable.scrollLeft = this.pendingScrollState.scrollLeft;
+              }
+              this.pendingScrollState = null;
+            }, 0);
+          }
           // console.log('All events:', allEvents);
         });
     });
@@ -1104,6 +1109,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
           });
           // this.dp.message('Created Booking Success');
         }
+        this.dp.update();
       });
     });
   }
@@ -1166,13 +1172,12 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
   deleteGroupReservation(event: DayPilot.Event): void { }
   editGroupReservation(event: DayPilot.Event): void {
     const data = event.data;
-    const resCode = data.reservationData?.groupResId;
-    // console.log('resCode', resCode);
+    const groupResId = data.reservationData?.groupResId;
 
-    if (resCode) {
+    if (groupResId) {
       // Encrypt payload for Group Reservation Edit
       const payload: any = {
-        resCode: resCode
+        id: groupResId
       };
       const token = this.encodeHintsToBase64Url(payload);
 

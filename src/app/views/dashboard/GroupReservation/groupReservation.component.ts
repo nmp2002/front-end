@@ -265,12 +265,12 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     this.listenToFormChanges();
   }
 
-  khoiTao = async (resCodeOverride?: any) => {
+  khoiTao = async (resCodeOverride?: any, id: any = null) => {
     let params: any;
-
+    // debugger;
     // Ưu tiên lock/resCode truyền vào trực tiếp (từ onSubmit)
     if (resCodeOverride) {
-      params = { resCode: resCodeOverride };
+      params = { resCode: resCodeOverride, id: id };
     } else {
       // Check encoded payload params
       const paramMap = this.route.snapshot.queryParamMap;
@@ -284,6 +284,9 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
             if (decoded.resCode) {
               params.resCode = decoded.resCode;
               this.currentResCode = String(decoded.resCode);
+            }
+            if (decoded.id) {
+              params.id = decoded.id;
             }
             if (decoded.arrival) params.arrivalDate = decoded.arrival;
             if (decoded.departure) params.departureDate = decoded.departure;
@@ -301,16 +304,16 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     }
 
     this.changePrice = true;
-    if (params['resCode']) {
+    if (params['id']) {
       // Decode if it's base64 string (simple check if not number)
-      let rCode = params['resCode'];
-      if (typeof rCode === 'string' && isNaN(Number(rCode))) {
-        rCode = this.decodeResCode(rCode);
+      let id = params['id'];
+      if (typeof id === 'string' && isNaN(Number(id))) {
+        id = this.decodeResCode(id);
       }
 
       // Call findById with lock=true
       const res = await firstValueFrom(
-        this.groupResService.findById(rCode, true)
+        this.groupResService.findById(id, true)
       );
       if (res === null) {
         this.router.go('/');
@@ -702,6 +705,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
 
     this.roomPriceData = {
       resCode: this.form.get('groupResRequest.resCode')?.value,
+      id: this.form.get('groupResRequest.id')?.value,
       groupName: this.form.get('groupResRequest.group.groupName')?.value,
       arrivalDate: this.form.get('groupResRequest.arrivalDate')?.value,
       departureDate: this.form.get('groupResRequest.departureDate')?.value,
@@ -1447,9 +1451,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
                 return; // Prevent continuing to router.go
               }
               const resCode = this.form.get('groupResRequest.resCode')?.value;
+              const id = response.id;
 
               const payload: any = {
-                resCode: resCode
+                resCode: resCode,
+                id: id
               };
               const token = this.encodeHintsToBase64Url(payload);
 
@@ -1461,7 +1467,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
               this.changePrice = true;
               this.roomData = [];
 
-              this.khoiTao(resCode);
+              this.khoiTao(resCode, id);
             });
           },
           (error) => {
