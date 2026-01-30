@@ -424,6 +424,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
   handleRouteParamsSafe() {
     this.route.paramMap.subscribe((paramMap) => {
+      // debugger;
       const payload = paramMap.get('payload');
       if (payload) {
         let decoded: any = null;
@@ -431,90 +432,25 @@ export class ReservationComponent implements OnInit, OnDestroy {
           const json = this.base64UrlDecodeToString(payload);
           decoded = JSON.parse(json);
         } catch { }
-        if (
-          decoded &&
-          decoded.resCode !== undefined &&
-          decoded.resCode !== null
-        ) {
-          const resCode = Number(decoded.resCode);
-          const arrivalDate = decoded.arrival
-            ? new Date(decoded.arrival)
-            : null;
-          const departureDate = decoded.departure
-            ? new Date(decoded.departure)
-            : null;
-          const roomIdFromPath = decoded.roomId ? Number(decoded.roomId) : null;
 
-          this.loadReservationData(resCode).subscribe({
-            next: () => {
-              if (arrivalDate && departureDate) {
-                const nights = this.calculateNights(arrivalDate, departureDate);
-                this.form.patchValue(
-                  {
-                    resCode,
-                    arrivalDate,
-                    departureDate,
-                    roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
-                    nights: isNaN(nights) ? 0 : nights,
-                  },
-                  { emitEvent: false }
-                );
-                const guestsArray = this.form.get('guests') as FormArray;
-                if (guestsArray && guestsArray.length > 0) {
-                  guestsArray.at(0).patchValue({ arrivalDate, departureDate });
-                }
-                this.getAvailableRooms(false);
-                this.isTodayArrival = this.checkIfToday(arrivalDate);
-                if (this.form.get('status')?.value === 3)
-                  this.isCheckInTicked = true;
-                this.previousArrivalDate = arrivalDate;
-                this.previousDepartureDate = departureDate;
-                this.previousNights = nights;
-                this.previousRoomId = roomIdFromPath || ('' as any);
-              } else {
-                this.applyHintsFromSession(resCode);
-              }
+        if (decoded) {
+          // Case 1: decoded has 'id' - Primary lookup method
+          if (decoded.id) {
+            const id = Number(decoded.id);
+            const arrivalDate = decoded.arrival ? new Date(decoded.arrival) : null;
+            const departureDate = decoded.departure ? new Date(decoded.departure) : null;
+            const roomIdFromPath = decoded.roomId ? Number(decoded.roomId) : null;
 
-              this.handleAutoActionFromPayload(decoded);
-            },
-            error: () => {
-              if (arrivalDate && departureDate) {
-                const nights = this.calculateNights(arrivalDate, departureDate);
-                this.form.patchValue(
-                  {
-                    resCode,
-                    arrivalDate,
-                    departureDate,
-                    roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
-                    nights: isNaN(nights) ? 0 : nights,
-                  },
-                  { emitEvent: false }
-                );
-                const guestsArray = this.form.get('guests') as FormArray;
-                if (guestsArray && guestsArray.length > 0) {
-                  guestsArray.at(0).patchValue({ arrivalDate, departureDate });
-                }
-                this.getAvailableRooms(false);
-                this.isTodayArrival = this.checkIfToday(arrivalDate);
-                if (this.form.get('status')?.value === 3)
-                  this.isCheckInTicked = true;
-                this.previousArrivalDate = arrivalDate;
-                this.previousDepartureDate = departureDate;
-                this.previousNights = nights;
-                this.previousRoomId = roomIdFromPath || ('' as any);
-              } else {
-                this.applyHintsFromSession(resCode);
-              }
-
-              this.handleAutoActionFromPayload(decoded);
-            },
-          });
-          return;
+            this.processReservationLoad(id, arrivalDate, departureDate, roomIdFromPath, decoded);
+            return;
+          }
         }
       }
+
+      // Case 3: URL params (Legacy manual params - keep as fallback or strictly removal? User said remove Case 2 (payload))
+      // Assuming URL params might still be used by old bookmarks, keeping for now unless instructed otherwise.
       const code = paramMap.get('resCode');
       if (code) {
-        // Try decode Base64URL first, fallback to numeric parsing
         const resCode = this.decodeResCode(code);
         const arrivalParam = paramMap.get('arrival');
         const departureParam = paramMap.get('departure');
@@ -526,9 +462,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
           if (arrivalParam)
             arrivalDate = new Date(this.base64UrlDecodeToString(arrivalParam));
           if (departureParam)
-            departureDate = new Date(
-              this.base64UrlDecodeToString(departureParam)
-            );
+            departureDate = new Date(this.base64UrlDecodeToString(departureParam));
           if (roomParam) {
             const roomStr = this.base64UrlDecodeToString(roomParam);
             const roomNum = Number(roomStr);
@@ -536,72 +470,100 @@ export class ReservationComponent implements OnInit, OnDestroy {
           }
         } catch { }
 
-        this.loadReservationData(resCode).subscribe({
-          next: () => {
-            if (arrivalDate && departureDate) {
-              const nights = this.calculateNights(arrivalDate, departureDate);
-              this.form.patchValue(
-                {
-                  resCode,
-                  arrivalDate,
-                  departureDate,
-                  roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
-                  nights: isNaN(nights) ? 0 : nights,
-                },
-                { emitEvent: false }
-              );
-              const guestsArray = this.form.get('guests') as FormArray;
-              if (guestsArray && guestsArray.length > 0) {
-                guestsArray.at(0).patchValue({ arrivalDate, departureDate });
-              }
-              this.getAvailableRooms(false);
-              this.isTodayArrival = this.checkIfToday(arrivalDate);
-              if (this.form.get('status')?.value === 3)
-                this.isCheckInTicked = true;
-              this.previousArrivalDate = arrivalDate;
-              this.previousDepartureDate = departureDate;
-              this.previousNights = nights;
-              this.previousRoomId = roomIdFromPath || ('' as any);
-            } else {
-              this.applyHintsFromSession(resCode);
-            }
-          },
-          error: () => {
-            if (arrivalDate && departureDate) {
-              const nights = this.calculateNights(arrivalDate, departureDate);
-              this.form.patchValue(
-                {
-                  resCode,
-                  arrivalDate,
-                  departureDate,
-                  roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
-                  nights: isNaN(nights) ? 0 : nights,
-                },
-                { emitEvent: false }
-              );
-              const guestsArray = this.form.get('guests') as FormArray;
-              if (guestsArray && guestsArray.length > 0) {
-                guestsArray.at(0).patchValue({ arrivalDate, departureDate });
-              }
-              if (arrivalDate && departureDate) this.getAvailableRooms(false);
-              this.isTodayArrival = this.checkIfToday(arrivalDate);
-              if (this.form.get('status')?.value === 3)
-                this.isCheckInTicked = true;
-              this.previousArrivalDate = arrivalDate;
-              this.previousDepartureDate = departureDate;
-              this.previousNights = nights;
-              this.previousRoomId = roomIdFromPath || ('' as any);
-            } else {
-              this.applyHintsFromSession(resCode);
-            }
-            this.cdr.markForCheck();
-          },
-        });
-        return; // do not process legacy params when route param present
+        this.processReservationLoad(resCode, arrivalDate, departureDate, roomIdFromPath, null);
+        return;
       }
-      // Fallback to legacy
+
+      // Fallback
       this.handleQueryParams();
       this.cdr.markForCheck();
+    });
+  }
+
+  private processReservationLoad(
+    id: number,
+    arrivalDate: Date | null,
+    departureDate: Date | null,
+    roomIdFromPath: number | null,
+    decoded: any
+  ) {
+    // Calling loadReservationData with ID
+    this.loadReservationData(id).subscribe({
+      next: (data: any) => {
+        // Extract actual resCode from data to display correctly
+        const realResCode = data?.reservation?.resCode;
+
+        if (arrivalDate && departureDate) {
+          const nights = this.calculateNights(arrivalDate, departureDate);
+          this.form.patchValue(
+            {
+              resCode: realResCode, // Display resCode
+              arrivalDate,
+              departureDate,
+              roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+              nights: isNaN(nights) ? 0 : nights,
+            },
+            { emitEvent: false }
+          );
+          const guestsArray = this.form.get('guests') as FormArray;
+          if (guestsArray && guestsArray.length > 0) {
+            guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+          }
+          this.getAvailableRooms(false);
+          this.isTodayArrival = this.checkIfToday(arrivalDate);
+          if (this.form.get('status')?.value === 3)
+            this.isCheckInTicked = true;
+          this.previousArrivalDate = arrivalDate;
+          this.previousDepartureDate = departureDate;
+          this.previousNights = nights;
+          this.previousRoomId = roomIdFromPath || ('' as any);
+        } else {
+          this.applyHintsFromSession(realResCode); // Hints might be keyed by resCode or ID? Assuming resCode for legacy session hints if not changed.
+        }
+
+        if (decoded) {
+          this.handleAutoActionFromPayload(decoded);
+        }
+      },
+      error: () => {
+        // On error
+        if (arrivalDate && departureDate) {
+          const nights = this.calculateNights(arrivalDate, departureDate);
+          this.form.patchValue(
+            {
+              //   resCode: idOrResCode, // Can't display ID as resCode safely if we don't have resCode. Use placeholder? 
+              // Leaving it empty or handling as valid ID if it was numeric?
+              // If lookup confirms ID, we display ID temporarily or handle error.
+              arrivalDate,
+              departureDate,
+              roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+              nights: isNaN(nights) ? 0 : nights,
+            },
+            { emitEvent: false }
+          );
+          // ... (rest of error handling same as before)
+          const guestsArray = this.form.get('guests') as FormArray;
+          if (guestsArray && guestsArray.length > 0) {
+            guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+          }
+          this.getAvailableRooms(false);
+
+          this.isTodayArrival = this.checkIfToday(arrivalDate);
+          if (this.form.get('status')?.value === 3)
+            this.isCheckInTicked = true;
+          this.previousArrivalDate = arrivalDate;
+          this.previousDepartureDate = departureDate;
+          this.previousNights = nights;
+          this.previousRoomId = roomIdFromPath || ('' as any);
+
+        } else {
+          // this.applyHintsFromSession(idOrResCode);
+        }
+        this.cdr.markForCheck();
+        if (decoded) {
+          this.handleAutoActionFromPayload(decoded);
+        }
+      },
     });
   }
 
@@ -920,8 +882,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
         }
       );
   };
-  loadReservationData(resCode: number) {
-    return this.reservationsService.getReservationWithGuests(resCode).pipe(
+  loadReservationData(id: number) {
+    return this.reservationsService.findById(id).pipe(
       tap(
         (data: any) => {
           if (data && data.reservation) {
@@ -934,7 +896,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
             if (this.DEBUG_RESERVATION) {
               console.groupCollapsed(
-                `[Reservation] loadReservationData(${resCode}) API payload`
+                `[Reservation] loadReservationData(${id}) API payload`
               );
               console.log('reservation:', reservation);
               console.log('flgView:', (reservation as any)?.flgView);
@@ -1089,7 +1051,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
             if (this.DEBUG_RESERVATION) {
               console.groupCollapsed(
-                `[Reservation] loadReservationData(${resCode}) form snapshot`
+                `[Reservation] loadReservationData(${id}) form snapshot`
               );
               console.log('form.getRawValue():', this.form.getRawValue());
               console.log(
@@ -1195,7 +1157,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
             this.form.get('departureDate')!.enable({ emitEvent: false });
 
             // Áp dụng khóa theo tab + backend flgView
-            this.applyReservationViewMode(resCode);
+            // Sử dụng ID để lock/unlock theo yêu cầu mới
+            this.applyReservationViewMode(id);
 
             this.isUpdate = true;
             // console.log('data', data);

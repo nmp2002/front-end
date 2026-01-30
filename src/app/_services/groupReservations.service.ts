@@ -137,4 +137,9 @@ export class GroupReservationsService {
       httpOptions
     );
   }
+
+  deleteGroupReservation(groupResId: number): Observable<any> {
+    const url = `${this.baseURL}delete/${groupResId}`;
+    return this.http.delete<any>(url, httpOptions);
+  }
 }

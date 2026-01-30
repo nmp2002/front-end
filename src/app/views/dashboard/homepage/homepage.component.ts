@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { DayPilot } from '@daypilot/daypilot-lite-angular';
 import { ReservationsService } from '../../../_services/reservations.service';
+import { GroupReservationsService } from '../../../_services/groupReservations.service';
 import { RoomsService } from '../../../_services/rooms.service';
 import { ReservationInfoDTO } from 'src/app/model/ReservationInfoDTO';
 import { TblCompanies } from 'src/app/model/TblCompanies';
@@ -97,6 +98,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
 
   constructor(
     private reservationsService: ReservationsService,
+    private groupResService: GroupReservationsService,
     private roomsService: RoomsService,
     private router: Router,
     private routerService: RouterService,
@@ -653,7 +655,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
                   end.setHours(23, 59, 0, 0);
 
                   events.push({
-                    id: reservation.resCode?.toString(),
+                    id: reservation.id?.toString(),
                     text:
                       getGuestName(
                         guests,
@@ -681,7 +683,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
                   end.setHours(12, 0, 0, 0);
 
                   events.push({
-                    id: reservation.resCode?.toString(),
+                    id: reservation.id?.toString(),
                     text:
                       getGuestName(
                         guests,
@@ -709,7 +711,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
                   end.setHours(23, 59, 0, 0);
 
                   events.push({
-                    id: reservation.resCode?.toString(),
+                    id: reservation.id?.toString(),
                     text:
                       getGuestName(
                         guests,
@@ -738,7 +740,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
 
                 return [
                   {
-                    id: reservation.resCode?.toString() || 'undefined',
+                    id: reservation.id?.toString(),
                     text:
                       getGuestName(
                         guests,
@@ -1146,12 +1148,14 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
     const startDate = new Date(event.data.start);
     const endDate = new Date(event.data.end);
     const resCode = event.data.id;
+    const resId = event.data.reservationData?.id || event.data.id; // Use ID if available
     const groupData = event.data.groupData;
     // Single-token payload route
     const payload: any = {
-      resCode: Number(resCode),
-      arrival: startDate.toISOString(),
-      departure: endDate.toISOString(),
+      // resCode, // Remove legacy resCode
+      id: resId, // Add ID
+      arrival: this.formatDateToISO(startDate),
+      departure: this.formatDateToISO(endDate),
     };
     if (event.data.roomId) payload.roomId = String(event.data.roomId);
     // Truyền thêm thông tin nhóm nếu có
@@ -1169,7 +1173,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
   goHome() {
     this.routerService.go('/homepage');
   }
-  deleteGroupReservation(event: DayPilot.Event): void { }
+
   editGroupReservation(event: DayPilot.Event): void {
     const data = event.data;
     const groupResId = data.reservationData?.groupResId;
@@ -1377,7 +1381,8 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
 
       // Điều hướng sang màn Reservation và auto thực hiện check-in bằng đúng flow (tick + Cập nhật)
       const payload: any = {
-        resCode,
+        id: res.id || resCode, // Prefer ID
+        // resCode,
         action: 'checkin',
       };
       if (res?.arrivalDate) payload.arrival = new Date(res.arrivalDate).toISOString();
@@ -1483,7 +1488,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
             },
             {
               text: 'Xoá',
-              onClick: () => this.openNewGroupReservation(args),
+              onClick: () => this.deleteReservation(args.e),
             },
             { text: '-' },
             {
@@ -1955,5 +1960,65 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
         this.miniBarListComponent.search();
       }
     }
+  }
+  deleteReservation(e: any): void {
+    const resId = e?.data?.id;
+    if (!resId) return;
+
+    Swal.fire({
+      title: 'Bạn có chắc chắn muốn xóa?',
+      text: 'Hành động này không thể hoàn tác!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xóa',
+      cancelButtonText: 'Hủy'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.reservationsService.deleteReservation(Number(resId)).subscribe(
+          (res) => {
+            Swal.fire('Thành công!', 'Đã xóa đặt phòng.', 'success');
+            this.loadSchedulerData();
+          },
+          (err) => {
+            Swal.fire('Lỗi!', 'Không thể xóa đặt phòng.' + (err.error?.message || ''), 'error');
+          }
+        );
+      }
+    });
+  }
+
+  deleteGroupReservation(e: any): void {
+    let groupResId: number | null = null;
+    try {
+      groupResId = e.data.reservationData.groupResId;
+    } catch (err) {
+      groupResId = null;
+    }
+
+    if (!groupResId) {
+      Swal.fire('Lỗi', 'Không tìm thấy ID nhóm.', 'error');
+      return;
+    }
+
+    Swal.fire({
+      title: 'Bạn có chắc chắn muốn xóa toàn bộ đoàn?',
+      text: 'Tất cả các phòng trong đoàn sẽ bị xóa! Hành động này không thể hoàn tác!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Xóa đoàn',
+      cancelButtonText: 'Hủy'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        this.groupResService.deleteGroupReservation(Number(groupResId)).subscribe(
+          (res) => {
+            Swal.fire('Thành công!', 'Đã xóa đoàn khách.', 'success');
+            this.loadSchedulerData();
+          },
+          (err) => {
+            Swal.fire('Lỗi!', 'Không thể xóa đoàn khách.' + (err.error?.message || ''), 'error');
+          }
+        );
+      }
+    });
   }
 }

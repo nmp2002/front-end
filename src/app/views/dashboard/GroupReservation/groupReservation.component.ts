@@ -1053,17 +1053,21 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       if (!this.changePrice) {
         this.notifyUpdate();
       } else {
-        this.router.go('/dashboard/reservation', { resCode: linkGuest.resId });
+        // const groupReq = this.form.get('groupResRequest')?.value;
+        const payload: any = {
+          id: linkGuest.resId
+        };
+        const token = this.encodeHintsToBase64Url(payload);
+        this.router.navigate('/dashboard/reservation/' + token);
       }
     } else {
-      // console.log('linkGuest:', this.groupGuestListUpdate);
-
+      // Check if guest exists in the list being updated/viewed
       const listToCheck = this.isUpdate
         ? this.groupGuestListUpdate
         : this.dataSource;
 
       if (listToCheck.find((guest) => guest.roomCode === linkGuest.roomCode)) {
-        // mở lại form group member
+        // Re-open group member form
         this.openLinkGuest = true;
       } else {
         this.notifyUpdate();
@@ -1074,14 +1078,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     this.showDepositDialog = false;
     this.khoiTao();
   }
-  notifyUpdate() {
-    Swal.fire({
-      title: 'Thông báo',
-      text: 'Bạn cần cập nhật dữ liệu trước.',
-      icon: 'warning',
-      confirmButtonText: 'OK',
-    });
-  }
+
   deleteLinkGuest(linkGuest: any): void {
     // console.log('linkguest:', linkGuest);
 
@@ -1612,26 +1609,36 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     this.updatePeoPleAndCost();
   }
 
+  notifyUpdate() {
+    Swal.fire({
+      icon: 'info',
+      title: 'Thông báo',
+      text: 'Vui lòng cập nhật thông tin trước khi thực hiện thao tác này.',
+    });
+  }
+
   exit() {
     this.router.go('/dashboard');
   }
 
   ngOnDestroy(): void {
-    if (this.form.get('groupResRequest.resCode')?.value) {
-      this.unlockReservation(this.form.get('groupResRequest.resCode')?.value);
+    const id = this.form.get('groupResRequest.id')?.value;
+    if (id) {
+      this.unlockReservation(id);
     }
   }
 
   @HostListener('window:beforeunload')
   handleBeforeUnload() {
-    if (this.form.get('groupResRequest.resCode')?.value) {
+    const id = this.form.get('groupResRequest.id')?.value;
+    if (id) {
       // Best effort unlock on close
-      this.unlockReservation(this.form.get('groupResRequest.resCode')?.value);
+      this.unlockReservation(id);
     }
   }
 
-  unlockReservation(resCode: any) {
-    this.groupResService.unlockReservation(resCode).subscribe();
+  unlockReservation(id: any) {
+    this.groupResService.unlockReservation(Number(id)).subscribe();
   }
 
   private base64UrlDecodeToString(input: string): string {

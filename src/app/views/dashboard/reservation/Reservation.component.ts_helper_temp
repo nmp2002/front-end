@@ -1,0 +1,81 @@
+
+  private processReservationLoad(
+    resCode: number,
+    arrivalDate: Date | null,
+    departureDate: Date | null,
+    roomIdFromPath: number | null,
+    decoded: any
+  ) {
+    this.loadReservationData(resCode).subscribe({
+      next: () => {
+        if (arrivalDate && departureDate) {
+          const nights = this.calculateNights(arrivalDate, departureDate);
+          this.form.patchValue(
+            {
+              resCode,
+              arrivalDate,
+              departureDate,
+              roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+              nights: isNaN(nights) ? 0 : nights,
+            },
+            { emitEvent: false }
+          );
+          const guestsArray = this.form.get('guests') as FormArray;
+          if (guestsArray && guestsArray.length > 0) {
+            guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+          }
+          this.getAvailableRooms(false);
+          this.isTodayArrival = this.checkIfToday(arrivalDate);
+          if (this.form.get('status')?.value === 3)
+            this.isCheckInTicked = true;
+          this.previousArrivalDate = arrivalDate;
+          this.previousDepartureDate = departureDate;
+          this.previousNights = nights;
+          this.previousRoomId = roomIdFromPath || ('' as any);
+        } else {
+          this.applyHintsFromSession(resCode);
+        }
+
+        if (decoded) {
+            this.handleAutoActionFromPayload(decoded);
+        }
+      },
+      error: () => {
+        if (arrivalDate && departureDate) {
+          const nights = this.calculateNights(arrivalDate, departureDate);
+          this.form.patchValue(
+            {
+              resCode,
+              arrivalDate,
+              departureDate,
+              roomId: roomIdFromPath ?? this.form.get('roomId')?.value,
+              nights: isNaN(nights) ? 0 : nights,
+            },
+            { emitEvent: false }
+          );
+          const guestsArray = this.form.get('guests') as FormArray;
+          if (guestsArray && guestsArray.length > 0) {
+            guestsArray.at(0).patchValue({ arrivalDate, departureDate });
+          }
+           // IMPORTANT: In the original code, `if (arrivalDate && departureDate) this.getAvailableRooms(false);`
+           // was used in the `resCode` param block (lines 587), but unconditionally `this.getAvailableRooms(false)` in `payload` block (line 498).
+           // I'll use the safer conditional check since we are inside `if (arrivalDate && departureDate)` block here anyway.
+          this.getAvailableRooms(false);
+          
+          this.isTodayArrival = this.checkIfToday(arrivalDate);
+          if (this.form.get('status')?.value === 3)
+            this.isCheckInTicked = true;
+          this.previousArrivalDate = arrivalDate;
+          this.previousDepartureDate = departureDate;
+          this.previousNights = nights;
+          this.previousRoomId = roomIdFromPath || ('' as any);
+        } else {
+          this.applyHintsFromSession(resCode);
+        }
+        this.cdr.markForCheck();
+        if (decoded) {
+            this.handleAutoActionFromPayload(decoded);
+        }
+      },
+    });
+  }

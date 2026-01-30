@@ -51,7 +51,7 @@ export class ReservationsService {
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
     return this.http.get<any>(
-      `${this.baseURL}getreservations?id=${id}`,
+      `${this.baseURL}getrescode?resCode=${id}`,
       httpOptions
     );
   }
@@ -719,5 +719,11 @@ export class ReservationsService {
         ...httpOptions,
       }
     );
+  }
+
+  // Delete reservation: DELETE /reservations/delete/{resCode}
+  deleteReservation(resCode: number): Observable<any> {
+    const url = `${this.baseURL}delete/${resCode}`;
+    return this.http.delete<any>(url, httpOptions);
   }
 }
