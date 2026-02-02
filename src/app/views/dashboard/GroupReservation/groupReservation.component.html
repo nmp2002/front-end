@@ -581,9 +581,9 @@
 </dx-tab-panel>
 
 <div class="action-button">
-  <dx-button id="update" (onClick)="onSubmit(formGroup, false)" [disabled]="flgView === 1" class="ms-2 btn-sm"
+  <dx-button id="update" (onClick)="onSubmit(formGroup, false)" [disabled]="isReadOnly" class="ms-2 btn-sm"
     text="Cập nhật"></dx-button>
-  <dx-button (onClick)="onSubmit(formGroup, true)" [disabled]="flgView === 1" class="ms-2 btn-sm"
+  <dx-button (onClick)="onSubmit(formGroup, true)" [disabled]="isReadOnly" class="ms-2 btn-sm"
     text="Cập nhật và thoát"></dx-button>
   <dx-button class="ms-2 btn-sm" text="In đăng kí"></dx-button>
   <dx-button (onClick)="exit()" class="ms-2 btn-sm" text="Thoát"></dx-button>

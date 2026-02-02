@@ -324,10 +324,9 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
 
       this.isUpdate = true;
       this.flgView = res.groupResRequest.flgView || 0;
-      if (this.flgView == 1) {
-        this.isReadOnly = true;
-        // You might want to show a notification here
-      }
+      // if (this.flgView == 1) {
+      //   this.isReadOnly = true;
+      // }
 
       let a = res.groupResRequest.resCode;
       res.groupResRequest.resCode = a.toString().padStart(5, '0');
@@ -372,7 +371,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
         this.form.get('groupResRequest.arrivalDate')?.value
       );
       this.cost = this.form.get('groupResRequest.totalRate')?.value;
-      // this.updatePeoPleAndCost();
+
+      // Sync discount percent
+      this.discount = res.groupResRequest.discount || 0;
+
+      this.updatePeoPleAndCost();
     } else if (params['arrivalDate'] && params['departureDate']) {
       let res = await firstValueFrom(this.groupResService.getMaxResCode());
       res += 1;
@@ -1342,15 +1345,18 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
 
     const totalRooms = groupedRooms.size;
     const currentCredit = this.form.get('groupResRequest.credit')?.value || 0;
+
+    // Calculate discount first
+    this.calculatePriceDiscount();
+
     this.form.get('groupResRequest')!.patchValue({
       nightRate: totalRate,
-      balancedue: this.cost - currentCredit,
+      balancedue: this.cost - this.priceDiscount - currentCredit,
       totalRate: this.cost,
       adults: totalAdults,
       children: totalChildren,
       rooms: totalRooms,
     });
-    this.calculatePriceDiscount();
   }
 
   checkIfToday(date: any): boolean {

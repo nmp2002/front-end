@@ -2996,7 +2996,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
   }
 
   get balance(): number {
-    return this.totalRoomPrice - (this.totalPaid || 0);
+    const discount = this.form.get('discountAmount')?.value || 0;
+    return this.totalRoomPrice - discount - (this.totalPaid || 0);
   }
 
   onRateTypeChange(event: any): void {
