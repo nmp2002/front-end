@@ -24,8 +24,8 @@ export class GroupReservationsService {
   constructor(private http: HttpClient, private router: Router) { }
 
   // Tìm kiếm theo ID
-  findById(id: number, lock: boolean = true): Observable<any> {
-    return this.http.get<any>(`${this.baseURL}find?id=${id}&lock=${lock}`, httpOptions).pipe(
+  findById(id: number): Observable<any> {
+    return this.http.get<any>(`${this.baseURL}find?id=${id}`, httpOptions).pipe(
       catchError((error) => {
         return of(null); // Trả về Observable null để không làm subscribe bị lỗi
       })
