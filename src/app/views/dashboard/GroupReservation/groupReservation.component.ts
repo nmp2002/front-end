@@ -434,6 +434,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       );
       this.loadSystemConfig();
       this.changePrice = true;
+
+      // New Reservation: Always editable
+      this.isReadOnly = false;
+      this.form.enable({ emitEvent: false });
+
       this.previousValues = {
         arrivalDate: new Date(params['arrivalDate']),
         departureDate: new Date(params['departureDate']),
@@ -555,14 +560,14 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       const roomOld = [
         ...new Set(this.groupGuestList.map((guest) => guest.roomId)),
       ];
-      // Use currentResCode if form value is missing
-      const resCodeVal = this.currentResCode || this.form.get('groupResRequest.resCode')?.value;
-      const resCodeStr = resCodeVal ? String(resCodeVal) : '';
+      // Use ID for checking availability
+      const idVal = this.form.get('groupResRequest.id')?.value;
+      const id = idVal ? Number(idVal) : null;
 
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        resCodeStr,
+        id,
         roomNew,
         roomOld
       );
@@ -570,14 +575,14 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       const roomNew = [
         ...new Set(this.dataSource.map((guest) => guest.roomId)),
       ];
-      // Use currentResCode even for new reservations
-      const resCodeVal = this.currentResCode || this.form.get('groupResRequest.resCode')?.value;
-      const resCodeStr = resCodeVal ? String(resCodeVal) : '';
+      // Use ID if available (though usually null for new)
+      const idVal = this.form.get('groupResRequest.id')?.value;
+      const id = idVal ? Number(idVal) : null;
 
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        resCodeStr,
+        id,
         roomNew,
         []
       );
@@ -1218,8 +1223,6 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     );
     if (selectedDiscount) {
       this.discount = selectedDiscount.discount || 0;
-      this.isReadOnly = selectedDiscount.name != 'Customer';
-
       this.calculatePriceDiscount();
     }
   }
@@ -1402,7 +1405,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
   }
   onSubmit(formGroup: any, exit: boolean) {
     const result = formGroup.instance.validate();
-
+    debugger
     if (result.isValid) {
       if (!this.isUpdate && this.dataSource.length == 0) {
         Swal.fire({
@@ -1484,26 +1487,28 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
             }).then(() => {
               if (exit) {
                 this.router.go('/dashboard');
-                return; // Prevent continuing to router.go
+
+              } else {
+
+                const resCode = this.form.get('groupResRequest.resCode')?.value;
+                const id = response.id;
+
+                const payload: any = {
+                  resCode: resCode,
+                  id: id
+                };
+                const token = this.encodeHintsToBase64Url(payload);
+
+                this.router.go('/dashboard/groupReservation', {
+                  payload: token
+                });
+
+                this.isUpdate = true;
+                this.changePrice = true;
+                this.roomData = [];
+
+                this.khoiTao(resCode, id);
               }
-              const resCode = this.form.get('groupResRequest.resCode')?.value;
-              const id = response.id;
-
-              const payload: any = {
-                resCode: resCode,
-                id: id
-              };
-              const token = this.encodeHintsToBase64Url(payload);
-
-              this.router.go('/dashboard/groupReservation', {
-                payload: token
-              });
-
-              this.isUpdate = true;
-              this.changePrice = true;
-              this.roomData = [];
-
-              this.khoiTao(resCode, id);
             });
           },
           (error) => {

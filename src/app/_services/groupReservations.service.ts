@@ -41,14 +41,14 @@ export class GroupReservationsService {
   availableDate(
     arrivalDate: Date,
     departureDate: Date,
-    resCode: String,
+    id: any,
     roomNew: any,
     roomOld: any
   ): Observable<any> {
     const request = {
       arrivalDate: this.formatDateToDDMMYYYY(arrivalDate),
       departureDate: this.formatDateToDDMMYYYY(departureDate),
-      resCode: resCode,
+      id: id,
       roomNew: roomNew,
       roomOld: roomOld,
     };
