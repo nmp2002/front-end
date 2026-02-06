@@ -379,6 +379,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       groupCode: [''],
       groupNote: [''],
       groupId: [null],
+      showName: [false],
       payment: this.fb.group({
         datePayment: [''],
         timePayment: [''],
@@ -1086,6 +1087,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
                 groupCode: reservation.groupCode,
                 groupNote: reservation.groupNote,
                 groupId: reservation.groupId,
+                showName: reservation.showName,
               },
               { emitEvent: false }
             );
