@@ -1154,9 +1154,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
     // Single-token payload route
     const payload: any = {
       // resCode, // Remove legacy resCode
-      id: resId, // Add ID
-      arrival: this.formatDateToISO(startDate),
-      departure: this.formatDateToISO(endDate),
+      id: resId, // Only ID is needed for edit; dates are loaded from DB
     };
     if (event.data.roomId) payload.roomId = String(event.data.roomId);
     // Truyền thêm thông tin nhóm nếu có

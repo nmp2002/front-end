@@ -924,7 +924,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       );
   };
   loadReservationData(id: number) {
-    return this.reservationsService.getReservationByResCode(id).pipe(
+    return this.reservationsService.getReservationById(id).pipe(
       tap(
         (data: any) => {
           if (data && data.reservation) {
@@ -1051,6 +1051,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
               : reservation.currencyCode || 'VND';
             this.form.patchValue(
               {
+                id: reservation.id,
                 resCode: reservation.resCode,
                 guestId: reservation.guestId,
                 noAdults: reservation.noAdults,
@@ -3732,8 +3733,9 @@ export class ReservationComponent implements OnInit, OnDestroy {
           }).then(() => {
             // Nếu không phải "Lưu và thoát", reload lại dữ liệu từ DB
             if (!redirect) {
+              const id = Number(this.form.get('id')?.value);
               const resCode = this.form.get('resCode')?.value;
-              if (resCode) {
+              if (id || resCode) {
                 this.isUpdate = true;
                 this.skipRateTypeChange = true; // Bật skipRateTypeChange để tránh gọi lại onRateTypeChange
                 // Lưu lại các giá trị trước khi load lại
@@ -3742,7 +3744,12 @@ export class ReservationComponent implements OnInit, OnDestroy {
                 const nights = this.form.get('nights')?.value;
                 const roomId = this.form.get('roomId')?.value;
                 const rateTypeId = this.form.get('rateTypeId')?.value;
-                this.loadReservationData(resCode).subscribe(() => {
+                const reload$ = id
+                  ? this.loadReservationData(id)
+                  : this.reservationsService.getReservationByResCode(
+                      Number(resCode)
+                    );
+                reload$.subscribe(() => {
                   // Sau khi load xong dữ liệu thì patch lại các giá trị nếu cần
                   this.form.patchValue({
                     //          arrivalDate,

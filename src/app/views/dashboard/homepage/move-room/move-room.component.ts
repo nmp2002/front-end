@@ -49,6 +49,12 @@ export class MoveRoomComponent implements OnChanges {
 
   constructor(private reservationsService: ReservationsService) {}
 
+  private normalizeToNoon(date: Date): Date {
+    const d = new Date(date);
+    d.setHours(12, 0, 0, 0);
+    return d;
+  }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isVisible'] && this.isVisible) {
       this.resetFormFromReservation();
@@ -71,8 +77,13 @@ export class MoveRoomComponent implements OnChanges {
     this.currentNightRate = this.pickNightRate(this.selectedReservation);
     this.currentNights = this.pickNights(this.selectedReservation);
 
-    this.adjArrivalDate = this.selectedReservation?.arrivalDate ? new Date(this.selectedReservation.arrivalDate) : new Date();
-    this.adjDepartureDate = this.selectedReservation?.departureDate ? new Date(this.selectedReservation.departureDate) : new Date();
+    // Adjustment defaults:
+    // - Arrival date = today (effective move date)
+    // - Departure date = original departure date
+    this.adjArrivalDate = this.normalizeToNoon(new Date());
+    this.adjDepartureDate = this.selectedReservation?.departureDate
+      ? this.normalizeToNoon(new Date(this.selectedReservation.departureDate))
+      : this.normalizeToNoon(new Date());
     this.adjRateTypeId = this.currentRateTypeId;
 
     this.toRoomId = null;

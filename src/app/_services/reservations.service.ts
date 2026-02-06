@@ -37,16 +37,25 @@ const httpOptions = {
   providedIn: 'root',
 })
 export class ReservationsService {
-  // Lấy chi tiết reservation theo resCode
-  getReservationByResCode(id: number): Observable<ReservationInfoDTO> {
+  private baseURL = API_PATH + '/reservations/';
+
+  constructor(private http: HttpClient) { }
+
+  // Lấy chi tiết reservation theo reservation ID (DB id)
+  getReservationById(id: number): Observable<ReservationInfoDTO> {
     return this.http.get<ReservationInfoDTO>(
       `${this.baseURL}by-id/${id}`,
       httpOptions
     );
   }
-  private baseURL = API_PATH + '/reservations/';
 
-  constructor(private http: HttpClient) { }
+  // Lấy chi tiết reservation theo resCode (legacy)
+  getReservationByResCode(resCode: number): Observable<ReservationInfoDTO> {
+    return this.http.get<ReservationInfoDTO>(
+      `${this.baseURL}getrescode?resCode=${resCode}`,
+      httpOptions
+    );
+  }
 
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
