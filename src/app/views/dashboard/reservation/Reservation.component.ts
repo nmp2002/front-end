@@ -459,14 +459,20 @@ export class ReservationComponent implements OnInit, OnDestroy {
         } catch { }
 
         if (decoded) {
-          // Case 1: decoded has 'id' - Primary lookup method
+          // Case 1: decoded has 'id' - EDIT MODE
           if (decoded.id) {
             const id = Number(decoded.id);
+            // EDIT MODE: Ignore URL params, rely on API
+            this.processReservationLoad(id, null, null, null, decoded);
+            return;
+          }
+          // Case 2: Create Mode (No ID, but has params)
+          else if (decoded.arrival || decoded.roomId) {
             const arrivalDate = decoded.arrival ? new Date(decoded.arrival) : null;
             const departureDate = decoded.departure ? new Date(decoded.departure) : null;
             const roomIdFromPath = decoded.roomId ? Number(decoded.roomId) : null;
 
-            this.processReservationLoad(id, arrivalDate, departureDate, roomIdFromPath, decoded);
+            this.processReservationLoad(0, arrivalDate, departureDate, roomIdFromPath, decoded);
             return;
           }
         }
@@ -3031,7 +3037,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
   }
 
   get balance(): number {
-    return this.totalRoomPrice - (this.totalPaid || 0);
+    const discount = this.form.get('discountAmount')?.value || 0;
+    return this.totalRoomPrice - discount - (this.totalPaid || 0);
   }
 
   onRateTypeChange(event: any): void {

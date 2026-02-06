@@ -17,11 +17,12 @@ import { TblBookingSource } from 'src/app/model/TblBookingSource';
 import { TblCompanies } from 'src/app/model/TblCompanies';
 import Swal from 'sweetalert2';
 import { TblGuestType } from 'src/app/model/TblGuestType';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, Observable, Subscription } from 'rxjs';
 import { TblCurrency } from 'src/app/model/TblCurrency';
 import { TblDepositPayment } from 'src/app/model/TblDepositPayment';
 import { RoomsService } from 'src/app/_services/rooms.service';
 import { RouterService } from 'src/app/_services/router.service';
+import { WebSocketService } from 'src/app/_services/websocket.service';
 
 @Component({
   selector: 'app-group-reservation',
@@ -33,6 +34,7 @@ import { RouterService } from 'src/app/_services/router.service';
 export class GroupReservationComponent implements OnInit, OnDestroy {
   flgView: number = 0;
   private readonly tabInstanceId: string;
+  private wsSubscription: Subscription | undefined;
   form: FormGroup;
   rooms: TblRooms[] = [];
   currentResCode: string = ''; // Store resCode
@@ -96,7 +98,8 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     private groupResService: GroupReservationsService,
     private roomsService: RoomsService,
     private router: RouterService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private webSocketService: WebSocketService
   ) {
     const existingTabId = sessionStorage.getItem('groupReservationTabInstanceId');
     this.tabInstanceId =
@@ -311,9 +314,9 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
         id = this.decodeResCode(id);
       }
 
-      // Call findById with lock=true
+      // Call findById (No DB Lock)
       const res = await firstValueFrom(
-        this.groupResService.findById(id, true)
+        this.groupResService.findById(id)
       );
       if (res === null) {
         this.router.go('/');
@@ -321,13 +324,42 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       }
       this.currentResCode = String(res.groupResRequest.resCode);
 
+      // WebSocket Locking Logic
+      this.webSocketService.connect();
+      if (!this.wsSubscription) {
+        this.wsSubscription = this.webSocketService.messages$.subscribe(msg => {
+          if (msg.action === 'LOCK') {
+            if (msg.status === 'SUCCESS') {
+              console.log('WS: Lock acquired');
+              this.isReadOnly = false;
+              this.form.enable({ emitEvent: false });
+              this.cdr.markForCheck(); // Trigger UI update
+            } else {
+              console.warn('WS: Lock failed', msg);
+              this.isReadOnly = true;
+              // Show alert
+              const lockedBy = msg.lockedBy ? ` (Session: ${msg.lockedBy})` : '';
+              Swal.fire('Locked', `Bản ghi đang được sửa bởi người khác${lockedBy}`, 'warning');
+              this.form.disable({ emitEvent: false });
+              this.cdr.markForCheck(); // Trigger UI update
+            }
+          }
+        });
+      }
+
+      // Request Lock
+      this.webSocketService.sendMessage({
+        action: 'LOCK',
+        id: Number(id),
+        resType: 2 // Group Reservation
+      });
+
 
       this.isUpdate = true;
       this.flgView = res.groupResRequest.flgView || 0;
-      if (this.flgView == 1) {
-        this.isReadOnly = true;
-        // You might want to show a notification here
-      }
+      // if (this.flgView == 1) {
+      //   this.isReadOnly = true;
+      // }
 
       let a = res.groupResRequest.resCode;
       res.groupResRequest.resCode = a.toString().padStart(5, '0');
@@ -372,7 +404,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
         this.form.get('groupResRequest.arrivalDate')?.value
       );
       this.cost = this.form.get('groupResRequest.totalRate')?.value;
-      // this.updatePeoPleAndCost();
+
+      // Sync discount percent
+      this.discount = res.groupResRequest.discount || 0;
+
+      this.updatePeoPleAndCost();
     } else if (params['arrivalDate'] && params['departureDate']) {
       let res = await firstValueFrom(this.groupResService.getMaxResCode());
       res += 1;
@@ -398,6 +434,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       );
       this.loadSystemConfig();
       this.changePrice = true;
+
+      // New Reservation: Always editable
+      this.isReadOnly = false;
+      this.form.enable({ emitEvent: false });
+
       this.previousValues = {
         arrivalDate: new Date(params['arrivalDate']),
         departureDate: new Date(params['departureDate']),
@@ -519,14 +560,14 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       const roomOld = [
         ...new Set(this.groupGuestList.map((guest) => guest.roomId)),
       ];
-      // Use currentResCode if form value is missing
-      const resCodeVal = this.currentResCode || this.form.get('groupResRequest.resCode')?.value;
-      const resCodeStr = resCodeVal ? String(resCodeVal) : '';
+      // Use ID for checking availability
+      const idVal = this.form.get('groupResRequest.id')?.value;
+      const id = idVal ? Number(idVal) : null;
 
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        resCodeStr,
+        id,
         roomNew,
         roomOld
       );
@@ -534,14 +575,14 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
       const roomNew = [
         ...new Set(this.dataSource.map((guest) => guest.roomId)),
       ];
-      // Use currentResCode even for new reservations
-      const resCodeVal = this.currentResCode || this.form.get('groupResRequest.resCode')?.value;
-      const resCodeStr = resCodeVal ? String(resCodeVal) : '';
+      // Use ID if available (though usually null for new)
+      const idVal = this.form.get('groupResRequest.id')?.value;
+      const id = idVal ? Number(idVal) : null;
 
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        resCodeStr,
+        id,
         roomNew,
         []
       );
@@ -1182,8 +1223,6 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
     );
     if (selectedDiscount) {
       this.discount = selectedDiscount.discount || 0;
-      this.isReadOnly = selectedDiscount.name != 'Customer';
-
       this.calculatePriceDiscount();
     }
   }
@@ -1342,15 +1381,18 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
 
     const totalRooms = groupedRooms.size;
     const currentCredit = this.form.get('groupResRequest.credit')?.value || 0;
+
+    // Calculate discount first
+    this.calculatePriceDiscount();
+
     this.form.get('groupResRequest')!.patchValue({
       nightRate: totalRate,
-      balancedue: this.cost - currentCredit,
+      balancedue: this.cost - this.priceDiscount - currentCredit,
       totalRate: this.cost,
       adults: totalAdults,
       children: totalChildren,
       rooms: totalRooms,
     });
-    this.calculatePriceDiscount();
   }
 
   checkIfToday(date: any): boolean {
@@ -1363,7 +1405,7 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
   }
   onSubmit(formGroup: any, exit: boolean) {
     const result = formGroup.instance.validate();
-
+    debugger
     if (result.isValid) {
       if (!this.isUpdate && this.dataSource.length == 0) {
         Swal.fire({
@@ -1445,26 +1487,28 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
             }).then(() => {
               if (exit) {
                 this.router.go('/dashboard');
-                return; // Prevent continuing to router.go
+
+              } else {
+
+                const resCode = this.form.get('groupResRequest.resCode')?.value;
+                const id = response.id;
+
+                const payload: any = {
+                  resCode: resCode,
+                  id: id
+                };
+                const token = this.encodeHintsToBase64Url(payload);
+
+                this.router.go('/dashboard/groupReservation', {
+                  payload: token
+                });
+
+                this.isUpdate = true;
+                this.changePrice = true;
+                this.roomData = [];
+
+                this.khoiTao(resCode, id);
               }
-              const resCode = this.form.get('groupResRequest.resCode')?.value;
-              const id = response.id;
-
-              const payload: any = {
-                resCode: resCode,
-                id: id
-              };
-              const token = this.encodeHintsToBase64Url(payload);
-
-              this.router.go('/dashboard/groupReservation', {
-                payload: token
-              });
-
-              this.isUpdate = true;
-              this.changePrice = true;
-              this.roomData = [];
-
-              this.khoiTao(resCode, id);
             });
           },
           (error) => {
@@ -1473,7 +1517,6 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
                 icon: 'warning',
                 title: 'Thông báo từ hệ thống',
                 text: error.error.message,
-                confirmButtonText: 'OK',
               });
 
               this.groupResService.getMaxResCode().subscribe((res) => {
@@ -1623,9 +1666,16 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     const id = this.form.get('groupResRequest.id')?.value;
+
     if (id) {
       this.unlockReservation(id);
     }
+
+    // Disconnect WS (will trigger auto-unlock on server as backup)
+    if (this.wsSubscription) {
+      this.wsSubscription.unsubscribe();
+    }
+    this.webSocketService.disconnect();
   }
 
   @HostListener('window:beforeunload')
@@ -1638,7 +1688,11 @@ export class GroupReservationComponent implements OnInit, OnDestroy {
   }
 
   unlockReservation(id: any) {
-    this.groupResService.unlockReservation(Number(id)).subscribe();
+    this.webSocketService.sendMessage({
+      action: 'UNLOCK',
+      id: Number(id),
+      resType: 2
+    });
   }
 
   private base64UrlDecodeToString(input: string): string {
