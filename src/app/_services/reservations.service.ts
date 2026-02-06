@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { catchError, Observable, Subject } from 'rxjs';
 import { API_PATH } from '../_services/hvnhconst';
 import { TblMarketSource } from '../model/TblMarketSource';
 import { TblGuestType } from '../model/TblGuestType';
@@ -38,9 +38,9 @@ const httpOptions = {
 })
 export class ReservationsService {
   // Lấy chi tiết reservation theo resCode
-  getReservationByResCode(resCode: number): Observable<ReservationInfoDTO> {
+  getReservationByResCode(id: number): Observable<ReservationInfoDTO> {
     return this.http.get<ReservationInfoDTO>(
-      `${this.baseURL}by-rescode/${resCode}`,
+      `${this.baseURL}by-id/${id}`,
       httpOptions
     );
   }
@@ -50,10 +50,18 @@ export class ReservationsService {
 
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
-    return this.http.get<any>(
-      `${this.baseURL}getrescode?resCode=${id}`,
-      httpOptions
-    );
+    // Prefer true reservation-id endpoint if backend supports it.
+    // Fallback to legacy resCode-based endpoint for compatibility.
+    return this.http
+      .get<any>(`${this.baseURL}by-id/${id}`, httpOptions)
+      .pipe(
+        catchError(() =>
+          this.http.get<any>(
+            `${this.baseURL}getrescode?resCode=${id}`,
+            httpOptions
+          )
+        )
+      );
   }
 
   // Định dạng ngày theo "dd-MMM-yy"

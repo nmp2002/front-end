@@ -1,0 +1,221 @@
+<dx-popup
+  [(visible)]="isVisible"
+  [width]="720"
+  [height]="550"
+  [showTitle]="true"
+  title="Move room."
+  [dragEnabled]="true"
+  [closeOnOutsideClick]="true"
+  (onHiding)="close()"
+>
+  <div class="move-room-form">
+    <div class="section">
+      <div class="section-title">Thông tin đặt phòng</div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Ngày đến</label>
+            <dx-date-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              displayFormat="dd/MM/yyyy"
+              [value]="selectedReservation?.arrivalDate"
+            ></dx-date-box>
+          </div>
+          <div class="form-group">
+            <label>Ngày đi</label>
+            <dx-date-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              displayFormat="dd/MM/yyyy"
+              [value]="selectedReservation?.departureDate"
+            ></dx-date-box>
+          </div>
+          <div class="form-group">
+            <label>Phòng số</label>
+            <dx-select-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [dataSource]="roomsList"
+              displayExpr="roomNo"
+              valueExpr="id"
+              [(value)]="fromRoomId"
+              [searchEnabled]="true"
+            ></dx-select-box>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="form-group">
+            <label>Loại giá</label>
+            <dx-select-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [dataSource]="rateTypes"
+              displayExpr="name"
+              valueExpr="id"
+              [(value)]="currentRateTypeId"
+              [placeholder]="isLoadingRateTypes ? 'Đang tải...' : ''"
+            ></dx-select-box>
+          </div>
+          <div class="form-group">
+            <label>Số đêm</label>
+            <dx-number-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [value]="currentNights"
+            ></dx-number-box>
+          </div>
+          <div class="form-group">
+            <label>Giá phòng</label>
+            <dx-number-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [value]="currentNightRate"
+              format="#0"
+            ></dx-number-box>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Điều chỉnh</div>
+      <div class="row">
+        <div class="col-md-7">
+          <div class="form-group">
+            <label>Ngày đến</label>
+            <dx-date-box
+              [height]="25"
+              displayFormat="dd/MM/yyyy"
+              [value]="adjArrivalDate"
+              (onValueChanged)="onAdjArrivalChanged($event.value)"
+            ></dx-date-box>
+          </div>
+          <div class="form-group">
+            <label>Chuyển tới phòng</label>
+            <dx-select-box
+              [height]="25"
+              [dataSource]="availableRooms"
+              displayExpr="roomNo"
+              valueExpr="id"
+              [value]="toRoomId"
+              (onValueChanged)="onToRoomChanged($event.value)"
+              [searchEnabled]="true"
+              [showClearButton]="true"
+              [placeholder]="isLoadingRooms ? 'Đang tải...' : ''"
+            ></dx-select-box>
+          </div>
+          <div class="form-group">
+            <label>Loại phòng</label>
+            <dx-text-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [value]="currentRoomTypeName"
+            ></dx-text-box>
+          </div>
+          <div class="form-group">
+            <label>Chuyển tới hạng phòng</label>
+            <dx-text-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [value]="adjRoomTypeName"
+            ></dx-text-box>
+          </div>
+          <div class="form-group textarea">
+            <label>Ghi chú</label>
+            <dx-text-area
+              [height]="80"
+              [stylingMode]="'filled'"
+              [(value)]="note"
+            ></dx-text-area>
+          </div>
+        </div>
+
+        <div class="col-md-5">
+          <div class="form-group">
+            <label>Loại giá</label>
+            <dx-select-box
+              [height]="25"
+              [dataSource]="rateTypes"
+              displayExpr="name"
+              valueExpr="id"
+              [value]="adjRateTypeId"
+              (onValueChanged)="onAdjRateTypeChanged($event.value)"
+              [placeholder]="isLoadingRateTypes ? 'Đang tải...' : ''"
+            ></dx-select-box>
+          </div>
+          <div class="form-group">
+            <label>Ngày đi</label>
+            <dx-date-box
+              [height]="25"
+              displayFormat="dd/MM/yyyy"
+              [value]="adjDepartureDate"
+              (onValueChanged)="onAdjDepartureChanged($event.value)"
+            ></dx-date-box>
+          </div>
+          <div class="form-group">
+            <label>Số đêm</label>
+            <dx-number-box
+              [height]="25"
+              [stylingMode]="'filled'"
+              [readOnly]="true"
+              [value]="adjNights"
+            ></dx-number-box>
+          </div>
+          <div class="form-group">
+            <label>Giá phòng</label>
+            <div class="inline-price">
+              <dx-number-box
+                class="price-box"
+                [height]="25"
+                [stylingMode]="'filled'"
+                [readOnly]="true"
+                [value]="adjNightRate"
+                format="#0"
+              ></dx-number-box>
+              <dx-text-box
+                class="currency-box"
+                [height]="25"
+                [stylingMode]="'filled'"
+                [readOnly]="true"
+                value="VND"
+              ></dx-text-box>
+            </div>
+          </div>
+          <div class="form-group right-actions">
+            <dx-button
+              [height]="25"
+              text="Xóa trắng"
+              type="normal"
+              (onClick)="clearForm()"
+            ></dx-button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <dx-button
+        [height]="25"
+        text="Đồng ý"
+        type="default"
+        (onClick)="confirm()"
+      ></dx-button>
+      <dx-button
+        [height]="25"
+        text="Thoát"
+        type="normal"
+        (onClick)="close()"
+      ></dx-button>
+    </div>
+  </div>
+</dx-popup>

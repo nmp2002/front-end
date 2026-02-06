@@ -173,6 +173,32 @@ export class ReservationComponent implements OnInit, OnDestroy {
   cost: number = 0;
   code: string = '';
   rateTypeId!: number;
+
+  private syncPriceAfterParamsPatch() {
+    try {
+      const roomId = this.form.get('roomId')?.value;
+      const arrivalDate = this.form.get('arrivalDate')?.value;
+      const departureDate = this.form.get('departureDate')?.value;
+      const rateTypeId = this.form.get('rateTypeId')?.value ?? this.rateTypeId;
+
+      if (!roomId || !arrivalDate || rateTypeId === null || rateTypeId === undefined) return;
+
+      const prevSkip = this.skipRateTypeChange;
+      this.skipRateTypeChange = false;
+      try {
+        this.onRateTypeChange({ value: Number(rateTypeId) });
+      } finally {
+        this.skipRateTypeChange = prevSkip;
+      }
+
+      // Khi update + ngày thay đổi nhưng emitEvent:false, cần rebuild rackRate theo ngày mới.
+      if (this.isUpdate && departureDate) {
+        this.updateRackRateData(new Date(arrivalDate), new Date(departureDate));
+      }
+    } catch {
+      // ignore
+    }
+  }
   discount: number = 0;
   priceDiscount: number = 0;
   isManualDiscount = false;
@@ -375,11 +401,11 @@ export class ReservationComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     window.addEventListener('storage', this.onStorageEvent);
     this.initForm();
-    this.handleRouteParamsSafe();
-    this.loadMasterData();
     this.listenToReservationChanges();
     this.selectDefaultRepresentative();
     this.listenToFormChanges();
+    this.loadMasterData();
+    this.handleRouteParamsSafe();
     this.updateGuestList();
   }
 
@@ -424,10 +450,9 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
   handleRouteParamsSafe() {
     this.route.paramMap.subscribe((paramMap) => {
-      // debugger;
       const payload = paramMap.get('payload');
+      let decoded: any = null;
       if (payload) {
-        let decoded: any = null;
         try {
           const json = this.base64UrlDecodeToString(payload);
           decoded = JSON.parse(json);
@@ -449,22 +474,22 @@ export class ReservationComponent implements OnInit, OnDestroy {
 
       // Case 3: URL params (Legacy manual params - keep as fallback or strictly removal? User said remove Case 2 (payload))
       // Assuming URL params might still be used by old bookmarks, keeping for now unless instructed otherwise.
-      const code = paramMap.get('resCode');
+      const code = decoded?.resCode;
       if (code) {
         const resCode = this.decodeResCode(code);
-        const arrivalParam = paramMap.get('arrival');
-        const departureParam = paramMap.get('departure');
-        const roomParam = paramMap.get('roomId');
+        const arrivalParam = decoded?.arrival;
+        const departureParam = decoded?.departure;
+        const roomParam = decoded?.roomId;
         let arrivalDate: Date | null = null;
         let departureDate: Date | null = null;
         let roomIdFromPath: number | null = null;
         try {
           if (arrivalParam)
-            arrivalDate = new Date(this.base64UrlDecodeToString(arrivalParam));
+            arrivalDate = new Date(arrivalParam);
           if (departureParam)
-            departureDate = new Date(this.base64UrlDecodeToString(departureParam));
+            departureDate = new Date(departureParam);
           if (roomParam) {
-            const roomStr = this.base64UrlDecodeToString(roomParam);
+            const roomStr = roomParam;
             const roomNum = Number(roomStr);
             if (!isNaN(roomNum)) roomIdFromPath = roomNum;
           }
@@ -505,6 +530,9 @@ export class ReservationComponent implements OnInit, OnDestroy {
             },
             { emitEvent: false }
           );
+
+          this.syncPriceAfterParamsPatch();
+
           const guestsArray = this.form.get('guests') as FormArray;
           if (guestsArray && guestsArray.length > 0) {
             guestsArray.at(0).patchValue({ arrivalDate, departureDate });
@@ -541,6 +569,9 @@ export class ReservationComponent implements OnInit, OnDestroy {
             },
             { emitEvent: false }
           );
+
+          this.syncPriceAfterParamsPatch();
+
           // ... (rest of error handling same as before)
           const guestsArray = this.form.get('guests') as FormArray;
           if (guestsArray && guestsArray.length > 0) {
@@ -619,6 +650,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
         roomId: params['roomId'] || '',
         nights: isNaN(nights) ? 0 : nights,
       });
+
+      this.syncPriceAfterParamsPatch();
       // console.log('nights', nights);
       // Cập nhật arrivalDate và departureDate cho guest đầu tiên
       const guestsArray = this.form.get('guests') as FormArray;
@@ -675,6 +708,8 @@ export class ReservationComponent implements OnInit, OnDestroy {
         },
         { emitEvent: false }
       );
+
+      this.syncPriceAfterParamsPatch();
 
       const guestsArray = this.form.get('guests') as FormArray;
       if (guestsArray && guestsArray.length > 0) {
@@ -883,7 +918,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       );
   };
   loadReservationData(id: number) {
-    return this.reservationsService.findById(id).pipe(
+    return this.reservationsService.getReservationByResCode(id).pipe(
       tap(
         (data: any) => {
           if (data && data.reservation) {
@@ -1167,7 +1202,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
             const rateTypeId = this.form.get('rateTypeId')?.value;
             // console.log('giá trị current 1', rateTypeId);
             if (rateTypeId !== undefined) {
-              this.onRateTypeChange(rateTypeId);
+              this.onRateTypeChange({ value: rateTypeId });
               // console.log('giá trị current 2', rateTypeId);
             }
           }

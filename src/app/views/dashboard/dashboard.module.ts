@@ -92,6 +92,7 @@ import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice
 import { MiniBarListComponent } from './homepage/mini-bar/mini-bar-list/mini-bar-list.component';
 import { DamageBillListComponent } from './homepage/damage-bill/damage-bill-list/damage-bill-list.component';
 import { DamageBillComponent } from './homepage/damage-bill/damage-bill-create/damage-bill.component';
+import { MoveRoomComponent } from './homepage/move-room/move-room.component';
 
 @NgModule({
   imports: [
@@ -180,7 +181,8 @@ import { DamageBillComponent } from './homepage/damage-bill/damage-bill-create/d
     InvoicePrintPageComponent,
     MiniBarListComponent,
     DamageBillListComponent,
-    DamageBillComponent
+    DamageBillComponent,
+    MoveRoomComponent
   ],
 })
 export class DashboardModule { }

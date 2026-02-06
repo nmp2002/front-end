@@ -1,0 +1,67 @@
+.move-room-form {
+  font-size: 12px;
+}
+
+.form-group {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.form-group label {
+  margin: 0;
+  flex: 0 0 90px;
+  width: 90px;
+  white-space: nowrap;
+}
+
+.form-group > :not(label) {
+  flex: 1 1 auto;
+}
+
+.form-group.textarea {
+  align-items: flex-start;
+}
+
+.form-group.textarea label {
+  margin-top: 4px;
+}
+
+.section {
+  border: 1px solid #d0d0d0;
+  padding: 10px;
+  margin-bottom: 10px;
+}
+
+.section-title {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.inline-price {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.price-box {
+  flex: 1 1 auto;
+}
+
+.currency-box {
+  width: 70px;
+}
+
+.right-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}

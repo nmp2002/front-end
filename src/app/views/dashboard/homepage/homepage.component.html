@@ -153,3 +153,10 @@
   (onCreateNew)="isDamageBillPopupVisible = true" (onEditBill)="onEditDamageBill($event)"></app-damage-bill-list>
 <app-damage-bill [(isVisible)]="isDamageBillPopupVisible" [selectedReservation]="selectedReservation"
   [roomsList]="roomsList" [editBillData]="editBillData" (onSaved)="onDamageBillSaved($event)"></app-damage-bill>
+
+<app-move-room
+  [(isVisible)]="isMoveRoomPopupVisible"
+  [selectedReservation]="selectedReservation"
+  [roomsList]="roomsList"
+  (onConfirm)="onMoveRoomConfirm($event)"
+></app-move-room>

@@ -41,6 +41,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
   isMiniBarPopupVisible = false;
   isDamageBillPopupVisible = false;
   isDamageBillListPopupVisible = false;
+  isMoveRoomPopupVisible = false;
   activeContextMenu: any = null;
   miniBarRoomName: string = '';
   miniBarGuestName: string = '';
@@ -1054,7 +1055,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
   openNewEvent(args: DayPilot.SchedulerTimeRangeSelectedArgs): void {
     this.reservationsService.getMaxResCode().subscribe((maxResCode) => {
       const nextResCode = maxResCode ? maxResCode + 1 : 1;
-
+      debugger
       let arrivalDate = args.start.toDate();
       let departureDate = args.end.toDate();
       const selectedRoomId = args.resource;
@@ -1509,7 +1510,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
             { text: '-' },
             {
               text: 'Chuyển phòng',
-              onClick: () => this.deleteGroupReservation(args.e),
+              onClick: () => this.openMoveRoomPopup(args.e),
             },
           ],
           disabled: !resCode,
@@ -1607,6 +1608,51 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
 
     this.activeContextMenu = menu;
     menu.show(args);
+  }
+
+  openMoveRoomPopup(event: DayPilot.Event): void {
+    if (this.zone) {
+      this.zone.run(() => {
+        this._selectReservationFromEvent(event.data);
+        this.isMoveRoomPopupVisible = true;
+      });
+      return;
+    }
+
+    this._selectReservationFromEvent(event.data);
+    this.isMoveRoomPopupVisible = true;
+  }
+
+  onMoveRoomConfirm(e: {
+    toRoomId: number;
+    note: string;
+    arrivalDate: Date;
+    departureDate: Date;
+    rateTypeId: number | null;
+  }): void {
+    const res = this.selectedReservation;
+    const resCode = res?.resCode;
+    if (!resCode) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Thiếu thông tin',
+        text: 'Không tìm thấy mã đặt phòng (resCode).',
+      });
+      return;
+    }
+
+    const payload: any = {
+      resCode: String(resCode),
+    };
+
+    if (e?.arrivalDate) payload.arrival = new Date(e.arrivalDate).toISOString();
+    if (e?.departureDate) payload.departure = new Date(e.departureDate).toISOString();
+    payload.roomId = String(e.toRoomId);
+    if (e?.rateTypeId != null) payload.rateTypeId = Number(e.rateTypeId);
+    if (e?.note) payload.note = e.note;
+
+    const token = this.encodeHintsToBase64Url(payload);
+    this.router.navigate(['/dashboard/reservation', token]);
   }
 
   openMiniBarPopup(event: DayPilot.Event): void {
