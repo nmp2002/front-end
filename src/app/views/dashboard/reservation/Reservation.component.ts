@@ -3599,6 +3599,7 @@ export class ReservationComponent implements OnInit, OnDestroy {
       checkOutDate: formData.checkOutDate,
       isConfirmed: formData.isConfirmed,
       credit: this.totalPaid || 0,
+      showName: formData.showName ? 1 : 0,
     };
     const linkPaymentRequest = {
       id: this.paymentForm.get('id')?.value || undefined,
@@ -3748,9 +3749,9 @@ export class ReservationComponent implements OnInit, OnDestroy {
                 const rateTypeId = this.form.get('rateTypeId')?.value;
                 const reload$ = id
                   ? this.loadReservationData(id)
-                  : this.reservationsService.getReservationByResCode(
-                      Number(resCode)
-                    );
+                  : this.reservationsService.getReservationById(
+                    Number(id)
+                  );
                 reload$.subscribe(() => {
                   // Sau khi load xong dữ liệu thì patch lại các giá trị nếu cần
                   this.form.patchValue({

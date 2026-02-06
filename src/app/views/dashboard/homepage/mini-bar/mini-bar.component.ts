@@ -133,8 +133,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
       }
 
       // 2. If missing names but have resCode, fetch full info
-      if ((!this.roomName || !this.guestName) && this.selectedReservation.resCode) {
-        this.reservationsService.getReservationByResCode(this.selectedReservation.resCode).subscribe(resInfo => {
+      if ((!this.roomName || !this.guestName) && this.selectedReservation.id) {
+        this.reservationsService.getReservationById(this.selectedReservation.id).subscribe(resInfo => {
           if (resInfo) {
             if (resInfo.room && !this.roomName) { // Only overwrite if still empty
               this.roomName = resInfo.room.roomNo ? resInfo.room.roomNo.toString() : '';

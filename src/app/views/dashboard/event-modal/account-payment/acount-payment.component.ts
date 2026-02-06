@@ -225,7 +225,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
           // Nếu không phải base64 thì giữ nguyên
         }
         const resCodeNum = Number(resCode);
-        this.reservationsService.getReservationByResCode(resCodeNum).subscribe({
+        this.reservationsService.getReservationById(resCodeNum).subscribe({
           next: (reservation) => {
             console.log('API trả về reservation:', reservation);
             this.selectedReservation = reservation?.reservation;

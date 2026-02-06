@@ -49,14 +49,6 @@ export class ReservationsService {
     );
   }
 
-  // Lấy chi tiết reservation theo resCode (legacy)
-  getReservationByResCode(resCode: number): Observable<ReservationInfoDTO> {
-    return this.http.get<ReservationInfoDTO>(
-      `${this.baseURL}getrescode?resCode=${resCode}`,
-      httpOptions
-    );
-  }
-
   // Tìm kiếm theo ID
   findById(id: number): Observable<any> {
     // Prefer true reservation-id endpoint if backend supports it.

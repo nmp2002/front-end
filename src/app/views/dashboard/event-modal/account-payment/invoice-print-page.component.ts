@@ -23,7 +23,7 @@ export class InvoicePrintPageComponent implements OnInit {
   groupResId: number | null = null;
   dataCurrency: TblCurrency[] = [];
   dataPackages: { id: number; name: string }[] = [];
-
+  resId!: number;
   viewMode: 'all' | 'single' = 'all';
   currentPageIndex = 0;
   totalPages = 1;
@@ -49,7 +49,7 @@ export class InvoicePrintPageComponent implements OnInit {
       if (encoded) {
         let decoded = encoded;
         try { decoded = atob(encoded); } catch {}
-        this.resCode = Number(decoded);
+        this.resId = Number(decoded);
       }
     });
     this.route.queryParamMap.subscribe(q => {
@@ -63,7 +63,7 @@ export class InvoicePrintPageComponent implements OnInit {
   }
 
   loadReservation() {
-    this.reservationsService.getReservationByResCode(this.resCode).subscribe(r => {
+    this.reservationsService.getReservationById(this.resId).subscribe(r => {
       this.reservation = r?.reservation;
       if (this.reservation?.groupResId) {
         this.groupResId = this.reservation.groupResId;
