@@ -598,9 +598,9 @@ export class ReservationsService {
       httpOptions
     );
   }
-  getRackRateOfReservation(resCode: number): Observable<any> {
+  getRackRateOfReservation(id: number): Observable<any> {
     return this.http.get<any>(
-      `${this.baseURL}rackRateReservation?resCode=${resCode}`,
+      `${this.baseURL}rackRateReservation?id=${id}`,
       httpOptions
     );
   }
