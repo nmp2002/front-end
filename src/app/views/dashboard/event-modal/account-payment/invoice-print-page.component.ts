@@ -11,7 +11,6 @@ import { PackagesService } from 'src/app/_services/packages.service';
   styleUrls: ['./invoice-print-page.component.scss']
 })
 export class InvoicePrintPageComponent implements OnInit {
-  resCode!: number;
   reservation: any;
   invoiceData: any = { items: [] };
   invoicePayment: any;
@@ -46,10 +45,12 @@ export class InvoicePrintPageComponent implements OnInit {
   ngOnInit(): void {
     this.route.paramMap.subscribe(p => {
       const encoded = p.get('res');
-      if (encoded) {
-        let decoded = encoded;
-        try { decoded = atob(encoded); } catch {}
-        this.resId = Number(decoded);
+      if (!encoded) return;
+      let decoded = encoded;
+      try { decoded = atob(encoded); } catch {}
+      this.resId = Number(decoded);
+      if (!isNaN(this.resId)) {
+        this.loadReservation();
       }
     });
     this.route.queryParamMap.subscribe(q => {
@@ -57,9 +58,6 @@ export class InvoicePrintPageComponent implements OnInit {
       this.showMultiCurrency = q.get('multiCurrency') === '1';
       this.viewMode = (q.get('viewMode') === 'single') ? 'single' : 'all';
     });
-    if (!isNaN(this.resCode)) {
-      this.loadReservation();
-    }
   }
 
   loadReservation() {
@@ -77,7 +75,7 @@ export class InvoicePrintPageComponent implements OnInit {
   initStaticPaymentInfo() {
     this.invoicePayment = {
       guestFirstName: this.reservation?.guestFirstName,
-      resCode: this.reservation?.resCode,
+      resCode: this.reservation?.id ?? this.reservation?.resCode,
       arrivalDate: this.reservation?.arrivalDate,
       departureDate: this.reservation?.departureDate,
       roomNo: this.reservation?.roomNo,
@@ -96,7 +94,7 @@ export class InvoicePrintPageComponent implements OnInit {
           this.buildGroupItems(raw);
         });
       } else {
-        this.reservationsService.getAccountPayment(this.resCode).subscribe(raw => {
+        this.reservationsService.getAccountPaymentById(this.resId).subscribe(raw => {
           this.buildSingleItems(raw);
         });
       }

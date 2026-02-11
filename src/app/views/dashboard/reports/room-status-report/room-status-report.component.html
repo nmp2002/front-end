@@ -1,0 +1,67 @@
+<app-report-shell
+  title="BÁO CÁO TÌNH TRẠNG PHÒNG"
+  [isLoading]="isLoading"
+  [reportDate]="reportDate"
+  [printedAt]="printedAt"
+  [headerPrintOnly]="false"
+  (printClick)="print()"
+  (backClick)="back()"
+>
+  <img
+    header-logo
+    src="assets/images/nexus-logo.png"
+    alt="Logo"
+    style="max-height: 64px; max-width: 180px;"
+  />
+
+  <div class="report-table">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-room">R. No</th>
+          <th class="col-type">Room Type</th>
+          <th class="col-last">Last Name</th>
+          <th class="col-first">First Name</th>
+          <th class="col-arrival">ArrivalDate</th>
+          <th class="col-departure">Departure Date</th>
+          <th class="col-bf">BF</th>
+          <th class="col-pax">PAX</th>
+          <th class="col-status">Status</th>
+          <th class="col-note">Note</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rows">
+          <td class="col-room">{{ r.roomNo }}</td>
+          <td class="col-type">{{ r.roomType }}</td>
+          <td class="col-last">{{ r.lastName }}</td>
+          <td class="col-first">{{ r.firstName }}</td>
+          <td class="col-arrival">{{ formatDate(r.arrivalDate) }}</td>
+          <td class="col-departure">{{ formatDate(r.departureDate) }}</td>
+          <td class="col-bf">{{ r.bf }}</td>
+          <td class="col-pax">{{ r.pax }}</td>
+          <td class="col-status">{{ r.status }}</td>
+          <td class="col-note">{{ r.note }}</td>
+        </tr>
+
+        <tr *ngIf="rows.length === 0">
+          <td colspan="10" class="empty">Không có dữ liệu</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="total">Tổng: {{ totalRooms }}</div>
+
+  <div class="signatures">
+    <div>GIÁM ĐỐC</div>
+    <div>BUỒNG</div>
+    <div>BAR, BẾP</div>
+    <div>LỄ TÂN</div>
+  </div>
+
+  <div class="footer">
+    <div class="print-time">Print time: {{ formatTime(printedAt) }}</div>
+    <div class="powered">Powered by SmartHotel</div>
+  </div>
+</app-report-shell>

@@ -14,6 +14,12 @@ import { DepositPaymentListPageComponent } from './cashier-management/deposit-pa
 import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
 import { LaundryBillComponent } from './event-modal/laundry/laundry-bill-history/laundry-bill-history.component';
 import { LaudryBillListComponent } from './event-modal/laudry-bill-list/laudry-bill-list.component';
+import { InhouseGuestListComponent } from './reports/inhouse-guest-list/inhouse-guest-list.component';
+import { CheckoutGuestListComponent } from './reports/checkout-guest-list/checkout-guest-list.component';
+import { RoomStatusReportComponent } from './reports/room-status-report/room-status-report.component';
+import { DailyRevenueReportComponent } from './reports/daily-revenue-report/daily-revenue-report.component';
+import { MonthlyRevenueReportComponent } from './reports/monthly-revenue-report/monthly-revenue-report.component';
+import { ProjectedRevenueReportComponent } from './reports/projected-revenue-report/projected-revenue-report.component';
 
 
 const routes: Routes = [
@@ -141,6 +147,48 @@ const routes: Routes = [
         data: {
           title: 'In bill Lịch sử dịch vụ',
         },
+      },
+
+      {
+        path: 'reports/inhouse-guest-list',
+        component: InhouseGuestListComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Danh sách khách lưu trú' },
+      },
+
+      {
+        path: 'reports/checkout-guest-list',
+        component: CheckoutGuestListComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Danh sách khách trả phòng trong ngày' },
+      },
+
+      {
+        path: 'reports/room-status-report',
+        component: RoomStatusReportComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Báo cáo tình trạng phòng' },
+      },
+
+      {
+        path: 'reports/daily-revenue-report',
+        component: DailyRevenueReportComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Báo cáo doanh thu hàng ngày' },
+      },
+
+      {
+        path: 'reports/monthly-revenue-report',
+        component: MonthlyRevenueReportComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Báo cáo doanh thu tháng' },
+      },
+
+      {
+        path: 'reports/projected-revenue-report',
+        component: ProjectedRevenueReportComponent,
+        canActivate: [AuthGuardService],
+        data: { title: 'Báo cáo doanh thu dự kiến' },
       },
     ],
   },

@@ -1,0 +1,92 @@
+<div class="report-shell">
+  <div class="report-toolbar" *ngIf="showToolbar">
+    <div class="toolbar-left">
+      <dx-button
+        text="Print..."
+        type="normal"
+        icon="print"
+        [height]="26"
+        (onClick)="printClick.emit()"
+      ></dx-button>
+
+      <dx-button class="icon-btn" icon="export" type="normal" stylingMode="text" [height]="26" (onClick)="exportClick.emit()"></dx-button>
+      <dx-button class="icon-btn" icon="find" type="normal" stylingMode="text" [height]="26" (onClick)="findClick.emit()"></dx-button>
+      <dx-button class="icon-btn" icon="refresh" type="normal" stylingMode="text" [height]="26" (onClick)="refreshClick.emit()"></dx-button>
+
+      <div class="sep"></div>
+
+      <dx-button class="icon-btn" icon="search" type="normal" stylingMode="text" [height]="26" [disabled]="true"></dx-button>
+      <dx-select-box
+        *ngIf="showZoom"
+        class="zoom-select"
+        [items]="zoomItems"
+        valueExpr="value"
+        displayExpr="text"
+        [value]="zoom"
+        [width]="90"
+        [height]="26"
+        (onValueChanged)="onZoomChanged($event.value)"
+      ></dx-select-box>
+
+      <div class="sep"></div>
+
+      <dx-button class="icon-btn" icon="tobegin" type="normal" stylingMode="text" [height]="26" [disabled]="pageCountToShow <= 1 || pageIndexToShow <= 1" (onClick)="goFirst()"></dx-button>
+      <dx-button class="icon-btn" icon="chevronleft" type="normal" stylingMode="text" [height]="26" [disabled]="pageCountToShow <= 1 || pageIndexToShow <= 1" (onClick)="goPrev()"></dx-button>
+
+      <dx-number-box
+        class="page-input"
+        [value]="pageIndexToShow"
+        [min]="1"
+        [max]="pageCountToShow"
+        [showSpinButtons]="false"
+        [width]="52"
+        [height]="26"
+        (onValueChanged)="onPageIndexChanged($event.value)"
+      ></dx-number-box>
+      <div class="page-total">/{{ pageCountToShow }}</div>
+
+      <dx-button class="icon-btn" icon="chevronright" type="normal" stylingMode="text" [height]="26" [disabled]="pageCountToShow <= 1 || pageIndexToShow >= pageCountToShow" (onClick)="goNext()"></dx-button>
+      <dx-button class="icon-btn" icon="toend" type="normal" stylingMode="text" [height]="26" [disabled]="pageCountToShow <= 1 || pageIndexToShow >= pageCountToShow" (onClick)="goLast()"></dx-button>
+    </div>
+
+    <div class="toolbar-right">
+      <dx-button text="Back" type="normal" [height]="26" (onClick)="backClick.emit()"></dx-button>
+      <dx-button text="Forward" type="normal" [height]="26" (onClick)="forwardClick.emit()"></dx-button>
+    </div>
+  </div>
+
+  <div class="report-container">
+    <div class="loading" *ngIf="isLoading">Đang tải dữ liệu...</div>
+
+    <div class="report-page" *ngIf="!isLoading" [style.zoom]="zoom / 100">
+      <div class="report-header" *ngIf="showHeader" [class.print-only]="headerPrintOnly">
+        <div class="header-left" *ngIf="hotelName || hotelAddress">
+          <div class="hotel-name" *ngIf="hotelName">{{ hotelName }}</div>
+          <div class="hotel-address" *ngIf="hotelAddress">{{ hotelAddress }}</div>
+          <ng-content select="[header-left]"></ng-content>
+        </div>
+
+        <div class="header-center">
+          <div class="header-logo-slot">
+            <ng-content select="[header-logo]"></ng-content>
+          </div>
+          <div class="report-title" *ngIf="title">{{ title }}</div>
+          <div class="report-date" *ngIf="reportDateText">{{ reportDateText }}</div>
+          <div class="report-date" *ngIf="!reportDateText && reportDate">Ngày {{ formatDate(reportDate) }}</div>
+          <ng-content select="[header-center]">
+          </ng-content>
+        </div>
+
+        <div class="header-right" *ngIf="showPrintedAt && printedAt">
+          <div class="print-time">
+            {{ printedAtLabel }}:
+            {{ printedAtMode === 'datetime' ? formatDateTime(printedAt) : formatDate(printedAt) }}
+          </div>
+          <ng-content select="[header-right]"></ng-content>
+        </div>
+      </div>
+
+      <ng-content></ng-content>
+    </div>
+  </div>
+</div>

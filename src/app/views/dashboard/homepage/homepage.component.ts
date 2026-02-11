@@ -1628,29 +1628,77 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
     departureDate: Date;
     rateTypeId: number | null;
   }): void {
-    const res = this.selectedReservation;
-    const resCode = res?.resCode;
-    if (!resCode) {
+    const res = this.selectedReservation || {};
+    const moveFromId = Number(res?.id ?? res?.resId ?? 0);
+    if (!moveFromId) {
       Swal.fire({
         icon: 'warning',
         title: 'Thiếu thông tin',
-        text: 'Không tìm thấy mã đặt phòng (resCode).',
+        text: 'Không tìm thấy ID đặt phòng (reservation id).',
       });
       return;
     }
 
-    const payload: any = {
-      resCode: String(resCode),
+    const toRoomId = Number(e?.toRoomId ?? 0);
+    if (!toRoomId) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Thiếu thông tin',
+        text: 'Chưa chọn phòng chuyển đến.',
+      });
+      return;
+    }
+
+    const request: any = {
+      reservationRequest: {
+        moveFromId,
+        roomId: toRoomId,
+      },
     };
+    if (e?.rateTypeId != null) request.reservationRequest.rateTypeId = Number(e.rateTypeId);
+    if (e?.note) request.reservationRequest.note = e.note;
+    // Backend expects Date format: "dd-MMM-yy HH:mm:ss" (NOT ISO)
+    if (e?.arrivalDate) request.reservationRequest.arrivalDate = this.formatBackendDateTime(e.arrivalDate);
+    if (e?.departureDate) request.reservationRequest.departureDate = this.formatBackendDateTime(e.departureDate);
 
-    if (e?.arrivalDate) payload.arrival = new Date(e.arrivalDate).toISOString();
-    if (e?.departureDate) payload.departure = new Date(e.departureDate).toISOString();
-    payload.roomId = String(e.toRoomId);
-    if (e?.rateTypeId != null) payload.rateTypeId = Number(e.rateTypeId);
-    if (e?.note) payload.note = e.note;
+    this.reservationsService.transferRoom(request).subscribe({
+      next: async () => {
+        await Swal.fire({
+          icon: 'success',
+          title: 'Thành công',
+          text: 'Đã chuyển phòng.',
+          timer: 1200,
+          showConfirmButton: false,
+        });
+        this.loadSchedulerData();
+      },
+      error: async (err) => {
+        console.error('transferRoom error:', err);
+        await Swal.fire({
+          icon: 'error',
+          title: 'Lỗi',
+          text: 'Chuyển phòng thất bại. Vui lòng thử lại.',
+        });
+      },
+    });
+  }
 
-    const token = this.encodeHintsToBase64Url(payload);
-    this.router.navigate(['/dashboard/reservation', token]);
+  private formatBackendDateTime(input: Date): string {
+    const date = input instanceof Date ? input : new Date(input);
+
+    const datePart = date
+      .toLocaleDateString('en-GB', {
+        year: '2-digit',
+        month: 'short',
+        day: '2-digit',
+      })
+      .replace(/ /g, '-')
+      .toUpperCase();
+
+    const hh = String(date.getHours()).padStart(2, '0');
+    const mm = String(date.getMinutes()).padStart(2, '0');
+    const ss = String(date.getSeconds()).padStart(2, '0');
+    return `${datePart} ${hh}:${mm}:${ss}`;
   }
 
   openMiniBarPopup(event: DayPilot.Event): void {
@@ -1794,8 +1842,15 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
     // Ưu tiên dùng dữ liệu trực tiếp từ event nếu có (trường hợp click chuột phải mà chưa click chọn trước)
     const eventData = event?.data;
     const res = eventData?.reservationData || this.selectedReservation;
-    if (!res || !res.resCode) {
-      console.warn('Không có dữ liệu đặt phòng để thanh toán.');
+    // Dùng reservation.id (ID DB) để điều hướng sang trang thanh toán
+    const reservationId = Number(
+      res?.id ??
+      eventData?.reservationData?.id ??
+      this.selectedReservation?.id ??
+      null
+    );
+    if (!res || !reservationId) {
+      console.warn('Không có dữ liệu đặt phòng (id) để thanh toán.');
       return;
     }
 
@@ -1832,8 +1887,8 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
             : null;
     }
 
-    // Mã hóa resCode bằng Base64 để khớp route hiện tại
-    const encodedResCode = btoa(res.resCode.toString());
+    // Mã hóa reservationId bằng Base64 để khớp route hiện tại
+    const encodedResCode = btoa(String(reservationId));
 
     // Lưu phòng đã chọn vào localStorage nếu cần cho trang thanh toán
     localStorage.setItem('reservationData', JSON.stringify(res));
@@ -1846,7 +1901,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
       state.groupResId = groupResId;
     }
     console.log('Đi đến trang thanh toán', {
-      resCode: res.resCode,
+      id: reservationId,
       groupResId,
     });
     this.router.navigate(['/dashboard/account-payment', encodedResCode], {
@@ -1859,6 +1914,12 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
     const data = event?.data;
     const res = data?.reservationData || this.selectedReservation;
     if (!res) return;
+
+    const reservationId = Number(res?.id ?? data?.reservationData?.id ?? this.selectedReservation?.id ?? null);
+    if (!reservationId) {
+      console.warn('Không có reservation id để thanh toán đoàn');
+      return;
+    }
 
     if (!this.isHomepagePaymentAllowed(res)) {
       Swal.fire({
@@ -1894,9 +1955,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
       console.warn('Không xác định được groupResId để thanh toán đoàn');
       return;
     }
-    const encodedResCode = btoa(
-      String(res.resCode || res.resCodeFallback || '0')
-    );
+    const encodedResCode = btoa(String(reservationId));
     const state: any = { selectedReservation: res, mode: 'group', groupResId };
     if (data?.groupData) state.groupData = data.groupData;
     if (data?.groupsInfo) state.groupsInfo = data.groupsInfo;
@@ -1918,6 +1977,12 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
   // Nút thanh toán đoàn trực tiếp (khi đã chọn 1 phòng thuộc đoàn)
   onGroupPaymentClick(): void {
     if (!this.selectedReservation) return;
+
+    const reservationId = Number(this.selectedReservation?.id ?? null);
+    if (!reservationId) {
+      console.warn('Không có reservation id để thanh toán đoàn');
+      return;
+    }
 
     if (!this.isHomepagePaymentAllowed(this.selectedReservation)) {
       Swal.fire({
@@ -1948,9 +2013,7 @@ export class HomepageComponent implements AfterViewInit, OnDestroy {
       return;
     }
     // Điều hướng giống navigateToPaymentPage nhưng ép sang chế độ group
-    const encodedResCode = btoa(
-      String(sr.resCode || sr.resCodeFallback || '0')
-    );
+    const encodedResCode = btoa(String(reservationId));
     const state: any = { selectedReservation: sr, mode: 'group', groupResId };
     if (sr.groupData) state.groupData = sr.groupData;
     if (sr.groupsInfo) state.groupsInfo = sr.groupsInfo;

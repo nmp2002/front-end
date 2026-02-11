@@ -415,6 +415,21 @@ export class ReservationsService {
       this.baseURL + (isUpdate ? 'updateReservation' : 'addReservation');
     return this.http.put(url, addReservationRequest, httpOptions);
   }
+
+  // Backend: PUT /reservations/transferRoom
+  // Body uses AddReservationRequest; backend currently relies on reservationRequest.moveFromId + reservationRequest.roomId
+  transferRoom(addReservationRequest: {
+    reservationRequest: {
+      moveFromId: number;
+      roomId: number;
+      rateTypeId?: number;
+      note?: string;
+      arrivalDate?: string;
+      departureDate?: string;
+    };
+  }): Observable<any> {
+    return this.http.put<any>(`${this.baseURL}transferRoom`, addReservationRequest, httpOptions);
+  }
   // Lấy danh sách thành phố
   getMarketSource(): Observable<TblMarketSource[]> {
     return this.http.get<TblMarketSource[]>(
@@ -650,11 +665,30 @@ export class ReservationsService {
       }
     );
   }
-  getAccountPayment(resCode: number): Observable<AccountPaymentInfo> {
-    return this.http.get<AccountPaymentInfo>(
-      `${this.baseURL}getAccountPayment?resCode=${resCode}`,
-      httpOptions
-    );
+  // Backend: GET /reservations/getAccountPayment?id=...
+  // Legacy fallback: some deployments used resId or resCode.
+  getAccountPayment(id: number): Observable<AccountPaymentInfo> {
+    return this.http
+      .get<AccountPaymentInfo>(`${this.baseURL}getAccountPayment?id=${id}`, httpOptions)
+      .pipe(
+        catchError(() =>
+          this.http.get<AccountPaymentInfo>(
+            `${this.baseURL}getAccountPayment?resId=${id}`,
+            httpOptions
+          )
+        ),
+        catchError(() =>
+          this.http.get<AccountPaymentInfo>(
+            `${this.baseURL}getAccountPayment?resCode=${id}`,
+            httpOptions
+          )
+        )
+      );
+  }
+
+  // Convenience alias used by some components.
+  getAccountPaymentById(reservationId: number): Observable<AccountPaymentInfo> {
+    return this.getAccountPayment(reservationId);
   }
   searchGuestInvoice(model: any): Observable<TblGuestInvoice[]> {
     const url = this.baseURL + 'searchCashier';
