@@ -47,6 +47,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
   }
 
   resCode: string | null = null;
+  reservationId: number | null = null;
   previousPage: string | null = null;
   confirmPaymentVisible = false;
   private lastPaymentRowsSelection: number[] = [];
@@ -113,7 +114,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
   khoiTao = () => {
     if (this.isGroupMode && this.groupId) {
       this.loadGroupAccountPayment(this.groupId);
-    } else if (this.selectedReservation?.resCode) {
+    } else if (this.selectedReservation?.id ?? this.reservationId) {
       this.processDataGridSource();
     }
   };
@@ -171,9 +172,9 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
         this.groupData?.resCode ??
         this.groupData?.groupResCode ??
         this.groupId;
-      return groupCode ?? this.selectedReservation?.resCode ?? '';
+      return groupCode ?? this.selectedReservation?.id ?? this.selectedReservation?.resCode ?? '';
     }
-    return this.selectedReservation?.resCode ?? '';
+    return this.selectedReservation?.id ?? this.selectedReservation?.resCode ?? '';
   }
   ngOnInit(): void {
     this.initGroupContext();
@@ -199,10 +200,10 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
       }
     );
 
-    // Lấy resCode từ route param (giải mã Base64)
+    // Lấy reservationId từ route param (giải mã Base64)
     this.route.paramMap.subscribe((params) => {
-      const resCodeParam = params.get('guestResId');
-      if (resCodeParam) {
+      const reservationIdParam = params.get('guestResId');
+      if (reservationIdParam) {
         // Nếu có tham số trên route, chỉ thoát chế độ đoàn khi Ý ĐỊNH ĐIỀU HƯỚNG là KHÁCH LẺ
         // (không phải khi bấm "Thanh toán đoàn" vì route vẫn chứa guestResId)
         let wantsGroup = false;
@@ -218,17 +219,21 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
         if (this.isGroupMode && !wantsGroup && !persistentGroupCtx) {
           this.exitGroupMode('[ROUTE] guestResId (no group intent & no persisted context) → switch to single');
         }
-        let resCode = resCodeParam;
+        let decoded = reservationIdParam;
         try {
-          resCode = atob(resCodeParam);
+          decoded = atob(reservationIdParam);
         } catch (e) {
           // Nếu không phải base64 thì giữ nguyên
         }
-        const resCodeNum = Number(resCode);
-        this.reservationsService.getReservationById(resCodeNum).subscribe({
+        const reservationIdNum = Number(decoded);
+        this.reservationId = !isNaN(reservationIdNum) ? reservationIdNum : null;
+        this.reservationsService.getReservationById(reservationIdNum).subscribe({
           next: (reservation) => {
             console.log('API trả về reservation:', reservation);
             this.selectedReservation = reservation?.reservation;
+            this.reservationId =
+              (this.selectedReservation?.id != null ? Number(this.selectedReservation.id) : null) ??
+              this.reservationId;
             // Nếu có danh sách guests thì lấy tên và địa chỉ khách
             if (reservation?.guests && reservation.guests.length > 0) {
               // Nếu có guestId thì ưu tiên lấy đúng khách
@@ -262,9 +267,9 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
               }
             }
             // Sau khi có selectedReservation, load các dữ liệu liên quan
-            if (this.selectedReservation?.resCode) {
-              this.loadInvoicesByNumber(this.selectedReservation.resCode);
-              this.loadPaymentDetailByResId(this.selectedReservation.resCode);
+            if (this.reservationId) {
+              this.loadInvoicesByNumber(this.reservationId);
+              this.loadPaymentDetailByResId(this.reservationId);
             }
             this.loadPaymentOption();
             this.loadCurrency();
@@ -286,7 +291,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
     this.isGroupMode = false;
     this.groupId = null;
     // If we already have a selectedReservation (from route) then rebuild single grid
-    if (this.selectedReservation?.resCode) {
+    if (this.selectedReservation?.id ?? this.reservationId) {
       this.processDataGridSource();
     }
   }
@@ -494,7 +499,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
       }
 
       // Single reservation checkout
-      const resId = Number(this.selectedReservation?.resCode || this.selectedReservation?.id);
+      const resId = Number(this.selectedReservation?.id || this.selectedReservation?.resCode);
       if (!resId) {
         await Swal.fire({ icon: 'info', title: 'Thiếu thông tin', text: 'Không xác định được resId để trả phòng.' });
         return;
@@ -918,12 +923,15 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
       // Ở chế độ thanh toán đoàn không dùng hàm đơn phòng này
       return;
     }
-    const resCode = this.selectedReservation?.resCode;
+    const reservationId =
+      (this.selectedReservation?.id != null
+        ? Number(this.selectedReservation.id)
+        : null) ?? this.reservationId;
     const roomNo = this.selectedReservation?.roomNo ?? '---';
 
-    if (!resCode || !this.dataPackages.length) return;
+    if (!reservationId || !this.dataPackages.length) return;
 
-    this.reservationService.getAccountPayment(resCode).subscribe(
+    this.reservationService.getAccountPaymentById(reservationId).subscribe(
       (data: AccountPaymentInfo) => {
         const rackrates = data.rackrate.map((r, index) => ({
           stt: index + 1,
@@ -1376,9 +1384,9 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
           this.selectedInvoiceNumber
         )
         : null
-      : this.selectedReservation?.resCode
+      : (this.selectedReservation?.id ?? this.reservationId)
         ? this.guestInvoiceService.getItemIdsByGuestResIdAndInvoiceNumber(
-          this.selectedReservation.resCode,
+          Number(this.selectedReservation?.id ?? this.reservationId ?? 0),
           this.selectedInvoiceNumber
         )
         : null;
@@ -1437,10 +1445,10 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
             this.loadGroupAccountPayment(this.groupId);
           }
         } else {
-          const resCode = this.selectedReservation?.resCode;
-          if (resCode) {
-            this.loadInvoicesByNumber(resCode);
-            this.loadPaymentDetailByResId(resCode);
+          const reservationId = Number(this.selectedReservation?.id ?? this.reservationId ?? 0);
+          if (reservationId) {
+            this.loadInvoicesByNumber(reservationId);
+            this.loadPaymentDetailByResId(reservationId);
             this.processDataGridSource();
           }
         }
@@ -1564,7 +1572,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
                 p.name?.toLowerCase().includes('tiền mặt')
               )?.id || null,
             paymentNo: 0,
-            resId: item.resCode,
+            resId: Number(this.selectedReservation?.id ?? this.reservationId ?? item.resCode ?? 0),
             timePayment: new Date().getTime(),
           });
         }
@@ -1677,7 +1685,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
     const invoice: TblGuestInvoice = {
       id: 0,
       invoiceNumber: '',
-      guestResId: this.selectedReservation?.resCode || 0,
+      guestResId: Number(this.selectedReservation?.id ?? this.reservationId ?? 0),
       datePayment: datePayment,
       timePayment: timePayment,
       amount: invoiceAmount,
@@ -1733,7 +1741,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
           outlet: '',
           paymentId: this.paymentForm.get('paymentId')?.value || null,
           paymentNo: 0,
-          resId: this.selectedReservation?.resCode || 0,
+          resId: Number(this.selectedReservation?.id ?? this.reservationId ?? 0),
           timePayment: timePayment,
         },
       ];
@@ -1757,7 +1765,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
         outlet: '',
         paymentId: row.paymentId,
         paymentNo: 0,
-        resId: this.selectedReservation?.resCode || 0,
+        resId: Number(this.selectedReservation?.id ?? this.reservationId ?? 0),
         timePayment:
           typeof row.timePayment === 'number'
             ? row.timePayment
@@ -1837,8 +1845,9 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
         // Cập nhật lại danh sách hóa đơn mới nhất trước khi update deposit
         if (this.isGroupMode) {
           this.loadInvoicesByNumber(0);
-        } else if (this.selectedReservation?.resCode) {
-          this.loadInvoicesByNumber(this.selectedReservation.resCode);
+        } else {
+          const reservationId = Number(this.selectedReservation?.id ?? this.reservationId ?? 0);
+          if (reservationId) this.loadInvoicesByNumber(reservationId);
         }
 
         const details$ = this.isGroupMode
@@ -2028,7 +2037,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
       guestPackageId: null, // null để phân biệt là thêm mới
       // Có thể truyền thêm thông tin phòng, ngày, v.v. nếu cần
       roomNo: this.selectedReservation?.roomNo,
-      resCode: this.selectedReservation?.resCode,
+      resCode: this.selectedReservation?.id ?? this.reservationId,
       arrivalDate: this.selectedReservation?.arrivalDate,
       departureDate: this.selectedReservation?.departureDate,
     };
@@ -2061,7 +2070,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
         roomId: this.selectedReservation.roomNo,
         currencyId: this.selectedReservation.currencyId,
         cost: rowData.amount,
-        code: this.selectedReservation.resCode,
+        code: this.selectedReservation.id ?? this.selectedReservation.resCode,
         customerName: this.selectedReservation.guestFirstName,
         adults: this.selectedReservation.noAdults,
         children: this.selectedReservation.noChildren,
@@ -2133,7 +2142,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
   }
   // In trực tiếp không điều hướng: hiển thị invoice rồi mở hộp thoại in
   print() {
-    if (!this.selectedReservation?.resCode) return;
+    if (!(this.selectedReservation?.id ?? this.reservationId)) return;
     // Ẩn popup chọn tuỳ chọn in nếu đang mở
     this.isPrintOptionsVisible = false;
     // Chuẩn bị đầy đủ dữ liệu in

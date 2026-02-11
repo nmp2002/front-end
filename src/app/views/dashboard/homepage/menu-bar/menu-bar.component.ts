@@ -163,6 +163,33 @@ export class MenuBarComponent {
     // Ví dụ: chuyển trang hoặc cập nhật trạng thái view
     // console.log('View mode changed:', event);
   }
+
+  onMenu8ItemClick(event: any) {
+    const selectedItemId = event.itemData?.id;
+    switch (selectedItemId) {
+      case 2: // Danh sách khách lưu trú
+        this.router.navigate(['/dashboard/reports/inhouse-guest-list']);
+        break;
+      case 3: // Danh sách khách trả phòng trong ngày
+        this.router.navigate(['/dashboard/reports/checkout-guest-list']);
+        break;
+      case 14: // Báo cáo tình trạng phòng
+        this.router.navigate(['/dashboard/reports/room-status-report']);
+        break;
+      case 16: // Báo cáo doanh thu hàng ngày
+        this.router.navigate(['/dashboard/reports/daily-revenue-report']);
+        break;
+      case 17: // Báo cáo doanh thu tháng
+        this.router.navigate(['/dashboard/reports/monthly-revenue-report']);
+        break;
+      case 18: // Báo cáo doanh thu dự kiến
+        this.router.navigate(['/dashboard/reports/projected-revenue-report']);
+        break;
+      default:
+        break;
+    }
+  }
+
   onMenu5ItemClick(event: any) {
     const selectedItemId = event.itemData?.id;
     console.log('Selected item ID:', selectedItemId);

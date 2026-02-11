@@ -1,0 +1,73 @@
+:host {
+  display: block;
+}
+
+.toolbar-label {
+  font-weight: 600;
+}
+
+.report-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.report-table th,
+.report-table td {
+  border: 1px solid #000;
+  padding: 4px 6px;
+  vertical-align: top;
+}
+
+.report-table thead th {
+  text-align: center;
+  font-weight: 700;
+}
+
+.col-stt {
+  width: 30px;
+  text-align: center;
+}
+
+.col-room {
+  width: 55px;
+  text-align: center;
+}
+
+.col-time,
+.col-arrival,
+.col-departure,
+.col-birthday {
+  width: 80px;
+  text-align: center;
+}
+
+.col-adults,
+.col-children {
+  width: 30px;
+  text-align: center;
+}
+
+.col-nationality {
+  width: 80px;
+}
+
+.col-company {
+  width: 120px;
+}
+
+.col-note {
+  width: 120px;
+}
+
+.empty {
+  text-align: center;
+  padding: 12px;
+}
+
+.report-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 12px;
+  font-size: 12px;
+}

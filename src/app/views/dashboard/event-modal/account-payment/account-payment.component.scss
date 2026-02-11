@@ -1,5 +1,32 @@
 /* Print overlay tweaks */
 @media print {
+  /* Hide the main payment screen; print invoice only */
+  app-menu-bar,
+  .packages-payment-form,
+  app-packages,
+  app-rackrate,
+  app-payment-extension,
+  change-room-price {
+    display: none !important;
+  }
+
+  .print-section {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+  }
+
+  .print-section .print-toolbar {
+    display: none !important;
+  }
+
+  .print-section .canvas {
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
   .print-overlay {
     position: static !important;
     inset: auto !important;
@@ -26,26 +53,8 @@
     font-size: 12px !important; // Giảm kích thước font chữ toàn bộ widget
   }
 
-  @media print {
-    body * {
-      visibility: hidden;
-      /* Ẩn toàn bộ */
-    }
-
-    .print-section,
-    .print-section * {
-      visibility: visible;
-      /* Chỉ hiển thị phần cần in */
-    }
-
-    .print-section {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 100%;
-    }
-  }
+  /* NOTE: Print rules are defined at top-level @media print above.
+     Keeping print styles out of ::ng-deep avoids scoping issues with Emulated encapsulation. */
 
   .dx-datagrid-headers .dx-row>td:not(.dx-command-select),
   .dx-datagrid-headers .dx-row>th:not(.dx-command-select) {

@@ -93,6 +93,13 @@ import { MiniBarListComponent } from './homepage/mini-bar/mini-bar-list/mini-bar
 import { DamageBillListComponent } from './homepage/damage-bill/damage-bill-list/damage-bill-list.component';
 import { DamageBillComponent } from './homepage/damage-bill/damage-bill-create/damage-bill.component';
 import { MoveRoomComponent } from './homepage/move-room/move-room.component';
+import { InhouseGuestListComponent } from './reports/inhouse-guest-list/inhouse-guest-list.component';
+import { ReportShellComponent } from './reports/_shared/report-shell/report-shell.component';
+import { CheckoutGuestListComponent } from './reports/checkout-guest-list/checkout-guest-list.component';
+import { RoomStatusReportComponent } from './reports/room-status-report/room-status-report.component';
+import { DailyRevenueReportComponent } from './reports/daily-revenue-report/daily-revenue-report.component';
+import { MonthlyRevenueReportComponent } from './reports/monthly-revenue-report/monthly-revenue-report.component';
+import { ProjectedRevenueReportComponent } from './reports/projected-revenue-report/projected-revenue-report.component';
 
 @NgModule({
   imports: [
@@ -182,7 +189,14 @@ import { MoveRoomComponent } from './homepage/move-room/move-room.component';
     MiniBarListComponent,
     DamageBillListComponent,
     DamageBillComponent,
-    MoveRoomComponent
+    MoveRoomComponent,
+    InhouseGuestListComponent,
+    CheckoutGuestListComponent,
+    RoomStatusReportComponent,
+    DailyRevenueReportComponent,
+    MonthlyRevenueReportComponent,
+    ProjectedRevenueReportComponent,
+    ReportShellComponent
   ],
 })
 export class DashboardModule { }

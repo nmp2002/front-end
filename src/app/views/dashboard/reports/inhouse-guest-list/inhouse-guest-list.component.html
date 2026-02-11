@@ -1,0 +1,62 @@
+<app-report-shell
+  title="DANH SÁCH KHÁCH TRONG PHÒNG."
+  [isLoading]="isLoading"
+  [reportDate]="reportDate"
+  [printedAt]="printedAt"
+  [headerPrintOnly]="false"
+  (printClick)="print()"
+  (backClick)="back()"
+>
+  <img
+    header-logo
+    src="assets/images/nexus-logo.png"
+    alt="Logo"
+    style="max-height: 64px; max-width: 180px;"
+  />
+
+  <div class="report-table">
+    <table>
+        <thead>
+          <tr>
+            <th class="col-stt">STT</th>
+            <th class="col-room">Phòng</th>
+            <th class="col-name">Tên khách</th>
+            <th class="col-company">Công ty</th>
+            <th class="col-arrival">Ngày đến</th>
+            <th class="col-departure">Ngày đi</th>
+            <th class="col-time">Giờ đến</th>
+            <th class="col-birthday">Ngày sinh</th>
+            <th class="col-adults">NL</th>
+            <th class="col-children">TE</th>
+            <th class="col-nationality">Quốc tịch</th>
+            <th class="col-note">Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let r of rows; index as i">
+            <td class="col-stt">{{ i + 1 }}</td>
+            <td class="col-room">{{ r.roomNo }}</td>
+            <td class="col-name">{{ r.guestName }}</td>
+            <td class="col-company">{{ r.company }}</td>
+            <td class="col-arrival">{{ formatDate(r.arrivalDate) }}</td>
+            <td class="col-departure">{{ formatDate(r.departureDate) }}</td>
+            <td class="col-time">{{ formatTimeFromSeconds(r.arrivalTime) }}</td>
+            <td class="col-birthday">{{ formatDate(r.birthday) }}</td>
+            <td class="col-adults">{{ r.adults }}</td>
+            <td class="col-children">{{ r.children }}</td>
+            <td class="col-nationality">{{ r.nationality }}</td>
+            <td class="col-note">{{ r.note }}</td>
+          </tr>
+
+          <tr *ngIf="rows.length === 0">
+            <td colspan="12" class="empty">Không có dữ liệu</td>
+          </tr>
+        </tbody>
+    </table>
+  </div>
+
+  <div class="report-footer">
+    <div class="footer-left">Tổng: {{ rows.length }}</div>
+    <div class="footer-right">Người lập</div>
+  </div>
+</app-report-shell>

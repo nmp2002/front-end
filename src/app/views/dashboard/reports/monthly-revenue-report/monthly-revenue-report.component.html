@@ -1,0 +1,110 @@
+<app-report-shell
+  [title]="title"
+  [isLoading]="isLoading"
+  [reportDate]="reportDate"
+  [reportDateText]="reportDateText"
+  [printedAt]="printedAt"
+  printedAtLabel="Ngày giờ in"
+  printedAtMode="datetime"
+  [headerPrintOnly]="false"
+  (printClick)="print()"
+  (backClick)="back()"
+>
+  <img
+    header-logo
+    src="assets/images/nexus-logo.png"
+    alt="Logo"
+    style="max-height: 64px; max-width: 180px;"
+  />
+
+  <div class="report-table">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-stt">STT</th>
+          <th class="col-type">Loại phòng</th>
+          <th class="col-room">Phòng</th>
+          <th class="col-guest">Tên khách</th>
+          <th class="col-arrival">Ngày đến</th>
+          <th class="col-departure">Ngày đi</th>
+          <th class="col-money">Giá phòng</th>
+          <th class="col-money">Phụ thu</th>
+          <th class="col-money">Giảm giá</th>
+          <th class="col-money">Minibar</th>
+          <th class="col-money">Giặt ủi</th>
+          <th class="col-money">Nhà hàng</th>
+          <th class="col-money">Bar</th>
+          <th class="col-money">Khác</th>
+          <th class="col-money">Tổng</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <ng-container *ngFor="let g of groups">
+          <tr class="group-row">
+            <td colspan="15" class="group-cell">Công ty: {{ g.company }}</td>
+          </tr>
+
+          <tr *ngFor="let r of g.rows; index as i">
+            <td class="col-stt">{{ i + 1 }}</td>
+            <td class="col-type">{{ r.roomTypeCode }}</td>
+            <td class="col-room">{{ r.roomNo }}</td>
+            <td class="col-guest">{{ r.guestName }}</td>
+            <td class="col-arrival">{{ formatDate(r.arrivalDate) }}</td>
+            <td class="col-departure">{{ formatDate(r.departureDate) }}</td>
+            <td class="col-money">{{ formatMoney(r.roomRevenue) }}</td>
+            <td class="col-money">{{ formatMoney(r.surcharge) }}</td>
+            <td class="col-money">{{ formatMoney(r.discount) }}</td>
+            <td class="col-money">{{ formatMoney(r.minibar) }}</td>
+            <td class="col-money">{{ formatMoney(r.laundry) }}</td>
+            <td class="col-money">{{ formatMoney(r.restaurant) }}</td>
+            <td class="col-money">{{ formatMoney(r.bar) }}</td>
+            <td class="col-money">{{ formatMoney(r.other) }}</td>
+            <td class="col-money">{{ formatMoney(r.total) }}</td>
+          </tr>
+
+          <tr class="group-total">
+            <td colspan="6" class="sum-right">Tổng công ty</td>
+            <td class="sum-money">{{ formatMoney(groupTotalRoomRevenue(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalSurcharge(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalDiscount(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalMinibar(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalLaundry(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalRestaurant(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalBar(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalOther(g)) }}</td>
+            <td class="sum-money">{{ formatMoney(groupTotalAmount(g)) }}</td>
+          </tr>
+        </ng-container>
+
+        <tr *ngIf="groups.length === 0">
+          <td colspan="15" class="empty">Không có dữ liệu</td>
+        </tr>
+      </tbody>
+
+      <tfoot *ngIf="groups.length > 0">
+        <tr>
+          <td colspan="6" class="sum-left">Tổng số lượt phòng đã bán: {{ totalRoomsSold }}</td>
+          <td class="sum-right">Tổng cộng</td>
+          <td class="sum-money">{{ formatMoney(totalRoomRevenue) }}</td>
+          <td class="sum-money">{{ formatMoney(totalSurcharge) }}</td>
+          <td class="sum-money">{{ formatMoney(totalDiscount) }}</td>
+          <td class="sum-money">{{ formatMoney(totalMinibar) }}</td>
+          <td class="sum-money">{{ formatMoney(totalLaundry) }}</td>
+          <td class="sum-money">{{ formatMoney(totalRestaurant) }}</td>
+          <td class="sum-money">{{ formatMoney(totalBar) }}</td>
+          <td class="sum-money">{{ formatMoney(totalOther) }}</td>
+          <td class="sum-money">{{ formatMoney(totalAmount) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="signatures">
+    <div>Giám đốc</div>
+    <div>F.O.M</div>
+    <div>Người lập biểu</div>
+  </div>
+
+  <div class="powered">Powered by SmartHotel</div>
+</app-report-shell>

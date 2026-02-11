@@ -1,0 +1,64 @@
+<app-report-shell
+  title="BÁO CÁO DOANH THU DỰ KIẾN"
+  [isLoading]="isLoading"
+  [reportDateText]="reportDateText"
+  [printedAt]="printedAt"
+  [printedAtMode]="'datetime'"
+  [headerPrintOnly]="false"
+  (printClick)="print()"
+  (backClick)="back()"
+>
+  <img
+    header-logo
+    src="assets/images/nexus-logo.png"
+    alt="Logo"
+    style="max-height: 64px; max-width: 180px;"
+  />
+
+  <div class="controls no-print">
+    <span class="label">Tháng</span>
+    <dx-date-box
+      [value]="month"
+      type="date"
+      displayFormat="MM/yyyy"
+      [calendarOptions]="{ maxZoomLevel: 'year', minZoomLevel: 'year' }"
+      [showClearButton]="false"
+      (onValueChanged)="onMonthChanged($event.value)"
+    ></dx-date-box>
+  </div>
+
+  <div class="report-table">
+    <table>
+      <thead>
+        <tr>
+          <th class="col-date">Ngày</th>
+          <th class="col-rooms">Phòng (đêm)</th>
+          <th class="col-pax">Khách</th>
+          <th class="col-revenue">Doanh thu dự kiến</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let r of rows">
+          <td class="col-date">{{ formatDate(r.date) }}</td>
+          <td class="col-rooms">{{ r.rooms }}</td>
+          <td class="col-pax">{{ r.pax }}</td>
+          <td class="col-revenue">{{ formatMoney(r.revenue) }}</td>
+        </tr>
+
+        <tr *ngIf="rows.length === 0">
+          <td colspan="4" class="empty">Không có dữ liệu</td>
+        </tr>
+      </tbody>
+      <tfoot *ngIf="rows.length > 0">
+        <tr>
+          <td class="sum-label">Tổng</td>
+          <td class="sum-value">{{ totalRoomsNights }}</td>
+          <td class="sum-value">{{ totalPax }}</td>
+          <td class="sum-value">{{ formatMoney(totalRevenue) }}</td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="powered">Powered by SmartHotel</div>
+</app-report-shell>
