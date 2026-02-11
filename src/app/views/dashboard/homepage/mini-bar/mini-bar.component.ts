@@ -267,14 +267,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
 
   onQuickSearch(e: any) {
     this.searchText = e.component.option('value');
-    // When searching, we reset filters to show all matches?
-    // User said "fill các resource item tìm được".
-    // I will reset Kind and Type to All to avoid confusion why item is not showing.
     this.selectedKindId = -1;
     this.selectedTypeId = -1;
-    // We need to reload types to ensure "Tất cả" is selected in UI if it was filtered?
-    // Actually, if we just set selectedTypeId = -1, it might not reflect in grid if grid list is filtered.
-    // Ideally we should reload all types too, but let's just search first.
     this.loadResourceItems(-1, -1, this.currentInvoiceId, this.searchText);
   }
 
@@ -282,51 +276,36 @@ export class MiniBarComponent implements OnInit, OnChanges {
     this.productData = [];
     this.cachedItems.clear();
     this.initialDetails = [];
-    // If resetting for a type, what logic?
-    // Probably usage in parent?
     if (typeId) {
-      // reload?
       this.loadResourceItems(typeId, this.selectedKindId, undefined);
     }
   }
 
   loadResourceItems(typeId: number | null, kindId: number | null, invoiceId: any, searchText?: string) {
-    // Logic:
-    // If typeId > 0: Filter by Type (Kind ignored)
-    // If typeId == -1 (All) && kindId > 0: Filter by Kind
-    // If typeId == -1 (All) && kindId == -1: Filter All (No filter)
-
     let tId = (typeId && typeId > 0) ? typeId : undefined;
     let kId = (kindId && kindId > 0) ? kindId : undefined;
 
     this.resItemService.getResourceItems(tId, kId, invoiceId, searchText).subscribe((data) => {
       this.productData = data;
-      // Only cache if NOT searching? Or cache with special key?
-      // If searching, we probably shouldn't cache to the Type ID bucket unless we want to.
       if (typeId && !searchText) this.cachedItems.set(typeId, data);
       this.calculateTotal();
     });
   }
 
   calculateTotal() {
-    // 1. Calculate Current Tab Total (Local) -> Display in "Tổng cộng"
     let localTotal = 0;
     if (this.productData) {
       localTotal = this.productData.reduce((acc: number, item: any) => acc + ((item.qty || 0) * (item.price || 0)), 0);
     }
     this.totalAmount = localTotal;
 
-    // 2. Calculate Global Total (All Tabs) -> Used for "Tổng tiền thanh toán"
-
-    // FIX: If viewing "All Types" (id = -1), the Local Total IS the Global Total (cache contains everything)
     if (this.selectedTypeId === -1) {
       this.totalAllTabs = localTotal;
-      this.calculatePriceDiscount(); // Update discount based on new total
+      this.calculatePriceDiscount();
       this.updateFinalAmount();
       return;
     }
 
-    // Ensure cache is updated with current view first
     if (this.selectedTypeId) {
       this.cachedItems.set(this.selectedTypeId, this.productData);
     }
@@ -334,7 +313,6 @@ export class MiniBarComponent implements OnInit, OnChanges {
     let globalTotal = 0;
     const visitedTypes = new Set<number>();
 
-    // Sum from Cache (Visited Tabs)
     this.cachedItems.forEach((items, typeId) => {
       visitedTypes.add(typeId);
       if (items) {
@@ -343,19 +321,8 @@ export class MiniBarComponent implements OnInit, OnChanges {
       }
     });
 
-    // Sum from Initial Details (Unvisited Tabs)
-    // Only include details whose resItemTypeId has NOT been visited yet
     if (this.initialDetails && this.initialDetails.length > 0) {
       this.initialDetails.forEach((detail: any) => {
-        // detail must have resItemTypeId or equivalent.
-        // Assuming backend returns resItemId which we can map? Or query returns resItemTypeId?
-        // Let's assume detail has 'resItemTypeId' or we check if its 'resItemId' is in ANY visited list?
-        // Simpler: If we group by Type, we check if Type is in visitedTypes.
-        // If query getDetailsByInvoice returns typeId, use it.
-        // If not, we might be in trouble.
-        // Let's assume we fetch Resource Item info joined.
-        // If missing typeId, we can't exclude easily.
-        // Fallback: If detail.resItemTypeId is present.
         if (detail.resItemTypeId && !visitedTypes.has(detail.resItemTypeId)) {
           globalTotal += (detail.qty || 0) * (detail.price || 0); // detail.total might be stored
         }
@@ -364,9 +331,6 @@ export class MiniBarComponent implements OnInit, OnChanges {
 
     this.totalAllTabs = globalTotal;
 
-
-    // 3. Calculate Final Amount (Global Total - Discount)
-    // Note: discountAmount needs to be re-calculated based on Global Total if it's a percentage
     if (!this.isManualDiscount) {
       this.discountAmount = (globalTotal * this.discount) / 100;
     }
@@ -427,14 +391,10 @@ export class MiniBarComponent implements OnInit, OnChanges {
   }
 
   onUpdate() {
-    console.log('Updating Minibar with ResCode:', this.selectedReservation?.resCode);
-
-    // Ensure current tab is cached
     if (this.selectedTypeId && this.productData) {
       this.cachedItems.set(this.selectedTypeId, this.productData);
     }
 
-    // 1. Prepare Invoice Data
     const invoiceData: any = {
       ...(this.existingInvoice || {}), // Preserve existing fields
       objectId: this.selectedReservation?.id || this.existingInvoice?.objectId, // objectId Stores Reservation ID
@@ -456,21 +416,13 @@ export class MiniBarComponent implements OnInit, OnChanges {
       invoiceData.id = this.currentInvoiceId;
     }
 
-    // 2. Save Invoice First
     this.resItemService.savePayoutInvoice(invoiceData).subscribe((invoiceRes: any) => {
       const savedInvoiceId = invoiceRes.id;
       this.currentInvoiceId = savedInvoiceId;
-
-      // 3. Prepare Details Data - Aggregate from ALL tabs (Cached Items)
-      // 3. Prepare Details Data - Aggregate from ALL tabs (Cached Items)
       const detailsMap = new Map<number, any>();
-
-      // Use a Map to deduplicate items (e.g. edited in 'All' and then in 'Specific Type')
       this.cachedItems.forEach((items) => {
         items.forEach((item: any) => {
-          // Key by resItemId (item.id) to ensure uniqueness
           const key = item.id;
-          // Only process if Qty > 0 or it exists in DB (to delete)
           if (item.qty > 0 || item.payoutDetailId) {
             detailsMap.set(key, item);
           }

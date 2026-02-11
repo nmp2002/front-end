@@ -22,4 +22,5 @@ export class TblRackRate{
   service?: number;
   tranId?: number;
   invoiceId?: number;
+  discountPercent?: number;
 }

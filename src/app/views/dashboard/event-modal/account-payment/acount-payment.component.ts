@@ -939,6 +939,7 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
           date: r.nightDate,
           paid: r.paid && r.paid > 0 ? r.paid - (r.discount || 0) : r.paid || 0,
           discount: r.discount,
+          discountPercent: r.discountPercent,
           soHoaDon: r.invoiceId || '',
           amount: r.nightRate || 0,
           currency: this.getCurrencyCodeById(r.currencyId),
@@ -987,10 +988,10 @@ export class AccountPaymentComponent implements OnInit, OnDestroy {
             currency: this.getCurrencyCodeById(p.currencyId),
             ghiChu: p.note || '',
             service: `${roomNo}: ${packageName}`,
-            // Balance = amount - discount - paid (đã trừ discount) => hết âm
             balance: (p.totalDue || 0) - (p.credit || 0),
             sourceType: 'TblGuestPackage',
             guestInvoiceId: null,
+            discountPercent: p.discountPercent,
           };
         });
         if (data.link) {
