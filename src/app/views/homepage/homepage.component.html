@@ -4,9 +4,9 @@
       class="module-card"
       *ngFor="let module of modules"
       [class.disabled]="module.disabled"
-  (click)="!module.disabled && navigate(module.url!)"
       [attr.aria-disabled]="module.disabled"
       tabindex="0"
+      [routerLink]="module.url"
     >
       <i [ngClass]="'dx-icon dx-icon-' + module.icon" class="module-icon"></i>
       <div class="module-name">{{ module.name }}</div>

@@ -6,6 +6,7 @@
   background: transparent !important;
   padding: 0 !important;
 }
+
 // @import '~@syncfusion/ej2-material-theme/material.css';
 /* You can add global styles to this file, and also import other style files */
 // If you want to override variables do it here
@@ -47,15 +48,48 @@ body {
   margin: 0;
   font-family: Roboto, "Helvetica Neue", sans-serif;
 }
+
+/* Ẩn thanh công cụ khi in phòng trường hợp điều kiện *ngIf chưa áp dụng kịp */
+@media print {
+  .print-toolbar {
+    display: none !important;
+  }
+}
+
 .dx-datagrid-headers {
   padding-right: 15px !important;
 }
+
 .dx-scrollable-container {
   padding-right: 15px !important;
 }
+
 .dx-scrollable-scroll {
   width: 15px !important;
 }
+
 .dx-scrollable-scroll-content {
   background-color: #5c95c5 !important;
+}
+
+.dx-datagrid-rowsview .dx-row>td {
+  border: 1px solid #ccc;
+}
+
+// Nền đậm cho summary
+.dx-datagrid-total-footer {
+  background: #b7c9e9 !important;
+  font-weight: bold;
+  padding-right: 15px !important;
+}
+
+.dx-datagrid-total-footer td {
+  border: 1px solid #a29a9a;
+  background: inherit !important;
+}
+
+
+.dx-datagrid-total-footer>.dx-datagrid-content {
+  padding-top: 0px;
+  padding-bottom: 0px;
 }

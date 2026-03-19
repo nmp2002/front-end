@@ -121,4 +121,5 @@ export class TblReservations {
   departureAirTime: number;
   departureAirCode: string;
   departureAirFlight: string;
+  flgView: number;
 }

@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
-import { DayPilot } from 'daypilot-pro-angular';
+import { DayPilot } from '@daypilot/daypilot-lite-angular';
 
 @Component({
   selector: 'app-hourscheduler',
@@ -27,44 +27,44 @@ export class HourlySchedulerComponent implements AfterViewInit {
         { groupBy: "Hour", format: "h tt" } // hoặc "HH:mm"
       ],
       height: 500,
-      treeEnabled: true,
+      // treeEnabled: true,
       scrollDelayCells: 100,
-      eventClickHandling: "Select",
-      rectangleSelectMode: "Free",
-      rectangleSelectHandling: "EventSelect",
-      eventMovingStartEndEnabled: true,
-      rowHeaderColumns: [
-        { title: "Room", width: 30 },
-        { title: "Type", width: 30, display: "type" },
-        { title: "Status", width: 40, display: "status" }
-      ],
+      // eventClickHandling: "Select",
+      // rectangleSelectMode: "Free",
+      // rectangleSelectHandling: "EventSelect",
+      // eventMovingStartEndEnabled: true,
+      // rowHeaderColumns: [
+      //   { title: "Room", width: 30 },
+      //   { title: "Type", width: 30, display: "type" },
+      //   { title: "Status", width: 40, display: "status" }
+      // ],
       onEventRightClick: (args) => this.onTimeRangeRightClick(args),
-      onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
+      // onTimeRangeRightClick: (args) => this.onTimeRangeRightClick(args),
       onTimeRangeSelected: (args) => this.onTimeRangeRightClick(args),
-      onRectangleSelect: (args) => {
-        console.log("Rectangle selection started:", args);
-        this.dp.multiselect.clear();
-      },
+      // onRectangleSelect: (args) => {
+      //   console.log("Rectangle selection started:", args);
+      //   this.dp.multiselect.clear();
+      // },
       onBeforeTimeHeaderRender: (args) => this.onBeforeTimeHeaderRender(args),
       onEventClick: (args) => this.onReservationClick(args),
       onBeforeEventRender: (args) => {
-        const status = args.data['reservationData']?.status;
-        switch (status) {
-          case 1:
-            args.data.backColor = "#ffffff";
-            args.data.fontColor = "#000000";
-            break;
-          case 2:
-            args.data.backColor = "#ffcccc";
-            break;
-          case 3:
-            args.data.backColor = "#ccffcc";
-            break;
-          default:
-            args.data.backColor = "#e0e0e0";
-            break;
-        }
-        args.data.barHidden = true;
+        // const status = args.data['reservationData']?.status;
+        // switch (status) {
+        //   case 1:
+        //     args.data.backColor = "#ffffff";
+        //     args.data.fontColor = "#000000";
+        //     break;
+        //   case 2:
+        //     args.data.backColor = "#ffcccc";
+        //     break;
+        //   case 3:
+        //     args.data.backColor = "#ccffcc";
+        //     break;
+        //   default:
+        //     args.data.backColor = "#e0e0e0";
+        //     break;
+        // }
+        // args.data.barHidden = true;
       }
     });
 

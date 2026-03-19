@@ -4,6 +4,7 @@ import {
   Input,
   Output,
   ViewEncapsulation,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { ReservationsService } from '../../../../_services/reservations.service';
@@ -26,8 +27,10 @@ export class FindGroupModalComponent {
   @Output() select = new EventEmitter<any>(); // Sự kiện để thông báo khi modal chọn
   constructor(
     public dialog: MatDialog,
-    private groupResService: GroupReservationsService
-  ) {}
+    private groupResService: GroupReservationsService,
+    private cdr: ChangeDetectorRef // Injected
+  ) { }
+
   searchCriteria: any = {
     tenDoan: null,
     congTy: null,
@@ -156,6 +159,7 @@ export class FindGroupModalComponent {
     this.groupResService.searchGroups(this.searchCriteria).subscribe(
       (response: any) => {
         this.groups = response;
+        this.cdr.markForCheck(); // Update UI
         // console.log('Kết quả tìm kiếm:', this.groups);
       },
       (error) => {

@@ -111,21 +111,29 @@
 
 
 .cashier-container {
-  min-height: 100vh;
-  height: 100vh;
+  min-height: 550px;
+  height: auto;
+  overflow: visible;
   font-size: 13px;
+}
+.cashier-layout {
+  height: auto;
+  flex-wrap: nowrap;
 }
 .cashier-sidebar {
    border: 1px solid #a29a9a;
   padding: 4px 2px 2px 4px;
-  min-width: 230px;
+  min-width: 180px;
   max-width: 250px;
-  height: 100vh;
+  height: auto;
+  overflow: visible;
 }
 .cashier-main {
   background: #fff;
   padding: 4px 4px 4px 6px;
-  height: 100vh;
+  height: auto;
+  min-width: 0;
+  overflow: visible;
 }
 
 .cashier-actions {
@@ -145,7 +153,7 @@
   border-radius: 6px;
   padding: 8px 6px 4px 6px;
   margin-bottom: 0;
-  min-height: 98vh;
+  min-height: auto;
 }
 .filter-panel label {
   font-size: 12px;

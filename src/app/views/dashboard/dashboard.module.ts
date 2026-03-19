@@ -62,7 +62,7 @@ import {
 import { DxSelectBoxModule } from 'devextreme-angular/ui/select-box';
 import { DxFormModule } from 'devextreme-angular/ui/form';
 import { DxTreeViewModule } from 'devextreme-angular';
-import { DayPilotModule } from 'daypilot-pro-angular';
+import { DayPilotModule } from '@daypilot/daypilot-lite-angular';
 import { GroupReservationComponent } from './GroupReservation/groupReservation.component';
 import { SelectRoomComponent } from './GroupReservation/selectRoom/selectRoom.component';
 import { GroupMemberComponent } from './GroupReservation/selectRoom/groupMember/groupMember.component';
@@ -89,6 +89,10 @@ import { MiniBarComponent } from './homepage/mini-bar/mini-bar.component';
 import { LaundryBillComponent } from './event-modal/laundry/laundry-bill/laundry-bill.component';
 import { LaundryBillListComponent } from './event-modal/laundry/laundry-bill-list/laundry-bill-list.component';
 import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice-print-page.component';
+
+import { MiniBarListComponent } from './homepage/mini-bar/mini-bar-list/mini-bar-list.component';
+import { DamageBillListComponent } from './homepage/damage-bill/damage-bill-list/damage-bill-list.component';
+import { DamageBillComponent } from './homepage/damage-bill/damage-bill-create/damage-bill.component';
 
 @NgModule({
   imports: [
@@ -126,7 +130,7 @@ import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice
     DxDataGridModule,
     DxPopupModule,
     DxTreeViewModule,
-    DayPilotModule,
+
     DxTabPanelModule,
     DevExtremeModule,
     DxButtonModule,
@@ -174,7 +178,11 @@ import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice
     MiniBarComponent,
     LaundryBillComponent,
     LaundryBillListComponent,
-    InvoicePrintPageComponent
+    InvoicePrintPageComponent,
+    MiniBarListComponent,
+    DamageBillListComponent,
+    DamageBillComponent
+
   ],
 })
-export class DashboardModule {}
+export class DashboardModule { }

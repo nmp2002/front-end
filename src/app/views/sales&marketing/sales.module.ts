@@ -39,7 +39,7 @@ import { DxTextBoxModule, DxCheckBoxModule, DxDropDownBoxModule, DxRadioGroupMod
 import { DxSelectBoxModule } from "devextreme-angular/ui/select-box";
 import { DxFormModule } from "devextreme-angular/ui/form";
 import { DxTreeViewModule } from 'devextreme-angular';
-import { DayPilotModule } from 'daypilot-pro-angular';
+import { DayPilotModule } from '@daypilot/daypilot-lite-angular';
 import { SalesRoutingModule } from './sales-routing.module';
 
 @NgModule({

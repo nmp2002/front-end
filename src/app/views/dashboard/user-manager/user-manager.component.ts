@@ -46,7 +46,7 @@ export class UserManagerComponent implements OnInit, OnChanges {
     private moduleService: ModuleService,
     private usersService: UsersService,
     private tokenStorage: TokenStorageService
-  ) {}
+  ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['isVisible'] && this.isVisible) {
@@ -498,7 +498,7 @@ export class UserManagerComponent implements OnInit, OnChanges {
   }
   // Chỉ cho sửa các quyền mới (id âm). Các quyền cũ: khoá code & name, cho phép (hoặc không) sửa description.
   onPermissionEditorPreparing(e: any) {
-    if (e.parentType === 'dataRow' && ['code','name','description'].includes(e.dataField)) {
+    if (e.parentType === 'dataRow' && ['code', 'name', 'description'].includes(e.dataField)) {
       const rowData = e.row && e.row.data;
       if (!rowData) return;
       const isNewRow = typeof rowData.id === 'number' && rowData.id < 0;
@@ -511,7 +511,7 @@ export class UserManagerComponent implements OnInit, OnChanges {
       }
     }
   }
-   public resetFormAndSelection(): void {
+  public resetFormAndSelection(): void {
     console.log('[resetFormAndSelection] START create-new sequence');
     this.newUser = {
       username: '',
@@ -548,7 +548,7 @@ export class UserManagerComponent implements OnInit, OnChanges {
   setPermissionRowClass = (row: any) => {
     return row && row.selected ? 'highlight-row' : '';
   };
-   // ...existing code...
+  // ...existing code...
   onUserRowClick(event: any): void {
     const selectedUser = event.data;
     this.isNewUserMode = false;
@@ -603,21 +603,21 @@ export class UserManagerComponent implements OnInit, OnChanges {
       }
     });
   }
-    getSelectedPermissionKeys(): any[] {
-      if (this.newUser.roleId !== undefined && this.newUser.roleId !== null) {
-        return this.permissionList
-          .filter(item => item.id === this.newUser.roleId)
-          .map(item => item.id);
-      }
-      return [];
+  getSelectedPermissionKeys(): any[] {
+    if (this.newUser.roleId !== undefined && this.newUser.roleId !== null) {
+      return this.permissionList
+        .filter(item => item.id === this.newUser.roleId)
+        .map(item => item.id);
     }
+    return [];
+  }
 
   // ===== Prefill thông tin user đăng nhập =====
   private prefillCurrentUser(force: boolean = false): void {
     if (this.didPrefill && !force) return;
     const raw = this.tokenStorage.getUser();
     if (!raw || typeof raw !== 'object') {
-      console.warn('[prefillCurrentUser] Không tìm thấy auth-user trong sessionStorage');
+      console.warn('[prefillCurrentUser] Không tìm thấy auth-user trong localStorage');
       return;
     }
     console.log('[prefillCurrentUser] raw user object =', raw);
@@ -633,8 +633,8 @@ export class UserManagerComponent implements OnInit, OnChanges {
     this.newUser.tel = staff.phone || staff.tel || this.newUser.tel;
     if (roleInfo.name) this.newUser.note = roleInfo.name;
     this.didPrefill = true;
-  // Lưu key để highlight trên grid user nếu trùng username
-  if (this.newUser.username) this.currentUserRowKey = this.newUser.username;
+    // Lưu key để highlight trên grid user nếu trùng username
+    if (this.newUser.username) this.currentUserRowKey = this.newUser.username;
 
     // Chọn quyền tương ứng nếu danh sách đã có
     const roleId = roleInfo.id;

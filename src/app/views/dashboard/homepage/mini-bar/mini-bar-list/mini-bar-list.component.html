@@ -1,0 +1,166 @@
+<dx-popup [fullScreen]="true" [showTitle]="true" title="Danh sách hóa đơn Minibar" [dragEnabled]="false"
+    [closeOnOutsideClick]="false" [(visible)]="isVisible" (onHidden)="closePopup()">
+    <div *dxTemplate="let data of 'content'" class="minibar-list-content">
+        <div class="d-flex flex-column h-100 p-2">
+
+            <!-- SEARCH SECTION: Inputs + Collapsible Filter + Buttons -->
+            <!-- TOP SECTION: Filter Wrappers + Buttons -->
+            <div class="mb-2">
+                <div class="d-flex gap-2 align-items-stretch">
+                    <!-- Fieldset 1: Tìm kiếm -->
+                    <fieldset class="border p-2">
+                        <legend class="w-auto px-1 h6 mb-0 fw-bold small">Tìm kiếm</legend>
+                        <div class="d-flex flex-wrap gap-3 align-items-end">
+                            <div style="width: 130px;">
+                                <label class="mb-1 small fw-bold">Từ ngày</label>
+                                <dx-date-box [(value)]="fromDate" type="date" displayFormat="dd/MM/yyyy"
+                                    [height]="30"></dx-date-box>
+                            </div>
+                            <div style="width: 130px;">
+                                <label class="mb-1 small fw-bold">Đến ngày</label>
+                                <dx-date-box [(value)]="toDate" type="date" displayFormat="dd/MM/yyyy"
+                                    [height]="30"></dx-date-box>
+                            </div>
+                            <div style="width: 100px;">
+                                <label class="mb-1 small fw-bold">Số phòng</label>
+                                <dx-text-box [(value)]="roomNo" [height]="30" (onEnterKey)="search()"></dx-text-box>
+                            </div>
+                            <!-- Filter Toggle Button -->
+                            <div class="mb-0">
+                                <dx-button icon="filter" [type]="showPaymentFilter ? 'default' : 'normal'"
+                                    (onClick)="togglePaymentFilter()" hint="Mở rộng tìm kiếm thanh toán"
+                                    [height]="30"></dx-button>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <!-- Fieldset 2: Thanh toán (Collapsible) -->
+                    <fieldset *ngIf="showPaymentFilter" class="border p-2 flex-grow-1">
+                        <legend class="w-auto px-1 h6 mb-0 fw-bold small">Tìm kiếm mở rộng</legend>
+                        <div class="d-flex flex-wrap gap-3 align-items-end">
+                            <div style="width: 130px;">
+                                <label class="mb-1 small">Từ ngày</label>
+                                <dx-date-box [(value)]="paymentFromDate" type="date" displayFormat="dd/MM/yyyy"
+                                    [height]="30"></dx-date-box>
+                            </div>
+                            <div style="width: 130px;">
+                                <label class="mb-1 small">Đến ngày</label>
+                                <dx-date-box [(value)]="paymentToDate" type="date" displayFormat="dd/MM/yyyy"
+                                    [height]="30"></dx-date-box>
+                            </div>
+                            <div style="width: 100px;">
+                                <label class="mb-1 small">Loại tiền</label>
+                                <dx-select-box [items]="currencies" displayExpr="code" valueExpr="code"
+                                    [(value)]="filterCurrency" [height]="30"></dx-select-box>
+                            </div>
+                            <div style="width: 110px;">
+                                <label class="mb-1 small">Tổng tiền</label>
+                                <dx-number-box [(value)]="filterTotal" format="#,##0" [height]="30"
+                                    [showClearButton]="true"></dx-number-box>
+                            </div>
+                            <div style="width: 110px;">
+                                <label class="mb-1 small">Phải thanh toán</label>
+                                <dx-number-box [(value)]="filterPayable" format="#,##0" [height]="30"
+                                    [showClearButton]="true"></dx-number-box>
+                            </div>
+                            <div style="padding-bottom: 5px;">
+                                <dx-check-box text="Đã thanh toán" [(value)]="filterPaid"></dx-check-box>
+                            </div>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <!-- Row 3: Action Buttons (Horizontal Row) -->
+                <div class="d-flex flex-wrap gap-2 pt-2 mt-2 border-top">
+                    <dx-button text="Tìm kiếm" icon="search" (onClick)="search()" [height]="30"
+                        type="default"></dx-button>
+                    <dx-button text="Xóa trắng" icon="clear" (onClick)="onClear()" [height]="30"></dx-button>
+                    <dx-button text="Thoát" icon="arrowright" (onClick)="quit()" [height]="30"></dx-button>
+
+                    <div class="vr mx-1"></div>
+
+                    <dx-button text="Lập mới" icon="plus" (onClick)="createNew()" [height]="30"
+                        type="success"></dx-button>
+                    <dx-button text="Sửa" icon="edit" (onClick)="editInvoice()" [height]="30"></dx-button>
+                    <dx-button text="Hủy hóa đơn" icon="close" (onClick)="cancelInvoice()" [height]="30"
+                        type="danger"></dx-button>
+                    <dx-button text="Xóa hóa đơn" icon="trash" (onClick)="deleteInvoice()" [height]="30"
+                        type="danger"></dx-button>
+
+                    <div class="vr mx-1"></div>
+
+                    <dx-button text="In hóa đơn" icon="print" (onClick)="printInvoice()" [height]="30"></dx-button>
+                    <dx-button text="In danh sách" icon="print" (onClick)="printList()" [height]="30"></dx-button>
+                    <dx-button text="Xuất file" icon="export" (onClick)="exportExcel()" [height]="30"></dx-button>
+                </div>
+            </div>
+
+            <!-- MIDDLE SECTION: Invoice Master Grid -->
+            <div class="flex-grow-1 min-height-0 mb-2">
+                <h6 class="mb-1 small fw-bold text-primary">Danh sách hóa đơn</h6>
+                <dx-data-grid [dataSource]="invoiceList" [showBorders]="true" [height]="300" [showRowLines]="true"
+                    [showColumnLines]="true" [focusedRowEnabled]="true" (onSelectionChanged)="onInvoiceSelect($event)"
+                    [columnAutoWidth]="true" [allowColumnResizing]="true" [wordWrapEnabled]="false"
+                    [scrolling]="{ showScrollbar: 'always' }" keyExpr="id" [(selectedRowKeys)]="selectedRowKeys"
+                    (onCellPrepared)="onCellPrepared($event)">
+                    <dxo-selection mode="single"></dxo-selection>
+                    <dxo-scrolling mode="virtual" showScrollbar="always"></dxo-scrolling>
+
+                    <dxi-column dataField="displayIndex" caption="#" [width]="40" [fixed]="true"></dxi-column>
+                    <dxi-column dataField="invoiceNumber" caption="Số phiếu" [width]="70" [fixed]="true"></dxi-column>
+                    <dxi-column dataField="voucher" caption="" [width]="60" [fixed]="true"></dxi-column>
+                    <dxi-column dataField="dateCreate" caption="Ngày lập" dataType="date" format="dd/MM/yyyy HH:mm"
+                        [width]="110"></dxi-column>
+                    <dxi-column dataField="staffName" caption="Người lập" [width]="100"></dxi-column>
+                    <dxi-column dataField="roomNo" caption="Phòng" [width]="50" alignment="center"></dxi-column>
+                    <dxi-column dataField="guestName" caption="Họ tên khách" [width]="100"></dxi-column>
+
+                    <dxi-column dataField="amount" caption="Tổng tiền" format="#,##0" [width]="90"></dxi-column>
+                    <dxi-column dataField="discount" caption="Giảm trừ" format="#,##0" [width]="70"></dxi-column>
+                    <dxi-column dataField="service" caption="Phụ phí" format="#,##0" [width]="70"></dxi-column>
+                    <dxi-column dataField="vat" caption="VAT" format="#,##0" [width]="50"></dxi-column>
+                    <dxi-column dataField="total" caption="Thanh toán" format="#,##0" [width]="90"></dxi-column>
+                    <dxi-column dataField="amountPaid" caption="Đã trả" format="#,##0" [width]="90"></dxi-column>
+                    <dxi-column dataField="remaining" caption="Còn nợ" format="#,##0" [width]="90"></dxi-column>
+                    <dxi-column dataField="currency" caption="Tiền tệ" [width]="40"></dxi-column>
+                    <dxi-column dataField="paymentLoc" caption="Thanh toán" [width]="80"></dxi-column>
+                    <dxi-column dataField="coBill" caption="CO Bill" [width]="50"></dxi-column>
+                    <dxi-column dataField="paymentDate" caption="Ngày" dataType="date" format="dd/MM/yyyy"
+                        [width]="80"></dxi-column>
+                    <dxi-column dataField="note" caption="Ghi chú" [width]="150"></dxi-column>
+
+                    <dxo-summary>
+                        <dxi-total-item column="amount" summaryType="sum" displayFormat="{0}"
+                            valueFormat="#,##0"></dxi-total-item>
+                        <dxi-total-item column="total" summaryType="sum" displayFormat="{0}"
+                            valueFormat="#,##0"></dxi-total-item>
+                        <dxi-total-item column="amountPaid" summaryType="sum" displayFormat="{0}"
+                            valueFormat="#,##0"></dxi-total-item>
+                        <dxi-total-item column="remaining" summaryType="sum" displayFormat="{0}"
+                            valueFormat="#,##0"></dxi-total-item>
+                    </dxo-summary>
+                </dx-data-grid>
+            </div>
+
+            <!-- BOTTOM SECTION: Details (Full Width) -->
+            <div style="height: 200px; min-height: 200px;">
+                <h6 class="mb-1 small fw-bold text-primary">Chi tiết hóa đơn</h6>
+                <dx-data-grid [dataSource]="selectedInvoiceDetails" [showBorders]="true" height="calc(100% - 21px)"
+                    [showRowLines]="true" [showColumnLines]="true" (onCellPrepared)="onCellPrepared($event)">
+                    <dxi-column dataField="itemCode" caption="Mã" [width]="80"></dxi-column>
+                    <dxi-column dataField="itemName" caption="Tên mặt hàng" [width]="250"></dxi-column>
+                    <dxi-column dataField="unitName" caption="Đơn vị" [width]="80"></dxi-column>
+                    <dxi-column dataField="price" caption="Giá tiền" format="#,##0" [width]="100"></dxi-column>
+                    <dxi-column dataField="qty" caption="Số lượng" [width]="80"></dxi-column>
+                    <dxi-column caption="Thành tiền" [calculateCellValue]="calculateDetailTotal" format="#,##0"
+                        [width]="120"></dxi-column>
+                    <dxi-column dataField="note" caption="Ghi chú"></dxi-column>
+                    <dxo-summary>
+
+                    </dxo-summary>
+                </dx-data-grid>
+            </div>
+
+        </div>
+    </div>
+</dx-popup>

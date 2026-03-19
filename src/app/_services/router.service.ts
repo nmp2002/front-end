@@ -1,12 +1,23 @@
 // services/router-history.service.ts
 import { Injectable } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
+
 
 @Injectable({ providedIn: 'root' })
 export class RouterService {
-  private history: string[] = ['/'];
+  private history: string[] = [];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router) {
+    this.router.events.subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        // Chỉ push nếu url khác với url hiện tại (tránh duplicate)
+        if (this.history[this.history.length - 1] !== event.urlAfterRedirects) {
+          this.history.push(event.urlAfterRedirects);
+        }
+        // console.log('Current History Stack:', this.history);
+      }
+    });
+  }
 
   // Lấy url hiện tại
   current(): string | undefined {
@@ -15,10 +26,13 @@ export class RouterService {
 
   // Lấy url trước đó
   previous(): string | undefined {
-    return this.history[this.history.length - 2];
+    if (this.history.length >= 2) {
+      return this.history[this.history.length - 2];
+    }
+    return undefined;
   }
 
-  //navigate như bình thường, ko lưu history
+  //navigate như bình thường wrapper
   navigate(url: string, params?: any): void {
     if (params) {
       this.router.navigate([url], { queryParams: params });
@@ -27,32 +41,30 @@ export class RouterService {
     }
   }
 
-  // Điều hướng tới url và tự lưu vào history
+  // Phương thức go cũ, giờ chỉ cần gọi navigate vì subscription sẽ tự push history
   go(url: string, params?: any): void {
-    if (params) {
-      this.router.navigate([url], { queryParams: params });
-    } else {
-      this.router.navigateByUrl(url);
-    }
-    this.history.push(this.buildUrl(url, params));
-    console.log('history:', this.history);
+    this.navigate(url, params);
+  }
+
+  push(url: string): void {
+    this.history.push(url);
   }
 
   // Quay lại url trước đó
   back(): void {
-    if (this.previous()) {
-      this.router.navigateByUrl(this.previous()!);
-      this.history.pop();
+    if (this.history.length > 1) {
+      this.history.pop(); // Remove current
+      const previousUrl = this.history[this.history.length - 1]; // Get previous (now current)
+
+      this.history.pop(); // Remove "current" from our stack because we are leaving it.
+      // Wait, if navigate triggers NavigationEnd, it will push the target. 
+      // So if we pop 'B', then navigate 'A', NavigationEnd pushes 'A'. Stack: A -> A. Duplicate check handles it? 
+      // If Stack: A, B. Pop B -> A. Navigate A. NavEnd A. Check A!=A? false. Stack A.
+      // Seems correct.
+
+      this.router.navigateByUrl(previousUrl);
     } else {
       this.router.navigateByUrl('/'); // fallback về trang chủ
     }
-    console.log('history:', this.history);
-  }
-
-  // Helper để build url có query param
-  private buildUrl(url: string, params?: any): string {
-    if (!params) return url;
-    const query = new URLSearchParams(params).toString();
-    return `${url}?${query}`;
   }
 }

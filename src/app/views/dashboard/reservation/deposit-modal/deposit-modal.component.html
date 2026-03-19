@@ -215,18 +215,20 @@
         <dx-button
           text="Đồng ý"
           type="normal"
-          [disabled]="isAdding || !depositForm.valid"
+          [disabled]="flgView === 1 || isAdding || !depositForm.valid"
           (onClick)="onAddDeposit()"
         ></dx-button>
         <dx-button
           text="Thêm mới"
           type="normal"
+          [disabled]="flgView === 1"
           (onClick)="onResetForm()"
         ></dx-button>
 
         <dx-button
           text="Xóa"
           type="normal"
+          [disabled]="flgView === 1"
           (onClick)="onDeleteDeposit()"
         ></dx-button>
         <dx-button text="In hóa đơn" type="normal"></dx-button>

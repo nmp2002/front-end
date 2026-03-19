@@ -146,10 +146,16 @@ get Balance() {
   loadReservations(): void {
     this.reservationsService.getAllReservationWithPackage().subscribe(
       (data: ReservationInfoDTO[]) => {
-        this.reservations = data;
+        // Sắp xếp theo số phòng tăng dần trước khi dùng
+        const sorted = (data || []).slice().sort((a, b) => {
+          const ra = Number(a?.room?.roomNo ?? 0);
+          const rb = Number(b?.room?.roomNo ?? 0);
+          return ra - rb;
+        });
+        this.reservations = sorted;
         console.log('Reservations loaded:', this.reservations);
         // Tạo mảng cho drop-down-box
-        this.roomGuestList = data.map(r => {
+        this.roomGuestList = sorted.map(r => {
           // Lấy khách chính nếu có, không thì lấy khách đầu tiên
           let guestName = '';
           const mainLink = r.linkGuests.find((lg: any) => lg.mainGuest);
@@ -169,8 +175,10 @@ get Balance() {
             key: roomNo + '-' + resCode // Thêm key duy nhất
           };
         });
+        // Sắp xếp danh sách hiển thị phòng theo roomNo tăng dần
+        this.roomGuestList.sort((a, b) => Number(a.roomNo) - Number(b.roomNo));
 
-        this.folioData = data.flatMap(r => {
+        this.folioData = sorted.flatMap(r => {
           const mainLink = r.linkGuests.find((lg: any) => lg.mainGuest);
           const mainGuest = mainLink
             ? r.guests.find(g => g.id === mainLink.guestId)

@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ViewChild, ViewEncapsulation, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, OnDestroy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, FormGroup } from '@angular/forms';
 
 import { ReservationsService } from '../../../_services/reservations.service';
@@ -28,10 +28,14 @@ import { RouterService } from 'src/app/_services/router.service';
   templateUrl: './groupReservation.component.html',
   styleUrls: ['./groupReservation.component.scss'],
   encapsulation: ViewEncapsulation.Emulated,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class GroupReservationComponent implements OnInit {
+export class GroupReservationComponent implements OnInit, OnDestroy {
+  flgView: number = 0;
+  private readonly tabInstanceId: string;
   form: FormGroup;
   rooms: TblRooms[] = [];
+  currentResCode: string = ''; // Store resCode
   @ViewChild('grid', { static: false }) grid!: DxDataGridComponent;
   guests: any[] = [];
   changePrice = true;
@@ -91,8 +95,16 @@ export class GroupReservationComponent implements OnInit {
     private reservationsService: ReservationsService,
     private groupResService: GroupReservationsService,
     private roomsService: RoomsService,
-    private router: RouterService
+    private router: RouterService,
+    private cdr: ChangeDetectorRef
   ) {
+    const existingTabId = sessionStorage.getItem('groupReservationTabInstanceId');
+    this.tabInstanceId =
+      existingTabId || `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    if (!existingTabId) {
+      sessionStorage.setItem('groupReservationTabInstanceId', this.tabInstanceId);
+    }
+
     this.form = this.fb.group({
       groupResRequest: this.fb.group({
         id: [null],
@@ -220,6 +232,10 @@ export class GroupReservationComponent implements OnInit {
   get someGroupResControl() {
     return this.form.get('groupResRequest') as FormControl;
   }
+  get isGroupStatusLocked(): boolean {
+    const status = this.form.get('groupResRequest.status')?.value;
+    return status == 3 || status == 4;
+  }
   calculateConNo = (rowData: any): number => {
     const a = rowData.totalRate; // ví dụ: tổng tiền
     const b = rowData.credit; // ví dụ: đã thanh toán
@@ -249,19 +265,62 @@ export class GroupReservationComponent implements OnInit {
     this.listenToFormChanges();
   }
 
-  khoiTao = async () => {
-    const params = await firstValueFrom(this.route.queryParams);
+  khoiTao = async (resCodeOverride?: any) => {
+    let params: any;
+    // Check encoded payload first (like ReservationComponent)
+    const paramMap = this.route.snapshot.queryParamMap;
+    const payload = paramMap.get('payload');
+    if (payload) {
+      try {
+        const json = this.base64UrlDecodeToString(payload);
+        const decoded = JSON.parse(json);
+        if (decoded) {
+          params = {};
+          if (decoded.resCode) {
+            params.resCode = decoded.resCode;
+            this.currentResCode = String(decoded.resCode);
+          }
+          // Map payload keys (arrival/departure) to params keys (arrivalDate/departureDate)
+          if (decoded.arrival) params.arrivalDate = decoded.arrival;
+          if (decoded.departure) params.departureDate = decoded.departure;
+        }
+      } catch { }
+    }
+
+    if (!params) {
+      if (resCodeOverride) {
+        params = { resCode: resCodeOverride };
+      } else {
+        params = await firstValueFrom(this.route.queryParams);
+      }
+    }
+
     this.changePrice = true;
     if (params['resCode']) {
+      // Decode if it's base64 string (simple check if not number)
+      let rCode = params['resCode'];
+      if (typeof rCode === 'string' && isNaN(Number(rCode))) {
+        rCode = this.decodeResCode(rCode);
+      }
+
+      // Call findById with lock=true
       const res = await firstValueFrom(
-        this.groupResService.findById(params['resCode'])
+        this.groupResService.findById(rCode, true)
       );
       if (res === null) {
         this.router.go('/');
         return;
       }
+      this.currentResCode = String(res.groupResRequest.resCode);
+
 
       this.isUpdate = true;
+      this.flgView = res.groupResRequest.flgView || 0;
+      if (this.flgView == 1) {
+        this.isReadOnly = true;
+        // You might want to show a notification here
+      }
+
       let a = res.groupResRequest.resCode;
       res.groupResRequest.resCode = a.toString().padStart(5, '0');
       res.groupResRequest.arrivalTime = this.secondsToTimeString(
@@ -276,9 +335,13 @@ export class GroupReservationComponent implements OnInit {
       try {
         const tr = (res.groupResRequest as any)?.tranferRoom;
         const ts = (res.groupResRequest as any)?.tranferService;
-        this.form.get('groupResRequest.tranferRoom')?.setValue(this.numToBool(tr), { emitEvent: false });
-        this.form.get('groupResRequest.tranferService')?.setValue(this.numToBool(ts), { emitEvent: false });
-      } catch {}
+        this.form
+          .get('groupResRequest.tranferRoom')
+          ?.setValue(this.numToBool(tr), { emitEvent: false });
+        this.form
+          .get('groupResRequest.tranferService')
+          ?.setValue(this.numToBool(ts), { emitEvent: false });
+      } catch { }
       this.form.patchValue(
         {
           groupResRequest: {
@@ -305,7 +368,9 @@ export class GroupReservationComponent implements OnInit {
     } else if (params['arrivalDate'] && params['departureDate']) {
       let res = await firstValueFrom(this.groupResService.getMaxResCode());
       res += 1;
+
       let padded = res.toString().padStart(5, '0');
+      this.currentResCode = padded;
 
       this.form.patchValue(
         {
@@ -337,6 +402,7 @@ export class GroupReservationComponent implements OnInit {
     } else {
       this.router.go('/');
     }
+    this.cdr.markForCheck();
   };
   loadDepositPayments = async (resCode: number) => {
     this.groupResService.getDeposit(resCode).subscribe((data) => {
@@ -345,6 +411,7 @@ export class GroupReservationComponent implements OnInit {
         (sum, p) => sum + (p.amount || 0),
         0
       );
+      this.cdr.markForCheck();
     });
   };
   reloadDepositPayments(newData: any[]) {
@@ -353,6 +420,7 @@ export class GroupReservationComponent implements OnInit {
   loadRoomData() {
     this.roomsService.getRooms().subscribe((data) => {
       this.allRooms = data;
+      this.cdr.markForCheck();
     });
   }
   loadRoomTypes() {
@@ -361,6 +429,7 @@ export class GroupReservationComponent implements OnInit {
         id: source.id ? Number(source.id) : undefined,
         name: source.code,
       }));
+      this.cdr.markForCheck();
     });
   }
   onCheckInChange(e: any) {
@@ -385,8 +454,9 @@ export class GroupReservationComponent implements OnInit {
         // Gán giá trị mặc định là 888 nếu có trong danh sách
         const defaultCompanies = this.dataCompanies.find((n) => n.id === 1);
         if (defaultCompanies) {
-          this.form.get('companyId')?.setValue(1);
+          this.form.get('groupResRequest.companyId')?.setValue(1);
         }
+        this.cdr.markForCheck();
       },
       (error) => {
         console.error('Lỗi khi lấy dữ liệu quốc tịch:', error);
@@ -441,10 +511,14 @@ export class GroupReservationComponent implements OnInit {
       const roomOld = [
         ...new Set(this.groupGuestList.map((guest) => guest.roomId)),
       ];
+      // Use currentResCode if form value is missing
+      const resCodeVal = this.currentResCode || this.form.get('groupResRequest.resCode')?.value;
+      const resCodeStr = resCodeVal ? String(resCodeVal) : '';
+
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        this.form.get('groupResRequest.resCode')?.value,
+        resCodeStr,
         roomNew,
         roomOld
       );
@@ -452,10 +526,14 @@ export class GroupReservationComponent implements OnInit {
       const roomNew = [
         ...new Set(this.dataSource.map((guest) => guest.roomId)),
       ];
+      // Use currentResCode even for new reservations
+      const resCodeVal = this.currentResCode || this.form.get('groupResRequest.resCode')?.value;
+      const resCodeStr = resCodeVal ? String(resCodeVal) : '';
+
       return this.groupResService.availableDate(
         new Date(this.form.get('groupResRequest.arrivalDate')?.value),
         new Date(this.form.get('groupResRequest.departureDate')?.value),
-        '',
+        resCodeStr,
         roomNew,
         []
       );
@@ -617,6 +695,7 @@ export class GroupReservationComponent implements OnInit {
               ?.setValue(Number(defaultItem.id));
           }
         }
+        this.cdr.markForCheck();
       },
       (error) => {
         console.error('Lỗi khi lấy danh sách tiền tệ:', error);
@@ -653,6 +732,7 @@ export class GroupReservationComponent implements OnInit {
     });
     this.dataSource = [...this.groupGuestList, ...this.groupGuestListUpdate];
     this.updatePeoPleAndCost();
+    this.cdr.markForCheck();
   }
 
   updateDataField(fieldName: string, value: any): void {
@@ -705,6 +785,7 @@ export class GroupReservationComponent implements OnInit {
 
     this.dataSource = [...this.dataSource];
     this.groupGuestList = this.dataSource;
+    this.cdr.markForCheck();
   }
 
   onNationalityChange(event: any) {
@@ -725,12 +806,14 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu market source:', error);
       }
     );
   }
+
   loadGuestType(): void {
     this.reservationsService.getGuestType().subscribe(
       (data: TblGuestType[]) => {
@@ -738,12 +821,14 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
+
   loadNationality(): void {
     this.reservationsService.getNationality().subscribe(
       (data: TblNationality[]) => {
@@ -751,6 +836,7 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu guest type:', error);
@@ -765,12 +851,14 @@ export class GroupReservationComponent implements OnInit {
           id: source.id ? Number(source.id) : undefined,
           name: source.name,
         }));
+        this.cdr.markForCheck();
       },
       (error) => {
         // console.error('Lỗi khi lấy dữ liệu guest type:', error);
       }
     );
   }
+
   loadPaymentOption(): void {
     this.reservationsService.getPayment().subscribe(
       (data: TblPaymentOptions[]) => {
@@ -783,6 +871,7 @@ export class GroupReservationComponent implements OnInit {
             .get('groupResRequest.linkPayment.paymentId')
             ?.setValue(data[0].isDefault);
         }
+        this.cdr.markForCheck();
         // console.log('Phương thức thanh toán:', this.dataPayment);
       },
       (error) => {
@@ -1174,9 +1263,10 @@ export class GroupReservationComponent implements OnInit {
     });
 
     const totalRooms = groupedRooms.size;
+    const currentCredit = this.form.get('groupResRequest.credit')?.value || 0;
     this.form.get('groupResRequest')!.patchValue({
       nightRate: totalRate,
-      balancedue: this.cost,
+      balancedue: this.cost - currentCredit,
       totalRate: this.cost,
       adults: totalAdults,
       children: totalChildren,
@@ -1256,9 +1346,13 @@ export class GroupReservationComponent implements OnInit {
       request.groupResRequest.departureTime = departureTime;
       // Chuyển boolean -> 0/1 theo yêu cầu backend
       try {
-        request.groupResRequest.tranferRoom = this.boolToNum(this.form.get('groupResRequest.tranferRoom')?.value);
-        request.groupResRequest.tranferService = this.boolToNum(this.form.get('groupResRequest.tranferService')?.value);
-      } catch {}
+        request.groupResRequest.tranferRoom = this.boolToNum(
+          this.form.get('groupResRequest.tranferRoom')?.value
+        );
+        request.groupResRequest.tranferService = this.boolToNum(
+          this.form.get('groupResRequest.tranferService')?.value
+        );
+      } catch { }
       // request.groupResRequest.discountPercent = this.discount;
       this.groupResService
         .createOrUpdateGroupReservation(request, this.isUpdate)
@@ -1272,17 +1366,26 @@ export class GroupReservationComponent implements OnInit {
               showConfirmButton: false,
             }).then(() => {
               if (exit) {
-                this.router.back();
+                this.router.go('/dashboard');
+                return; // Prevent continuing to router.go
               }
-            });
-            this.router.go('/dashboard/groupReservation', {
-              resCode: this.form.get('groupResRequest.resCode')?.value,
-            });
+              const resCode = this.form.get('groupResRequest.resCode')?.value;
 
-            this.khoiTao();
-            this.isUpdate = true;
-            this.changePrice = true;
-            this.roomData = [];
+              const payload: any = {
+                resCode: resCode
+              };
+              const token = this.encodeHintsToBase64Url(payload);
+
+              this.router.go('/dashboard/groupReservation', {
+                payload: token
+              });
+
+
+              this.khoiTao(resCode);
+              this.isUpdate = true;
+              this.changePrice = true;
+              this.roomData = [];
+            });
           },
           (error) => {
             if (error.status === 400 && error.error && error.error.id == 0) {
@@ -1343,7 +1446,7 @@ export class GroupReservationComponent implements OnInit {
     let value = String(e?.value ?? '');
     // console.log('Time value:', value);
 
-    if (/^\d{6}$/.test(value)) {
+    if (/^\d{ 6 } $ /.test(value)) {
       value = `${value.slice(0, 2)}:${value.slice(2, 4)}:${value.slice(4)}`;
     }
 
@@ -1427,6 +1530,67 @@ export class GroupReservationComponent implements OnInit {
   }
 
   exit() {
-    this.router.back();
+    this.router.go('/dashboard');
+  }
+
+  ngOnDestroy(): void {
+    if (this.form.get('groupResRequest.resCode')?.value) {
+      this.unlockReservation(this.form.get('groupResRequest.resCode')?.value);
+    }
+  }
+
+  @HostListener('window:beforeunload')
+  handleBeforeUnload() {
+    if (this.form.get('groupResRequest.resCode')?.value) {
+      // Best effort unlock on close
+      this.unlockReservation(this.form.get('groupResRequest.resCode')?.value);
+    }
+  }
+
+  unlockReservation(resCode: any) {
+    this.groupResService.unlockReservation(resCode).subscribe();
+  }
+
+  private base64UrlDecodeToString(input: string): string {
+    // Convert Base64URL to Base64 and restore padding
+    let b64 = input.replace(/-/g, '+').replace(/_/g, '/');
+    const pad = (4 - (b64.length % 4)) % 4;
+    if (pad) b64 = b64 + '='.repeat(pad);
+    const binary = atob(b64);
+    // Convert binary string to UTF-8 string
+    return decodeURIComponent(escape(binary));
+  }
+
+  private decodeResCode(input: string): number {
+    try {
+      const json = this.base64UrlDecodeToString(input);
+      const maybeNum = Number(json);
+      if (!isNaN(maybeNum)) return maybeNum;
+      try {
+        const parsed = JSON.parse(json);
+        const asNum = Number(parsed);
+        if (!isNaN(asNum)) return asNum;
+      } catch {
+        // not JSON, ignore
+      }
+    } catch {
+      // ignore and fallback
+    }
+    // Fallback: try parse as plain number
+    const n = Number(input);
+    return isNaN(n) ? 0 : n;
+  }
+
+  // Base64URL encode helper (no padding, URL-safe)
+  private encodeHintsToBase64Url(hints: any): string {
+    try {
+      const json = JSON.stringify(hints);
+      const base64 = btoa(unescape(encodeURIComponent(json)));
+      return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+    } catch (e) {
+      console.warn('encodeHintsToBase64Url failed, fallback to empty', e);
+      return '';
+    }
   }
 }
+
