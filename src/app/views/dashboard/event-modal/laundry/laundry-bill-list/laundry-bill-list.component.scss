@@ -7,11 +7,15 @@
 }
 
 .filter-cell label {
-  min-width: 80px;
+  width: 90px;      /* cố định */
   margin-bottom: 0;
   font-size: 12px;
   color: #0b3350;
+  white-space: nowrap;
 }
+
+
+
 .guest-folio-history-container {
   font-family: Tahoma, Arial, sans-serif;
   font-size: 12px;
@@ -30,12 +34,7 @@
   padding: 6px;
 }
 
-/* 3 cột filter */
-.filter-columns {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-}
+
 
 /* mỗi column chứa các field */
 .filter-col-col {
@@ -93,19 +92,6 @@
 /* right bottom - checkboxes */
 .right-bottom { display:flex; gap:8px; align-items:center; }
 
-/* Force DevExtreme controls to fit the sizes above */
-::ng-deep .dx-textbox,
-::ng-deep .dx-selectbox,
-::ng-deep .dx-datebox,
-::ng-deep .dx-button {
-  box-sizing: border-box;
-}
-
-/* ensure inner input heights smaller */
-::ng-deep .dx-texteditor .dx-texteditor-input {
-  height: 20px !important;
-  padding: 2px 6px;
-}
 
 /* tinh chỉnh checkbox text size */
 ::ng-deep .dx-checkbox-label {
@@ -116,4 +102,8 @@
 ::ng-deep .dx-button .dx-button-content {
   font-size: 12px;
 }
- 
+
+.select-input {
+  width: 200px !important;
+  height: 25px !important;
+}

@@ -86,9 +86,10 @@ import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/gu
 import { UserManagerComponent } from 'src/app/views/dashboard/user-manager/user-manager.component';
 import { FindGroupModalComponent } from './GroupReservation/findGroupModal/findGroupModel.component';
 import { MiniBarComponent } from './homepage/mini-bar/mini-bar.component';
-import { LaundryBillComponent } from './event-modal/laundry/laundry-bill-history/laundry-bill-history.component';
-import { LaudryBillListComponent } from './event-modal/laudry-bill-list/laudry-bill-list.component';
+import { LaundryBillComponent } from './event-modal/laundry/laundry-bill/laundry-bill.component';
+import { LaundryBillListComponent } from './event-modal/laundry/laundry-bill-list/laundry-bill-list.component';
 import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice-print-page.component';
+
 @NgModule({
   imports: [
     DashboardRoutingModule,
@@ -172,8 +173,8 @@ import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice
     FindGroupModalComponent,
     MiniBarComponent,
     LaundryBillComponent,
-    LaudryBillListComponent
-    ,InvoicePrintPageComponent
+    LaundryBillListComponent,
+    InvoicePrintPageComponent
   ],
 })
 export class DashboardModule {}

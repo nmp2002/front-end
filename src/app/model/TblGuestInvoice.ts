@@ -28,5 +28,5 @@ export class TblGuestInvoice{
   roomCodeList: string;
   rateExchange: number;
   confirmNum: string;
-   selected?: boolean;
+  selected?: boolean;
 }

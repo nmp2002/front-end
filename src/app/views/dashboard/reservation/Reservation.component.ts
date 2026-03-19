@@ -154,6 +154,7 @@ export class ReservationComponent implements OnInit {
   depositPayments: TblDepositPayment[] = [];
   originalRackRateData: any[] = [];
   roomTypes: any[] = [];
+  
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,

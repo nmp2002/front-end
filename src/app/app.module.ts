@@ -179,7 +179,7 @@ export function HttpLoaderFactory(http: HttpClient) {
     DxScrollViewModule,
     DxButtonModule,
     CommonModule,
-      DxButtonModule,
+    DxButtonModule,
     DxTextBoxModule
   ],
   exports: [MatIconModule, MatButtonModule],

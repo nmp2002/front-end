@@ -19,5 +19,5 @@ export class TblGuestInvoiceDetail {
   debtTime?: number;
   packageId?: number;
   discountPercent?: number;
-   selected?: boolean;
+  selected?: boolean;
 }

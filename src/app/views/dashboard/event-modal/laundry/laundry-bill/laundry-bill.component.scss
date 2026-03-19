@@ -31,12 +31,7 @@
 }
 
 
-/* mỗi column chứa các field */
-.filter-col-col {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+
 
 /* kích thước từng column (tùy chỉnh) */
 .left-col { width: 420px; }
@@ -165,23 +160,7 @@ dx-datagrid-headers .dx-header-row .dx-cell {
     background-color: #19a1eb;
   }
 
-  /* Điều chỉnh nút "Delete" */
-  .dx-datagrid .dx-command-edit .dx-button {
-    padding: 1px 3px;
-    font-size: 12px;
-  }
-
-  .dx-button-has-text .dx-button-content {
-    padding: 10px 5px;
-  }
-
-  .dx-datagrid-content .dx-datagrid-table .dx-row > td,
-  .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
-    vertical-align: middle;
-  }
-
-
-
+  
   /* Điều chỉnh nút  */
   .dx-button-has-text .dx-button-content {
     padding: 10px 5px;
@@ -189,17 +168,19 @@ dx-datagrid-headers .dx-header-row .dx-cell {
   .dx-datagrid-content .dx-datagrid-table .dx-row > td,
   .dx-datagrid-content .dx-datagrid-table .dx-row > tr > td {
     vertical-align: middle;
+  }
   
-
   
   
-}
+  
+  
+  
   .tra-radio-group {
   display: flex;
   align-items: center;
   gap: 12px;
   margin-top: 2px;
-}
+  }
 
  
   

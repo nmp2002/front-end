@@ -12,8 +12,9 @@ import { InvoicePrintPageComponent } from './event-modal/account-payment/invoice
 import { CashierManagementComponent } from './cashier-management/cashier-management.component';
 import { DepositPaymentListPageComponent } from './cashier-management/deposit-payment-list/deposit-payment-list-page.component';
 import { GuestFolioHistoryComponent } from './event-modal/guest-folio-history/guest-folio-history.component';
-import { LaundryBillComponent } from './event-modal/laundry/laundry-bill-history/laundry-bill-history.component';
-import { LaudryBillListComponent } from './event-modal/laudry-bill-list/laudry-bill-list.component';
+import { LaundryBillComponent } from './event-modal/laundry/laundry-bill/laundry-bill.component';
+import { LaundryBillListComponent } from './event-modal/laundry/laundry-bill-list/laundry-bill-list.component';
+
 
 
 const routes: Routes = [
@@ -135,11 +136,11 @@ const routes: Routes = [
           title: 'Lịch sử dịch vụ',
         },
       },
-      {
+       {
         path: 'laundry-bill-list',
-        component: LaudryBillListComponent,
+        component: LaundryBillListComponent,
         data: {
-          title: 'In bill Lịch sử dịch vụ',
+          title: 'Lịch sử dịch vụ',
         },
       },
     ],

@@ -40,4 +40,5 @@ export class TblLinkGuests{
   linkBookingId?: number;
   folioNum?: string;
   rowIndex?: number;
+  mainGuest: unknown;
 }

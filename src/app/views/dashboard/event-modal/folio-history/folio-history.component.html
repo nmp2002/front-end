@@ -25,7 +25,9 @@
       <dx-drop-down-box
         [width]="200"
         [height]="25"
-        [value]="selectedRoomKey"
+        [dataSource]="roomGuestList"
+            keyExpr="key"
+            [hoverStateEnabled]="true"
         displayExpr="roomNo"
         valueExpr="key"
         [dataSource]="roomGuestList"

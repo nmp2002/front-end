@@ -32,18 +32,20 @@
             <!--người tạo phiếu-->
           <div class="filter-field filter-cell">
             <label>Người tạo phiếu</label>
-            <dx-text-box
+            <dx-select-box
+              [(ngModel)]="filter.nguoiTaoPhieu"
+              [dataSource]="manager"
               [width]="'200px'"
               height="25"
-            ></dx-text-box>
+            ></dx-select-box>
           </div>
           <!--số phòng--> 
           <div class="filter-field filter-cell">
             <label>Số phòng</label>
-            <dx-text-box
+            <dx-select-box
               [width]="'200px'"
               height="25"
-            ></dx-text-box>
+            ></dx-select-box>
           </div>
         </div>
 
@@ -96,22 +98,24 @@
                     [showBorders]="true"
                     [columnAutoWidth]="true"
                     [rowAlternationEnabled]="true"
-                    [height]="250"
+                    [height]="350"
                     >
-            <dxi-column caption="Hủy"width="50"></dxi-column>
-            <dxi-column caption="Ngày giờ"></dxi-column>
-            <dxi-column caption="Người tạo phiếu"></dxi-column>
-            <dxi-column caption="Phòng"></dxi-column> 
-            <dxi-column caption="Tên khách hàng"></dxi-column>
-            <dxi-column caption="SL"></dxi-column>
-            <dxi-column caption="Đơn giá"></dxi-column>
-            <dxi-column caption="Tổng tiền"></dxi-column>
-            <dxi-column caption="Đã trả"></dxi-column>
-            <dxi-column caption="Còn lại"></dxi-column>
-            <dxi-column caption="Tiền tệ"></dxi-column>
-            <dxi-column caption="Thanh toán còn lại"></dxi-column>
-            <dxi-column caption="CO Bill"></dxi-column>
-            <dxi-column caption="Ngày"></dxi-column>
+            <dxi-column caption="Hủy" width="40" ></dxi-column>
+            <dxi-column caption="#" width="30" ></dxi-column>
+            <dxi-column caption="Số phiếu" width="65" ></dxi-column>
+            <dxi-column caption="Ngày giờ" width="150" ></dxi-column>
+            <dxi-column caption="Người tạo phiếu" width="110" ></dxi-column>
+            <dxi-column caption="Phòng" width="50" ></dxi-column> 
+            <dxi-column caption="Tên khách hàng" width="150" ></dxi-column>
+            <dxi-column caption="SL" width="30"></dxi-column>
+            <dxi-column caption="Đơn giá" width="60" ></dxi-column>
+            <dxi-column caption="Tổng tiền" width="70"></dxi-column>
+            <dxi-column caption="Đã trả"  width="60"></dxi-column>
+            <dxi-column caption="Còn lại"  width="60"></dxi-column>
+            <dxi-column caption="Tiền tệ"  width="60"></dxi-column>
+            <dxi-column caption="Thanh toán lại" width="100" ></dxi-column>
+            <dxi-column caption="CO Bill" width="50"></dxi-column>
+            <dxi-column caption="Ngày" width="100"></dxi-column>
             <dxi-column caption="Ghi chú"></dxi-column>
             </dx-data-grid>
         </div>
@@ -127,19 +131,19 @@
                     [showBorders]="true"
                     [columnAutoWidth]="true"
                     [rowAlternationEnabled]="true"
-                    [height]="250"
+                    [height]="210"
                     >
-                    <dxi-column caption="Mã"width="50"></dxi-column>
-                    <dxi-column caption="Tên mặt hàng"></dxi-column>
-                    <dxi-column caption="Loại"></dxi-column>
-                    <dxi-column caption="Giặt"></dxi-column> 
-                    <dxi-column caption="Giặt khô"></dxi-column>
-                    <dxi-column caption="Là"></dxi-column>
-                    <dxi-column caption="SL"></dxi-column>
-                    <dxi-column caption="Thành tiền"></dxi-column>
-                    <dxi-column caption="Tiền tệ"></dxi-column>
+                    <dxi-column caption="Mã" width="50"></dxi-column>
+                    <dxi-column caption="Tên mặt hàng" width="150"></dxi-column>
+                    <dxi-column caption="Loại" width="70"></dxi-column>
+                    <dxi-column caption="Giặt" width="150" ></dxi-column> 
+                    <dxi-column caption="Giặt khô" width="150"></dxi-column>
+                    <dxi-column caption="Là" width="150"></dxi-column>
+                    <dxi-column caption="SL" width="50" ></dxi-column>
+                    <dxi-column caption="Thành tiền" width="80" ></dxi-column>
+                    <dxi-column caption="Tiền tệ" width="70"></dxi-column>
                     <dxi-column caption="Ghi chú"></dxi-column>
                     
             
-            </dx-data-grid>
+                </dx-data-grid>
     

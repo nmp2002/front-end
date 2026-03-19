@@ -1016,6 +1016,38 @@ export class HomepageComponent implements AfterViewInit {
       });
     }
   }
+  
+//   openLaundry(event: DayPilot.Event): void {
+//   const data = event?.data;
+//   const res = data?.reservationData;
+//   console.log('reservationData for laundry:', res);
+//   if (!res) {
+//     console.warn('Không có dữ liệu reservation');
+//     return;
+//   }
+
+//   if (res.status !== 3) {
+//     Swal.fire('Chỉ phòng đã check-in mới được tạo phiếu giặt là');
+//     return;
+//   }
+
+//   // Lấy thông tin cần thiết
+//   const payload = {
+//     resCode: res.resCode,
+//     roomId: res.roomId,
+//     guestName: this.selectedReservation?.guestFirstName || '',
+//   };
+
+//   // encode giống cách bạn đang làm
+//   const token = this.encodeHintsToBase64Url(payload);
+
+//   this.router.navigate(['/dashboard/laundry-bill', token]);
+// }
+// // hàm kiểm tra checkin
+// isCheckedIn(event: DayPilot.Event): boolean {
+//   const status = event.data?.reservationData?.status;
+//   return status === 3; 
+// }
 
   onTimeRangeRightClick(args: any): void {
     let suaNhom: number | null = null;
@@ -1113,7 +1145,7 @@ export class HomepageComponent implements AfterViewInit {
         },
         {
           text: 'Danh sách phiếu giặt là',
-          onClick: () => this.loadSchedulerData(),
+           onClick: () => this.loadSchedulerData(),
         },
         { text: '-' },
         {
